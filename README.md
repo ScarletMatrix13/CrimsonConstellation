@@ -1,12 +1,11 @@
-## Сборка The Second City
+## Сборка Crimson Constellation
 
 [![resentment](.github/images/badges/built-with-resentment.svg)](.github/images/comics/131-bug-free.png) [![technical debt](.github/images/badges/contains-technical-debt.svg)](.github/images/comics/106-tech-debt-modified.png) [![forinfinityandbyond](.github/images/badges/made-in-byond.gif)](https://www.reddit.com/r/SS13/comments/5oplxp/what_is_the_main_problem_with_byond_as_an_engine/dclbu1a)
 
 | Ресурс                  | Ссылка                                   |
 | ----------------------- | -----------------------------------------|
-| Код                     | https://github.com/DarkPack13/SecondCity |
-| Discord The Second City | https://discord.gg/rmAbJcuChD            |
-| Discord Coderbus        | https://discord.gg/Vh8TJp9               |
+| Официальный Источник Кода                      | https://github.com/DarkPack13/SecondCity |
+| Discord Crimson Constellation | https://discord.gg/UXQ6jr7rsT      |
 | С чего начать разработку | https://hackmd.io/@tgstation/HJ8OdjNBc#tgstation-Development-Guide |
 
 Русскоязычный проект, основанный на оригинальных наработках DarkPack13 и связанных с ним форков. Новое направление развития, объединяющее существующие решения и собственные разработки.
@@ -42,8 +41,6 @@ TGS DMAPI лицензирован как подпроект по лицензи
 
 Все ассеты, включая иконки и звуки, распространяются по лицензии [Creative Commons 3.0 BY-SA](https://creativecommons.org/licenses/by-sa/3.0/), если не указано иное.
 
-Darkpack13 is not official World of Darkness material. Portions of the materials are the copyrights and trademarks of Paradox Interactive AB, and are used with permission. All rights reserved. For more information please visit worldofdarkness.com.
+The Crimson Constellation is an unofficial fan-made project and is not affiliated with, endorsed by, or an official product of World of Darkness or Paradox Interactive AB. Portions of the materials are the copyrights and trademarks of Paradox Interactive AB and are used in accordance with applicable permissions. All rights to such materials belong to their respective owners. For more information, please visit [worldofdarkness.com](https://worldofdarkness.com).
 
-Darkpack13 не является официальным материалом World of Darkness. Часть материалов защищена авторскими правами и товарными знаками Paradox Interactive AB и используется с разрешения. Все права защищены. Подробнее на worldofdarkness.com
-
-![darkpack_logo2](https://github.com/user-attachments/assets/643ce14e-066c-4c81-998f-2e7881f0518d)
+The Crimson Constellation — неофициальный фанатский проект, не связанный с Paradox Interactive AB и не являющийся официальным продуктом или материалом World of Darkness. Часть используемых материалов защищена авторскими правами и товарными знаками Paradox Interactive AB и используется в соответствии с предоставленными разрешениями. Все права на такие материалы принадлежат их законным правообладателям. Подробнее: [worldofdarkness.com](https://worldofdarkness.com).
