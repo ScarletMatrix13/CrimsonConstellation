@@ -262,3 +262,7 @@ modular_darkpack/modules/mentor/code/mentorsay.dm
 
 # ru_names.toml is generated at compile time
 /modular_corvax/modules/translations/public/ru_names.toml
+
+config/dbconfig.txt
+config/admins.txt
+config/admin_ranks.txt
