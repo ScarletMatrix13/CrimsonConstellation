@@ -30,6 +30,7 @@
 #include "sale_below_cargo_price.dm"
 #include "sale_below_shop_price.dm"
 #include "unallocated_transfer_points.dm"
+#include "vitae_feeding.dm"
 // END_INCLUDE
 
 #undef TEST_ASSERT

@@ -40,23 +40,26 @@
 	if(choice == "Обучить Дисциплине")
 		return teach_discipline(target)
 
-	if(!claim_vitae_target(target, charge_duration)) // CORVAX EDIT ADD - VITAE_FEEDING_LOCK
+	var/shared_feeding = ishuman(target) && get_kindred_splat(owner) && target.can_receive_shared_vitae()
+	if(!shared_feeding && !claim_vitae_target(target, charge_duration)) // CORVAX EDIT ADD - VITAE_FEEDING_LOCK
 		return FALSE
 	StartCooldown()
 	unset_click_ability(owner, refund_cooldown = FALSE)
 	owner.visible_message(
 		span_danger("[capitalize(owner.declent_ru(NOMINATIVE))] начинает [ismob(target) ? "поить [target.declent_ru(ACCUSATIVE)] своей кровью" : "сцеживать кровь в [target.declent_ru(ACCUSATIVE)]"]!"),
 		span_info("Вы начинаете [ismob(target) ? "поить [target.declent_ru(ACCUSATIVE)] своей кровью" : "сцеживать кровь в [target.declent_ru(ACCUSATIVE)]"]."))
-	// CORVAX EDIT CHANGE START - VITAE_FEEDING_LOCK. ORIGINAL: if(!do_after(owner, delay = charge_duration, ...)) return FALSE
 	var/fed = do_after(owner, delay = charge_duration, target = target, cog_icon = 'modular_darkpack/modules/vampire_the_masquerade/icons/vitae.dmi', cog_iconstate = "vitae")
-	release_vitae_target(target)
-	if(!fed)
+	if(!shared_feeding)
+		release_vitae_target(target)
+	if(!fed || QDELETED(owner) || QDELETED(target) || !target.reagents)
 		return FALSE
-	// CORVAX EDIT CHANGE END
 
-	var/mob/living/carbon/vamp = owner
+	var/mob/living/carbon/human/vamp = owner
 	if(vamp.bloodpool <= 1)
 		to_chat(vamp, span_danger("Вам не хватает витэ!"))
+		return FALSE
+
+	if(shared_feeding && !target.receive_shared_vitae(vamp))
 		return FALSE
 
 	owner.visible_message(
@@ -64,9 +67,10 @@
 		span_info("[ismob(target) ? "Вы напоили [target.declent_ru(ACCUSATIVE)] своей кровью" : "Вы сцедили кровь в [target.declent_ru(ACCUSATIVE)]"]."))
 	owner.log_message("poured their vitae into [key_name(target)].", LOG_GAME)
 	message_admins("[ADMIN_LOOKUPFLW(vamp)] poured their vitae into [ADMIN_LOOKUPFLW(target)].")
-	vamp.adjust_blood_pool(-1)
-	target.reagents.add_reagent(/datum/reagent/blood/vitae, 100, list("donor" = WEAKREF(owner)))
-	target.reagents.expose(target, INGEST, 1, FALSE)
+	if(!shared_feeding)
+		vamp.adjust_blood_pool(-1)
+		target.reagents.add_reagent(/datum/reagent/blood/vitae, 100, list("donor" = WEAKREF(owner)))
+		target.reagents.expose(target, INGEST, 1, FALSE)
 	return TRUE
 
 /datum/action/cooldown/mob_cooldown/give_vitae/proc/teach_discipline(mob/living/carbon/human/student)

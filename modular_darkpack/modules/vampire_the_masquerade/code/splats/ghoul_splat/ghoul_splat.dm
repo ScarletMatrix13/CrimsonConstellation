@@ -28,16 +28,16 @@
 	owner.give_st_power(/datum/discipline/bloodheal, 1)
 	owner.give_st_power(/datum/discipline/potence, 1)
 
-	// the below only runs if they have just been ghouled and domitor isnt null
-	// ghouls who join from the menu have their discs handled by the disc pref middleware
-	var/mob/living/domitor_mob = domitor?.resolve() // CORVAX EDIT ADD
-	var/list/clan_disciplines = domitor_mob?.get_clan()?.clan_disciplines // CORVAX EDIT CHANGE - ORIGINAL: var/list/clan_disciplines = domitor?.get_clan()?.clan_disciplines
-	if(length(clan_disciplines))
-		for(var/i in 1 to 3)
-			var/discipline = clan_disciplines[i]
-			if(!discipline)
-				continue
-			owner.give_st_power(discipline, 1)
+	grant_donor_disciplines(domitor?.resolve())
+
+/// Grants a donor's first three clan disciplines at level one for the round.
+/datum/splat/vampire/ghoul/proc/grant_donor_disciplines(mob/living/donor)
+	var/list/clan_disciplines = donor?.get_clan()?.clan_disciplines
+	var/discipline_count = min(3, length(clan_disciplines))
+	for(var/index = 1; index <= discipline_count; index++)
+		var/discipline = clan_disciplines[index]
+		if(ispath(discipline, /datum/discipline))
+			add_power(discipline, 1)
 
 /datum/splat/vampire/ghoul/on_lose_or_destroy()
 	owner.remove_st_power(/datum/discipline/bloodheal)

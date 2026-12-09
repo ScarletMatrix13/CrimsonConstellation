@@ -1,3 +1,23 @@
+/mob/living/carbon/human/proc/can_receive_shared_vitae()
+	return stat != DEAD && (ismundane(src) || get_ghoul_splat(src))
+
+/// Applies the new dose with its own donor, even when it merges with earlier vitae in the body.
+/mob/living/carbon/human/proc/receive_shared_vitae(mob/living/carbon/human/donor)
+	if(QDELETED(donor) || donor.bloodpool <= 1 || !get_kindred_splat(donor) || !can_receive_shared_vitae())
+		return FALSE
+
+	var/datum/weakref/donor_ref = WEAKREF(donor)
+	var/amount = reagents?.add_reagent(/datum/reagent/blood/vitae, 100, list("donor" = donor_ref))
+	if(!amount)
+		return FALSE
+
+	donor.adjust_blood_pool(-1)
+	var/datum/reagents/dose = new(amount, NO_REACT)
+	dose.add_reagent(/datum/reagent/blood/vitae, amount, list("donor" = donor_ref, "shared_feeding" = TRUE))
+	dose.expose(src, INGEST, show_message = FALSE)
+	qdel(dose)
+	return TRUE
+
 /mob/living/carbon/human/proc/prompt_permanent_ghouling()
 	var/response = tgui_alert(src, "Оставить персонажа гулем в этом слоте сохранения? Это навсегда, отменить выбор будет нельзя!", "Превращение в гуля", list("Да", "Нет"))
 	if(response == "Да")
