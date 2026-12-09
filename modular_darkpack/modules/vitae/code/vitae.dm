@@ -22,17 +22,23 @@
 			//100u of vitae = 1bp, keeping consistent w/ give vitae action. 200u of normal blood = 1 bp
 			victim.adjust_blood_pool(reac_volume * 0.01)
 
-	if(ismundane(victim) || get_ghoul_splat(victim))
+	var/datum/splat/vampire/ghoul/ghoul = get_ghoul_splat(victim)
+	if(ismundane(victim) || ghoul)
 		if(victim.stat == DEAD)
 			if(!embracer)
 				return
 			embracer.attempt_embrace_target(victim, (usr == embracer) ? null : usr)
 			return
-		else if (get_ghoul_splat(victim) && victim.stat != DEAD)
+		else if(ghoul)
+			if(data["shared_feeding"])
+				ghoul.grant_donor_disciplines(embracer)
 			victim.send_ghoul_vitae_consumption_message(embracer)
 		else
 			victim.ghoulificate(embracer)
-			victim.prompt_permanent_ghouling()
+			if(!data["shared_feeding"])
+				victim.prompt_permanent_ghouling()
+			else if(victim.client)
+				INVOKE_ASYNC(victim, TYPE_PROC_REF(/mob/living/carbon/human, prompt_permanent_ghouling))
 			return
 
 	if(get_kindred_splat(victim)) //Are we a kindred species?
