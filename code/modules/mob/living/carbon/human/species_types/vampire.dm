@@ -197,7 +197,7 @@
 
 	to_chat(user, span_notice("You swallow a gulp of [src]."))
 	playsound(bloodbag, 'sound/items/drink.ogg', 50, TRUE) //slurp
-	bloodbag.reagents.trans_to(user, bloodbag.reagents.maximum_volume * 0.05, transferred_by = user, methods = INGEST)
+	bloodbag.transfer_blood_pack(user, bloodbag.reagents.maximum_volume * 0.05, INGEST, transferred_by = user)
 	if(bloodbag.reagents.total_volume > 0)
 		async_stab_bloodbag(user, bloodbag, 1 SECONDS)
 

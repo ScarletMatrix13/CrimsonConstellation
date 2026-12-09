@@ -246,7 +246,11 @@
 	// Give reagents
 	if(mode)
 		if(drip_reagents.total_volume)
-			drip_reagents.trans_to(attached_to, transfer_rate * seconds_per_tick, methods = INJECT, show_message = FALSE) //make reagents reacts, but don't spam messages
+			var/obj/item/reagent_containers/blood/blood_pack = drip_reagents.my_atom
+			if(istype(blood_pack) && isliving(attached_to))
+				blood_pack.transfer_blood_pack(attached_to, transfer_rate * seconds_per_tick, INJECT, show_message = FALSE)
+			else
+				drip_reagents.trans_to(attached_to, transfer_rate * seconds_per_tick, methods = INJECT, show_message = FALSE)
 			update_appearance(UPDATE_ICON)
 
 	// Take blood
