@@ -348,8 +348,6 @@
 			input_message = tgui_input_text(owner, "Какую мысль вы хотите передать?", "Телепатическое послание")
 			if(!input_message)
 				return
-			if(!can_still_affect(target)) // CORVAX EDIT ADD - ABILITY_RANGE_RECHECK
-				return
 
 			if(!sanitize_input_message(input_message))
 				return
@@ -366,8 +364,6 @@
 				specific_search = tgui_input_text(owner, "Что именно вы пытаетесь прочесть в разуме жертвы?", "Предмет поиска", max_length = (MAX_MESSAGE_LEN * 10))
 				if(!specific_search)
 					specific_search = "нечто определённое"
-			if(!can_still_affect(target)) // CORVAX EDIT ADD - ABILITY_RANGE_RECHECK
-				return
 
 			var/prompt_message = flavor_text_telepathy
 			if(specific_search)

@@ -73,8 +73,6 @@
 	var/obj/item/stolen_item = choices[picked_name]
 	if(QDELETED(stolen_item) || !(stolen_item in target.get_all_contents()))
 		return
-	if(!can_still_affect(target)) // CORVAX EDIT ADD - ABILITY_RANGE_RECHECK
-		return
 
 	stolen_item.remove_item_from_storage(get_turf(owner), owner)
 	owner.put_in_hands(stolen_item)
@@ -205,9 +203,6 @@
 				var/datum/riddle/riddle = new ()
 				if(riddle.create_riddle(owner))
 					stored_riddles += riddle
-					// CORVAX EDIT ADD - ABILITY_RANGE_RECHECK
-					if(!can_still_affect(target))
-						return
 					riddle.ask(target)
 					owner.say(riddle.riddle_text)
 				return
@@ -215,9 +210,6 @@
 			for(var/datum/riddle/RIDDLE in stored_riddles)
 				if(RIDDLE.riddle_text == try_riddle)
 					actual_riddle = RIDDLE
-			// CORVAX EDIT ADD - ABILITY_RANGE_RECHECK
-			if(!can_still_affect(target))
-				return
 			target.add_movespeed_modifier(/datum/movespeed_modifier/riddle)
 			actual_riddle.ask(target)
 			owner.say(actual_riddle.riddle_text)
@@ -225,9 +217,6 @@
 		var/datum/riddle/riddle = new ()
 		if(riddle.create_riddle(owner))
 			stored_riddles += riddle
-			// CORVAX EDIT ADD - ABILITY_RANGE_RECHECK
-			if(!can_still_affect(target))
-				return
 			riddle.ask(target)
 			owner.say(riddle.riddle_text)
 		else
