@@ -47,7 +47,6 @@
 	if(!toggle)
 		toggle = new
 	toggle.Grant(organ_owner)
-	tuck_if_covered() // CORVAX EDIT ADD
 
 /obj/item/organ/wings/functional/gargoyle/on_mob_remove(mob/living/carbon/organ_owner, special, movement_flags)
 	. = ..()
@@ -78,14 +77,8 @@
 	var/datum/bodypart_overlay/mutant/wings/functional/gargoyle/overlay = wings.bodypart_overlay
 
 	if(overlay.hidden) // if tucked
-		if(human.obscured_slots & overlay.slot_blocker) // CORVAX EDIT ADD
-			human.balloon_alert(human, "одежда мешает крыльям")
-			return
 		to_chat(human, span_notice("Вы медленно расправляете крылья..."))
 		if(!do_after(human, 4 SECONDS, human))
-			return
-		if(human.obscured_slots & overlay.slot_blocker) // CORVAX EDIT ADD
-			human.balloon_alert(human, "одежда мешает крыльям")
 			return
 		playsound(human, 'modular_darkpack/modules/external_organs/sounds/wing_close_open_wings.ogg', 50, TRUE)
 		overlay.hidden = FALSE

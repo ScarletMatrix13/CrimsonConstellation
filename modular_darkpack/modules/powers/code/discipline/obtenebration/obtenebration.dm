@@ -296,13 +296,7 @@
 	ADD_TRAIT(owner, TRAIT_MOVE_FLYING, MAGIC_TRAIT) // Flying to simulate being unaffected by gravity	// CORVAX EDIT
 	ADD_TRAIT(owner, TRAIT_PIERCEIMMUNE, MAGIC_TRAIT)	//Stops bullets from embedding and taser electrodes no longer connect
 	owner.pass_flags |= (PASSDOORS | PASSTABLE | PASSSTRUCTURE | PASSVEHICLE | PASSMOB | PASSGLASS) // Phase through doors & fences / tables / machines, dumpsters, barrels, lampposts	// CORVAX EDIT
-	// CORVAX EDIT ADD START - Tenebrous form drops all gear and blocks equipping
-	owner.drop_all_held_items()
-	for(var/obj/item/worn_item as anything in owner.get_equipped_items(INCLUDE_POCKETS))
-		if(!QDELETED(worn_item) && worn_item.loc == owner)
-			owner.dropItemToGround(worn_item)
-	RegisterSignal(owner, COMSIG_HUMAN_EQUIPPING_ITEM, PROC_REF(block_shadow_equip))
-	// CORVAX EDIT ADD END
+
 
 	saved_density = owner.density
 	owner.density = FALSE
@@ -330,11 +324,6 @@
 	owner.pass_flags &= ~(PASSDOORS | PASSTABLE | PASSSTRUCTURE | PASSVEHICLE | PASSMOB | PASSGLASS)	// CORVAX EDIT
 
 	owner.density = saved_density
-	UnregisterSignal(owner, COMSIG_HUMAN_EQUIPPING_ITEM) // CORVAX EDIT ADD
-
-/datum/discipline_power/obtenebration/tenebrous_form/proc/block_shadow_equip(mob/living/carbon/human/source, obj/item/equip_target, slot) // CORVAX EDIT ADD
-	SIGNAL_HANDLER
-	return COMPONENT_BLOCK_EQUIP
 
 //ACTIONS
 
