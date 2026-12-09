@@ -76,6 +76,9 @@
 		if(choice != "Да")
 			to_chat(target_mob, span_cult("Вы решаете не участвовать в обряде Братания."))
 			return ITEM_INTERACT_BLOCKING
+		// CORVAX EDIT ADD - ABILITY_RANGE_RECHECK - the goblet may leave the drinker while the alert is open
+		if(QDELETED(src) || QDELETED(target_mob) || !user.is_holding(src) || !user.Adjacent(target_mob))
+			return ITEM_INTERACT_BLOCKING
 
 	if(length(blood_donors) > 0 && (reagents.has_reagent(/datum/reagent/blood/vitae) || reagents.has_reagent(/datum/reagent/blood)))
 		for(var/mob/living/carbon/human/donor in blood_donors)

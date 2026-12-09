@@ -42,6 +42,12 @@
 
 	if(!do_after(owner, 1 TURNS, timed_action_flags = (IGNORE_USER_LOC_CHANGE|IGNORE_HELD_ITEM)))
 		return TRUE
+	// CORVAX EDIT ADD - ABILITY_RANGE_RECHECK - the caster may walk while studying the target
+	if(QDELETED(living_target))
+		return TRUE
+	if(!(living_target in range(DEFAULT_SIGHT_DISTANCE, owner)))
+		to_chat(owner, span_warning("[capitalize(living_target.declent_ru(NOMINATIVE))] ускользает из виду."))
+		return TRUE
 
 	var/datum/storyteller_roll/gift/fatal_flaw/roll_datum = new()
 	roll_datum.difficulty = living_target.st_get_stats(list(STAT_WITS, STAT_SUBTERFUGE))

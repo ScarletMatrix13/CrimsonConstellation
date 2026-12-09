@@ -29,6 +29,8 @@
 
 	if(!do_after(owner, 1 TURNS))
 		return TRUE
+	if(!can_still_drink(human_target, victim_eyeballs)) // CORVAX EDIT ADD - ABILITY_RANGE_RECHECK
+		return TRUE
 
 	var/datum/storyteller_roll/eye_drink/roll_datum = new()
 	var/successes = roll_datum.st_roll(owner, human_target)
@@ -43,6 +45,8 @@
 		var/permission = tgui_alert(prompting_mob, "Позволите ли вы персонажу [owner.real_name] увидеть вашу смерть? Проверка Восприятие + Эмпатия принесла успехов: [successes]. (Помните: рассказывать нужно правду, какой её видел ваш персонаж!)", "Выбор", list("Да","Нет","Не помню") ,"Yes", 1 MINUTES)
 		if(permission != "Да")
 			to_chat(owner, span_warning("Дух явно не желает отдавать вам свои глаза... и вы отступаетесь."))
+			return TRUE
+		if(!can_still_drink(human_target, victim_eyeballs)) // CORVAX EDIT ADD - ABILITY_RANGE_RECHECK
 			return TRUE
 	else
 		if(successes <= 0)
@@ -85,6 +89,10 @@
 		to_chat(owner, span_warning("Видение туманно, подробностей почти не разобрать..."))
 	else
 		to_chat(owner, "Разум затопляют видения: <i>[deathdesc]</i>")
+
+	// CORVAX EDIT ADD - ABILITY_RANGE_RECHECK - the spirit may take minutes to describe the vision
+	if(QDELETED(victim_eyeballs) || victim_eyeballs.owner != human_target)
+		return TRUE
 
 	if(isnpc(human_target)) // Dont have granuliaty for removing one eye and this shows the empty sockets
 		qdel(victim_eyeballs)

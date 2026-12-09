@@ -68,6 +68,8 @@
 	var/new_say = tgui_input_text(owner, "Что вы скажете?")
 	if(!new_say)
 		return
+	if(!can_still_affect(target)) // CORVAX EDIT ADD - ABILITY_RANGE_RECHECK
+		return
 
 	//prevent forceful emoting and whatnot
 	new_say = trim(copytext_char(sanitize(new_say), 1, MAX_MESSAGE_LEN))

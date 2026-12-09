@@ -218,7 +218,8 @@
 
 	if(victim.stat != DEAD)
 		var/continue_call = tgui_alert(owner, "Продолжить Зов Дагона, потратив ещё 1 пункт воли?", "Зов Дагона", list("Да", "Нет"))
-		if(continue_call == "Да" && owner.st_add_stat_mod(STAT_TEMPORARY_WILLPOWER, -1, "Dagon's Call")) //requires stat preferences pr
+		// CORVAX EDIT CHANGE - ABILITY_RANGE_RECHECK - ORIGINAL: if(continue_call == "Да" && owner.st_add_stat_mod(STAT_TEMPORARY_WILLPOWER, -1, "Dagon's Call"))
+		if(continue_call == "Да" && !QDELETED(victim) && victim.stat != DEAD && !QDELETED(owner) && !HAS_TRAIT(owner, TRAIT_KNOCKEDOUT) && owner.st_add_stat_mod(STAT_TEMPORARY_WILLPOWER, -1, "Dagon's Call")) //requires stat preferences pr
 			strike_victim(victim)
 
 //BAAL'S CARESS
@@ -268,6 +269,14 @@
 	var/layers = tgui_input_number(owner, "Сколько пунктов крови потратить?", "Ласка Баала", 1, max_layers, 1)
 	if(!layers)
 		return
+	// CORVAX EDIT ADD START - ABILITY_RANGE_RECHECK - the blood pool and the weapon may change while the number prompt is open
+	if(!can_still_affect(target))
+		return
+	layers = min(layers, user.bloodpool)
+	if(layers <= 0)
+		to_chat(owner, span_warning("У вас нет крови, чтобы покрыть ею оружие!"))
+		return
+	// CORVAX EDIT ADD END
 	user.adjust_blood_pool(-layers)
 	target.AddComponent(/datum/component/baals_caress, owner, layers)
 	to_chat(owner, span_notice("Вы покрываете [target.declent_ru(ACCUSATIVE)] ядовитой витэ: [layers] [declension_ru(layers, "слой", "слоя", "слоёв")]!"))

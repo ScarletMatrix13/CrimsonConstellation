@@ -33,7 +33,16 @@
 		activated = TRUE
 		remember_activator(usr) // CORVAX EDIT CHANGE - ORIGINAL: last_activator = usr
 
-		var/mob/living/target_body = pick(valid_bodies)
+		// CORVAX EDIT CHANGE START - ABILITY_RANGE_RECHECK - ORIGINAL: var/mob/living/target_body = pick(valid_bodies)
+		var/list/bodies_on_rune = list()
+		for(var/mob/living/body in valid_bodies)
+			if(!QDELETED(body) && body.loc == loc)
+				bodies_on_rune += body
+		if(!length(bodies_on_rune))
+			to_chat(usr, span_warning("На руне не осталось тела, пригодного для ритуала."))
+			return
+		var/mob/living/target_body = pick(bodies_on_rune)
+		// CORVAX EDIT CHANGE END
 
 		var/old_name = target_body.real_name
 

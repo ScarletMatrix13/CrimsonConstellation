@@ -67,6 +67,14 @@
 			H.Stun(5) // Brief stun to recover
 
 /obj/ritual_rune/thaumaturgy/gargoyle/proc/gargoyle_transform(list/bodies, perfect_gargoyle = FALSE)
+	// CORVAX EDIT ADD START - ABILITY_RANGE_RECHECK - only bodies still lying on the rune take part
+	var/list/bodies_on_rune = list()
+	for(var/mob/living/carbon/human/H in bodies)
+		if(!QDELETED(H) && H.loc == loc)
+			bodies_on_rune += H
+	bodies = bodies_on_rune
+	perfect_gargoyle = perfect_gargoyle && length(bodies) >= 2
+	// CORVAX EDIT ADD END
 	if(!bodies || bodies.len < 1)
 		return
 

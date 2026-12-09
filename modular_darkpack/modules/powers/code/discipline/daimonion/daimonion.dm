@@ -367,6 +367,8 @@
 	var/chosen_curse_name = tgui_input_list(owner, "Какое проклятие падёт на обречённого?", "Выбор проклятия", available_curses)
 	if(!chosen_curse_name)
 		return
+	if(!can_still_affect(target)) // CORVAX EDIT ADD - ABILITY_RANGE_RECHECK
+		return
 
 	var/datum/status_effect/condemnation/chosen_curse_datum = available_curses[chosen_curse_name]
 

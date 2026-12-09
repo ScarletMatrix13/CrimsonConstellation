@@ -49,9 +49,19 @@
 		spent_points = tgui_input_list(invoker, "Сколько пунктов крови вы потратите? (каждый исцеляет 60 единиц)", "Пункты крови", bpoptions, null)
 		if(!spent_points)
 			return
+		// CORVAX EDIT ADD START - ABILITY_RANGE_RECHECK - the invoker may walk off or spend blood while choosing
+		if(QDELETED(invoker) || HAS_TRAIT(invoker, TRAIT_KNOCKEDOUT) || !invoker.Adjacent(src))
+			to_chat(invoker, span_warning("Нужно оставаться у руны!"))
+			return
+		spent_points = min(spent_points, invoker.bloodpool)
+		if(spent_points <= 0)
+			return
+		// CORVAX EDIT ADD END
 		invoker.adjust_blood_pool(-spent_points)
 		invoker.apply_status_effect(/datum/status_effect/blood_debt, 2 * spent_points) // Apply debuff with debt amount
 		for(var/mob/living/carbon/human/target in heal_targets)
+			if(QDELETED(target) || (target != invoker && target.loc != rune_location)) // CORVAX EDIT ADD - ABILITY_RANGE_RECHECK
+				continue
 			target.heal_ordered_damage(60 * spent_points, list(BRUTE, TOX, OXY, STAMINA)) // Heals 2 levels of lethal/bashing per point spent
 			target.heal_ordered_damage(30 * spent_points, list(BURN, AGGRAVATED)) // Heals aggravated at half effectiveness, TTRPG-inaccurate implementation but necessary
 

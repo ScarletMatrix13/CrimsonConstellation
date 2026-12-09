@@ -266,6 +266,8 @@ Methuselah.”
 		return FALSE
 	if(!do_after(owner, 2 TURNS))
 		return FALSE
+	if(!can_still_affect(target)) // CORVAX EDIT ADD - ABILITY_RANGE_RECHECK
+		return FALSE
 
 	switch(chosen_option)
 		if("Тайны")

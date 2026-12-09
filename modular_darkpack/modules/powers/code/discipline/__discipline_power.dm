@@ -402,6 +402,10 @@
 	if (!pre_activation_checks(target))
 		return
 
+	// CORVAX EDIT ADD - ABILITY_RANGE_RECHECK - pre_activation_checks() may wait on the caster, so the target is checked again
+	if (target_type != NONE && !can_still_affect(target))
+		return
+
 	activate(target)
 
 /**

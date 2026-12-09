@@ -213,8 +213,11 @@
 	if(successes >= 3)	// CORVAX EDIT
 		var/extended_action_prompt = tgui_input_list(owner, "Заставить жертву сжаться от ужаса? Это длительное действие: оно займёт время, зато оглушит и ослабит противника!", "Устрашение", list("Да", "Нет"), "Нет")
 		if(extended_action_prompt == "Да")
+			// CORVAX EDIT CHANGE START - ABILITY_RANGE_RECHECK - ORIGINAL: no checks after the prompt and the do_after
+			if(!can_still_affect(target))
+				return TRUE
 			ADD_TRAIT(owner, TRAIT_IMMOBILIZED, DISCIPLINE_TRAIT(type))
-			if(do_after(owner, 3 SECONDS))
+			if(do_after(owner, 3 SECONDS) && can_still_affect(target)) // CORVAX EDIT CHANGE END
 				to_chat(owner, span_warning("Одним своим видом вы заставляете [target.declent_ru(ACCUSATIVE)] сжаться от страха!"))
 				to_chat(target, span_phobia("Вас захлёстывает всепоглощающий ужас. Ноги подкашиваются, всё внутри переворачивается - остаётся лишь съёжиться перед [owner.declent_ru(INSTRUMENTAL)]!"))
 				target.Stun(1 TURNS)
