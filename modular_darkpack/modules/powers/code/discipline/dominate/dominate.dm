@@ -596,8 +596,6 @@
 	var/order = tgui_input_list(owner, "Выберите приказ","Выбор приказа", orders)
 	if(!order)
 		return
-	if(!can_still_affect(target)) // CORVAX EDIT ADD - ABILITY_RANGE_RECHECK
-		return
 	switch(order)	// CORVAX EDIT
 		if("Удушье")
 			owner.say("Задохнись")

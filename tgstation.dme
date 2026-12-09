@@ -7346,7 +7346,6 @@
 #include "modular_corvax\modules\antagonists\ert\ert.dm"
 #include "modular_corvax\modules\beastmaster\code\beastmaster_actions.dm"
 #include "modular_corvax\modules\blood_drinking\code\overfeeding\diablerie\diablerie_locks.dm"
-#include "modular_corvax\modules\bugfixes\code\ability_range_recheck.dm"
 #include "modular_corvax\modules\bugfixes\code\conjured_flame_heat.dm"
 #include "modular_corvax\modules\bugfixes\code\flight_on_death.dm"
 #include "modular_corvax\modules\bugfixes\code\jitter_z_change.dm"
