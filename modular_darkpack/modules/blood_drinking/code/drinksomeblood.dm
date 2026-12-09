@@ -161,10 +161,10 @@
 // CRIMSON EDIT ADD END - vamp bite mood
 
 // CORVAX EDIT ADD START - Kindred Metabolism
-/// Takes a victim's reagents in together with their drunk blood. The only way non-blood reagents get into Kindred: blood packs and cups don't count.
+/// Takes a share of the victim's reagents along with their blood.
 /mob/living/proc/absorb_blood_reagents(datum/reagents/source, amount, mob/transferred_by, show_message = TRUE)
 	ADD_TRAIT(src, TRAIT_ABSORBING_BLOOD, REF(source))
-	// Kindred stomachs destroy everything but blood, so the blood goes straight into the body
+	// Kindred absorb reagents from a bite directly into their body.
 	. = source.trans_to(src, amount, transferred_by = transferred_by, methods = INGEST, show_message = show_message, ignore_stomach = !!get_kindred_splat(src))
 	REMOVE_TRAIT(src, TRAIT_ABSORBING_BLOOD, REF(source))
 // CORVAX EDIT ADD END - Kindred Metabolism

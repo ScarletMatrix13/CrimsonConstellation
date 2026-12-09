@@ -482,7 +482,10 @@
 
 	var/is_blood = (blood_type.reagent_type in typesof(chem.type))
 
-	if(HAS_TRAIT(src, TRAIT_LIVERLESS_METABOLISM) && !is_blood && !(methods & INJECT) && !HAS_TRAIT(src, TRAIT_ABSORBING_BLOOD)) // CORVAX EDIT CHANGE - Kindred Metabolism - reagents drunk with a victim's blood are kept. ORIGINAL: if(HAS_TRAIT(src, TRAIT_LIVERLESS_METABOLISM) && !is_blood && !(methods & INJECT))
+	// CORVAX EDIT CHANGE START - Kindred retain ordinary ingested reagents and still handle drunk blood as before.
+	// ORIGINAL: if(HAS_TRAIT(src, TRAIT_LIVERLESS_METABOLISM) && !is_blood && !(methods & INJECT))
+	if(!is_blood && !(methods & INJECT) && HAS_TRAIT(src, TRAIT_LIVERLESS_METABOLISM) && !HAS_TRAIT(src, TRAIT_ABSORBING_BLOOD) \
+		&& (istype(chem, /datum/reagent/blood) || !get_kindred_splat(src)))
 		reagents.remove_reagent(chem.type, reac_volume)
 
 		var/obj/item/organ/stomach/belly = get_organ_slot(ORGAN_SLOT_STOMACH)
@@ -490,6 +493,7 @@
 			belly.reagents.remove_reagent(chem.type, reac_volume)
 
 		return COMPONENT_NO_EXPOSE_REAGENTS
+	// CORVAX EDIT CHANGE END
 
 	if(!is_blood)
 		return

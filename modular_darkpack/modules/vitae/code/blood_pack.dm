@@ -48,11 +48,34 @@ GLOBAL_LIST_INIT(human_blood_types, list(
 		return ITEM_INTERACT_BLOCKING
 	if(!do_after(user, 3 SECONDS, interacting_with))
 		return ITEM_INTERACT_BLOCKING
-	reagents.trans_to(interacting_with, reagents.total_volume, transferred_by = user, methods = INGEST, show_message = FALSE)
+	transfer_blood_pack(interacting_with, reagents.total_volume, INGEST, transferred_by = user, show_message = FALSE)
 	playsound(interacting_with.loc, 'sound/items/drink.ogg', 50, TRUE)
 	update_appearance()
 	// SEND_SIGNAL(interacting_with, COMSIG_MASQUERADE_VIOLATION) - warning, interacting_with is the person who will be breaching, griefing potential here if a player walks up and feeds someone a bloodbag in public causing them to breach. resolve this prior to uncommenting
 	return ITEM_INTERACT_SUCCESS
+
+/// Transfers pack contents through the usual route, discarding additives for Kindred.
+/obj/item/reagent_containers/blood/proc/transfer_blood_pack(mob/living/recipient, amount, methods, mob/transferred_by, show_message = TRUE)
+	var/list/datum/reagents/filtered_holders
+	if(get_kindred_splat(recipient))
+		var/obj/item/organ/stomach/stomach
+		if((methods & INGEST) && iscarbon(recipient))
+			var/mob/living/carbon/drinker = recipient
+			stomach = drinker.get_organ_slot(ORGAN_SLOT_STOMACH)
+		filtered_holders = list(recipient.reagents, stomach?.reagents) - null
+		for(var/datum/reagents/holder as anything in filtered_holders)
+			RegisterSignal(holder, COMSIG_REAGENTS_PRE_ADD_REAGENT, PROC_REF(discard_blood_pack_additive))
+
+	. = reagents.trans_to(recipient, amount, transferred_by = transferred_by, methods = methods, show_message = show_message)
+
+	for(var/datum/reagents/holder as anything in filtered_holders)
+		UnregisterSignal(holder, COMSIG_REAGENTS_PRE_ADD_REAGENT)
+
+/obj/item/reagent_containers/blood/proc/discard_blood_pack_additive(datum/reagents/source, reagent_type)
+	SIGNAL_HANDLER
+	if(ispath(reagent_type, /datum/reagent/blood))
+		return NONE
+	return COMPONENT_DESTROY_REAGENT_ADD
 
 /obj/item/reagent_containers/blood/empty
 	blood_type = null
