@@ -22,7 +22,6 @@
 		TRAIT_PULL_BLOCKED,
 		TRAIT_MASQUERADE_VIOLATING_FACE,
 		TRAIT_NO_CUFF,
-		TRAIT_HANDS_BLOCKED, // CORVAX EDIT ADD - A pool of blood has no hands
 	) //Made of blood and can't be staked or wounded, but also has no actual ability to attack, per-se.
 	exotic_bloodtype = /datum/blood_type/kindred
 	changesource_flags = MIRROR_BADMIN | WABBAJACK | MIRROR_PRIDE | MIRROR_MAGIC | RACE_SWAP | ERT_SPAWN | SLIME_EXTRACT
@@ -50,20 +49,8 @@
 		regenerate_limbs.Grant(new_jellyperson)
 	new_jellyperson.AddElement(/datum/element/soft_landing)
 	new_jellyperson.pass_flags = PASSTABLE | PASSMOB | PASSDOORS //A moving pool of blood, it can slip through and around most things.
-	// CORVAX EDIT ADD START - Blood form drops all gear and blocks equipping
-	new_jellyperson.drop_all_held_items()
-	for(var/obj/item/worn_item as anything in new_jellyperson.get_equipped_items(INCLUDE_POCKETS))
-		if(!QDELETED(worn_item) && worn_item.loc == new_jellyperson)
-			new_jellyperson.dropItemToGround(worn_item)
-	RegisterSignal(new_jellyperson, COMSIG_HUMAN_EQUIPPING_ITEM, PROC_REF(block_blood_form_equip))
-	// CORVAX EDIT ADD END
-
-/datum/species/tzimisce_blood_form/proc/block_blood_form_equip(mob/living/carbon/human/source, obj/item/equip_target, slot) // CORVAX EDIT ADD
-	SIGNAL_HANDLER
-	return COMPONENT_BLOCK_EQUIP
 
 /datum/species/tzimisce_blood_form/on_species_loss(mob/living/carbon/former_jellyperson, datum/species/new_species, pref_load)
-	UnregisterSignal(former_jellyperson, COMSIG_HUMAN_EQUIPPING_ITEM) // CORVAX EDIT ADD
 	if(regenerate_limbs)
 		regenerate_limbs.Remove(former_jellyperson)
 	former_jellyperson.RemoveElement(/datum/element/soft_landing)
