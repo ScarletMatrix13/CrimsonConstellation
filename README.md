@@ -41,6 +41,8 @@ TGS DMAPI лицензирован как подпроект по лицензи
 
 Все ассеты, включая иконки и звуки, распространяются по лицензии [Creative Commons 3.0 BY-SA](https://creativecommons.org/licenses/by-sa/3.0/), если не указано иное.
 
+test
+
 The Crimson Constellation is an unofficial fan-made project and is not affiliated with, endorsed by, or an official product of World of Darkness or Paradox Interactive AB. Portions of the materials are the copyrights and trademarks of Paradox Interactive AB and are used in accordance with applicable permissions. All rights to such materials belong to their respective owners. For more information, please visit [worldofdarkness.com](https://worldofdarkness.com).
 
 The Crimson Constellation — неофициальный фанатский проект, не связанный с Paradox Interactive AB и не являющийся официальным продуктом или материалом World of Darkness. Часть используемых материалов защищена авторскими правами и товарными знаками Paradox Interactive AB и используется в соответствии с предоставленными разрешениями. Все права на такие материалы принадлежат их законным правообладателям. Подробнее: [worldofdarkness.com](https://worldofdarkness.com).
