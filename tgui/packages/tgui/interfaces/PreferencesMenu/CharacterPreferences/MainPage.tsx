@@ -800,7 +800,7 @@ export function MainPage(props: MainPageProps) {
                         width: `${CLOTHING_CELL_SIZE}px`,
                         border: '1px solid rgba(255,255,255,0.2)',
                         borderRadius: '3px',
-                        background: 'rgba(0,0,0,0.35)',
+                        background: 'rgba(56,108,165,0.85)',
                       }}
                       aria-label="Без клана"
                     >
@@ -823,7 +823,6 @@ export function MainPage(props: MainPageProps) {
                         textAlign="center"
                         fontSize="0.7em"
                       >
-                        Без клана
                       </Box>
                     </Box>
                   ) : (
