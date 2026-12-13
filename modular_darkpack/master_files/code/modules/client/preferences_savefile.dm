@@ -72,7 +72,7 @@
 	alt_job_titles = save_data?["alt_job_titles"] // ALTERNATIVE_JOB_TITLES
 	// discipline_levels is loaded in the parent proc, since validate_quirks() there depends on it.
 	if(read_preference(/datum/preference/numeric/generation) >= 15)
-		value_cache[/datum/preference/choiced/subsplat/vampire_clan] = VAMPIRE_CLAN_CAITIFF
+		update_generation_discipline_side_effects(read_preference(/datum/preference/numeric/generation))
 
 /// Returns the ids of every discipline this character will spawn with.
 /datum/preferences/proc/get_discipline_ids()

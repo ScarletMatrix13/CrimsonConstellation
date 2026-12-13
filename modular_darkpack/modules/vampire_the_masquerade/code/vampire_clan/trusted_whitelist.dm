@@ -17,7 +17,7 @@
 // remember kids, you should always obtain enthusiastic informed values before proceeding
 /datum/preference/choiced/subsplat/vampire_clan/create_informed_default_value(datum/preferences/preferences)
 	if(preferences?.read_preference(/datum/preference/numeric/generation) >= 15)
-		return VAMPIRE_CLAN_CAITIFF
+		return get_caitiff_clan_choice()
 	if(preferences && !preferences.has_whitelist(WHITELIST_TRUSTED))
 		var/list/safe_choices = list()
 		for(var/choice in get_choices())
@@ -31,11 +31,12 @@
 	return ..()
 
 /datum/preference/choiced/subsplat/vampire_clan/is_valid(value, datum/preferences/preferences)
-	if(preferences?.read_preference(/datum/preference/numeric/generation) >= 15 && value != VAMPIRE_CLAN_CAITIFF)
+	var/datum/subsplat/vampire_clan/clan = get_vampire_clan(value)
+	var/is_caitiff = istype(clan, /datum/subsplat/vampire_clan/caitiff)
+	if(preferences?.read_preference(/datum/preference/numeric/generation) >= 15 && !is_caitiff)
 		to_chat(preferences.parent, span_warning("Сородич 15-го или 16-го поколения может быть только Каитиффом."))
 		return FALSE
-	if(preferences && !preferences.has_whitelist(WHITELIST_TRUSTED))
-		var/datum/subsplat/vampire_clan/clan = get_vampire_clan(value)
+	if(preferences && !preferences.has_whitelist(WHITELIST_TRUSTED) && !is_caitiff)
 		if(clan?.id in CONFIG_GET(keyed_list/whitelisted_clans))
 			if(!preferences.has_whitelist(clan.id))
 				to_chat(preferences.parent, span_warning("Для игры за клан \"[clan.get_display_name()]\" нужен отдельный вайтлист. Подать заявку можно в Discord!"))
@@ -58,6 +59,8 @@
 
 	var/selected = C.prefs.read_preference(/datum/preference/choiced/subsplat/vampire_clan)
 	var/datum/subsplat/vampire_clan/clan = get_vampire_clan(selected)
+	if(istype(clan, /datum/subsplat/vampire_clan/caitiff))
+		return null
 	if(clan?.id in CONFIG_GET(keyed_list/whitelisted_clans))
 		if(!C.prefs.has_whitelist(clan.id))
 			return clan

@@ -27,13 +27,17 @@ export const vampire_clan: FeatureChoiced = {
     }
 
     const { choices, icons, display_names } = serverData;
+    const isCaitiff = (choice: string) => choice.toLowerCase() === 'caitiff';
     const labelFor = (choice: string) =>
       display_names?.[choice] || capitalizeFirst(choice);
 
     const options = choices.map((choice) => {
       const whitelistId = names_to_key[choice];
       const isLocked =
-        !!whitelistId && !isTrusted && !whitelistSet.has(whitelistId);
+        !isCaitiff(choice) &&
+        !!whitelistId &&
+        !isTrusted &&
+        !whitelistSet.has(whitelistId);
 
       let displayText: ReactNode = labelFor(choice);
 
@@ -74,6 +78,7 @@ export const vampire_clan: FeatureChoiced = {
 
     const selectedWhitelistId = names_to_key[value];
     const selectedIsLocked =
+      !isCaitiff(value) &&
       !!selectedWhitelistId &&
       !isTrusted &&
       !whitelistSet.has(selectedWhitelistId);

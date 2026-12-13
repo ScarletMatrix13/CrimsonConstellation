@@ -15,3 +15,8 @@
 		return GLOB.vampire_clans[GLOB.vampire_clan_list[clan_identifier]]
 	else
 		return clan_identifier
+
+/// Return the existing preference choice key for the Caitiff Clan.
+/proc/get_caitiff_clan_choice()
+	var/datum/subsplat/vampire_clan/caitiff/caitiff = GLOB.vampire_clans[/datum/subsplat/vampire_clan/caitiff]
+	return caitiff?.name

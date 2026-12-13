@@ -753,21 +753,6 @@ export function MainPage(props: MainPageProps) {
                 name: string;
               };
               const clanlessGeneration = (generationValue ?? 13) >= 15;
-              const catalog =
-                clothingKey === 'vampire_clan' &&
-                baseCatalog &&
-                clanlessGeneration
-                  ? {
-                      ...baseCatalog,
-                      choices: baseCatalog.choices.filter(
-                        (choice) => choice === 'caitiff',
-                      ),
-                      display_names: {
-                        caitiff:
-                          baseCatalog.display_names?.caitiff ?? 'Caitiff',
-                      },
-                    }
-                  : baseCatalog;
               // DARKPACK EDIT START - Refactor Selections to support the clan reset popup
               // this exists because with the way the default selections work, it would call the createsetpref directly and make us unable to call say, a fancy reset confirmation dialogue for clan changes
               // while this works fine, if you can come up with a better solution that i cant see, plz do
@@ -775,10 +760,6 @@ export function MainPage(props: MainPageProps) {
               const handleSelect =
                 clothingKey === 'vampire_clan'
                   ? (newValue: string) => {
-                      if (clanlessGeneration) {
-                        baseSelect('caitiff');
-                        return;
-                      }
                       if (newValue !== clothing) {
                         setPendingConfirm(() => () => {
                           createSetPreference(act, 'vampire_clan')(newValue);
@@ -794,8 +775,8 @@ export function MainPage(props: MainPageProps) {
               const isChoiceLocked =
                 clothingKey === 'vampire_clan'
                   ? (choice: string) => {
-                      if (clanlessGeneration && choice !== 'caitiff') {
-                        return true;
+                      if (choice === 'Caitiff') {
+                        return false;
                       }
                       const whitelistId = data.clan_names_to_key[choice];
                       return (
@@ -808,23 +789,49 @@ export function MainPage(props: MainPageProps) {
               // DARKPACK EDIT END
               return (
                 <Stack.Item key={clothingKey}>
-                  {!catalog ? (
+                  {!baseCatalog ? (
                     // Skeleton button
                     <Button height={4} width={4} disabled />
+                  ) : clothingKey === 'vampire_clan' && clanlessGeneration ? (
+                    <Box
+                      position="relative"
+                      style={{
+                        height: `${CLOTHING_CELL_SIZE}px`,
+                        width: `${CLOTHING_CELL_SIZE}px`,
+                        border: '1px solid rgba(255,255,255,0.2)',
+                        borderRadius: '3px',
+                        background: 'rgba(0,0,0,0.35)',
+                      }}
+                      aria-label="Без клана"
+                    >
+                      <Box
+                        className={classes([
+                          'preferences32x32',
+                          baseCatalog.icons?.Caitiff || '',
+                          'centered-image',
+                        ])}
+                        style={{
+                          transform:
+                            'translateX(-50%) translateY(-50%) scale(1.3)',
+                        }}
+                      />
+                      <Box
+                        position="absolute"
+                        bottom="1px"
+                        left="0"
+                        right="0"
+                        textAlign="center"
+                        fontSize="0.7em"
+                      >
+                        Без клана
+                      </Box>
+                    </Box>
                   ) : (
                     <MainFeature
-                      catalog={catalog}
-                      currentValue={
-                        clothingKey === 'vampire_clan' && clanlessGeneration
-                          ? 'caitiff'
-                          : clothing
-                      }
+                      catalog={baseCatalog}
+                      currentValue={clothing}
                       handleSelect={handleSelect}
-                      randomization={
-                        clothingKey === 'vampire_clan' && clanlessGeneration
-                          ? undefined
-                          : randomizationOfMainFeatures[clothingKey]
-                      }
+                      randomization={randomizationOfMainFeatures[clothingKey]}
                       setRandomization={createSetRandomization(clothingKey)}
                       isLocked={isChoiceLocked} // DARKPACK EDIT ADD
                     />

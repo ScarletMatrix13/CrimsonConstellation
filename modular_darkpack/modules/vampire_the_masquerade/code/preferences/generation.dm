@@ -94,16 +94,21 @@
 /datum/preferences/proc/update_generation_discipline_side_effects(generation)
 	var/is_kindred = ispath(read_preference(/datum/preference/choiced/splats), /datum/splat/vampire/kindred)
 	if(is_kindred && generation >= 15)
+		var/list/previous_active = active_disciplines.Copy()
+		var/list/previous_generation_disabled = generation_disabled_disciplines.Copy()
 		var/clan_preference = /datum/preference/choiced/subsplat/vampire_clan
-		value_cache[clan_preference] = VAMPIRE_CLAN_CAITIFF
+		value_cache[clan_preference] = get_caitiff_clan_choice()
 		recently_updated_keys |= clan_preference
 		for(var/discipline in discipline_levels.Copy())
-			var/discipline_type = text2path(discipline)
-			if(!(discipline_type in GLOB.rare_discipline_types) || (discipline in learned_disciplines))
-				continue
 			discipline_levels -= discipline
-			active_disciplines -= discipline
-		discipline_state_initialized = length(learned_disciplines) > 0 || length(active_disciplines) > 0
+		active_disciplines = list()
+		generation_disabled_disciplines = list()
+		for(var/learned_discipline in learned_disciplines)
+			if(learned_discipline in previous_active)
+				active_disciplines[learned_discipline] = TRUE
+			else if(learned_discipline in previous_generation_disabled)
+				generation_disabled_disciplines[learned_discipline] = TRUE
+		discipline_state_initialized = TRUE
 	reconcile_disciplines_for_generation(generation)
 
 /datum/preferences

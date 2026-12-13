@@ -272,7 +272,6 @@ export type PreferencesMenuData = {
   generation_info: {
     generation: number;
     title: string;
-    description: string;
     discipline_cap: number;
     discipline_count_cap: number;
     usable_blood: number;

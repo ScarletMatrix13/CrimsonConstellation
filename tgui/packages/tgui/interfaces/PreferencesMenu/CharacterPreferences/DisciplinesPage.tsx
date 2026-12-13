@@ -185,7 +185,6 @@ function DisciplinesInner(props: DisciplinesInnerProps) {
       (path) => data.active_disciplines[path],
     ),
   );
-  const isClanless = !!data.is_clanless;
   const clanDisciplines = new Set(data.clan_disciplines || []);
   const clanName = data.clan_name ?? null;
   const isGhoul = data.character_preferences.misc.splats === 'splat_ghoul';
@@ -206,11 +205,10 @@ function DisciplinesInner(props: DisciplinesInnerProps) {
     act('set_discipline_level', { discipline: path, level: newLevel });
   };
   const disciplineEntries = Object.entries(disciplines).filter(
-    ([path, discipline]) =>
+    ([path]) =>
       clanDisciplines.has(path) ||
       path in disciplineLevels ||
-      path in learnedDisciplines ||
-      (isClanless && discipline.rarity === 'common'),
+      path in learnedDisciplines,
   );
   const pointsAvailable = data.discipline_points_available ?? 12;
   const pointsRemaining = pointsAvailable - pointsSpent;
@@ -231,15 +229,6 @@ function DisciplinesInner(props: DisciplinesInnerProps) {
                 </Box>
               ))}
             </Collapsible>
-          </Section>
-        </Stack.Item>
-      )}
-      {data.generation_info && (
-        <Stack.Item>
-          <Section
-            title={`${data.generation_info.generation}-е поколение: ${data.generation_info.title}`}
-          >
-            <Box color="label">{data.generation_info.description}</Box>
           </Section>
         </Stack.Item>
       )}
@@ -295,10 +284,7 @@ function DisciplinesInner(props: DisciplinesInnerProps) {
           </i>
         </Box>
         <Box color="label" textAlign="center">
-          <i>
-            Потолок Дисциплины: {generationCap}; активно:{' '}
-            {activeDisciplines.size}; изучено: {knownCount}/{countCap}.
-          </i>
+          <i>Потолок Дисциплины: {generationCap}.</i>
         </Box>
       </Stack.Item>
       <Stack.Item grow overflowY="auto">

@@ -62,7 +62,6 @@ type Data = {
   generation: number | null;
   generation_info: {
     title: string;
-    description: string;
     discipline_cap: number;
     discipline_count_cap: number;
     blood_pool: string;
@@ -711,8 +710,7 @@ export function AdminPreferenceEditor() {
                 {/* CORVAX EDIT ADD START - generation locks panel */}
                 {generation_info && (
                   <Section title={generation_info.title}>
-                    <Box color="label">{generation_info.description}</Box>
-                    <Box color="label" mt={0.5}>
+                    <Box color="label">
                       Discipline level cap: {generation_info.discipline_cap},
                       learned Discipline cap:{' '}
                       {generation_info.discipline_count_cap}, blood pool:{' '}

@@ -13,7 +13,7 @@
 /datum/preference/choiced/subsplat/vampire_clan/apply_to_human(mob/living/carbon/human/target, value, datum/preferences/preferences)
 	var/joining_round = !isdummy(target)
 	if(preferences?.read_preference(/datum/preference/numeric/generation) >= 15)
-		value = VAMPIRE_CLAN_CAITIFF
+		value = get_caitiff_clan_choice()
 	target.set_clan(value, joining_round)
 
 /datum/preference/choiced/subsplat/vampire_clan/post_set_preference(mob/user, value)
