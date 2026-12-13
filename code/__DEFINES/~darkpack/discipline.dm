@@ -51,9 +51,9 @@
 // Defines for Discipline keybindings
 /// How many keybinds you get for selecting Disciplines, should be the maximum amount of Disciplines players can normally have.
 /// NOTE: If you set this to zero with the keybinds enabled, players can only use them for Bloodheal.
-#define DISCIPLINE_SELECTION_KEYBINDS_AMOUNT 5
+#define DISCIPLINE_SELECTION_KEYBINDS_AMOUNT 10
 /// How many keybinds you get for activating Discipline powers, should be the maximum level players can normally have in Disciplines
-#define DISCIPLINE_ACTIVATION_KEYBINDS_AMOUNT 5
+#define DISCIPLINE_ACTIVATION_KEYBINDS_AMOUNT 10
 /// Category for the keybinds where you select a Discipline and then activate its powers
 #define CATEGORY_DISCIPLINES "Дисциплины"
 /// Category for the keybinds where you activate individual powers

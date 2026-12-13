@@ -1,10 +1,17 @@
 // THIS IS A DARKPACK UI FILE
 import { useBackend } from 'tgui/backend';
-import { Box, Collapsible, DmIcon, Icon, Section, Stack, Tooltip } from 'tgui-core/components';
+import {
+  Box,
+  Collapsible,
+  DmIcon,
+  Icon,
+  Section,
+  Stack,
+  Tooltip,
+} from 'tgui-core/components';
 
 import { LoadingScreen } from '../../common/LoadingScreen';
-import type { DisciplineInfo, PreferencesMenuData } from '../types';
-import type { ServerData } from '../types';
+import type { DisciplineInfo, PreferencesMenuData, ServerData } from '../types';
 import { useServerPrefs } from '../useServerPrefs';
 
 type DisciplineCardProps = {
@@ -15,14 +22,33 @@ type DisciplineCardProps = {
   level: number;
   pointsAvailable: number;
   pointsSpent: number;
+  active: boolean;
+  learnedOnly: boolean;
+  canActivate: boolean;
+  canAdd: boolean;
   onDotClick: (position: number) => void;
+  onActiveClick: () => void;
 };
 
 function DisciplineCard(props: DisciplineCardProps) {
-  const { discipline, isClanDiscipline, clanName, isGhoul, level, pointsAvailable, pointsSpent, onDotClick } = props;
+  const {
+    discipline,
+    isClanDiscipline,
+    clanName,
+    isGhoul,
+    level,
+    pointsAvailable,
+    pointsSpent,
+    active,
+    learnedOnly,
+    canActivate,
+    canAdd,
+    onDotClick,
+    onActiveClick,
+  } = props;
   const pointsRemaining = pointsAvailable - pointsSpent;
   const isRare = discipline.rarity === 'rare';
-  const maxLevel = isGhoul && isClanDiscipline ? 1 : discipline.max_level; // ghouls only get to assign 1 point in each
+  const maxLevel = isGhoul ? 1 : discipline.max_level;
 
   return (
     <Box
@@ -33,8 +59,18 @@ function DisciplineCard(props: DisciplineCardProps) {
         boxSizing: 'border-box',
       }}
     >
-      <Section>
+      <Section style={{ opacity: active ? 1 : 0.6 }}>
         <Stack vertical align="center">
+          <Stack.Item align="flex-end" width="100%">
+            <Icon
+              name={active ? 'times' : 'check'}
+              color={active ? 'red' : canActivate ? 'green' : 'gray'}
+              onClick={active || canActivate ? onActiveClick : undefined}
+              style={{
+                cursor: active || canActivate ? 'pointer' : 'not-allowed',
+              }}
+            />
+          </Stack.Item>
           {discipline.icon && discipline.icon_state && (
             <Stack.Item>
               <DmIcon
@@ -83,6 +119,11 @@ function DisciplineCard(props: DisciplineCardProps) {
               <Box inline color={isRare ? 'red' : 'label'}>
                 {isRare ? 'Редкая' : 'Обычная'}
               </Box>
+              {!active && (
+                <Box inline color="orange" ml={0.5}>
+                  Неактивна
+                </Box>
+              )}
             </Box>
           </Stack.Item>
           <Stack.Item>
@@ -92,13 +133,22 @@ function DisciplineCard(props: DisciplineCardProps) {
                 const filled = position <= level;
                 const wouldIncrease = position > level;
                 const canAfford = pointsRemaining >= position - level;
-                const clickable = filled || canAfford;
+                const clickable =
+                  !learnedOnly && canAdd && (filled || canAfford);
                 return (
                   <Stack.Item key={i}>
                     <Icon
                       name="circle"
-                      color={filled ? 'white' : wouldIncrease && !canAfford ? 'rgba(255,255,255,0.07)' : 'rgba(255,255,255,0.18)'}
-                      onClick={clickable ? () => onDotClick(position) : undefined}
+                      color={
+                        filled
+                          ? 'white'
+                          : wouldIncrease && !canAfford
+                            ? 'rgba(255,255,255,0.07)'
+                            : 'rgba(255,255,255,0.18)'
+                      }
+                      onClick={
+                        clickable ? () => onDotClick(position) : undefined
+                      }
                       style={{
                         cursor: clickable ? 'pointer' : 'not-allowed',
                         fontSize: '13px',
@@ -124,23 +174,40 @@ function DisciplinesInner(props: DisciplinesInnerProps) {
   const { disciplines } = props;
   const { act, data } = useBackend<PreferencesMenuData>();
   const disciplineLevels = data.discipline_levels || {};
+  const learnedDisciplines = data.learned_disciplines || {};
+  const activeDisciplines = new Set(
+    Object.keys(data.active_disciplines || {}).filter(
+      (path) => data.active_disciplines[path],
+    ),
+  );
+  const isClanless = !!data.is_clanless;
   const clanDisciplines = new Set(data.clan_disciplines || []);
   const clanName = data.clan_name ?? null;
   const isGhoul = data.character_preferences.misc.splats === 'splat_ghoul';
   const pointsSpent = data.discipline_points_spent ?? 0;
+  const generationCap = data.generation_discipline_cap ?? 5;
+  const countCap = data.generation_discipline_count_cap ?? 5;
+  const knownCount = data.known_discipline_count ?? 0;
   const tier = data.discipline_tier ?? 'Птенец';
   const tierDetails = data.discipline_tier_details ?? '';
 
-  const handleDotClick = (path: string, position: number, currentLevel: number) => {
-    const newLevel = position <= currentLevel ? (position === 1 ? 0 : position) : position;
+  const handleDotClick = (
+    path: string,
+    position: number,
+    currentLevel: number,
+  ) => {
+    const newLevel =
+      position <= currentLevel ? (position === 1 ? 0 : position) : position;
     act('set_discipline_level', { discipline: path, level: newLevel });
   };
   const disciplineEntries = Object.entries(disciplines).filter(
-    ([path]) => clanDisciplines.has(path) || path in disciplineLevels,
+    ([path, discipline]) =>
+      clanDisciplines.has(path) ||
+      path in disciplineLevels ||
+      path in learnedDisciplines ||
+      (isClanless && discipline.rarity === 'common'),
   );
-  const pointsAvailable = isGhoul
-    ? Math.max(3, disciplineEntries.length)
-    : data.discipline_points_available ?? 12;
+  const pointsAvailable = data.discipline_points_available ?? 12;
   const pointsRemaining = pointsAvailable - pointsSpent;
   const overBudget = pointsSpent > pointsAvailable;
 
@@ -151,7 +218,10 @@ function DisciplinesInner(props: DisciplinesInnerProps) {
           <Section>
             <Collapsible title={tier} open={true} icon={'info'}>
               {tierDetails.split('\n\n').map((paragraph, i) => (
-                <Box key={i} mb={i < tierDetails.split('\n\n').length - 1 ? 1 : 0}>
+                <Box
+                  key={i}
+                  mb={i < tierDetails.split('\n\n').length - 1 ? 1 : 0}
+                >
                   {paragraph}
                 </Box>
               ))}
@@ -174,7 +244,13 @@ function DisciplinesInner(props: DisciplinesInnerProps) {
                   <Stack.Item key={i}>
                     <Icon
                       name="circle"
-                      color={filled ? (overBudget ? 'red' : 'white') : 'rgba(255,255,255,0.18)'}
+                      color={
+                        filled
+                          ? overBudget
+                            ? 'red'
+                            : 'white'
+                          : 'rgba(255,255,255,0.18)'
+                      }
                       style={{ fontSize: '10px', margin: '0 1px' }}
                     />
                   </Stack.Item>
@@ -186,7 +262,8 @@ function DisciplinesInner(props: DisciplinesInnerProps) {
       </Stack.Item>
       <Stack.Item>
         <Box color="label" textAlign="center">
-          Осталось точек: {pointsRemaining >= 0 ? pointsRemaining : 0} / {pointsAvailable}
+          Осталось точек: {pointsRemaining >= 0 ? pointsRemaining : 0} /{' '}
+          {pointsAvailable}
         </Box>
       </Stack.Item>
       <Stack.Item>
@@ -199,7 +276,14 @@ function DisciplinesInner(props: DisciplinesInnerProps) {
         </Box>
         <Box color="label" textAlign="center">
           <i>
-            Наведите курсор на название дисциплины, чтобы увидеть, какие характеристики она использует. Пассивные силы не требуют броска.
+            Наведите курсор на название дисциплины, чтобы увидеть, какие
+            характеристики она использует. Пассивные силы не требуют броска.
+          </i>
+        </Box>
+        <Box color="label" textAlign="center">
+          <i>
+            Потолок Дисциплины: {generationCap}; активно:{' '}
+            {activeDisciplines.size}; изучено: {knownCount}/{countCap}.
           </i>
         </Box>
       </Stack.Item>
@@ -213,18 +297,39 @@ function DisciplinesInner(props: DisciplinesInnerProps) {
           }}
         >
           {disciplineEntries.map(([path, discipline]) => {
-            const level = disciplineLevels[path] ?? 0;
+            const startupLevel = disciplineLevels[path] ?? 0;
+            const learnedLevel = learnedDisciplines[path] ?? 0;
+            const level = Math.max(startupLevel, learnedLevel);
+            const active = activeDisciplines.has(path);
+            const cappedDiscipline = {
+              ...discipline,
+              max_level: Math.min(discipline.max_level, generationCap),
+            };
             return (
               <DisciplineCard
                 key={path}
-                discipline={discipline}
+                discipline={cappedDiscipline}
                 isClanDiscipline={clanDisciplines.has(path)}
                 clanName={clanName}
                 isGhoul={isGhoul}
                 level={level}
                 pointsAvailable={pointsAvailable}
                 pointsSpent={pointsSpent}
+                active={active}
+                learnedOnly={learnedLevel > 0 && startupLevel === 0}
+                canActivate={
+                  level > 0 &&
+                  level <= generationCap &&
+                  activeDisciplines.size < countCap
+                }
+                canAdd={level > 0 || knownCount < countCap}
                 onDotClick={(position) => handleDotClick(path, position, level)}
+                onActiveClick={() =>
+                  act('set_discipline_active', {
+                    discipline: path,
+                    active: active ? 0 : 1,
+                  })
+                }
               />
             );
           })}
@@ -241,9 +346,5 @@ export function DisciplinesPage() {
     return <LoadingScreen />;
   }
 
-  return (
-    <DisciplinesInner
-      disciplines={serverData.disciplines || {}}
-    />
-  );
+  return <DisciplinesInner disciplines={serverData.disciplines || {}} />;
 }

@@ -107,6 +107,7 @@
 
 /datum/splat/vampire/kindred/on_lose()
 	owner.set_clan(null)
+	REMOVE_TRAIT(owner, TRAIT_EAT_FOOD, "thin_blood_generation")
 
 	UnregisterSignal(owner, list(
 		COMSIG_CARBON_LOSE_ORGAN,

@@ -7,7 +7,8 @@
 	if(kindred_splat)
 		var/hunger_threshold = 7 - (is_enlightenment() ? st_get_stat(STAT_INSTINCT) : st_get_stat(STAT_SELF_CONTROL))
 		var/previous_hunger = HAS_TRAIT(src, TRAIT_NEEDS_BLOOD)
-		var/will_be_hungry = (clamp(bloodpool + amount, 0, maxbloodpool) < hunger_threshold)
+		var/new_bloodpool = has_unbounded_bloodpool(kindred_splat.generation) ? max(bloodpool + amount, 0) : clamp(bloodpool + amount, 0, maxbloodpool)
+		var/will_be_hungry = has_inexhaustible_bloodpool(kindred_splat.generation) ? FALSE : (new_bloodpool < hunger_threshold)
 
 		if(!previous_hunger && will_be_hungry) // enter hunger
 			ADD_TRAIT(src, TRAIT_NEEDS_BLOOD, TRAIT_GENERIC)
@@ -17,7 +18,11 @@
 			REMOVE_TRAIT(src, TRAIT_NEEDS_BLOOD, TRAIT_GENERIC)
 			to_chat(src, span_notice("Голод утолён, и Зверь внутри отступает."))
 
-	bloodpool = clamp(bloodpool+amount, 0, maxbloodpool)
+	var/datum/splat/vampire/kindred/updated_kindred = get_kindred_splat(src)
+	if(updated_kindred && has_unbounded_bloodpool(updated_kindred.generation))
+		bloodpool = has_inexhaustible_bloodpool(updated_kindred.generation) ? max(bloodpool, 1) : max(bloodpool + amount, 0)
+	else
+		bloodpool = clamp(bloodpool + amount, 0, maxbloodpool)
 	if(updating_health)
 		update_blood_hud()
 
@@ -63,7 +68,7 @@
 	if(client)
 		client.images -= suckbar
 	QDEL_NULL(suckbar)
-	suckbar = image('modular_darkpack/modules/blood_drinking/icons/bloodcounter.dmi', drunk_from, "[round(14*(drunk_from.bloodpool/drunk_from.maxbloodpool))]", HUD_PLANE)
+	suckbar = image('modular_darkpack/modules/blood_drinking/icons/bloodcounter.dmi', drunk_from, "[round(14 * drunk_from.get_bloodpool_fraction())]", HUD_PLANE)
 	suckbar.pixel_z = 40
 	suckbar.plane = ABOVE_HUD_PLANE
 	suckbar.appearance_flags = APPEARANCE_UI_IGNORE_ALPHA

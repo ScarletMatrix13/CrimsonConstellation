@@ -244,10 +244,18 @@ export type PreferencesMenuData = {
   splat_disallowed_quirks: string[]; // DARKPACK EDIT CHANGE - SPLATS
   // DARKPACK EDIT ADD START - DISCIPLINES
   discipline_levels: Record<string, number>;
+  learned_disciplines: Record<string, number>;
+  active_disciplines: Record<string, boolean>;
+  generation_disabled_disciplines: Record<string, boolean>;
   clan_disciplines: string[];
   clan_name: string | null;
   discipline_points_available: number;
   discipline_points_spent: number;
+  generation_discipline_cap: number;
+  generation_discipline_count_cap: number;
+  known_discipline_count: number;
+  active_discipline_count: number;
+  is_clanless: BooleanLike;
   discipline_tier: string;
   discipline_tier_details: string;
   discipline_disallowed_quirks: string[];
@@ -258,9 +266,20 @@ export type PreferencesMenuData = {
   max_public_generation: number;
   highest_generation_limit: number;
   max_immortal_age: number; // CORVAX EDIT ADD
-  generation_locked: BooleanLike;       // CORVAX EDIT ADD
-  diablerist_locked: BooleanLike;       // CORVAX EDIT ADD
-  player_min_generation: number;        // CORVAX EDIT ADD
+  generation_locked: BooleanLike; // CORVAX EDIT ADD
+  diablerist_locked: BooleanLike; // CORVAX EDIT ADD
+  player_min_generation: number; // CORVAX EDIT ADD
+  generation_info: {
+    generation: number;
+    title: string;
+    description: string;
+    discipline_cap: number;
+    discipline_count_cap: number;
+    usable_blood: number;
+    blood_pool: string;
+    max_age: number;
+    thin_blood: boolean;
+  };
   // DARKPACK EDIT ADD END - DISCIPLINES
 
   // DARKPACK EDIT ADD START

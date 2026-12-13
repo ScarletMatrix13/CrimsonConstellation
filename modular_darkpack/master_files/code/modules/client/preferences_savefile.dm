@@ -5,6 +5,14 @@
 	var/list/preference_storyteller_stats = list()
 	// Associative list of disciplines and their current level. like: list("/datum/discipline/animalism" = 2)
 	var/list/discipline_levels = list()
+	/// Disciplines and levels gained through in-round teaching.
+	var/list/learned_disciplines = list()
+	/// Known Discipline paths that should be present on spawn.
+	var/list/active_disciplines = list()
+	/// Disciplines disabled by Generation caps, so a stronger Generation can restore them.
+	var/list/generation_disabled_disciplines = list()
+	/// Whether an explicitly empty active Discipline list is intentional.
+	var/discipline_state_initialized = FALSE
 	// Alternative job titles stored in preferences. Assoc list, ie. alt_job_titles["Scientist"] = "Cytologist"
 	var/list/alt_job_titles = list()
 	/// Whether this player is whitelisted to bypass discipline sheet validation limits /// LEGACY
@@ -63,25 +71,37 @@
 	guestbook_names = SANITIZE_LIST(guestbook_names)
 	alt_job_titles = save_data?["alt_job_titles"] // ALTERNATIVE_JOB_TITLES
 	// discipline_levels is loaded in the parent proc, since validate_quirks() there depends on it.
+	if(read_preference(/datum/preference/numeric/generation) >= 15)
+		value_cache[/datum/preference/choiced/subsplat/vampire_clan] = VAMPIRE_CLAN_CAITIFF
 
 /// Returns the ids of every discipline this character will spawn with.
 /datum/preferences/proc/get_discipline_ids()
 	var/list/discipline_ids = list()
-	for(var/discipline_key in discipline_levels)
-		if(!discipline_levels[discipline_key])
+	for(var/discipline_key in active_disciplines)
+		var/discipline_level = get_known_discipline_level(discipline_key)
+		if(!discipline_level)
 			continue
 		var/datum/discipline/discipline_path = ispath(discipline_key) ? discipline_key : text2path(discipline_key)
 		if(discipline_path)
 			discipline_ids |= initial(discipline_path.id)
 	if(length(discipline_ids))
 		return discipline_ids
+	if(discipline_state_initialized)
+		return discipline_ids
 
-	// No dots allocated means they spawn with 1 dot in each clan discipline, see on_prefs_applied_disciplines()
+	// No active allocations means they spawn with 1 dot in each clan discipline, see on_prefs_applied_disciplines()
 	var/clan_value = read_preference(/datum/preference/choiced/subsplat/vampire_clan)
+	if(read_preference(/datum/preference/numeric/generation) >= 15)
+		clan_value = /datum/subsplat/vampire_clan/caitiff
 	var/datum/subsplat/vampire_clan/clan = clan_value ? get_vampire_clan(clan_value) : null
+	var/default_count = min(3, get_max_discipline_count(read_preference(/datum/preference/numeric/generation)), length(clan?.clan_disciplines))
+	var/assigned_count = 0
 	for(var/datum/discipline/discipline_path as anything in clan?.clan_disciplines)
+		if(assigned_count >= default_count)
+			break
 		if(ispath(discipline_path, /datum/discipline))
 			discipline_ids |= initial(discipline_path.id)
+			assigned_count++
 	return discipline_ids
 
 /datum/preferences/save_character()
@@ -94,4 +114,8 @@
 	save_data["guestbook_names"] = guestbook_names
 	save_data["alt_job_titles"] = alt_job_titles // ALTERNATIVE_JOB_TITLES
 	save_data["discipline_levels"] = discipline_levels
+	save_data["learned_disciplines"] = learned_disciplines
+	save_data["active_disciplines"] = active_disciplines
+	save_data["generation_disabled_disciplines"] = generation_disabled_disciplines
+	save_data["discipline_state_initialized"] = discipline_state_initialized
 	savefile.save()

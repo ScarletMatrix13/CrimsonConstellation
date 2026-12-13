@@ -35,7 +35,7 @@
 		return FALSE
 
 	var/mob/living/carbon/human/human_owner = owner
-	if (human_owner.bloodpool < current_bp_cost(human_owner))
+	if (human_owner.get_spendable_blood_pool() < current_bp_cost(human_owner))
 		if (feedback)
 			SEND_SOUND(human_owner, sound('modular_darkpack/modules/deprecated/sounds/need_blood.ogg', volume = 75))
 			owner.balloon_alert(owner, "не хватает КРОВИ!")

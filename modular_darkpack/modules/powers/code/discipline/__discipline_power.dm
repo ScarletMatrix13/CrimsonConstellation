@@ -127,7 +127,7 @@
  */
 /datum/discipline_power/proc/can_afford()
 	if(vitae_cost)
-		if(!(owner.bloodpool >= /*(HAS_TRAIT(owner, TRAIT_DOUBLE_VITAE_COST) ? vitae_cost*2 :*/ vitae_cost))
+		if(!(owner.get_spendable_blood_pool() >= /*(HAS_TRAIT(owner, TRAIT_DOUBLE_VITAE_COST) ? vitae_cost*2 :*/ vitae_cost))
 			return FALSE
 	if(willpower_cost)
 		if(!owner.st_get_stat(STAT_TEMPORARY_WILLPOWER) >= willpower_cost)

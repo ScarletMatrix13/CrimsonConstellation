@@ -7,13 +7,16 @@
 	TEST_ASSERT(teacher.give_st_power(/datum/discipline/thaumaturgy), "Failed to give the teacher Thaumaturgy")
 
 	var/rare = /datum/discipline/thaumaturgy
-	TEST_ASSERT(can_teach_discipline(teacher, student, rare, DISCIPLINE_TEACHING_FULL), "Unrestricted teaching should allow Thaumaturgy")
-	TEST_ASSERT(can_teach_discipline(teacher, student, rare, DISCIPLINE_TEACHING_RARES_DISABLED), "Kindred should be able to teach each other rare disciplines")
+	TEST_ASSERT(can_teach_discipline(teacher, student, rare, DISCIPLINE_TEACHING_FULL), "Full teaching should allow a native rare Discipline")
+	TEST_ASSERT(can_teach_discipline(teacher, student, rare, DISCIPLINE_TEACHING_RARES_DISABLED), "Kindred should teach their own native rare Discipline")
 	TEST_ASSERT(!can_teach_discipline(teacher, other, rare, DISCIPLINE_TEACHING_RARES_DISABLED), "A mortal should not get the Kindred exception")
 	TEST_ASSERT(other.make_ghoul(teacher), "Failed to make the third character a ghoul")
 	TEST_ASSERT(!can_teach_discipline(teacher, other, rare, DISCIPLINE_TEACHING_RARES_DISABLED), "A ghoul student should not get the Kindred exception")
 	TEST_ASSERT(!can_teach_discipline(other, student, rare, DISCIPLINE_TEACHING_RARES_DISABLED), "A ghoul teacher should not get the Kindred exception")
 	TEST_ASSERT(can_teach_discipline(teacher, other, /datum/discipline/auspex, DISCIPLINE_TEACHING_RARES_DISABLED), "Common disciplines should remain available")
+	teacher.give_st_power(/datum/discipline/obtenebration)
+	TEST_ASSERT(!can_teach_discipline(teacher, student, /datum/discipline/obtenebration, DISCIPLINE_TEACHING_FULL), "A non-native rare Discipline must not be taught")
+	TEST_ASSERT(!can_teach_discipline(teacher, student, /datum/discipline/obtenebration, DISCIPLINE_TEACHING_RARES_DISABLED), "The rare exception must require a native Clan Discipline")
 	TEST_ASSERT(can_teach_discipline(teacher, student, rare, DISCIPLINE_TEACHING_IN_CLANS_ONLY), "Tremere should be able to teach their own clan discipline")
 	TEST_ASSERT(!can_teach_discipline(teacher, student, /datum/discipline/temporis, DISCIPLINE_TEACHING_IN_CLANS_ONLY), "Clan-only teaching should still require a clan discipline")
 	TEST_ASSERT(!can_teach_discipline(teacher, student, rare, DISCIPLINE_TEACHING_DISABLED), "The global teaching switch must be respected")

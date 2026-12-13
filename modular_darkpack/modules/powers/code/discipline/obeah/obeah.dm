@@ -136,7 +136,7 @@
 
 	// on three successes, detect their bloodpool, if any exists
 	if(successes >= 3)
-		msg_blood = "[blood_read(target)] Запас крови: осталось [round(target.bloodpool / target.maxbloodpool * 100)]%."
+		msg_blood = "[blood_read(target)] Запас крови: осталось [round(target.get_bloodpool_fraction() * 100)]%."
 
 	// on four, display any diseases they might have
 	if(successes >= 4)

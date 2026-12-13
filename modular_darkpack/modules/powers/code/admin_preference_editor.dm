@@ -29,6 +29,8 @@
 	data["is_trusted"] = target_prefs?.has_whitelist(WHITELIST_TRUSTED) || FALSE
 	data["character_slots"] = list()
 	data["discipline_levels"] = list()
+	data["learned_disciplines"] = list()
+	data["active_disciplines"] = list()
 	data["clan_disciplines"] = list()
 	data["disciplines"] = build_discipline_cache()
 	data["discipline_validation"] = null
@@ -39,6 +41,7 @@
 	data["clan_name"] = null
 	data["splat_name"] = null
 	data["generation"] = null
+	data["generation_info"] = null
 	data["admin_generation_floor"] = target_prefs?.admin_generation_floor // CORVAX EDIT ADD
 	data["player_min_generation"] = target_prefs ? get_player_min_generation(target_prefs) : null // CORVAX EDIT ADD
 	data["lowest_generation_limit"] = LOWEST_GENERATION_LIMIT // CORVAX EDIT ADD
@@ -101,10 +104,18 @@
 			var/list/clan_discs = list()
 			for(var/disc_path in target_prefs.discipline_levels)
 				data["discipline_levels"]["[disc_path]"] = target_prefs.discipline_levels[disc_path]
+			data["learned_disciplines"] = target_prefs.learned_disciplines.Copy()
+			data["active_disciplines"] = target_prefs.active_disciplines.Copy()
 
+			var/gen_value = target_prefs.read_preference(/datum/preference/numeric/generation)
+			var/list/validation_levels = target_prefs.discipline_levels.Copy()
+			for(var/learned_discipline in target_prefs.learned_disciplines)
+				validation_levels[learned_discipline] = max(validation_levels[learned_discipline] || 0, target_prefs.learned_disciplines[learned_discipline])
 			var/clan_value = target_prefs.read_preference(/datum/preference/choiced/subsplat/vampire_clan)
+			if(gen_value >= 15)
+				clan_value = /datum/subsplat/vampire_clan/caitiff
 			if(clan_value)
-				data["generation"] = target_prefs.read_preference(/datum/preference/numeric/generation)
+				data["generation"] = gen_value
 				var/datum/subsplat/vampire_clan/clan_datum = get_vampire_clan(clan_value)
 				if(clan_datum)
 					data["clan_name"] = clan_datum.name
@@ -114,10 +125,17 @@
 							data["clan_disciplines"] += disc_str
 							clan_discs += disc_str
 
-			data["discipline_validation"] = validate_discipline_sheet(target_prefs.discipline_levels, clan_discs, target_prefs.has_whitelist(WHITELIST_TRUSTED))
+			data["discipline_validation"] = validate_discipline_sheet(
+				validation_levels,
+				clan_discs,
+				target_prefs.has_whitelist(WHITELIST_TRUSTED),
+				FALSE,
+				get_max_discipline_count(gen_value)
+			)
 			// CORVAX EDIT START
-			var/gen_value = data["generation"]
+			gen_value = data["generation"]
 			if(isnum(gen_value))
+				data["generation_info"] = get_generation_info(gen_value)
 				data["max_immortal_age"] = get_max_immortal_age_for_generation(gen_value)
 			// CORVAX EDIT END
 
@@ -199,18 +217,23 @@
 			if(!disc_path || isnull(new_level))
 				return FALSE
 			new_level = round(new_level)
-			if(new_level < 0 || new_level > 5)
+			if(new_level < 0 || new_level > 10)
 				return FALSE
 			if(new_level == 0)
 				target_prefs.discipline_levels -= disc_path
+				target_prefs.learned_disciplines -= disc_path
+				target_prefs.active_disciplines -= disc_path
 			else
 				target_prefs.discipline_levels[disc_path] = new_level
+				target_prefs.active_disciplines[disc_path] = TRUE
+			target_prefs.generation_disabled_disciplines -= disc_path
+			target_prefs.discipline_state_initialized = TRUE
 			var/client/target_client = GLOB.directory[target_ckey]
 			if(target_client?.mob && ishuman(target_client.mob))
 				var/mob/living/carbon/human/target_mob = target_client.mob
 				var/discipline_path = text2path(disc_path)
 				if(new_level == 0)
-					target_mob.remove_st_power(discipline_path) // so admins can remove disciplines immediately by setting them to 0
+					target_mob.remove_st_power(discipline_path) // admins can explicitly remove startup and learned knowledge
 				else if(!target_mob.change_st_power_level(discipline_path, new_level))
 					target_mob.give_st_power(discipline_path, new_level) // and add them immediately, too
 			var/character_name = target_prefs.read_preference(/datum/preference/name/real_name)
@@ -230,6 +253,7 @@
 			if(save_data)
 				save_data["generation"] = new_gen
 			target_prefs.value_cache[/datum/preference/numeric/generation] = new_gen
+			target_prefs.update_generation_discipline_side_effects(new_gen)
 			// CORVAX EDIT START
 			if(!isnull(target_prefs.admin_generation_floor))
 				target_prefs.admin_generation_floor = new_gen
@@ -239,6 +263,7 @@
 			if(target_client?.mob && ishuman(target_client.mob))
 				var/mob/living/carbon/human/target_mob = target_client.mob
 				get_kindred_splat(target_mob)?.set_generation(new_gen)
+				target_mob.set_clan(target_prefs.read_preference(/datum/preference/choiced/subsplat/vampire_clan))
 			var/character_name = target_prefs.read_preference(/datum/preference/name/real_name)
 			target_prefs.save_character()
 			message_admins("[key_name_admin(ui.user)] set [ADMIN_LOOKUPFLW(target_ckey)]'s character [character_name] to generation [new_gen]).")

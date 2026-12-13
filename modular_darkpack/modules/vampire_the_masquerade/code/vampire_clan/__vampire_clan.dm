@@ -128,6 +128,8 @@
 
 	// Convert IDs and typepaths to singletons, or just directly assign if already singleton
 	var/datum/subsplat/vampire_clan/new_clan = get_vampire_clan(setting_clan)
+	if(get_kindred_splat(src)?.generation >= 15)
+		new_clan = get_vampire_clan(/datum/subsplat/vampire_clan/caitiff)
 
 	// Handle losing Clan
 	previous_clan?.on_lose(src)

@@ -397,6 +397,10 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 				continue
 			value_cache -= preference.type
 		discipline_levels = list() // DARKPACK EDIT ADD - MERITS_FLAWS
+		learned_disciplines = list()
+		active_disciplines = list()
+		generation_disabled_disciplines = list()
+		discipline_state_initialized = FALSE
 		return FALSE
 
 	var/data_validity_integer = check_savedata_version(save_data)
@@ -476,6 +480,18 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	// Discipline-gated quirks are validated below, so the new slot's disciplines must be loaded first.
 	// Otherwise this validates against whatever slot we switched FROM (or an empty list on first load).
 	discipline_levels = SANITIZE_LIST(save_data?["discipline_levels"]) || list()
+	learned_disciplines = SANITIZE_LIST(save_data?["learned_disciplines"]) || list()
+	var/list/saved_active_disciplines = save_data?["active_disciplines"]
+	discipline_state_initialized = !!save_data?["discipline_state_initialized"]
+	if(isnull(saved_active_disciplines))
+		active_disciplines = list()
+		for(var/discipline in discipline_levels)
+			if(discipline_levels[discipline] > 0)
+				active_disciplines[discipline] = TRUE
+		discipline_state_initialized = length(active_disciplines) > 0
+	else
+		active_disciplines = SANITIZE_LIST(saved_active_disciplines) || list()
+	generation_disabled_disciplines = SANITIZE_LIST(save_data?["generation_disabled_disciplines"]) || list()
 	// DARKPACK EDIT ADD END
 
 	validate_quirks()
@@ -579,6 +595,10 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 		return
 
 	discipline_levels = list() // DARKPACK EDIT ADD - remove disciplines when removing a character slot
+	learned_disciplines = list()
+	active_disciplines = list()
+	generation_disabled_disciplines = list()
+	discipline_state_initialized = FALSE
 	savefile.remove_entry("character[default_slot]")
 	tainted_character_profiles = TRUE
 	switch_to_slot(closest_slot)

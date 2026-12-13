@@ -159,61 +159,55 @@ function ChoicedSelection(props: ChoicedSelectionProps) {
                 searchText,
                 catalog.icons,
                 catalog.display_names,
-              ).map(
-                ([name, image], index) => {
-                  const locked = isLocked?.(name) ?? false; // DARKPACK EDIT ADD
-                  const label = catalog.display_names?.[name] || name;
-                  return (
-                    <Button
-                      key={index}
-                      onClick={() => {
-                        props.onSelect(name);
-                      }}
-                      selected={name === props.selected}
-                      tooltip={
-                        locked
-                          ? `${label} (нет в вайтлисте!)`
-                          : label
-                      } // DARKPACK EDIT ADD
-                      tooltipPosition="right"
+              ).map(([name, image], index) => {
+                const locked = isLocked?.(name) ?? false; // DARKPACK EDIT ADD
+                const label = catalog.display_names?.[name] || name;
+                return (
+                  <Button
+                    key={index}
+                    onClick={() => {
+                      props.onSelect(name);
+                    }}
+                    selected={name === props.selected}
+                    tooltip={locked ? `${label} (нет в вайтлисте!)` : label} // DARKPACK EDIT ADD
+                    tooltipPosition="right"
+                    style={{
+                      height: `${CLOTHING_SELECTION_CELL_SIZE}px`,
+                      width: `${CLOTHING_SELECTION_CELL_SIZE}px`,
+                      position: 'relative', // DARKPACK EDIT ADD
+                    }}
+                  >
+                    <Box
+                      className={classes([
+                        'preferences32x32',
+                        image,
+                        'centered-image',
+                      ])}
                       style={{
-                        height: `${CLOTHING_SELECTION_CELL_SIZE}px`,
-                        width: `${CLOTHING_SELECTION_CELL_SIZE}px`,
-                        position: 'relative', // DARKPACK EDIT ADD
+                        transform:
+                          'translateX(-50%) translateY(-50%) scale(0.8)',
+                        opacity: locked ? 0.4 : 1, // DARKPACK EDIT ADD
                       }}
-                    >
+                    />
+                    {/* DARKPACK EDIT START */}
+                    {locked && (
                       <Box
-                        className={classes([
-                          'preferences32x32',
-                          image,
-                          'centered-image',
-                        ])}
                         style={{
-                          transform:
-                            'translateX(-50%) translateY(-50%) scale(0.8)',
-                          opacity: locked ? 0.4 : 1, // DARKPACK EDIT ADD
+                          position: 'absolute',
+                          bottom: '2px',
+                          right: '2px',
+                          fontSize: '11px',
+                          color: 'rgba(255,255,255,0.85)',
+                          pointerEvents: 'none',
                         }}
-                      />
-                      {/* DARKPACK EDIT START */}
-                      {locked && (
-                        <Box
-                          style={{
-                            position: 'absolute',
-                            bottom: '2px',
-                            right: '2px',
-                            fontSize: '11px',
-                            color: 'rgba(255,255,255,0.85)',
-                            pointerEvents: 'none',
-                          }}
-                        >
-                          <Icon name="lock" color="label" />
-                        </Box>
-                      )}
-                      {/* DARKPACK EDIT END */}
-                    </Button>
-                  );
-                },
-              )}
+                      >
+                        <Icon name="lock" color="label" />
+                      </Box>
+                    )}
+                    {/* DARKPACK EDIT END */}
+                  </Button>
+                );
+              })}
             </Stack>
           </Section>
         </Stack.Item>
@@ -588,26 +582,43 @@ export function MainPage(props: MainPageProps) {
           maxHeight="auto"
           // CORVAX EDIT ADD START
           overrides={{
-            diablerist: data.diablerist_locked ? (   // CORVAX EDIT ADD
+            diablerist: data.diablerist_locked ? ( // CORVAX EDIT ADD
               <Box color="label" italic>
                 <Icon name="skull" mr={0.5} /> Заблокировано после диаблери
               </Box>
             ) : undefined,
-            generation: generationValue !== undefined ? (
-              <NumberInput
-                value={generationValue}
-                minValue={minGeneration}
-                maxValue={data.highest_generation_limit}
-                step={1}
-                disabled={!!data.generation_locked} // CORVAX EDIT ADD
-                onChange={(value) =>
-                  setPendingConfirm(() => () => {
-                    createSetPreference(act, 'generation')(value);
-                    act('clear_discipline_levels');
-                  })
-                }
-              />
-            ) : undefined,
+            generation:
+              generationValue !== undefined ? (
+                <Stack vertical>
+                  <Stack.Item>
+                    <NumberInput
+                      value={generationValue}
+                      minValue={minGeneration}
+                      maxValue={data.highest_generation_limit}
+                      step={1}
+                      disabled={!!data.generation_locked} // CORVAX EDIT ADD
+                      onChange={(value) =>
+                        setPendingConfirm(() => () => {
+                          createSetPreference(act, 'generation')(value);
+                        })
+                      }
+                    />
+                  </Stack.Item>
+                  {data.generation_info && (
+                    <Stack.Item>
+                      <Box color="label" fontSize="0.85em">
+                        <b>{data.generation_info.title}</b>:{' '}
+                        {data.generation_info.description}
+                        <br />
+                        Дисциплина: до {data.generation_info.discipline_cap}.
+                        разных Дисциплин: до{' '}
+                        {data.generation_info.discipline_count_cap}; кровь:{' '}
+                        {data.generation_info.blood_pool}.
+                      </Box>
+                    </Stack.Item>
+                  )}
+                </Stack>
+              ) : undefined,
           }}
           // CORVAX EDIT ADD END
         />

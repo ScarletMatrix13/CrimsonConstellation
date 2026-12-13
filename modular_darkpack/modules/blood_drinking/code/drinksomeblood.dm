@@ -68,7 +68,7 @@
 	var/bloodpool_before_sip = drunk_from.bloodpool // CORVAX EDIT ADD - Kindred Metabolism
 	drunk_from.adjust_blood_pool(-1)
 	SEND_SIGNAL(src, COMSIG_MASQUERADE_VIOLATION)
-	suckbar.icon_state = "[round(14*(drunk_from.bloodpool/drunk_from.maxbloodpool))]"
+	suckbar.icon_state = "[round(14 * drunk_from.get_bloodpool_fraction())]"
 
 	if(ishuman(drunk_from))
 		var/mob/living/carbon/human/H = drunk_from

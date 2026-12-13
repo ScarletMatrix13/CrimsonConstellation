@@ -5,6 +5,18 @@
 	if(!childe.can_be_embraced || !childe.mind)
 		to_chat(chat_message_receiver, span_notice("[childe.name] никак не откликается на витэ."))
 		return
+	var/generation = get_generation()
+	if(generation >= 16)
+		to_chat(chat_message_receiver, span_warning("Ваша кровь слишком слаба для Становления."))
+		return FALSE
+	if(generation == 15)
+		var/datum/storyteller_roll/thin_blood_embrace = new()
+		thin_blood_embrace.applicable_stats = list(STAT_PERMANENT_WILLPOWER)
+		thin_blood_embrace.difficulty = 9
+		thin_blood_embrace.roll_output_type = ROLL_FLAG_ROLLER
+		if(thin_blood_embrace.st_roll(src, childe) <= ROLL_FAILURE)
+			to_chat(chat_message_receiver, span_warning("Витэ не пробуждает в мертвеце проклятие Сородича."))
+			return FALSE
 	// If they've been dead for more than 5 minutes, then nothing happens.
 	if(!((childe.timeofdeath + 5 MINUTES) > world.time))
 		to_chat(chat_message_receiver, span_notice("Перед вами безнадёжный <b>ТРУП</b>: [childe.declent_ru(ACCUSATIVE)] уже не вернуть!"))
@@ -23,8 +35,9 @@
 
 	//Gives the Childe the sire's first three Disciplines
 	var/clan_disciplines = get_clan().clan_disciplines
-	for(var/i in 1 to 3)
-		childe.give_st_power(clan_disciplines[i])
+	if(length(clan_disciplines))
+		for(var/i in 1 to min(3, length(clan_disciplines)))
+			childe.give_st_power(clan_disciplines[i])
 
 	var/datum/st_stat/morality_path/morality/stat_morality_childe = childe.storyteller_stats[STAT_MORALITY]
 

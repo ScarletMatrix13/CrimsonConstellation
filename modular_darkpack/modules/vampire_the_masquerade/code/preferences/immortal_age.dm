@@ -7,7 +7,7 @@
 	must_have_relevant_trait = TRUE
 
 	minimum = 0
-	maximum = 3000
+	maximum = 12000
 
 /datum/preference/numeric/immortal_age/apply_to_human(mob/living/carbon/human/target, value, datum/preferences/preferences)
 	// CORVAX EDIT START

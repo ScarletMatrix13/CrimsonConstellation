@@ -3,7 +3,7 @@
 
 /// Applies the new dose with its own donor, even when it merges with earlier vitae in the body.
 /mob/living/carbon/human/proc/receive_shared_vitae(mob/living/carbon/human/donor)
-	if(QDELETED(donor) || donor.bloodpool <= 1 || !get_kindred_splat(donor) || !can_receive_shared_vitae())
+	if(QDELETED(donor) || (donor.bloodpool <= 1 && !has_inexhaustible_bloodpool(donor.get_generation())) || donor.get_spendable_blood_pool() < 1 || !get_kindred_splat(donor) || !can_receive_shared_vitae())
 		return FALSE
 
 	var/datum/weakref/donor_ref = WEAKREF(donor)

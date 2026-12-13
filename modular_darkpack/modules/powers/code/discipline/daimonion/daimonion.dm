@@ -385,7 +385,10 @@
 		return
 
 	target.apply_status_effect(chosen_curse_datum)
-	owner.maxbloodpool -= chosen_curse_datum.bloodcost
-	owner.bloodpool = clamp(owner.bloodpool, 0, owner.maxbloodpool)
+	if(owner.maxbloodpool > 0)
+		owner.maxbloodpool -= chosen_curse_datum.bloodcost
+		owner.bloodpool = clamp(owner.bloodpool, 0, owner.maxbloodpool)
+	else
+		owner.adjust_blood_pool(-chosen_curse_datum.bloodcost)
 
 

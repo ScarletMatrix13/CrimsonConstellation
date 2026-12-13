@@ -43,9 +43,10 @@
 	. = ..()
 	if(SScity_time.daytime_started)
 		if(owner.visible_to_sky() && get_kindred_splat(owner))
-			owner.apply_damage(1 TTRPG_DAMAGE, BURN)
+			var/datum/splat/vampire/kindred/kindred = get_kindred_splat(owner)
+			owner.apply_damage(1 TTRPG_DAMAGE, kindred.generation >= 15 ? BRUTE : BURN)
 			if(HAS_TRAIT(owner, TRAIT_LIGHT_WEAKNESS))
-				owner.apply_damage(2 TTRPG_DAMAGE, BURN)
+				owner.apply_damage(2 TTRPG_DAMAGE, kindred.generation >= 15 ? BRUTE : BURN)
 			return TRUE
 	qdel(src)
 

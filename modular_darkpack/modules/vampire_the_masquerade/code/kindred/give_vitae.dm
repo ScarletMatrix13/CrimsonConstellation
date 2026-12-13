@@ -55,7 +55,7 @@
 		return FALSE
 
 	var/mob/living/carbon/human/vamp = owner
-	if(vamp.bloodpool <= 1)
+	if((vamp.bloodpool <= 1 && !has_inexhaustible_bloodpool(vamp.get_generation())) || vamp.get_spendable_blood_pool() < 1)
 		to_chat(vamp, span_danger("Вам не хватает витэ!"))
 		return FALSE
 
@@ -110,6 +110,26 @@
 	if(!chosen || QDELETED(owner) || QDELETED(student))
 		return FALSE
 
+	var/discipline_type = disc_type[chosen]
+	if(IS_UNCONSCIOUS_OR_CRIT(student) || !can_teach_discipline(owner, student, discipline_type))
+		return FALSE
+
+	var/datum/splat/vampire/student_splat = student ? get_splat_with_discipline(student) : null
+	var/discipline_key = "[discipline_type]"
+	var/known_level = student.client?.prefs?.get_known_discipline_level(discipline_key) || student_splat?.get_discipline_dots(discipline_type) || 0
+	var/known_count = student.client?.prefs?.get_known_discipline_count() || length(student_splat?.get_active_disciplines())
+	var/max_disciplines = get_splat_with_discipline(student) ? student.get_discipline_count_limit() : 3
+	if(!known_level && known_count >= max_disciplines)
+		owner.balloon_alert(owner, "предел Дисциплин!")
+		return FALSE
+	if(student_splat && !student_splat.get_power(discipline_type))
+		var/list/validation = validate_mob_sheet(student, discipline_type, owner)
+		if(validation && !validation["valid"])
+			owner.balloon_alert(owner, "ничему научить не выйдет!")
+			for(var/violation in validation["violations"])
+				to_chat(owner, span_warning("[violation]"))
+			return FALSE
+
 	if(!IN_GIVEN_RANGE(owner, student, 1)) // they moved away
 		owner.balloon_alert(owner,"слишком далеко!")
 		return FALSE
@@ -129,50 +149,48 @@
 	// CORVAX EDIT CHANGE END
 
 	// The student may have changed splats while the lesson was in progress.
-	var/discipline_type = disc_type[chosen]
 	if(IS_UNCONSCIOUS_OR_CRIT(student) || !can_teach_discipline(owner, student, discipline_type))
 		return FALSE
 
 	var/mob/living/carbon/vamp = owner
-	if(vamp.bloodpool <= 1)
+	if((vamp.bloodpool <= 1 && !has_inexhaustible_bloodpool(vamp.get_generation())) || vamp.get_spendable_blood_pool() < 1)
 		to_chat(vamp, span_danger("Вам не хватает витэ!"))
 		return FALSE
 
 	vamp.adjust_blood_pool(-1)
 	student.reagents.add_reagent(/datum/reagent/blood/vitae, 100, list("donor" = WEAKREF(owner)))
 	student.reagents.expose(student, INGEST, 1, FALSE)
+	student_splat = get_splat_with_discipline(student)
 
 	var/fail_to_save_reason = student.cant_save_midround_reason()
 	if(discipline_type)
-		var/datum/splat/vampire/student_splat = student ? get_splat_with_discipline(student) : null
 		if(student_splat && !student_splat.get_power(discipline_type))
-			var/list/validation = validate_mob_sheet(student, discipline_type, owner)
-			if(validation && !validation["valid"])
-				owner.balloon_alert(owner, "ничему научить не выйдет!")
-				var/violations = ""
-				for(var/violation in validation["violations"])
-					violations += violation
-				to_chat(owner, span_warning("[capitalize(student.declent_ru(NOMINATIVE))] не может освоить Дисциплину \"[chosen]\"."))
-				message_admins("[ADMIN_LOOKUPFLW(owner)] tried to teach [chosen] to [ADMIN_LOOKUPFLW(student)], but doing so would've made [key_name(student)]'s sheet invalid due to the following: [violations]")
-				return FALSE
-			if(student.client?.prefs && !fail_to_save_reason)
-				student.client.prefs.discipline_levels["[discipline_type]"] = 0
-				student.client.prefs.save_character()
+			student.give_st_power(discipline_type, 1)
+		if(student.client?.prefs && !fail_to_save_reason)
+			student.client.prefs.learned_disciplines[discipline_key] = max(student.client.prefs.learned_disciplines[discipline_key] || 0, 1)
+			student.client.prefs.active_disciplines[discipline_key] = TRUE
+			student.client.prefs.generation_disabled_disciplines -= discipline_key
+			student.client.prefs.discipline_state_initialized = TRUE
+			student.client.prefs.save_character()
 
 	owner.log_message("taught [chosen] to [key_name(student)]. Pref save info: [fail_to_save_reason || "can save"]", LOG_STATS)
 	message_admins("[ADMIN_LOOKUPFLW(owner)] taught [chosen] to [ADMIN_LOOKUPFLW(student)]. Pref save info: [fail_to_save_reason || "can save"]")
 	return TRUE
 
-/// Only lessons between two Kindred are exempt from rarity restrictions.
-/proc/is_kindred_lesson(mob/living/teacher, mob/living/student)
-	return teacher && student && teacher != student && get_kindred_splat(teacher) && get_kindred_splat(student)
+/// Rare Disciplines can only be taught by Kindred of their native Clan.
+/proc/is_native_discipline_lesson(mob/living/teacher, mob/living/student, discipline_type)
+	if(!teacher || !student || teacher == student || !get_kindred_splat(teacher) || !get_kindred_splat(student))
+		return FALSE
+	return discipline_type in teacher.get_clan()?.clan_disciplines
 
 /proc/can_teach_discipline(mob/living/teacher, mob/living/student, discipline_type, teaching_mode = CONFIG_GET(number/discipline_teaching))
+	if(discipline_type in GLOB.rare_discipline_types && !is_native_discipline_lesson(teacher, student, discipline_type))
+		return FALSE
 	switch(teaching_mode)
 		if(DISCIPLINE_TEACHING_FULL)
 			return TRUE
 		if(DISCIPLINE_TEACHING_RARES_DISABLED)
-			return !(discipline_type in GLOB.rare_discipline_types) || is_kindred_lesson(teacher, student)
+			return TRUE
 		if(DISCIPLINE_TEACHING_IN_CLANS_ONLY)
 			var/datum/subsplat/vampire_clan/clan = teacher.get_clan()
 			return clan && (discipline_type in clan.clan_disciplines)

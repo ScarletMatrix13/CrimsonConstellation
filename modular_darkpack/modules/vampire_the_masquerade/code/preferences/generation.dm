@@ -4,7 +4,7 @@
 	savefile_identifier = PREFERENCE_CHARACTER
 	priority = PREFERENCE_PRIORITY_WORLD_OF_DARKNESS
 	relevant_inherent_trait = TRAIT_DRINKS_BLOOD
-	minimum = MAX_TRUSTED_GENERATION
+	minimum = LOWEST_GENERATION_LIMIT
 	maximum = HIGHEST_GENERATION_LIMIT
 
 /datum/preference/numeric/generation/apply_to_human(mob/living/carbon/human/target, value, datum/preferences/preferences)
@@ -18,15 +18,23 @@
 
 /proc/get_min_generation_from_playtime(datum/preferences/prefs)
 	if(!CONFIG_GET(flag/use_exp_tracking))
-		return LOWEST_GENERATION_LIMIT
-	var/hours = get_player_playtime_hours(prefs)
-	if(hours >= 200) return 6
-	if(hours >= 150) return 7
-	if(hours >= 50) return 8
-	if(hours >= 30) return 9
-	if(hours >= 20)  return 10
-	if(hours >= 5)  return 11
-	return 12
+		return MAX_PUBLIC_GENERATION
+	return get_min_generation_for_playtime(get_player_playtime_hours(prefs))
+
+/proc/get_min_generation_for_playtime(hours)
+	if(hours >= 200) return 3
+	if(hours >= 100) return 4
+	if(hours >= 75) return 5
+	if(hours >= 50) return 6
+	if(hours >= 40) return 7
+	if(hours >= 30) return 8
+	if(hours >= 20) return 9
+	if(hours >= 15) return 10
+	if(hours >= 10) return 11
+	if(hours >= 8) return 12
+	if(hours >= 5) return 13
+	if(hours >= 2) return 14
+	return 15
 
 /proc/get_player_min_generation(datum/preferences/prefs)
 	if(!prefs)
@@ -40,14 +48,21 @@
 
 /proc/get_max_immortal_age_for_generation(gen)
 	switch(gen)
-		if(-INFINITY to 6)  return 2999
+		if(-INFINITY to 2) return 12000
+		if(3) return 10000
+		if(4) return 5999
+		if(5) return 4999
+		if(6) return 2999
 		if(7)               return 1999
 		if(8)               return 999
 		if(9)               return 499
 		if(10)              return 299
 		if(11)              return 199
 		if(12)              return 100
-	return 50
+		if(13)              return 50
+		if(14)              return 50
+		if(15)              return 25
+	return 10
 
 /datum/preference/numeric/generation/is_valid(value, datum/preferences/preferences)
 	if(!isnum(value))
@@ -56,8 +71,6 @@
 		return TRUE
 	if(preferences?.is_generation_locked())
 		return FALSE
-	if(!length(preferences?.exp))
-		return value >= LOWEST_GENERATION_LIMIT && value <= HIGHEST_GENERATION_LIMIT
 	var/min = get_player_min_generation(preferences)
 	return value >= min && value <= HIGHEST_GENERATION_LIMIT
 
@@ -70,14 +83,28 @@
 		return clamp(round(input), LOWEST_GENERATION_LIMIT, HIGHEST_GENERATION_LIMIT)
 	if(preferences?.is_generation_locked())
 		return clamp(round(input), LOWEST_GENERATION_LIMIT, HIGHEST_GENERATION_LIMIT)
-	if(!length(preferences?.exp))
-		return clamp(round(input), LOWEST_GENERATION_LIMIT, HIGHEST_GENERATION_LIMIT)
 	var/min = get_player_min_generation(preferences)
 	return clamp(round(input), min, HIGHEST_GENERATION_LIMIT)
 
 /datum/preference/numeric/generation/post_write(value, datum/preferences/preferences)
 	. = ..()
 	preferences?.clamp_immortal_age_to_generation(value)
+	preferences?.update_generation_discipline_side_effects(value)
+
+/datum/preferences/proc/update_generation_discipline_side_effects(generation)
+	var/is_kindred = ispath(read_preference(/datum/preference/choiced/splats), /datum/splat/vampire/kindred)
+	if(is_kindred && generation >= 15)
+		var/clan_preference = /datum/preference/choiced/subsplat/vampire_clan
+		value_cache[clan_preference] = VAMPIRE_CLAN_CAITIFF
+		recently_updated_keys |= clan_preference
+		for(var/discipline in discipline_levels.Copy())
+			var/discipline_type = text2path(discipline)
+			if(!(discipline_type in GLOB.rare_discipline_types) || (discipline in learned_disciplines))
+				continue
+			discipline_levels[discipline] = 0
+			active_disciplines -= discipline
+		discipline_state_initialized = length(learned_disciplines) > 0 || length(active_disciplines) > 0
+	reconcile_disciplines_for_generation(generation)
 
 /datum/preferences
 	var/clamping_immortal_age = FALSE
