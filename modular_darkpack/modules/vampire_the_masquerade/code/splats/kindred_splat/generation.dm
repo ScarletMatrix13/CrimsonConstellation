@@ -221,7 +221,8 @@ GLOBAL_LIST_INIT(vitae_spending_rate_by_gen, list(
 
 	update_vitae_spending_rate()
 	update_thin_blood_traits()
-	owner?.reconcile_discipline_powers()
+	var/mob/living/carbon/human/human_owner = astype(owner)
+	human_owner?.reconcile_discipline_powers()
 
 /datum/splat/vampire/kindred/proc/update_thin_blood_traits()
 	PRIVATE_PROC(TRUE)
@@ -230,7 +231,7 @@ GLOBAL_LIST_INIT(vitae_spending_rate_by_gen, list(
 	else
 		REMOVE_TRAIT(owner, TRAIT_EAT_FOOD, "thin_blood_generation")
 
-/mob/living/proc/reconcile_discipline_powers()
+/mob/living/carbon/human/proc/reconcile_discipline_powers()
 	var/datum/splat/vampire/vampire = get_splat_with_discipline(src)
 	if(!vampire)
 		return
