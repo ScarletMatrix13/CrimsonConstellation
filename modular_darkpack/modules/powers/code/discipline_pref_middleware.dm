@@ -32,8 +32,9 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 	var/has_any_discipline = length(client.prefs.active_disciplines) > 0
 	for(var/disc in client.prefs.discipline_levels)
 		var/level = client.prefs.discipline_levels[disc]
-		discipline_points_spent += level
-		discipline_count++
+		if(disc in client.prefs.active_disciplines)
+			discipline_points_spent += level
+			discipline_count++
 	var/generation = client.prefs.read_preference(/datum/preference/numeric/generation)
 	if(ispath(splat, /datum/splat/vampire/kindred))
 		client.prefs.reconcile_disciplines_for_generation(generation)
@@ -150,7 +151,8 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 	for(var/discipline in preferences.discipline_levels)
 		var/level = preferences.discipline_levels[discipline]
 		data["discipline_levels"]["[discipline]"] = level
-		points_spent += level
+		if(discipline in preferences.active_disciplines)
+			points_spent += level
 	data["learned_disciplines"] = preferences.learned_disciplines.Copy()
 	data["active_disciplines"] = preferences.active_disciplines.Copy()
 	data["generation_disabled_disciplines"] = preferences.generation_disabled_disciplines.Copy()
@@ -208,24 +210,47 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 	return data
 
 /proc/get_discipline_point_budget(immortal_age)
+	var/points = 30
+	switch(immortal_age)
+		if(-INFINITY to 9)
+			points = 2
+		if(10 to 24)
+			points = 3
+		if(25 to 49)
+			points = 4
+		if(50 to 99)
+			points = 5
+		if(100 to 198)
+			points = 7
+		if(199 to 298)
+			points = 8
+		if(299 to 498)
+			points = 10
+		if(499 to 998)
+			points = 12
+		if(999 to 1998)
+			points = 14
+		if(1999 to 2998)
+			points = 18
+		if(2999 to 3998)
+			points = 20
+		if(3999 to 4998)
+			points = 25
+		if(4999 to 7999)
+			points = 28
+
+	var/tier = "Старейшина"
+	var/details = "Вы провели в не-жизни сотни лет. Старейшинство определяется временем после Становления, а не поколением: недавно обращённый вампир раннего поколения всё ещё птенец, а Сородич высокого поколения может стать старейшиной. Вам доступно [points] стартовых точек Дисциплин."
 	if(immortal_age <= 10)
-		return list(
-			"points" = DISCIPLINE_BUDGET_FLEDGLING,
-			"tier" = "Птенец",
-			"details" ="Вы птенец: только учитесь владеть новыми силами и справляться с новыми бедами. К добру или к худу, вы почти тот же человек, каким были до Становления. В поговорке \"жизнь - дерьмо, а потом ты умираешь\" ничего не сказано о том, каково быть мёртвым, но это вы уже начинаете узнавать на собственной шкуре. Возможно, вас недавно признали погибшим или объявили в розыск, и теперь вы по кусочкам собираете не-жизнь без тех, на кого опирались при жизни. Правил и обычаев, о которых вы не имеете понятия, великое множество, а Сородичи постарше смотрят на вас свысока. Может быть, вы в одиночку прячетесь после череды убийств, которые совершили сразу после Становления и которыми привлекли внимание полиции и Камарильи. А может быть, учитесь держать себя в руках под крылом и бдительным присмотром сира. В любом случае без чужой помощи вам во всём этом не разобраться.")
-	if(immortal_age <= 100)
-		return list(
-			"points" = DISCIPLINE_BUDGET_NEONATE,
-			"tier" = "Неонат",
-			"details" = "Вы неонат и уже начинаете осваиваться в не-жизни. Вы научились сдерживать свои порывы настолько, что вас по большей части предоставили самому себе, но Сородичи постарше по-прежнему чуют вашу неопытность за версту. Друзья и родные, которых вы знали, стареют и умирают своей смертью, и каждая такая потеря оставляет в душе незаживающий шрам. Те, с кем вы ещё общаетесь, но кому не рассказали о Становлении, наверняка уже удивляются, почему вы не стареете и никогда не показываетесь днём. Поэтому вы привыкли сохранять самообладание и держать карты при себе, особенно когда имеете дело с людом. Смертных, которые связывают вас с прежней жизнью, остаётся всё меньше, и вам придётся искать утешения в ком-то другом... иначе вместе с ними начнёт угасать и ваша Человечность.")
-	if(immortal_age <= 200)
-		return list(
-			"points" = DISCIPLINE_BUDGET_ANCILLAE,
-			"tier" = "Анцилла",
-			"details" = "Вы анцилла, уважаемый член общества Сородичей. По меркам анархов вы древность, по меркам Камарильи - вампир средних лет. Нити, связывавшие вас с прежней жизнью, истлели больше века назад, когда умерли ваши близкие. За эти годы у вас появилась новая семья: собственные потомки или друзья, дружба с которыми прошла через десятилетия. Вы зрелый, уравновешенный вампир, и к вам часто обращаются, когда решение требует ещё одного мнения или когда нужно сделать что-то важное.")
-	return list("points" = DISCIPLINE_BUDGET_ELDER,
-			"tier" = "Старейшина",
-			"details" = "Вы старейшина своего клана, ходячий учебник истории. Вы привыкли помалкивать о своём истинном возрасте и происхождении и наверняка успели нажить целую котерию врагов, часть которых ещё жива, а часть уже нет. Вы ползёте сквозь время, как извилистая многоножка, из века в век, которых не узнаёте, и каждый раз заново учитесь и приспосабливаетесь к переменчивым нравам. Быть может, вы очнулись от торпора после битвы, которую то ли помните, то ли нет, и оказались в совершенно незнакомом мире. Скорее всего, за вами тянется слава, добрая или дурная, за что-то, что вы совершили (или не совершали) сотни лет назад. Кого-то ваше общество утешает, потому что вы хоть одно знакомое лицо, а кто-то мечтает обратить вас в пепел за мелкую обиду, нанесённую много жизней назад. Если ваш истинный возраст раскроется, Камарилья наверняка попытается приставить вас к делу как силовика... или же какой-нибудь честолюбивый упырь явится совершить над вами диаблери и забрать вашу силу себе. Вы дожили до этих ночей, потому что стары, хитры и осторожны. Вы дорожите заведённым порядком и по возможности держитесь подальше от мелочных дрязг молодых Сородичей.")
+		tier = "Птенец"
+		details = "Вы птенец: совсем недавно прошли Становление и только учитесь управлять Зверем, кровью и новыми силами. Ваш социальный возраст не зависит от поколения: птенцом может быть и Сородич ранней линии крови. Сейчас вам доступно [points] стартовых точек Дисциплин, а дополнительные знания можно получить обучением."
+	else if(immortal_age <= 100)
+		tier = "Неонат"
+		details = "Вы неонат и постепенно осваиваете не-жизнь. Мир Сородичей всё ещё опасен и полон скрытых правил, но вы уже накопили опыт, пережили потери и поняли основы Маскарада. Сейчас вам доступно [points] стартовых точек Дисциплин; поколение отдельно ограничивает потолок каждой способности и число разных Дисциплин."
+	else if(immortal_age <= 200)
+		tier = "Анцилла"
+		details = "Вы анцилла — опытный член ночного общества, которому доверяют сложные поручения и самостоятельные решения. Смертная жизнь давно осталась позади, а ваши связи держатся десятилетиями. Вам доступно [points] стартовых точек Дисциплин."
+	return list("points" = points, "tier" = tier, "details" = details)
 
 /proc/get_ghoul_discipline_budget(discipline_count = 0)
 	return list(
@@ -295,13 +320,14 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 	var/list/budget_info = is_ghoul ? get_ghoul_discipline_budget(discipline_count) : get_discipline_point_budget(immortal_age)
 	var/point_budget = budget_info["points"]
 	var/old_level = preferences.discipline_levels[discipline] || 0
+	var/old_active_level = (discipline in preferences.active_disciplines) ? old_level : 0
 	var/known_level = preferences.get_known_discipline_level(discipline)
 	var/known_count = preferences.get_known_discipline_count()
 	var/current_total = 0
 
-	for(var/disc in preferences.discipline_levels)
-		current_total += preferences.discipline_levels[disc]
-	var/new_total = current_total - old_level + new_level
+	for(var/disc in preferences.active_disciplines)
+		current_total += preferences.discipline_levels[disc] || 0
+	var/new_total = current_total - old_active_level + new_level
 
 	if(new_level > old_level && new_total > point_budget) // you can go down, but not up, if you're overbudget. for when adminbus gives you more than you can chew
 		return FALSE
@@ -356,6 +382,15 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 	if(!(discipline in preferences.active_disciplines) && length(preferences.active_disciplines) >= max_count)
 		to_chat(user, span_warning("Активно может быть не более [max_count] Дисциплин."))
 		return FALSE
+	var/startup_level = preferences.discipline_levels[discipline] || 0
+	if(startup_level > 0)
+		var/spent_points = 0
+		for(var/active_discipline in preferences.active_disciplines)
+			spent_points += preferences.discipline_levels[active_discipline] || 0
+		var/list/budget_info = is_ghoul ? get_ghoul_discipline_budget(length(preferences.active_disciplines) + 1) : get_discipline_point_budget(preferences.read_preference(/datum/preference/numeric/immortal_age))
+		if(spent_points + startup_level > budget_info["points"])
+			to_chat(user, span_warning("Для активации этой Дисциплины не хватает точек. Освобождённые точки: [budget_info["points"] - spent_points]."))
+			return FALSE
 
 	preferences.active_disciplines[discipline] = TRUE
 	preferences.generation_disabled_disciplines -= discipline

@@ -589,35 +589,18 @@ export function MainPage(props: MainPageProps) {
             ) : undefined,
             generation:
               generationValue !== undefined ? (
-                <Stack vertical>
-                  <Stack.Item>
-                    <NumberInput
-                      value={generationValue}
-                      minValue={minGeneration}
-                      maxValue={data.highest_generation_limit}
-                      step={1}
-                      disabled={!!data.generation_locked} // CORVAX EDIT ADD
-                      onChange={(value) =>
-                        setPendingConfirm(() => () => {
-                          createSetPreference(act, 'generation')(value);
-                        })
-                      }
-                    />
-                  </Stack.Item>
-                  {data.generation_info && (
-                    <Stack.Item>
-                      <Box color="label" fontSize="0.85em">
-                        <b>{data.generation_info.title}</b>:{' '}
-                        {data.generation_info.description}
-                        <br />
-                        Дисциплина: до {data.generation_info.discipline_cap}.
-                        разных Дисциплин: до{' '}
-                        {data.generation_info.discipline_count_cap}; кровь:{' '}
-                        {data.generation_info.blood_pool}.
-                      </Box>
-                    </Stack.Item>
-                  )}
-                </Stack>
+                <NumberInput
+                  value={generationValue}
+                  minValue={minGeneration}
+                  maxValue={data.highest_generation_limit}
+                  step={1}
+                  disabled={!!data.generation_locked} // CORVAX EDIT ADD
+                  onChange={(value) =>
+                    setPendingConfirm(() => () => {
+                      createSetPreference(act, 'generation')(value);
+                    })
+                  }
+                />
               ) : undefined,
           }}
           // CORVAX EDIT ADD END
@@ -650,7 +633,6 @@ export function MainPage(props: MainPageProps) {
                   onChange={(value) =>
                     setPendingConfirm(() => () => {
                       createSetPreference(act, 'immortal_age')(value);
-                      act('clear_discipline_levels');
                     })
                   }
                 />
@@ -765,11 +747,27 @@ export function MainPage(props: MainPageProps) {
         <Stack.Item>
           <Stack fill vertical wrap>
             {mainFeatures.map(([clothingKey, clothing]) => {
-              const catalog = serverData?.[
+              const baseCatalog = serverData?.[
                 clothingKey
               ] as FeatureChoicedServerData & {
                 name: string;
               };
+              const clanlessGeneration = (generationValue ?? 13) >= 15;
+              const catalog =
+                clothingKey === 'vampire_clan' &&
+                baseCatalog &&
+                clanlessGeneration
+                  ? {
+                      ...baseCatalog,
+                      choices: baseCatalog.choices.filter(
+                        (choice) => choice === 'caitiff',
+                      ),
+                      display_names: {
+                        caitiff:
+                          baseCatalog.display_names?.caitiff ?? 'Caitiff',
+                      },
+                    }
+                  : baseCatalog;
               // DARKPACK EDIT START - Refactor Selections to support the clan reset popup
               // this exists because with the way the default selections work, it would call the createsetpref directly and make us unable to call say, a fancy reset confirmation dialogue for clan changes
               // while this works fine, if you can come up with a better solution that i cant see, plz do
@@ -777,6 +775,10 @@ export function MainPage(props: MainPageProps) {
               const handleSelect =
                 clothingKey === 'vampire_clan'
                   ? (newValue: string) => {
+                      if (clanlessGeneration) {
+                        baseSelect('caitiff');
+                        return;
+                      }
                       if (newValue !== clothing) {
                         setPendingConfirm(() => () => {
                           createSetPreference(act, 'vampire_clan')(newValue);
@@ -792,6 +794,9 @@ export function MainPage(props: MainPageProps) {
               const isChoiceLocked =
                 clothingKey === 'vampire_clan'
                   ? (choice: string) => {
+                      if (clanlessGeneration && choice !== 'caitiff') {
+                        return true;
+                      }
                       const whitelistId = data.clan_names_to_key[choice];
                       return (
                         !!whitelistId &&
@@ -809,9 +814,17 @@ export function MainPage(props: MainPageProps) {
                   ) : (
                     <MainFeature
                       catalog={catalog}
-                      currentValue={clothing}
+                      currentValue={
+                        clothingKey === 'vampire_clan' && clanlessGeneration
+                          ? 'caitiff'
+                          : clothing
+                      }
                       handleSelect={handleSelect}
-                      randomization={randomizationOfMainFeatures[clothingKey]}
+                      randomization={
+                        clothingKey === 'vampire_clan' && clanlessGeneration
+                          ? undefined
+                          : randomizationOfMainFeatures[clothingKey]
+                      }
                       setRandomization={createSetRandomization(clothingKey)}
                       isLocked={isChoiceLocked} // DARKPACK EDIT ADD
                     />

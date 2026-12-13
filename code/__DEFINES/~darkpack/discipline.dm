@@ -63,16 +63,6 @@
 #define ABYSS_TENTACLE_MODE_CONTROL "Control"
 #define ABYSS_TENTACLE_MODE_PASSIVE "Passive"
 
-// Defines for Discipline budgets
-// Fledgling - immortal age 0-10
-// Neonate - immortal age 11-100
-// Ancillae - immortal age 101-200
-// Elder - immortal age 201+
-#define DISCIPLINE_BUDGET_FLEDGLING 3 // CORVAX EDIT 5>3
-#define DISCIPLINE_BUDGET_NEONATE 5 // CORVAX EDIT 10>5
-#define DISCIPLINE_BUDGET_ANCILLAE 8 // CORVAX EDIT 15>8
-#define DISCIPLINE_BUDGET_ELDER 12 // CORVAX EDIT 18>12
-
 // VtM Discipline IDs for use with sprites and whatnot
 #define DISCIPLINE_ANIMALISM "animalism"
 #define DISCIPLINE_AUSPEX "auspex"

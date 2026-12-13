@@ -23,6 +23,7 @@ type DisciplineCardProps = {
   pointsAvailable: number;
   pointsSpent: number;
   active: boolean;
+  hasKnowledge: boolean;
   learnedOnly: boolean;
   canActivate: boolean;
   canAdd: boolean;
@@ -40,6 +41,7 @@ function DisciplineCard(props: DisciplineCardProps) {
     pointsAvailable,
     pointsSpent,
     active,
+    hasKnowledge,
     learnedOnly,
     canActivate,
     canAdd,
@@ -63,8 +65,8 @@ function DisciplineCard(props: DisciplineCardProps) {
         <Stack vertical align="center">
           <Stack.Item align="flex-end" width="100%">
             <Icon
-              name={active ? 'times' : 'check'}
-              color={active ? 'red' : canActivate ? 'green' : 'gray'}
+              name={active ? 'times' : 'power-off'}
+              color={active ? 'red' : 'gray'}
               onClick={active || canActivate ? onActiveClick : undefined}
               style={{
                 cursor: active || canActivate ? 'pointer' : 'not-allowed',
@@ -121,7 +123,7 @@ function DisciplineCard(props: DisciplineCardProps) {
               </Box>
               {!active && (
                 <Box inline color="orange" ml={0.5}>
-                  Неактивна
+                  {hasKnowledge ? 'Изучена, неактивна' : 'Доступна для выбора'}
                 </Box>
               )}
             </Box>
@@ -134,7 +136,10 @@ function DisciplineCard(props: DisciplineCardProps) {
                 const wouldIncrease = position > level;
                 const canAfford = pointsRemaining >= position - level;
                 const clickable =
-                  !learnedOnly && canAdd && (filled || canAfford);
+                  (active || !hasKnowledge) &&
+                  !learnedOnly &&
+                  canAdd &&
+                  (filled || canAfford);
                 return (
                   <Stack.Item key={i}>
                     <Icon
@@ -229,6 +234,15 @@ function DisciplinesInner(props: DisciplinesInnerProps) {
           </Section>
         </Stack.Item>
       )}
+      {data.generation_info && (
+        <Stack.Item>
+          <Section
+            title={`${data.generation_info.generation}-е поколение: ${data.generation_info.title}`}
+          >
+            <Box color="label">{data.generation_info.description}</Box>
+          </Section>
+        </Stack.Item>
+      )}
       <Stack.Item>
         <Stack vertical align="center">
           <Stack.Item>
@@ -299,8 +313,9 @@ function DisciplinesInner(props: DisciplinesInnerProps) {
           {disciplineEntries.map(([path, discipline]) => {
             const startupLevel = disciplineLevels[path] ?? 0;
             const learnedLevel = learnedDisciplines[path] ?? 0;
-            const level = Math.max(startupLevel, learnedLevel);
             const active = activeDisciplines.has(path);
+            const knownLevel = Math.max(startupLevel, learnedLevel);
+            const level = active ? knownLevel : 0;
             const cappedDiscipline = {
               ...discipline,
               max_level: Math.min(discipline.max_level, generationCap),
@@ -316,14 +331,18 @@ function DisciplinesInner(props: DisciplinesInnerProps) {
                 pointsAvailable={pointsAvailable}
                 pointsSpent={pointsSpent}
                 active={active}
+                hasKnowledge={knownLevel > 0}
                 learnedOnly={learnedLevel > 0 && startupLevel === 0}
                 canActivate={
-                  level > 0 &&
-                  level <= generationCap &&
-                  activeDisciplines.size < countCap
+                  knownLevel > 0 &&
+                  knownLevel <= generationCap &&
+                  activeDisciplines.size < countCap &&
+                  (startupLevel === 0 || pointsRemaining >= startupLevel)
                 }
-                canAdd={level > 0 || knownCount < countCap}
-                onDotClick={(position) => handleDotClick(path, position, level)}
+                canAdd={knownLevel > 0 || knownCount < countCap}
+                onDotClick={(position) =>
+                  handleDotClick(path, position, knownLevel)
+                }
                 onActiveClick={() =>
                   act('set_discipline_active', {
                     discipline: path,

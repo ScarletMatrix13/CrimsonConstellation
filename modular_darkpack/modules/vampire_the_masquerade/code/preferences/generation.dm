@@ -101,7 +101,7 @@
 			var/discipline_type = text2path(discipline)
 			if(!(discipline_type in GLOB.rare_discipline_types) || (discipline in learned_disciplines))
 				continue
-			discipline_levels[discipline] = 0
+			discipline_levels -= discipline
 			active_disciplines -= discipline
 		discipline_state_initialized = length(learned_disciplines) > 0 || length(active_disciplines) > 0
 	reconcile_disciplines_for_generation(generation)
