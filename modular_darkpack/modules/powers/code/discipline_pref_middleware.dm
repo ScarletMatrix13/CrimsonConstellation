@@ -61,7 +61,7 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 // no greater than 2 non-clan rare disciplines
 // 1 rare in addition to non-clan means you get max 1 common additional on top of that
 // no rare additionals means you get a max of 2 common additionals
-/proc/validate_discipline_sheet(list/discipline_levels, list/clan_disciplines, is_trusted = FALSE)
+/proc/validate_discipline_sheet(list/discipline_levels, list/clan_disciplines, is_trusted = FALSE, allow_rare_lesson = FALSE)
 	var/list/result = list()
 	var/list/violations = list()
 	var/total = 0
@@ -80,9 +80,9 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 	if(!is_trusted)
 		if(total > 5)
 			violations += "Дисциплин слишком много: [total] при пределе в 5."
-		if(additional_rare > 2)
+		if(!allow_rare_lesson && additional_rare > 2)
 			violations += "Редких неклановых Дисциплин: [additional_rare]! Игрокам без статуса доверенного доступно не больше 2.\n"
-		else if(additional_rare == 1 && additional > 2)
+		else if(!allow_rare_lesson && additional_rare == 1 && additional > 2)
 			violations += "При одной редкой неклановой Дисциплине разрешена только одна обычная неклановая (сейчас обычных: [additional - 1]).\n"
 		else if(additional_rare == 0 && additional > 2)
 			violations += "Обычных неклановых Дисциплин: [additional]! Игрокам без статуса доверенного доступно не больше 2, если нет редкой."
@@ -96,7 +96,7 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 
 // for validating a mob's sheet before teaching them a new one
 // validated against the above criteria
-/proc/validate_mob_sheet(mob/living/carbon/human/human, discipline_type_to_add = null)
+/proc/validate_mob_sheet(mob/living/carbon/human/human, discipline_type_to_add = null, mob/living/teacher = null)
 	var/datum/splat/vampire/vamp_splat = get_splat_with_discipline(human)
 	if(!vamp_splat)
 		return null
@@ -124,7 +124,9 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 
 	var/is_trusted = human.client?.prefs?.discipline_trusted || FALSE
 
-	return validate_discipline_sheet(discipline_levels, clan_disciplines, is_trusted)
+	// Keep the total cap and the normal rules for common lessons and admin checks.
+	var/allow_rare_lesson = (discipline_type_to_add in GLOB.rare_discipline_types) && is_kindred_lesson(teacher, human)
+	return validate_discipline_sheet(discipline_levels, clan_disciplines, is_trusted, allow_rare_lesson)
 
 /datum/preference_middleware/disciplines
 	action_delegations = list(
