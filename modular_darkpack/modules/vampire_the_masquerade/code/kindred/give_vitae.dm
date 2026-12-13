@@ -93,7 +93,7 @@
 			continue
 		if(disc.type in seen_types)
 			continue
-		if(!can_teach_discipline(owner, disc.type))
+		if(!can_teach_discipline(owner, student, disc.type))
 			continue
 		seen_types += disc.type // prevent duplicates
 		discipline_entries += "[disc.name]"
@@ -124,11 +124,13 @@
 	// CORVAX EDIT CHANGE START - VITAE_FEEDING_LOCK. ORIGINAL: if(!do_after(owner, delay = 1 MINUTES, ...)) return FALSE
 	var/fed = do_after(owner, delay = 1 MINUTES, target = student, cog_icon = 'modular_darkpack/modules/vampire_the_masquerade/icons/vitae.dmi', cog_iconstate = "vitae")
 	release_vitae_target(student)
-	if(!fed)
+	if(!fed || QDELETED(owner) || QDELETED(student) || !student.reagents)
 		return FALSE
 	// CORVAX EDIT CHANGE END
 
-	if(IS_UNCONSCIOUS_OR_CRIT(student))
+	// The student may have changed splats while the lesson was in progress.
+	var/discipline_type = disc_type[chosen]
+	if(IS_UNCONSCIOUS_OR_CRIT(student) || !can_teach_discipline(owner, student, discipline_type))
 		return FALSE
 
 	var/mob/living/carbon/vamp = owner
@@ -140,12 +142,11 @@
 	student.reagents.add_reagent(/datum/reagent/blood/vitae, 100, list("donor" = WEAKREF(owner)))
 	student.reagents.expose(student, INGEST, 1, FALSE)
 
-	var/discipline_type = disc_type[chosen]
 	var/fail_to_save_reason = student.cant_save_midround_reason()
 	if(discipline_type)
 		var/datum/splat/vampire/student_splat = student ? get_splat_with_discipline(student) : null
 		if(student_splat && !student_splat.get_power(discipline_type))
-			var/list/validation = validate_mob_sheet(student, discipline_type)
+			var/list/validation = validate_mob_sheet(student, discipline_type, owner)
 			if(validation && !validation["valid"])
 				owner.balloon_alert(owner, "ничему научить не выйдет!")
 				var/violations = ""
@@ -162,13 +163,16 @@
 	message_admins("[ADMIN_LOOKUPFLW(owner)] taught [chosen] to [ADMIN_LOOKUPFLW(student)]. Pref save info: [fail_to_save_reason || "can save"]")
 	return TRUE
 
-// darkpack_config_entries.dm & darkpack_config.txt for server settings regarding discipline teaching permissions
-/proc/can_teach_discipline(mob/living/teacher, discipline_type)
-	switch(CONFIG_GET(number/discipline_teaching))
+/// Only lessons between two Kindred are exempt from rarity restrictions.
+/proc/is_kindred_lesson(mob/living/teacher, mob/living/student)
+	return teacher && student && teacher != student && get_kindred_splat(teacher) && get_kindred_splat(student)
+
+/proc/can_teach_discipline(mob/living/teacher, mob/living/student, discipline_type, teaching_mode = CONFIG_GET(number/discipline_teaching))
+	switch(teaching_mode)
 		if(DISCIPLINE_TEACHING_FULL)
 			return TRUE
 		if(DISCIPLINE_TEACHING_RARES_DISABLED)
-			return !(discipline_type in GLOB.rare_discipline_types)
+			return !(discipline_type in GLOB.rare_discipline_types) || is_kindred_lesson(teacher, student)
 		if(DISCIPLINE_TEACHING_IN_CLANS_ONLY)
 			var/datum/subsplat/vampire_clan/clan = teacher.get_clan()
 			return clan && (discipline_type in clan.clan_disciplines)

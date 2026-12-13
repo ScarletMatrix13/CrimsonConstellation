@@ -27,6 +27,7 @@
 // BEGIN_INCLUDE
 #include "apply_all_clans.dm"
 #include "apply_all_splats.dm"
+#include "discipline_teaching.dm"
 #include "sale_below_cargo_price.dm"
 #include "sale_below_shop_price.dm"
 #include "unallocated_transfer_points.dm"
