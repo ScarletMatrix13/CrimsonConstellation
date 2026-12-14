@@ -220,23 +220,23 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 			points = 4
 		if(50 to 99)
 			points = 5
-		if(100 to 198)
+		if(100 to 199)
 			points = 7
-		if(199 to 298)
+		if(200 to 299)
 			points = 8
-		if(299 to 498)
+		if(300 to 499)
 			points = 10
-		if(499 to 998)
+		if(500 to 999)
 			points = 12
-		if(999 to 1998)
+		if(1000 to 1999)
 			points = 14
-		if(1999 to 2998)
+		if(2000 to 2999)
 			points = 18
-		if(2999 to 3998)
+		if(3000 to 3999)
 			points = 20
-		if(3999 to 4998)
+		if(4000 to 4999)
 			points = 25
-		if(4999 to 5999)
+		if(5000 to 5999)
 			points = 28
 
 	if(immortal_age <= 49)

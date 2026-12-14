@@ -798,8 +798,6 @@ export function MainPage(props: MainPageProps) {
                       style={{
                         height: `${CLOTHING_CELL_SIZE}px`,
                         width: `${CLOTHING_CELL_SIZE}px`,
-                        border: '1px solid rgba(255,255,255,0.2)',
-                        borderRadius: '3px',
                         background: 'rgba(56,108,165,0.85)',
                       }}
                       aria-label="Без клана"
@@ -815,15 +813,6 @@ export function MainPage(props: MainPageProps) {
                             'translateX(-50%) translateY(-50%) scale(1.3)',
                         }}
                       />
-                      <Box
-                        position="absolute"
-                        bottom="1px"
-                        left="0"
-                        right="0"
-                        textAlign="center"
-                        fontSize="0.7em"
-                      >
-                      </Box>
                     </Box>
                   ) : (
                     <MainFeature
