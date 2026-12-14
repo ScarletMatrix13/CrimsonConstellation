@@ -23,29 +23,26 @@
 	TEST_ASSERT_EQUAL(get_max_discipline_level(6), 7, "6th generation Discipline cap")
 	TEST_ASSERT_EQUAL(get_max_discipline_level(4), 9, "4th generation Discipline cap")
 	TEST_ASSERT_EQUAL(get_max_discipline_count(16), 2, "16th generation learned Discipline count")
-	TEST_ASSERT_EQUAL(get_discipline_point_budget(0)["points"], 2, "0-9 year budget")
-	TEST_ASSERT_EQUAL(get_discipline_point_budget(10)["points"], 3, "10-24 year budget")
-	TEST_ASSERT_EQUAL(get_discipline_point_budget(25)["points"], 4, "25-49 year budget")
-	TEST_ASSERT_EQUAL(get_discipline_point_budget(50)["points"], 5, "50-year budget")
-	TEST_ASSERT_EQUAL(get_discipline_point_budget(100)["points"], 7, "100-year budget")
-	TEST_ASSERT_EQUAL(get_discipline_point_budget(199)["points"], 8, "199-year budget")
-	TEST_ASSERT_EQUAL(get_discipline_point_budget(299)["points"], 10, "299-year budget")
-	TEST_ASSERT_EQUAL(get_discipline_point_budget(499)["points"], 12, "499-year budget")
-	TEST_ASSERT_EQUAL(get_discipline_point_budget(999)["points"], 14, "999-year budget")
-	TEST_ASSERT_EQUAL(get_discipline_point_budget(1999)["points"], 18, "1999-year budget")
-	TEST_ASSERT_EQUAL(get_discipline_point_budget(2999)["points"], 20, "2999-year budget")
-	TEST_ASSERT_EQUAL(get_discipline_point_budget(3999)["points"], 25, "3999-year budget")
-	TEST_ASSERT_EQUAL(get_discipline_point_budget(5999)["points"], 28, "5999-year budget")
-	TEST_ASSERT_EQUAL(get_discipline_point_budget(8000)["points"], 30, "8000-year budget")
-	TEST_ASSERT_EQUAL(get_discipline_point_budget(49)["tier"], "Слабокровный", "Thin-Blood tier ends before age 50")
-	TEST_ASSERT_EQUAL(get_discipline_point_budget(50)["tier"], "Неонат", "Neonate tier starts at age 50")
-	TEST_ASSERT_EQUAL(get_discipline_point_budget(199)["tier"], "Неонат", "Neonate tier ends at age 199")
-	TEST_ASSERT_EQUAL(get_discipline_point_budget(200)["tier"], "Анцилла", "Ancilla fills the 200-298 range")
-	TEST_ASSERT_EQUAL(get_discipline_point_budget(299)["tier"], "Служитель", "Servant tier starts at age 299")
-	TEST_ASSERT_EQUAL(get_discipline_point_budget(999)["tier"], "Старейшина", "Elder tier starts at age 999")
-	TEST_ASSERT_EQUAL(get_discipline_point_budget(4999)["tier"], "Мафусаил", "Methuselah tier starts at age 4999")
-	TEST_ASSERT_EQUAL(get_discipline_point_budget(8000)["tier"], "Патриарх", "Patriarch tier is age based")
-	TEST_ASSERT_EQUAL(get_discipline_point_budget(10000)["tier"], "Дети Каина", "Children of Caine tier is age based")
+	// Verify both ends of each inclusive age bracket.
+	var/list/age_brackets = list(
+		list(0, 10, 2), list(11, 25, 3), list(26, 49, 4), list(50, 99, 5),
+		list(100, 199, 7), list(200, 299, 8), list(300, 499, 10), list(500, 999, 12),
+		list(1000, 1999, 14), list(2000, 2999, 18), list(3000, 3999, 20),
+		list(4000, 4999, 25), list(5000, 5999, 28), list(6000, 12000, 30),
+	)
+	for(var/list/bracket as anything in age_brackets)
+		for(var/age in list(bracket[1], bracket[2]))
+			TEST_ASSERT_EQUAL(get_discipline_point_budget(age)["points"], bracket[3], "Discipline budget at age [age]")
+	TEST_ASSERT_EQUAL(get_discipline_point_budget(10)["tier"], "Птенец", "Immortal age tier")
+	TEST_ASSERT_EQUAL(get_discipline_point_budget(49)["tier"], "Слабокровный", "Immortal age tier")
+	TEST_ASSERT_EQUAL(get_discipline_point_budget(50)["tier"], "Неонат", "Immortal age tier")
+	TEST_ASSERT_EQUAL(get_discipline_point_budget(199)["tier"], "Анцилла", "Immortal age tier")
+	TEST_ASSERT_EQUAL(get_discipline_point_budget(299)["tier"], "Анцилла", "Immortal age tier")
+	TEST_ASSERT_EQUAL(get_discipline_point_budget(999)["tier"], "Старейшина", "Immortal age tier")
+	TEST_ASSERT_EQUAL(get_discipline_point_budget(4999)["tier"], "Мафусаил", "Immortal age tier")
+	TEST_ASSERT_EQUAL(get_discipline_point_budget(8000)["tier"], "Патриарх", "Immortal age tier")
+	TEST_ASSERT_EQUAL(get_discipline_point_budget(10000)["tier"], "Дети Каина", "Immortal age tier")
+	TEST_ASSERT_EQUAL(get_discipline_point_budget(11999)["tier"], "Дети Каина", "Immortal age tier")
 	TEST_ASSERT_EQUAL(get_discipline_point_budget(12000)["tier"], "Каин", "Caine tier is age based")
 	TEST_ASSERT_EQUAL(get_usable_blood_per_use(16), 4, "16th generation usable blood")
 	TEST_ASSERT_EQUAL(get_usable_blood_per_use(15), 6, "15th generation usable blood")
@@ -91,3 +88,45 @@
 		TEST_ASSERT_EQUAL(caine.bloodpool, 1, "The last nominal point must not run out")
 		TEST_ASSERT_EQUAL(caine.get_spendable_blood_pool(), 10, "Caine should retain the full spending rate")
 		TEST_ASSERT(!HAS_TRAIT(caine, TRAIT_NEEDS_BLOOD), "Drinking from Caine must not leave him hungry")
+
+/datum/unit_test/generation_playtime/Run()
+	var/old_tracking = CONFIG_GET(flag/use_exp_tracking)
+	CONFIG_SET(flag/use_exp_tracking, TRUE)
+	check_playtime()
+	CONFIG_SET(flag/use_exp_tracking, old_tracking)
+
+/datum/unit_test/generation_playtime/proc/check_playtime()
+	var/datum/preferences/prefs = new(new /datum/client_interface)
+	prefs.revoke_whitelist(WHITELIST_TRUSTED)
+	prefs.exp = list()
+	prefs.value_cache[/datum/preference/choiced/splats] = /datum/splat/vampire/kindred
+	prefs.value_cache[/datum/preference/choiced/subsplat/vampire_clan] = "Ventrue"
+	prefs.value_cache[/datum/preference/numeric/generation] = get_player_min_generation(prefs)
+	prefs.discipline_levels = list("/datum/discipline/dominate" = 2)
+	prefs.active_disciplines = list("/datum/discipline/dominate" = TRUE)
+	prefs.apply_loaded_generation()
+	TEST_ASSERT_EQUAL(prefs.get_known_discipline_count(), 1, "Pending playtime must not erase the saved allocation")
+	TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/choiced/subsplat/vampire_clan), "Ventrue", "Pending playtime must not overwrite the clan")
+	prefs.savefile.set_entry("character[prefs.default_slot]", list("generation" = 8, "immortal_age" = 900))
+	prefs.exp[EXP_TYPE_GHOST] = 12000
+	prefs.exp[EXP_TYPE_LIVING] = 30 * 60
+	prefs.refresh_playtime_gating()
+	TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/numeric/generation), 8, "Reload the saved generation once living minutes are known")
+	TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/numeric/immortal_age), 900, "Restore the saved age")
+	TEST_ASSERT_EQUAL(prefs.get_spent_discipline_points(), 2, "Keep the original allocation")
+	TEST_ASSERT_EQUAL(get_player_playtime_hours(prefs), 30, "Ghost time must not unlock generations")
+	for(var/threshold in list(2, 5, 8, 10, 15, 20, 30, 40, 50, 75, 100, 200))
+		prefs.exp[EXP_TYPE_LIVING] = threshold * 60 - 1
+		var/previous_min = get_min_generation_from_playtime(prefs)
+		prefs.exp[EXP_TYPE_LIVING]++
+		TEST_ASSERT_EQUAL(get_min_generation_from_playtime(prefs), previous_min - 1, "Exact threshold at [threshold] living hours")
+	TEST_ASSERT_EQUAL(get_player_min_generation(prefs), MAX_PUBLIC_GENERATION, "Public generation floor")
+	prefs.grant_whitelist(WHITELIST_TRUSTED)
+	TEST_ASSERT_EQUAL(get_player_min_generation(prefs), MAX_TRUSTED_GENERATION, "Trusted generation floor")
+	prefs.admin_generation_floor = 1
+	TEST_ASSERT_EQUAL(get_player_min_generation(prefs), 1, "Admin override")
+	prefs.admin_generation_floor = null
+	prefs.exp[EXP_TYPE_LIVING] = 0
+	prefs.refresh_playtime_gating()
+	TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/numeric/generation), 15, "Apply the public playtime limit once the loaded value is zero")
+	TEST_ASSERT_EQUAL(prefs.get_known_discipline_count(), 0, "A confirmed thin-blood should not keep starting dots")

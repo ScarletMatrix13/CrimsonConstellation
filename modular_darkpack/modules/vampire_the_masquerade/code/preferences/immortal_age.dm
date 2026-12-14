@@ -37,7 +37,7 @@
 		input = text2num(input)
 	if(!isnum(input))
 		input = minimum
-	if(!length(preferences?.exp))
+	if(CONFIG_GET(flag/use_exp_tracking) && !(EXP_TYPE_LIVING in preferences?.exp))
 		return clamp(round(input), minimum, maximum)
 	var/gen = preferences?.read_preference(/datum/preference/numeric/generation)
 	var/max_age = min(maximum, get_max_immortal_age_for_generation(isnum(gen) ? gen : HIGHEST_GENERATION_LIMIT))

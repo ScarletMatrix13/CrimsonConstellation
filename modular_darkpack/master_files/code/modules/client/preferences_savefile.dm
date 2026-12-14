@@ -71,7 +71,14 @@
 	guestbook_names = SANITIZE_LIST(guestbook_names)
 	alt_job_titles = save_data?["alt_job_titles"] // ALTERNATIVE_JOB_TITLES
 	// discipline_levels is loaded in the parent proc, since validate_quirks() there depends on it.
-	if(read_preference(/datum/preference/numeric/generation) >= 15)
+	clear_inactive_allocations()
+	// Login loads the character before role_time. The provisional generation must not erase the saved clan or dots.
+	apply_loaded_generation()
+
+/datum/preferences/proc/apply_loaded_generation()
+	if(CONFIG_GET(flag/use_exp_tracking) && !(EXP_TYPE_LIVING in exp))
+		return
+	if(is_thin_blood_character())
 		update_generation_discipline_side_effects(read_preference(/datum/preference/numeric/generation))
 
 /// Returns the ids of every discipline this character will spawn with.
@@ -91,10 +98,10 @@
 
 	// No active allocations means they spawn with 1 dot in each clan discipline, see on_prefs_applied_disciplines()
 	var/clan_value = read_preference(/datum/preference/choiced/subsplat/vampire_clan)
-	if(read_preference(/datum/preference/numeric/generation) >= 15)
+	if(is_thin_blood_character())
 		clan_value = /datum/subsplat/vampire_clan/caitiff
 	var/datum/subsplat/vampire_clan/clan = clan_value ? get_vampire_clan(clan_value) : null
-	var/default_count = min(3, get_max_discipline_count(read_preference(/datum/preference/numeric/generation)), length(clan?.clan_disciplines))
+	var/default_count = min(3, length(clan?.clan_disciplines))
 	var/assigned_count = 0
 	for(var/datum/discipline/discipline_path as anything in clan?.clan_disciplines)
 		if(assigned_count >= default_count)

@@ -23,7 +23,8 @@ type DisciplineCardProps = {
   pointsAvailable: number;
   pointsSpent: number;
   active: boolean;
-  hasKnowledge: boolean;
+  learned: boolean;
+  generationDisabled: boolean;
   learnedOnly: boolean;
   canActivate: boolean;
   canAdd: boolean;
@@ -41,7 +42,8 @@ function DisciplineCard(props: DisciplineCardProps) {
     pointsAvailable,
     pointsSpent,
     active,
-    hasKnowledge,
+    learned,
+    generationDisabled,
     learnedOnly,
     canActivate,
     canAdd,
@@ -66,7 +68,8 @@ function DisciplineCard(props: DisciplineCardProps) {
           <Stack.Item align="flex-end" width="100%">
             <Icon
               name={active ? 'times' : 'power-off'}
-              color={active ? 'red' : 'gray'}
+              aria-label={`${active ? 'Отключить' : 'Включить'} ${discipline.name}`}
+              color={active ? 'red' : canActivate ? 'green' : 'gray'}
               onClick={active || canActivate ? onActiveClick : undefined}
               style={{
                 cursor: active || canActivate ? 'pointer' : 'not-allowed',
@@ -123,7 +126,13 @@ function DisciplineCard(props: DisciplineCardProps) {
               </Box>
               {!active && (
                 <Box inline color="orange" ml={0.5}>
-                  {hasKnowledge ? 'Изучена, неактивна' : 'Доступна для выбора'}
+                  {generationDisabled
+                    ? 'Отключена по поколению'
+                    : learned
+                      ? 'Изучена, неактивна'
+                      : canAdd
+                        ? 'Доступна для выбора'
+                        : 'Нет свободного места'}
                 </Box>
               )}
             </Box>
@@ -136,7 +145,8 @@ function DisciplineCard(props: DisciplineCardProps) {
                 const wouldIncrease = position > level;
                 const canAfford = pointsRemaining >= position - level;
                 const clickable =
-                  (active || !hasKnowledge) &&
+                  !generationDisabled &&
+                  (active || !learned) &&
                   !learnedOnly &&
                   canAdd &&
                   (filled || canAfford);
@@ -144,6 +154,7 @@ function DisciplineCard(props: DisciplineCardProps) {
                   <Stack.Item key={i}>
                     <Icon
                       name="circle"
+                      aria-label={`${discipline.name}, уровень ${position}`}
                       color={
                         filled
                           ? 'white'
@@ -192,6 +203,8 @@ function DisciplinesInner(props: DisciplinesInnerProps) {
   const generationCap = data.generation_discipline_cap ?? 5;
   const countCap = data.generation_discipline_count_cap ?? 5;
   const knownCount = data.known_discipline_count ?? 0;
+  const activeCap = isGhoul ? countCap : generationCap;
+  const activeCount = data.active_discipline_count ?? activeDisciplines.size;
   const tier = data.discipline_tier ?? 'Птенец';
   const tierDetails = data.discipline_tier_details ?? '';
 
@@ -278,13 +291,19 @@ function DisciplinesInner(props: DisciplinesInnerProps) {
           </i>
         </Box>
         <Box color="label" textAlign="center">
-          <i>
-            Наведите курсор на название дисциплины, чтобы увидеть, какие
-            характеристики она использует. Пассивные силы не требуют броска.
-          </i>
+          Отключение возвращает стартовые точки. Изученная в раунде дисциплина
+          остаётся в хранилище даже после отключения.
         </Box>
         <Box color="label" textAlign="center">
-          <i>Потолок Дисциплины: {generationCap}.</i>
+          <Box inline mr={2}>
+            Потолок дисциплины <b>{generationCap}</b>
+          </Box>
+          <Box inline mr={2}>
+            Выбрано <b>{activeCount} / {activeCap}</b>
+          </Box>
+          <Box inline>
+            В хранилище <b>{knownCount} / {countCap}</b>
+          </Box>
         </Box>
       </Stack.Item>
       <Stack.Item grow overflowY="auto">
@@ -296,6 +315,11 @@ function DisciplinesInner(props: DisciplinesInnerProps) {
             padding: '8px',
           }}
         >
+          {!disciplineEntries.length && (
+            <Box color="label" textAlign="center">
+              У персонажа пока нет дисциплин. Их можно изучить в раунде у Сородича.
+            </Box>
+          )}
           {disciplineEntries.map(([path, discipline]) => {
             const startupLevel = disciplineLevels[path] ?? 0;
             const learnedLevel = learnedDisciplines[path] ?? 0;
@@ -317,15 +341,18 @@ function DisciplinesInner(props: DisciplinesInnerProps) {
                 pointsAvailable={pointsAvailable}
                 pointsSpent={pointsSpent}
                 active={active}
-                hasKnowledge={knownLevel > 0}
+                learned={learnedLevel > 0}
+                generationDisabled={!!data.generation_disabled_disciplines?.[path]}
                 learnedOnly={learnedLevel > 0 && startupLevel === 0}
                 canActivate={
                   knownLevel > 0 &&
                   knownLevel <= generationCap &&
-                  activeDisciplines.size < countCap &&
+                  activeCount < activeCap &&
                   (startupLevel === 0 || pointsRemaining >= startupLevel)
                 }
-                canAdd={knownLevel > 0 || knownCount < countCap}
+                canAdd={
+                  active || (knownCount < countCap && activeCount < activeCap)
+                }
                 onDotClick={(position) =>
                   handleDotClick(path, position, knownLevel)
                 }

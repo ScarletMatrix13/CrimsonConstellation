@@ -16,7 +16,7 @@
 
 // remember kids, you should always obtain enthusiastic informed values before proceeding
 /datum/preference/choiced/subsplat/vampire_clan/create_informed_default_value(datum/preferences/preferences)
-	if(preferences?.read_preference(/datum/preference/numeric/generation) >= 15)
+	if(preferences?.is_thin_blood_character())
 		return get_caitiff_clan_choice()
 	if(preferences && !preferences.has_whitelist(WHITELIST_TRUSTED))
 		var/list/safe_choices = list()
@@ -33,7 +33,7 @@
 /datum/preference/choiced/subsplat/vampire_clan/is_valid(value, datum/preferences/preferences)
 	var/datum/subsplat/vampire_clan/clan = get_vampire_clan(value)
 	var/is_caitiff = istype(clan, /datum/subsplat/vampire_clan/caitiff)
-	if(preferences?.read_preference(/datum/preference/numeric/generation) >= 15 && !is_caitiff)
+	if(preferences?.is_thin_blood_character() && !is_caitiff)
 		to_chat(preferences.parent, span_warning("Сородич 15-го или 16-го поколения может быть только Каитиффом."))
 		return FALSE
 	if(preferences && !preferences.has_whitelist(WHITELIST_TRUSTED) && !is_caitiff)

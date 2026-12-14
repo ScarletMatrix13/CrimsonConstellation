@@ -2,8 +2,8 @@
 	var/mob/living/carbon/human/consistent/brujah = EASY_ALLOCATE()
 	var/mob/living/carbon/human/consistent/ventrue = EASY_ALLOCATE()
 	var/mob/living/carbon/human/consistent/recipient = EASY_ALLOCATE()
-	TEST_ASSERT(brujah.make_kindred(clan = get_vampire_clan(/datum/subsplat/vampire_clan/brujah)), "Failed to make the Brujah donor Kindred")
-	TEST_ASSERT(ventrue.make_kindred(clan = get_vampire_clan(/datum/subsplat/vampire_clan/ventrue)), "Failed to make the Ventrue donor Kindred")
+	TEST_ASSERT(brujah.make_kindred(13, clan = get_vampire_clan(/datum/subsplat/vampire_clan/brujah)), "Failed to make the Brujah donor Kindred")
+	TEST_ASSERT(ventrue.make_kindred(13, clan = get_vampire_clan(/datum/subsplat/vampire_clan/ventrue)), "Failed to make the Ventrue donor Kindred")
 	TEST_ASSERT(brujah.is_clan(/datum/subsplat/vampire_clan/brujah), "The first donor should be a Brujah")
 	TEST_ASSERT(ventrue.is_clan(/datum/subsplat/vampire_clan/ventrue), "The second donor should be a Ventrue")
 	brujah.bloodpool = 5

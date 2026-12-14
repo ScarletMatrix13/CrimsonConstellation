@@ -92,9 +92,13 @@
 	preferences?.clamp_immortal_age_to_generation(value)
 	preferences?.update_generation_discipline_side_effects(value)
 
+/datum/preferences/proc/is_thin_blood_character()
+	return ispath(read_preference(/datum/preference/choiced/splats), /datum/splat/vampire/kindred) && read_preference(/datum/preference/numeric/generation) >= 15
+
 /datum/preferences/proc/update_generation_discipline_side_effects(generation)
-	var/is_kindred = ispath(read_preference(/datum/preference/choiced/splats), /datum/splat/vampire/kindred)
-	if(is_kindred && generation >= 15)
+	if(!ispath(read_preference(/datum/preference/choiced/splats), /datum/splat/vampire/kindred))
+		return
+	if(generation >= 15)
 		var/list/previous_active = active_disciplines.Copy()
 		var/list/previous_generation_disabled = generation_disabled_disciplines.Copy()
 		var/clan_preference = /datum/preference/choiced/subsplat/vampire_clan

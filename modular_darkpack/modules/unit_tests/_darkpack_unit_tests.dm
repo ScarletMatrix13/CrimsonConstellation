@@ -27,6 +27,7 @@
 // BEGIN_INCLUDE
 #include "apply_all_clans.dm"
 #include "apply_all_splats.dm"
+#include "discipline_preferences.dm"
 #include "discipline_teaching.dm"
 #include "generation_rules.dm"
 #include "sale_below_cargo_price.dm"
