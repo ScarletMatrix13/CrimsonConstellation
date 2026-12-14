@@ -30,6 +30,7 @@
 #include "discipline_preferences.dm"
 #include "discipline_teaching.dm"
 #include "generation_rules.dm"
+#include "necromancy.dm"
 #include "sale_below_cargo_price.dm"
 #include "sale_below_shop_price.dm"
 #include "unallocated_transfer_points.dm"

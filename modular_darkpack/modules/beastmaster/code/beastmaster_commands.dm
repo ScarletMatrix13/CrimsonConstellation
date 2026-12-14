@@ -1,7 +1,29 @@
 /datum/pet_command/attack/beastmaster
 	targeting_strategy_key = BB_PET_TARGETING_STRATEGY
+	/// Only the summoner's explicit single-target order can temporarily override friendship.
+	var/datum/weakref/ordered_friend
 
-/datum/pet_command/attack/beastmaster/on_target_set(mob/living/friend, atom/potential_target)
+/datum/pet_command/attack/beastmaster/proc/forget_enemy(datum/ai_controller/controller, mob/living/enemy)
+	var/list/enemies = controller.blackboard[BB_BEASTMASTER_ENEMIES_LIST]
+	if(enemies)
+		enemies -= enemy
+	UnregisterSignal(enemy, list(COMSIG_LIVING_DEATH, COMSIG_QDELETING))
+	if(ordered_friend?.resolve() == enemy)
+		ordered_friend = null
+
+/datum/pet_command/attack/beastmaster/proc/clear_orders(datum/ai_controller/controller)
+	var/list/enemies = controller.blackboard[BB_BEASTMASTER_ENEMIES_LIST]
+	for(var/mob/living/enemy in enemies?.Copy())
+		forget_enemy(controller, enemy)
+	ordered_friend = null
+	controller.clear_blackboard_key(BB_PET_ATTACK_HIDING_LOCATION)
+
+/datum/pet_command/attack/beastmaster/command_ended(datum/ai_controller/controller)
+	if(istype(controller.pawn, /mob/living/basic/beastmaster/giovanni_zombie))
+		clear_orders(controller)
+	return ..()
+
+/datum/pet_command/attack/beastmaster/on_target_set(mob/living/friend, atom/potential_target, direct_order = FALSE)
 	var/mob/living/parent = weak_parent.resolve()
 	if(!parent)
 		return FALSE
@@ -17,9 +39,10 @@
 	if(!parent.ai_controller)
 		return FALSE
 
-	// don't attack friends
-	var/list/friends = parent.ai_controller.blackboard[BB_FRIENDS_LIST]
-	if(friends && (living_target in friends))
+	var/is_undead = istype(parent, /mob/living/basic/beastmaster/giovanni_zombie)
+	var/is_friend = (living_target in parent.ai_controller.blackboard[BB_FRIENDS_LIST])
+	var/override_friend = direct_order && is_undead && (parent in friend.beastmaster_minions) && !(living_target in friend.beastmaster_minions)
+	if(is_friend && !override_friend)
 		to_chat(friend, span_warning("[capitalize(parent.declent_ru(NOMINATIVE))] отказывается нападать на [living_target.declent_ru(ACCUSATIVE)]!"))
 		restore_owner_command(parent)	// CORVAX EDIT
 		return FALSE
@@ -35,6 +58,13 @@
 		restore_owner_command(parent)	// CORVAX EDIT
 		return FALSE
 
+	if(parent.ai_controller.blackboard[BB_ACTIVE_PET_COMMAND] != src)
+		set_command_active(parent, friend)
+	if(is_undead)
+		clear_orders(parent.ai_controller)
+		if(is_friend)
+			ordered_friend = WEAKREF(living_target)
+
 	// add to enemies list for persistent targeting
 	var/list/enemies = parent.ai_controller.blackboard[BB_BEASTMASTER_ENEMIES_LIST]
 	if(!islist(enemies))
@@ -44,6 +74,8 @@
 	if(!(living_target in enemies))
 		enemies += living_target
 		RegisterSignal(living_target, COMSIG_LIVING_DEATH, PROC_REF(on_enemy_death), override = TRUE)
+		if(is_undead)
+			RegisterSignal(living_target, COMSIG_QDELETING, PROC_REF(on_enemy_death), override = TRUE)
 
 	parent.ai_controller.set_blackboard_key(BB_CURRENT_PET_TARGET, living_target)
 	parent.ai_controller.set_blackboard_key(BB_ACTIVE_PET_COMMAND, src)
@@ -70,12 +102,8 @@
 	if(!parent?.ai_controller)
 		return
 
-	// remove from enemies list
+	forget_enemy(parent.ai_controller, dead_enemy)
 	var/list/enemies = parent.ai_controller.blackboard[BB_BEASTMASTER_ENEMIES_LIST]
-	if(enemies)
-		enemies -= dead_enemy
-
-	UnregisterSignal(dead_enemy, COMSIG_LIVING_DEATH)
 
 	// if this was our current target, find next target, if there is one
 	if(parent.ai_controller.blackboard[BB_CURRENT_PET_TARGET] == dead_enemy)
@@ -149,31 +177,12 @@
 
 	var/mob/living/living_target = potential_target
 
-	var/list/friends = parent.ai_controller.blackboard[BB_FRIENDS_LIST]
-	if(friends && (living_target in friends))
-		to_chat(friend, span_notice("[capitalize(parent.declent_ru(NOMINATIVE))] и так считает [living_target.declent_ru(ACCUSATIVE)] другом!"))
-		return FALSE
-
-	parent.befriend(living_target)
-
-	//tell all the other summons to befriend this guy too
+	parent.befriend_minion_target(living_target)
+	// Preserve the radial command's existing group behaviour.
 	if(ishuman(friend))
-		var/mob/living/carbon/human/H = friend
-		for(var/mob/living/other_minion in H.beastmaster_minions)
-			if(other_minion == parent || QDELETED(other_minion))
-				continue
-			other_minion.befriend(living_target)
-
-	//remove this guy from the enemies list if we're queued up to attack them
-	var/list/enemies = parent.ai_controller.blackboard[BB_BEASTMASTER_ENEMIES_LIST]
-	if(enemies && (living_target in enemies))
-		enemies -= living_target
-		UnregisterSignal(living_target, COMSIG_LIVING_DEATH)
-
-	//and if theyre the current target remove that too
-	if(parent.ai_controller.blackboard[BB_CURRENT_PET_TARGET] == living_target)
-		parent.ai_controller.clear_blackboard_key(BB_CURRENT_PET_TARGET)
-		parent.ai_controller.cancel_current_plan()
+		for(var/mob/living/other_minion in friend.beastmaster_minions)
+			if(other_minion != parent && !QDELETED(other_minion))
+				other_minion.befriend_minion_target(living_target)
 
 	parent.visible_message(span_notice("[capitalize(parent.declent_ru(NOMINATIVE))], повинуясь жесту [friend.declent_ru(GENITIVE)], признаёт [living_target.declent_ru(ACCUSATIVE)] другом!"))
 	return TRUE
@@ -183,3 +192,28 @@
 
 /datum/pet_command/befriend_target/execute_action(datum/ai_controller/controller)
 	controller.clear_blackboard_key(BB_ACTIVE_PET_COMMAND)
+
+/// Being friendly also cancels a previous explicit order, even if the target is already a friend.
+/mob/living/proc/befriend_minion_target(mob/living/target)
+	if(!ai_controller || target == src)
+		return
+	var/datum/component/obeys_commands/obeys = GetComponent(/datum/component/obeys_commands)
+	var/datum/pet_command/attack/beastmaster/attack = obeys?.available_commands["Attack"]
+	var/stop_attack = attack && ai_controller.blackboard[BB_ACTIVE_PET_COMMAND] == attack && ai_controller.blackboard[BB_CURRENT_PET_TARGET] == target
+	attack?.forget_enemy(ai_controller, target)
+	befriend(target)
+	if(stop_attack)
+		attack.restore_owner_command(src)
+
+/// The normal hostile subtree finds a new visible target after each kill, until another order replaces it.
+/datum/pet_command/attack_all_undead
+	command_name = "Attack all"
+	hidden = TRUE
+
+/datum/pet_command/attack_all_undead/execute_action(datum/ai_controller/controller)
+	controller.set_behavior_tree_override(SUBPLAN_ID_PET_COMMAND, /datum/bt_node/subtree/simple_hostile_combat)
+
+/datum/pet_command/attack_all_undead/command_ended(datum/ai_controller/controller)
+	controller.clear_blackboard_key(BB_CURRENT_TARGET)
+	controller.clear_blackboard_key(BB_CURRENT_TARGET_HIDING_LOCATION)
+	return ..()

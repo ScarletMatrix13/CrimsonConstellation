@@ -5,18 +5,18 @@
 	icon = 'modular_darkpack/modules/ritual_necromancy/icons/necromancy_tome.dmi'
 	ONFLOOR_ICON_HELPER('modular_darkpack/modules/ritual_necromancy/icons/necromancy_tome_onfloor.dmi')
 	rune_type = /obj/ritual_rune/necromancy
-	var/list/products_list = list(
-		// placeholder, idea is that its similar to thaumaturgy archives
-		new /datum/data/vending_product("ключи от кладбища", /obj/item/vamp/keys/graveyard, 1),
-		new /datum/data/vending_product("обол", /obj/item/coin/iron/obolus, 2)
-	)
 	discipline_type = /datum/discipline/necromancy
+	/// Stock belongs to this copy of the book. Souls belong to the reader.
+	var/list/products_list = list(
+		new /datum/necromancy_offering/spirit,
+		new /datum/necromancy_offering/mend,
+		new /datum/necromancy_offering/keys,
+		new /datum/necromancy_offering/obolus,
+	)
 
-/obj/item/ritual_tome/necromancy/Initialize(mapload)
-	. = ..()
-	for(var/datum/data/vending_product/prize in products_list)
-		prize.amount = 1
-		prize.max_amount = 10
+/obj/item/ritual_tome/necromancy/Destroy(force)
+	QDEL_LIST(products_list)
+	return ..()
 
 /obj/item/ritual_tome/necromancy/attack_self(mob/user)
 	var/mob/living/living_user = astype(user)
@@ -34,67 +34,147 @@
 		ui.open()
 
 /obj/item/ritual_tome/necromancy/ui_data(mob/user)
-	. = list()
-	.["user"] = list()
-	if(ishuman(user))
-		var/mob/living/carbon/human/H = user
-		.["user"]["souls"] = H.collected_souls
-		.["user"]["name"] = "[H.name]"
-		.["user"]["job"] = "[H.mind?.assigned_role?.title]"
-		.["user"]["has_necromancy"] = !!H.get_discipline(/datum/discipline/necromancy)
-	else if(isliving(user))
-		var/mob/living/L = user
-		.["user"]["souls"] = L.collected_souls
-		.["user"]["name"] = "[L.name]"
-		.["user"]["job"] = "Неизвестно"
-		.["user"]["has_necromancy"] = FALSE
-	else
-		.["user"]["souls"] = 0
-		.["user"]["name"] = "Неизвестный"
-		.["user"]["job"] = "Неизвестно"
-		.["user"]["has_necromancy"] = FALSE
+	var/mob/living/reader = astype(user)
+	var/list/products = list()
+	for(var/datum/necromancy_offering/offer as anything in products_list)
+		products += list(list(
+			"ref" = REF(offer),
+			"name" = offer.title,
+			"details" = offer.details,
+			"icon" = offer.symbol,
+			"price" = offer.price,
+			"stock" = offer.stock,
+			"blocked" = offer.blocked_reason(reader),
+		))
+	var/mob/living/carbon/human/master = astype(reader)
+	return list(
+		"souls" = reader?.collected_souls || 0,
+		"free_slots" = master?.free_undead_slots() || 0,
+		"product_records" = products,
+	)
 
-	.["product_records"] = list()
-	for(var/datum/data/vending_product/prize in products_list)
-		var/stock_count = prize.amount
-		var/obj/item/product_item = prize.product_path
-		var/list/product_data = list(
-			path = replacetext(replacetext("[prize.product_path]", "/obj/item/", ""), "/", "-"),
-			name = prize.name,
-			price = prize.price,
-			ref = REF(prize),
-			stock = stock_count,
-			available = (stock_count > 0),
-			icon = initial(product_item.icon),
-			icon_state = initial(product_item.icon_state)
-		)
-		.["product_records"] += list(product_data)
+/obj/item/ritual_tome/necromancy/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
+	. = ..()
+	if(. || action != "purchase")
+		return
+	var/datum/necromancy_offering/offer = locate(params["ref"]) in products_list
+	return purchase(astype(ui.user, /mob/living), offer)
 
-/obj/item/ritual_tome/necromancy/ui_act(action, params)
-	if(action != "purchase")
-		return ..()
-
-	var/mob/living/user = astype(usr)
-	if(!user || !user.get_discipline(/datum/discipline/necromancy))
+/obj/item/ritual_tome/necromancy/proc/purchase(mob/living/reader, datum/necromancy_offering/offer)
+	if(!reader || !(offer in products_list))
 		return FALSE
-
-	var/datum/data/vending_product/prize = locate(params["ref"]) in products_list
-
-	if(!prize)
+	var/blocked = offer.blocked_reason(reader)
+	if(blocked)
+		to_chat(reader, span_warning(blocked))
 		return FALSE
-
-	if(prize.amount <= 0)
-		to_chat(user, span_alert("Нет в наличии: [prize.name]!"))
+	if(!offer.grant(reader))
 		return FALSE
-	if(prize.price > user.collected_souls)
-		to_chat(user, span_alert("Вам не хватает душ. Цена: [prize.price] [declension_ru(prize.price, "душа", "души", "душ")]."))
-		return FALSE
-
-	user.collected_souls -= prize.price
-	prize.amount -= 1
-	to_chat(user, span_notice("Некромантический гримуар гудит от тёмной энергии и исторгает [prize.name]!"))
-	new prize.product_path(get_turf(user))
+	reader.collected_souls -= offer.price
+	if(!isnull(offer.stock))
+		offer.stock--
+	to_chat(reader, span_notice("Гримуар принимает подношение. Вы получаете «[offer.title]»."))
 	return TRUE
+
+/datum/necromancy_offering
+	var/title
+	var/details
+	var/symbol
+	var/price
+	/// Null means a repeatable service.
+	var/stock
+	var/item_path
+
+/datum/necromancy_offering/proc/blocked_reason(mob/living/reader)
+	if(!reader?.get_discipline(/datum/discipline/necromancy))
+		return "Требуется Некромантия."
+	if(!isnull(stock) && stock <= 0)
+		return "В этой книге больше нет."
+	if(reader.collected_souls < price)
+		return "Не хватает душ."
+	return null
+
+/datum/necromancy_offering/proc/grant(mob/living/reader)
+	var/turf/destination = get_turf(reader)
+	if(!destination || !item_path)
+		return FALSE
+	var/obj/item/reward = new item_path(destination)
+	return !QDELETED(reward)
+
+/datum/necromancy_offering/keys
+	title = "Ключи от кладбища"
+	details = "Открывают доступ на кладбище."
+	symbol = "key"
+	price = 1
+	stock = 1
+	item_path = /obj/item/vamp/keys/graveyard
+
+/datum/necromancy_offering/obolus
+	title = "Обол"
+	details = "Старинную монету можно продать в ломбарде."
+	symbol = "coins"
+	price = 2
+	stock = 1
+	item_path = /obj/item/coin/iron/obolus
+
+/datum/necromancy_offering/spirit
+	title = "Зов из-за Завесы"
+	details = "Призывает одного духа без траты крови. Занимает одно место. Время восстановления общее с «Призрачной ордой»."
+	symbol = "ghost"
+	price = 1
+
+/datum/necromancy_offering/spirit/blocked_reason(mob/living/reader)
+	. = ..()
+	if(.)
+		return
+	var/mob/living/carbon/human/master = astype(reader)
+	var/datum/discipline/necromancy/necromancy = reader.get_discipline(/datum/discipline/necromancy)
+	var/datum/discipline_power/power = necromancy.get_power(/datum/discipline_power/necromancy/ethereal_horde)
+	if(!master || !power)
+		return "Требуется Некромантия II."
+	if(!master.free_undead_slots())
+		return "В орде нет свободных мест."
+	if(!power.check_discipline_flags() || HAS_TRAIT(reader, TRAIT_IN_FRENZY))
+		return "Сейчас нельзя призвать духа."
+	if(power.active || power.get_cooldown())
+		return "Призрачная орда восстанавливается."
+	for(var/other_type in power.grouped_powers)
+		var/datum/discipline_power/other = necromancy.get_power(other_type)
+		if(other?.active || other?.get_cooldown())
+			return "Дождитесь восстановления Некромантии."
+
+/datum/necromancy_offering/spirit/grant(mob/living/carbon/human/reader)
+	if(!reader.add_beastmaster_minion(/mob/living/basic/beastmaster/giovanni_zombie/level1))
+		return FALSE
+	var/datum/discipline/necromancy/necromancy = reader.get_discipline(/datum/discipline/necromancy)
+	var/datum/discipline_power/power = necromancy.get_power(/datum/discipline_power/necromancy/ethereal_horde)
+	power.do_cooldown()
+	power.do_effect_sound()
+	power.do_masquerade_violation()
+	return TRUE
+
+/datum/necromancy_offering/mend
+	title = "Сшивание плоти"
+	details = "Восстанавливает до 30 здоровья каждому вашему раненому зомби и духу в пределах 7 клеток."
+	symbol = "heart"
+	price = 2
+
+/datum/necromancy_offering/mend/proc/wounded_minions(mob/living/reader)
+	var/list/wounded = list()
+	for(var/mob/living/basic/beastmaster/giovanni_zombie/minion in reader.beastmaster_minions)
+		if(!QDELETED(minion) && minion.stat != DEAD && minion.health < minion.maxHealth && IN_GIVEN_RANGE(reader, minion, 7))
+			wounded += minion
+	return wounded
+
+/datum/necromancy_offering/mend/blocked_reason(mob/living/reader)
+	. = ..()
+	if(!. && !length(wounded_minions(reader)))
+		return "Рядом нет раненых слуг орды."
+
+/datum/necromancy_offering/mend/grant(mob/living/reader)
+	var/healed = 0
+	for(var/mob/living/minion in wounded_minions(reader))
+		healed += minion.heal_ordered_damage(30, list(BRUTE, BURN))
+	return healed > 0
 
 /datum/crafting_recipe/necrotome
 	name = "Necromantic Ritualism Tome"

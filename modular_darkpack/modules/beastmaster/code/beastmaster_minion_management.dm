@@ -37,7 +37,10 @@
 		qdel(old_component)
 
 	//now we add the obeys commands component and befriend the beastmaster
-	var/datum/component/obeys_commands/new_component = minion.AddComponent(/datum/component/obeys_commands, BEASTMASTER_COMMANDS)
+	var/list/commands = BEASTMASTER_COMMANDS
+	if(istype(minion, /mob/living/basic/beastmaster/giovanni_zombie))
+		commands += /datum/pet_command/attack_all_undead
+	var/datum/component/obeys_commands/new_component = minion.AddComponent(/datum/component/obeys_commands, commands)
 	minion_command_components[minion] = new_component
 	minion.befriend(src)
 
@@ -61,6 +64,8 @@
 
 	if(!had_minions)
 		register_beastmaster_signals()
+	if(istype(minion, /mob/living/basic/beastmaster/giovanni_zombie))
+		update_necromancy_commands()
 
 	to_chat(src, span_notice("Вы подчиняете [minion.declent_ru(ACCUSATIVE)] своей воле!"))
 	return TRUE
@@ -84,6 +89,13 @@
 
 	minion.unfriend(src)
 
+	// A released summon must not keep hunting after it loses its commander.
+	if(istype(minion, /mob/living/basic/beastmaster/giovanni_zombie) && !QDELETED(minion) && minion.ai_controller)
+		var/datum/pet_command/current = minion.ai_controller.blackboard[BB_ACTIVE_PET_COMMAND]
+		current?.command_ended(minion.ai_controller)
+		minion.ai_controller.clear_blackboard_key(BB_ACTIVE_PET_COMMAND)
+		minion.ai_controller.clear_blackboard_key(BB_CURRENT_PET_TARGET)
+
 	//delete the obeys commands component
 	var/datum/component/obeys_commands/component = minion_command_components[minion]
 	if(component)
@@ -96,6 +108,15 @@
 
 	if(!length(beastmaster_minions))
 		unregister_beastmaster_signals()
+	else if(istype(minion, /mob/living/basic/beastmaster/giovanni_zombie))
+		update_necromancy_commands()
+
+/// Count in half slots so mixed groups have the same limit in either summon order.
+/mob/living/carbon/human/proc/free_undead_slots()
+	var/remaining = 2 * (1 + st_get_stat(STAT_LEADERSHIP))
+	for(var/mob/living/minion in beastmaster_minions)
+		remaining -= istype(minion, /mob/living/basic/beastmaster/giovanni_zombie) ? 1 : 2
+	return max(0, remaining)
 
 /mob/living/carbon/human/proc/can_tame_beastmaster_minion(mob/living/living_minion, feedback)
 	if(istype(living_minion))
@@ -104,11 +125,10 @@
 				to_chat(src, span_warning("[capitalize(living_minion.declent_ru(NOMINATIVE))] и так слушается ваших команд."))
 			return FALSE
 
-	//limit of (leadership) + 1
-	var/max_minions = st_get_stat(STAT_LEADERSHIP) + 1
-	if(length(beastmaster_minions) >= max_minions)
+	var/is_undead = ispath(living_minion, /mob/living/basic/beastmaster/giovanni_zombie) || istype(living_minion, /mob/living/basic/beastmaster/giovanni_zombie)
+	if(free_undead_slots() < (is_undead ? 1 : 2))
 		if(feedback)
-			to_chat(src, span_warning("Вам не под силу держать в подчинении больше [max_minions] [declension_ru(max_minions, "слуги", "слуг", "слуг")]!"))
+			to_chat(src, span_warning("Вашего Лидерства не хватает, чтобы подчинить ещё одного слугу."))
 		return FALSE
 
 	return TRUE

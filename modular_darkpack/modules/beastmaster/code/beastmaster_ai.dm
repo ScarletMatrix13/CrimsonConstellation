@@ -20,9 +20,10 @@
 
 /datum/targeting_strategy/basic/beastmaster_enemies
 
-//this is an exact copy of the parent without faction logic.
+/// Autonomously hunt only during the undead horde order. Otherwise use the commander's targets.
 /datum/targeting_strategy/basic/beastmaster_enemies/is_valid_target(mob/living/living_mob, atom/the_target, vision_range, datum/ai_controller/controller = null)
-	if(isturf(the_target) || isnull(the_target))
+	controller ||= living_mob.ai_controller
+	if(!controller || QDELETED(the_target) || living_mob == the_target || !isliving(the_target))
 		return FALSE
 
 	if(isobj(the_target.loc))
@@ -51,31 +52,21 @@
 	if(isturf(the_target.loc) && living_mob.z != the_target.z)
 		return FALSE
 
-	if(!isliving(the_target))
-		return FALSE
-
 	var/mob/living/living_target = the_target
-
-	// don't attack friends
-	var/list/friends = controller.blackboard[BB_FRIENDS_LIST]
-	if(friends && (living_target in friends))
+	if(living_target.stat > controller.blackboard[BB_TARGET_MINIMUM_STAT])
 		return FALSE
+	var/datum/pet_command/current = controller.blackboard[BB_ACTIVE_PET_COMMAND]
+	if(living_target in controller.blackboard[BB_FRIENDS_LIST])
+		if(!istype(current, /datum/pet_command/attack/beastmaster))
+			return FALSE
+		var/datum/pet_command/attack/beastmaster/attack = current
+		return attack.ordered_friend?.resolve() == living_target && controller.blackboard[BB_CURRENT_PET_TARGET] == living_target
 
-	// check if we have a commanded the_target
+	if(istype(current, /datum/pet_command/attack_all_undead))
+		return TRUE
+
 	var/mob/living/commanded_target = controller.blackboard[BB_CURRENT_PET_TARGET]
 	if(commanded_target)
-		if(living_target == commanded_target)
-			if(living_target.stat > controller.blackboard[BB_TARGET_MINIMUM_STAT])
-				return FALSE
-			return TRUE
-		return FALSE
+		return living_target == commanded_target
 
-	// check if the_target is in our enemies list
-	var/list/enemies = controller.blackboard[BB_BEASTMASTER_ENEMIES_LIST]
-	if(enemies && length(enemies))
-		if(living_target in enemies)
-			if(living_target.stat > controller.blackboard[BB_TARGET_MINIMUM_STAT])
-				return FALSE
-			return TRUE
-
-	return FALSE
+	return living_target in controller.blackboard[BB_BEASTMASTER_ENEMIES_LIST]
