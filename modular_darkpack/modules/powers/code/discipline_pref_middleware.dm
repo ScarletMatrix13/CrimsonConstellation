@@ -487,7 +487,9 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 			var/discipline = known_disciplines[index]
 			if(discipline in clan_disciplines)
 				continue
-			var/is_rare_discipline = text2path(discipline) in GLOB.rare_discipline_types
+			var/is_rare_discipline = FALSE
+			if(text2path(discipline) in GLOB.rare_discipline_types)
+				is_rare_discipline = TRUE
 			if(is_rare_discipline != remove_rare)
 				continue
 			known_disciplines -= discipline
