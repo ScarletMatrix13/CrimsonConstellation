@@ -243,17 +243,17 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 			"points" = points,
 			"tier" = "Слабокровный",
 			"details" = "Вы Слабокровный: в основном представители пятнадцатого и четырнадцятого поколения. В ваших жилах проклятие Каина разбавлено настолько сильно, что оно находится на самой границе между человеком и нежитью. Вы почти не способны использовать классические сверхъестественные дары, часто не принадлежите ни к одному из великих кланов и с огромным трудом можете создать себе подобных. Взамен вы сохраняете близость к жизни, можете есть обычную пищу, дольше выдерживаете губительный солнечный свет и даже способны иметь смертных детей. Древние вампиры презирают и боятся вас, считая появление слабокровных предзнаменованием скорой гибели всего рода Каина.")
-	if(immortal_age <= 99)
+	if(immortal_age <= 149)
 		return list(
 			"points" = points,
 			"tier" = "Неонат",
 			"details" = "Вы неонат и уже начинаете осваиваться в не-жизни. Вы научились сдерживать свои порывы настолько, что вас по большей части предоставили самому себе, но Сородичи постарше по-прежнему чуют вашу неопытность за версту. Друзья и родные, которых вы знали, стареют и умирают своей смертью, и каждая такая потеря оставляет в душе незаживающий шрам. Те, с кем вы ещё общаетесь, но кому не рассказали о Становлении, наверняка уже удивляются, почему вы не стареете и никогда не показываетесь днём. Поэтому вы привыкли сохранять самообладание и держать карты при себе, особенно когда имеете дело с людом. Смертных, которые связывают вас с прежней жизнью, остаётся всё меньше, и вам придётся искать утешения в ком-то другом... иначе вместе с ними начнёт угасать и ваша Человечность.\n\nНеонаты составляют основу современного вампирского общества. Это молодые бессмертные, обращенные в последние десятилетия или пару веков назад. Они сохраняют тесную связь со смертным миром, хорошо разбираются в современных технологиях и культуре, но часто становятся пешками в чужих интригах. Каждый вечер они борются за свое место под луной, учатся контролировать внутреннего зверя и постигать законы тайного сообщества.")
-	if(immortal_age <= 299)
+	if(immortal_age <= 499)
 		return list(
 			"points" = points,
 			"tier" = "Анцилла",
 			"details" = "Вы анцилла, уважаемый член общества Сородичей. По меркам анархов вы древность, по меркам Камарильи - вампир средних лет. Нити, связывавшие вас с прежней жизнью, истлели больше века назад, когда умерли ваши близкие. За эти годы у вас появилась новая семья: собственные потомки или друзья, дружба с которыми прошла через десятилетия. Вы зрелый, уравновешенный вампир, и к вам часто обращаются, когда решение требует ещё одного мнения или когда нужно сделать что-то важное.")
-	if(immortal_age <= 999)
+	if(immortal_age <= 2999)
 		return list(
 			"points" = points,
 			"tier" = "Старейшина",
@@ -478,21 +478,24 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 
 	var/list/known_disciplines = get_known_discipline_levels()
 
-	// Preserve native Clan Disciplines first, then remove the newest excess knowledge.
-	for(var/index = length(known_disciplines); index > max_count; index--)
-		var/remove_index = 0
-		for(var/i = length(known_disciplines); i > 0; i--)
-			if(!(known_disciplines[i] in clan_disciplines))
-				remove_index = i
-				break
-		if(!remove_index)
-			remove_index = length(known_disciplines)
-		var/discipline = known_disciplines[remove_index]
-		known_disciplines -= discipline
-		discipline_levels -= discipline
-		learned_disciplines -= discipline
-		active_disciplines -= discipline
-		generation_disabled_disciplines -= discipline
+	// Keep Clan Disciplines; remove common non-clan Disciplines before rare ones.
+	var/excess_disciplines = length(known_disciplines) - max_count
+	for(var/remove_rare in list(FALSE, TRUE))
+		if(excess_disciplines <= 0)
+			break
+		for(var/index = length(known_disciplines); index > 0 && excess_disciplines > 0; index--)
+			var/discipline = known_disciplines[index]
+			if(discipline in clan_disciplines)
+				continue
+			var/is_rare_discipline = text2path(discipline) in GLOB.rare_discipline_types
+			if(is_rare_discipline != remove_rare)
+				continue
+			known_disciplines -= discipline
+			discipline_levels -= discipline
+			learned_disciplines -= discipline
+			active_disciplines -= discipline
+			generation_disabled_disciplines -= discipline
+			excess_disciplines--
 
 	var/list/active_paths = list()
 	for(var/discipline in active_disciplines.Copy())

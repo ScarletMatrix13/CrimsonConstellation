@@ -89,7 +89,7 @@
 //ETHEREAL HORDE
 /datum/discipline_power/necromancy/ethereal_horde
 	name = "Призрачная орда"
-	desc = "Призовите до двух духов из Земель Теней. Общий предел духов и зомби — 2 × (Лидерство + 1). Другие слуги занимают по два места."
+	desc = "Призовите до двух духов из Земель Теней."
 
 	level = 2
 	check_flags = DISC_CHECK_CONSCIOUS | DISC_CHECK_CAPABLE | DISC_CHECK_FREE_HAND | DISC_CHECK_IMMOBILE
