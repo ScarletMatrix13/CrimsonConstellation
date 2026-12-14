@@ -108,11 +108,10 @@
 			data["active_disciplines"] = target_prefs.active_disciplines.Copy()
 
 			var/gen_value = target_prefs.read_preference(/datum/preference/numeric/generation)
-			var/list/validation_levels = target_prefs.discipline_levels.Copy()
-			for(var/learned_discipline in target_prefs.learned_disciplines)
-				validation_levels[learned_discipline] = max(validation_levels[learned_discipline] || 0, target_prefs.learned_disciplines[learned_discipline])
+			var/is_ghoul = ispath(splat_path, /datum/splat/vampire/ghoul)
+			var/list/validation_levels = target_prefs.get_known_discipline_levels()
 			var/clan_value = target_prefs.read_preference(/datum/preference/choiced/subsplat/vampire_clan)
-			if(gen_value >= 15)
+			if(target_prefs.is_thin_blood_character())
 				clan_value = /datum/subsplat/vampire_clan/caitiff
 			if(clan_value)
 				data["generation"] = gen_value
@@ -130,7 +129,7 @@
 				clan_discs,
 				target_prefs.has_whitelist(WHITELIST_TRUSTED),
 				FALSE,
-				get_max_discipline_count(gen_value)
+				is_ghoul ? 3 : get_max_discipline_count(gen_value)
 			)
 			// CORVAX EDIT START
 			gen_value = data["generation"]
@@ -163,17 +162,14 @@
 
 	discipline_cache = list()
 	for(var/discipline_type in subtypesof(/datum/discipline))
+		var/max_level = get_selectable_discipline_level(discipline_type)
+		if(!max_level)
+			continue
 		var/datum/discipline/discipline = new discipline_type
-		if(!discipline.selectable)
-			qdel(discipline)
-			continue
-		if(ispath(discipline_type, /datum/discipline/path))
-			qdel(discipline)
-			continue
 		var/list/disc_data = list()
 		disc_data["name"] = discipline.name
 		disc_data["desc"] = discipline.desc
-		disc_data["max_level"] = discipline.max_selectable_level || length(discipline.all_powers)
+		disc_data["max_level"] = max_level
 		disc_data["rarity"] = (discipline_type in GLOB.rare_discipline_types) ? "rare" : "common"
 		disc_data["icon"] = initial(discipline.icon)
 		disc_data["icon_state"] = discipline.icon_state

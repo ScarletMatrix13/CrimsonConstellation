@@ -544,6 +544,12 @@ export function MainPage(props: MainPageProps) {
   const generationValue = contextualPreferences.generation as
     | number
     | undefined;
+  const livingMinutes = data.living_minutes;
+  const playtimeLabel = !data.playtime_tracking
+    ? 'Учёт времени отключён'
+    : livingMinutes == null
+      ? 'Нет данных о наигранном времени'
+      : `Наиграно за живых ${Math.floor(livingMinutes / 60)} ч ${livingMinutes % 60} мин`;
   const minGeneration =
     data.player_min_generation ??
     (data.is_trusted
@@ -589,18 +595,23 @@ export function MainPage(props: MainPageProps) {
             ) : undefined,
             generation:
               generationValue !== undefined ? (
-                <NumberInput
-                  value={generationValue}
-                  minValue={minGeneration}
-                  maxValue={data.highest_generation_limit}
-                  step={1}
-                  disabled={!!data.generation_locked} // CORVAX EDIT ADD
-                  onChange={(value) =>
-                    setPendingConfirm(() => () => {
-                      createSetPreference(act, 'generation')(value);
-                    })
-                  }
-                />
+                <Box>
+                  <NumberInput
+                    value={generationValue}
+                    minValue={minGeneration}
+                    maxValue={data.highest_generation_limit}
+                    step={1}
+                    disabled={!!data.generation_locked}
+                    onChange={(value) =>
+                      setPendingConfirm(() => () => {
+                        createSetPreference(act, 'generation')(value);
+                      })
+                    }
+                  />
+                  <Box color="label" fontSize="0.9em">
+                    {playtimeLabel}
+                  </Box>
+                </Box>
               ) : undefined,
           }}
           // CORVAX EDIT ADD END
@@ -752,7 +763,9 @@ export function MainPage(props: MainPageProps) {
               ] as FeatureChoicedServerData & {
                 name: string;
               };
-              const clanlessGeneration = (generationValue ?? 13) >= 15;
+              const clanlessGeneration =
+                data.character_preferences.misc.splats === 'splat_kindred' &&
+                (generationValue ?? 13) >= 15;
               // DARKPACK EDIT START - Refactor Selections to support the clan reset popup
               // this exists because with the way the default selections work, it would call the createsetpref directly and make us unable to call say, a fancy reset confirmation dialogue for clan changes
               // while this works fine, if you can come up with a better solution that i cant see, plz do

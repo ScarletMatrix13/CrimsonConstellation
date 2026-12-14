@@ -107,8 +107,8 @@ DISCIPLINE_KEYBINDS
 #INDIVIDUAL_POWER_KEYBINDS
 
 ## Discipline teaching modes
-## 0 - Full discipline teaching allowed
-## 1 - Common disciplines are allowed. Rare disciplines require both teacher and student to be Kindred.
+## 0 - All common disciplines. Only Kindred may teach their native rare disciplines to other Kindred.
+## 1 - Same teaching rules as 0, retained for compatibility.
 ## 2 - A player can only teach in clan disciplines (A Gangrel can teach a Tremere Protean, but the Tremere can't teach anyone Protean)
 ## 3 - Discipline teaching is fully disabled (no one will be able to teach anyone anything)
 DISCIPLINE_TEACHING 0

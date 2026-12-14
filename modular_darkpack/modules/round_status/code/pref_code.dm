@@ -46,7 +46,7 @@
 	if(!original_human || (original_human != src))
 		return "not original character"
 
-	else if(!("[client.prefs.default_slot]" in persistent_client.joined_as_slots))
+	if(client.prefs.default_slot != mind.original_character_slot_index || !("[client.prefs.default_slot]" in persistent_client.joined_as_slots))
 		return "selected character sheet not spawned in."
 
 	return FALSE

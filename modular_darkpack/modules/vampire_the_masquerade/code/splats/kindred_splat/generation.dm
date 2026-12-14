@@ -194,6 +194,7 @@ GLOBAL_LIST_INIT(vitae_spending_rate_by_gen, list(
  * rates appropriately.
  */
 /datum/splat/vampire/kindred/proc/set_generation(generation = DEFAULT_GENERATION)
+	var/became_thin_blood = src.generation < 15 && generation >= 15
 	src.generation = generation
 
 	update_bloodpool_size()
@@ -201,6 +202,8 @@ GLOBAL_LIST_INIT(vitae_spending_rate_by_gen, list(
 	update_vitae_spending_rate()
 	update_thin_blood_traits()
 	var/mob/living/carbon/human/human_owner = astype(owner)
+	if(human_owner && became_thin_blood && clan && !istype(clan, /datum/subsplat/vampire_clan/caitiff))
+		human_owner.set_clan(/datum/subsplat/vampire_clan/caitiff, FALSE)
 	human_owner?.reconcile_discipline_powers()
 
 /datum/splat/vampire/kindred/proc/update_thin_blood_traits()

@@ -111,24 +111,8 @@
 		return FALSE
 
 	var/discipline_type = disc_type[chosen]
-	if(IS_UNCONSCIOUS_OR_CRIT(student) || !can_teach_discipline(owner, student, discipline_type))
+	if(!check_discipline_lesson(student, discipline_type))
 		return FALSE
-
-	var/datum/splat/vampire/student_splat = student ? get_splat_with_discipline(student) : null
-	var/discipline_key = "[discipline_type]"
-	var/known_level = student.client?.prefs?.get_known_discipline_level(discipline_key) || student_splat?.get_discipline_dots(discipline_type) || 0
-	var/known_count = student.client?.prefs?.get_known_discipline_count() || length(student_splat?.get_active_disciplines())
-	var/max_disciplines = get_splat_with_discipline(student) ? student.get_discipline_count_limit() : 3
-	if(!known_level && known_count >= max_disciplines)
-		owner.balloon_alert(owner, "предел Дисциплин!")
-		return FALSE
-	if(student_splat && !student_splat.get_power(discipline_type))
-		var/list/validation = validate_mob_sheet(student, discipline_type, owner)
-		if(validation && !validation["valid"])
-			owner.balloon_alert(owner, "ничему научить не выйдет!")
-			for(var/violation in validation["violations"])
-				to_chat(owner, span_warning("[violation]"))
-			return FALSE
 
 	if(!IN_GIVEN_RANGE(owner, student, 1)) // they moved away
 		owner.balloon_alert(owner,"слишком далеко!")
@@ -148,8 +132,26 @@
 		return FALSE
 	// CORVAX EDIT CHANGE END
 
-	// The student may have changed splats while the lesson was in progress.
-	if(IS_UNCONSCIOUS_OR_CRIT(student) || !can_teach_discipline(owner, student, discipline_type))
+	return finish_discipline_lesson(student, discipline_type)
+
+/// Check again after the delay, before spending vitae. The teacher's powers and the student's limits can change.
+/datum/action/cooldown/mob_cooldown/give_vitae/proc/check_discipline_lesson(mob/living/carbon/human/student, discipline_type)
+	var/datum/discipline/known = get_splat_with_discipline(owner)?.get_discipline(discipline_type)
+	if(!known?.selectable || ispath(discipline_type, /datum/discipline/path) || IS_UNCONSCIOUS_OR_CRIT(student))
+		return FALSE
+	if(!can_teach_discipline(owner, student, discipline_type))
+		return FALSE
+
+	var/list/validation = validate_mob_sheet(student, discipline_type, owner)
+	if(validation && !validation["valid"])
+		owner.balloon_alert(owner, "ничему научить не выйдет!")
+		for(var/violation in validation["violations"])
+			to_chat(owner, span_warning("[violation]"))
+		return FALSE
+	return TRUE
+
+/datum/action/cooldown/mob_cooldown/give_vitae/proc/finish_discipline_lesson(mob/living/carbon/human/student, datum/discipline/discipline_type)
+	if(!check_discipline_lesson(student, discipline_type))
 		return FALSE
 
 	var/mob/living/carbon/vamp = owner
@@ -160,19 +162,20 @@
 	vamp.adjust_blood_pool(-1)
 	student.reagents.add_reagent(/datum/reagent/blood/vitae, 100, list("donor" = WEAKREF(owner)))
 	student.reagents.expose(student, INGEST, 1, FALSE)
-	student_splat = get_splat_with_discipline(student)
+	var/datum/splat/vampire/student_splat = get_splat_with_discipline(student)
+	if(student_splat && !student_splat.get_power(discipline_type))
+		student.give_st_power(discipline_type, 1)
 
 	var/fail_to_save_reason = student.cant_save_midround_reason()
-	if(discipline_type)
-		if(student_splat && !student_splat.get_power(discipline_type))
-			student.give_st_power(discipline_type, 1)
-		if(student.client?.prefs && !fail_to_save_reason)
-			student.client.prefs.learned_disciplines[discipline_key] = max(student.client.prefs.learned_disciplines[discipline_key] || 0, 1)
-			student.client.prefs.active_disciplines[discipline_key] = TRUE
-			student.client.prefs.generation_disabled_disciplines -= discipline_key
-			student.client.prefs.discipline_state_initialized = TRUE
-			student.client.prefs.save_character()
+	if(student.client?.prefs && !fail_to_save_reason)
+		var/discipline_key = "[discipline_type]"
+		student.client.prefs.learned_disciplines[discipline_key] = max(student.client.prefs.learned_disciplines[discipline_key] || 0, 1)
+		student.client.prefs.active_disciplines[discipline_key] = TRUE
+		student.client.prefs.generation_disabled_disciplines -= discipline_key
+		student.client.prefs.discipline_state_initialized = TRUE
+		student.client.prefs.save_character()
 
+	var/chosen = initial(discipline_type.name)
 	owner.log_message("taught [chosen] to [key_name(student)]. Pref save info: [fail_to_save_reason || "can save"]", LOG_STATS)
 	message_admins("[ADMIN_LOOKUPFLW(owner)] taught [chosen] to [ADMIN_LOOKUPFLW(student)]. Pref save info: [fail_to_save_reason || "can save"]")
 	return TRUE
@@ -184,12 +187,10 @@
 	return discipline_type in teacher.get_clan()?.clan_disciplines
 
 /proc/can_teach_discipline(mob/living/teacher, mob/living/student, discipline_type, teaching_mode = CONFIG_GET(number/discipline_teaching))
-	if(discipline_type in GLOB.rare_discipline_types && !is_native_discipline_lesson(teacher, student, discipline_type))
+	if((discipline_type in GLOB.rare_discipline_types) && !is_native_discipline_lesson(teacher, student, discipline_type))
 		return FALSE
 	switch(teaching_mode)
-		if(DISCIPLINE_TEACHING_FULL)
-			return TRUE
-		if(DISCIPLINE_TEACHING_RARES_DISABLED)
+		if(DISCIPLINE_TEACHING_FULL, DISCIPLINE_TEACHING_RARES_DISABLED)
 			return TRUE
 		if(DISCIPLINE_TEACHING_IN_CLANS_ONLY)
 			var/datum/subsplat/vampire_clan/clan = teacher.get_clan()

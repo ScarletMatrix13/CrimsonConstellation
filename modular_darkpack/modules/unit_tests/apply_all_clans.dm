@@ -5,7 +5,7 @@
 
 	human.mock_client = new /datum/client_interface()
 
-	human.make_kindred()
+	human.make_kindred(13)
 	for(var/type in valid_subtypesof(/datum/subsplat/vampire_clan))
 		human.set_clan(type)
 		TEST_ASSERT(human.is_clan(type), "[type] was somehow not applied to the human")

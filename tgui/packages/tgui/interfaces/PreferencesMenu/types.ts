@@ -251,6 +251,8 @@ export type PreferencesMenuData = {
   clan_name: string | null;
   discipline_points_available: number;
   discipline_points_spent: number;
+  playtime_tracking: BooleanLike;
+  living_minutes: number | null;
   generation_discipline_cap: number;
   generation_discipline_count_cap: number;
   known_discipline_count: number;
