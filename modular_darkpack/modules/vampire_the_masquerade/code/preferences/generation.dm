@@ -48,21 +48,22 @@
 
 /proc/get_max_immortal_age_for_generation(gen)
 	switch(gen)
-		if(-INFINITY to 2) return 12000
-		if(3) return 10000
-		if(4) return 5999
-		if(5) return 4999
-		if(6) return 2999
-		if(7)               return 1999
-		if(8)               return 999
-		if(9)               return 499
-		if(10)              return 299
-		if(11)              return 199
-		if(12)              return 100
-		if(13)              return 50
-		if(14)              return 50
-		if(15)              return 25
+		if(-INFINITY to 2)	return 12000
+		if(3)				return 9999
+		if(4)				return 5999
+		if(5)				return 4999
+		if(6)				return 2999
+		if(7)				return 1999
+		if(8)				return 999
+		if(9)				return 499
+		if(10)				return 299
+		if(11)				return 199
+		if(12)				return 149
+		if(13)				return 99
+		if(14)				return 49
+		if(15)				return 25
 	return 10
+
 
 /datum/preference/numeric/generation/is_valid(value, datum/preferences/preferences)
 	if(!isnum(value))
