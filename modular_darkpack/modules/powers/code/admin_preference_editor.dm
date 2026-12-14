@@ -220,7 +220,14 @@
 				target_prefs.learned_disciplines -= disc_path
 				target_prefs.active_disciplines -= disc_path
 			else
-				target_prefs.discipline_levels[disc_path] = new_level
+				var/target_generation = target_prefs.read_preference(/datum/preference/numeric/generation)
+				if(target_generation >= 15)
+					// Thin-blood generation reconciliation clears starting allocations; admin grants must persist as learned Disciplines.
+					target_prefs.discipline_levels -= disc_path
+					target_prefs.learned_disciplines[disc_path] = new_level
+				else
+					target_prefs.learned_disciplines -= disc_path
+					target_prefs.discipline_levels[disc_path] = new_level
 				target_prefs.active_disciplines[disc_path] = TRUE
 			target_prefs.generation_disabled_disciplines -= disc_path
 			target_prefs.discipline_state_initialized = TRUE
