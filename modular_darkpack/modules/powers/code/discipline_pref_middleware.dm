@@ -140,6 +140,10 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 /datum/preference_middleware/disciplines/get_ui_data(mob/user)
 	if(preferences.current_window != PREFERENCE_TAB_CHARACTER_PREFERENCES)
 		return list()
+	var/splat = preferences.read_preference(/datum/preference/choiced/splats)
+	if(ispath(splat, /datum/splat/vampire))
+		var/saved_generation = preferences.read_preference(/datum/preference/numeric/generation)
+		preferences.reconcile_disciplines_for_generation(saved_generation)
 
 	var/list/data = list()
 	data["discipline_levels"] = list()
@@ -318,12 +322,6 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 		spent += discipline_levels[discipline] || 0
 	return spent
 
-/// Only lessons are permanent. A deactivated starting allocation refunds both points and its slot.
-/datum/preferences/proc/clear_inactive_allocations()
-	for(var/discipline in discipline_levels)
-		if(!(discipline in active_disciplines) && !(discipline in generation_disabled_disciplines))
-			discipline_levels[discipline] = 0
-
 // sets the character's level in a given discipline
 // if you dont put any dots in it, aka level 0, it means you don't spawn in with that discipline
 /datum/preference_middleware/disciplines/proc/set_discipline_level(list/params, mob/user)
@@ -348,7 +346,7 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 	if(!is_ghoul && !ispath(splat, /datum/splat/vampire/kindred))
 		return FALSE
 	var/datum/subsplat/vampire_clan/clan = get_vampire_clan(preferences.read_preference(/datum/preference/choiced/subsplat/vampire_clan))
-	if(!(discipline_type in clan?.clan_disciplines) && !(discipline in preferences.discipline_levels) && !(discipline in preferences.learned_disciplines))
+	if(!(discipline_type in clan?.clan_disciplines) && !(discipline in preferences.discipline_levels) && !(discipline in preferences.learned_disciplines) && !(discipline in preferences.active_disciplines) && !(discipline in preferences.generation_disabled_disciplines))
 		return FALSE
 	var/generation = preferences.read_preference(/datum/preference/numeric/generation)
 	if(!is_ghoul && generation >= 15 && new_level > 0 && !(discipline in preferences.learned_disciplines))
@@ -365,6 +363,7 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 	var/old_level = preferences.discipline_levels[discipline] || 0
 	var/old_active_level = (discipline in preferences.active_disciplines) ? old_level : 0
 	var/known_level = preferences.get_known_discipline_level(discipline)
+	var/is_known_discipline = known_level > 0 || (discipline in preferences.active_disciplines) || (discipline in preferences.generation_disabled_disciplines)
 	var/known_count = preferences.get_known_discipline_count()
 	var/current_total = preferences.get_spent_discipline_points()
 	var/new_total = current_total - old_active_level + new_level
@@ -373,7 +372,7 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 		return FALSE
 
 	var/max_disciplines = is_ghoul ? 3 : get_max_discipline_count(generation)
-	if(!known_level && new_level > 0 && known_count >= max_disciplines)
+	if(!is_known_discipline && new_level > 0 && known_count >= max_disciplines)
 		to_chat(user, span_warning("Этот персонаж может владеть не более чем [max_disciplines] Дисциплинами."))
 		return FALSE
 
@@ -406,8 +405,6 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 		return FALSE
 
 	if(!active)
-		if(discipline in preferences.discipline_levels)
-			preferences.discipline_levels[discipline] = 0
 		preferences.active_disciplines -= discipline
 		preferences.generation_disabled_disciplines -= discipline
 		preferences.discipline_state_initialized = TRUE
@@ -443,16 +440,22 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 	return TRUE
 
 /datum/preferences/proc/get_known_discipline_level(discipline)
-	return max(discipline_levels[discipline] || 0, learned_disciplines[discipline] || 0)
+	var/discipline_key = "[discipline]"
+	var/level = max(discipline_levels[discipline_key] || 0, learned_disciplines[discipline_key] || 0)
+	return level
 
 /// A player can open a different sheet mid-round. Only the original slot counts towards a lesson.
 /datum/preferences/proc/get_known_discipline_levels(slot = null)
 	var/list/allocations = discipline_levels
 	var/list/lessons = learned_disciplines
+	var/list/active = active_disciplines
+	var/list/generation_disabled = generation_disabled_disciplines
 	if(slot && slot != default_slot)
 		var/list/saved = savefile.get_entry("character[slot]")
 		allocations = saved?["discipline_levels"]
 		lessons = saved?["learned_disciplines"]
+		active = saved?["active_disciplines"]
+		generation_disabled = saved?["generation_disabled_disciplines"]
 
 	var/list/known = list()
 	for(var/discipline in allocations)
@@ -461,6 +464,14 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 	for(var/discipline in lessons)
 		if(lessons[discipline] > 0)
 			known[discipline] = max(known[discipline] || 0, lessons[discipline])
+	for(var/discipline in active)
+		var/discipline_key = "[discipline]"
+		if(!known[discipline_key])
+			known[discipline_key] = 1
+	for(var/discipline in generation_disabled)
+		var/discipline_key = "[discipline]"
+		if(!known[discipline_key])
+			known[discipline_key] = 1
 	return known
 
 /datum/preferences/proc/get_known_discipline_count()
@@ -480,29 +491,36 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 
 	// Keep Clan Disciplines; remove common non-clan Disciplines before rare ones.
 	var/excess_disciplines = length(known_disciplines) - max_count
+	var/storage_changed = FALSE
 	for(var/remove_rare in list(FALSE, TRUE))
 		if(excess_disciplines <= 0)
 			break
-		for(var/index = length(known_disciplines); index > 0 && excess_disciplines > 0; index--)
-			var/discipline = known_disciplines[index]
+		var/list/removal_candidates = list()
+		for(var/discipline in known_disciplines)
 			if(discipline in clan_disciplines)
 				continue
+			var/discipline_path = text2path(discipline)
 			var/is_rare_discipline = FALSE
-			if(text2path(discipline) in GLOB.rare_discipline_types)
+			if(discipline_path && (discipline_path in GLOB.rare_discipline_types))
 				is_rare_discipline = TRUE
-			if(is_rare_discipline != remove_rare)
-				continue
+			if(is_rare_discipline == remove_rare)
+				removal_candidates += discipline
+		for(var/discipline in removal_candidates)
+			if(excess_disciplines <= 0)
+				break
 			known_disciplines -= discipline
 			discipline_levels -= discipline
 			learned_disciplines -= discipline
 			active_disciplines -= discipline
 			generation_disabled_disciplines -= discipline
 			excess_disciplines--
+			storage_changed = TRUE
 
 	var/list/active_paths = list()
 	for(var/discipline in active_disciplines.Copy())
 		if(get_known_discipline_level(discipline) <= 0)
 			active_disciplines -= discipline
+			generation_disabled_disciplines[discipline] = TRUE
 			continue
 		if(get_known_discipline_level(discipline) > max_level)
 			active_disciplines -= discipline
@@ -518,12 +536,14 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 	for(var/discipline in generation_disabled_disciplines.Copy())
 		var/known_level = get_known_discipline_level(discipline)
 		if(known_level <= 0)
-			generation_disabled_disciplines -= discipline
 			continue
 		if(known_level > max_level || length(active_disciplines) >= max_count)
 			continue
 		active_disciplines[discipline] = TRUE
 		generation_disabled_disciplines -= discipline
+
+	if(storage_changed)
+		save_character()
 
 	return active_disciplines
 
