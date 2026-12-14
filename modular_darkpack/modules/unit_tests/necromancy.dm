@@ -92,6 +92,55 @@
 	qdel(animal)
 	TEST_ASSERT(!(locate(/datum/action/beastmaster_command) in master.actions), "Remove the final buttons after the last summon")
 
+/datum/unit_test/necromancy_grimoire/Run()
+	var/mob/living/carbon/human/consistent/master = EASY_ALLOCATE()
+	var/obj/item/ritual_tome/necromancy/tome = EASY_ALLOCATE()
+	var/obj/item/ritual_tome/necromancy/other_book = EASY_ALLOCATE()
+	var/datum/necromancy_offering/spirit/spirit = locate() in tome.products_list
+	var/datum/necromancy_offering/mend/mend = locate() in tome.products_list
+	var/datum/necromancy_offering/keys/keys = locate() in tome.products_list
+	var/datum/necromancy_offering/keys/other_keys = locate() in other_book.products_list
+	master.collected_souls = 10
+	TEST_ASSERT(!tome.purchase(master, keys), "A mortal cannot buy offerings")
+	TEST_ASSERT(master.make_kindred(13), "Create a necromancer")
+	TEST_ASSERT(master.give_st_power(/datum/discipline/necromancy, 2), "Grant the spirit power")
+	master.st_set_stat(STAT_LEADERSHIP, 0)
+	TEST_ASSERT(!tome.purchase(master, other_keys), "Reject references from another book")
+	TEST_ASSERT(!tome.purchase(master, mend), "No healing without wounded minions")
+	var/list/data = tome.ui_data(master)
+	TEST_ASSERT_EQUAL(length(data["product_records"]), 4, "Both services and both items appear in the shop")
+	TEST_ASSERT_EQUAL(data["free_slots"], 2, "Zero Leadership permits two spirits")
+	TEST_ASSERT(tome.purchase(master, keys), "Buy the original keys")
+	TEST_ASSERT(!tome.purchase(master, keys), "The original keys are sold out")
+	TEST_ASSERT_EQUAL(other_keys.stock, 1, "Each book has a separate stock")
+	TEST_ASSERT_EQUAL(master.collected_souls, 9, "Rejected purchases are free")
+	var/old_pool = master.bloodpool
+	TEST_ASSERT(tome.purchase(master, spirit), "Summon a spirit with a soul")
+	TEST_ASSERT_EQUAL(master.bloodpool, old_pool, "The spirit costs no blood")
+	TEST_ASSERT_EQUAL(length(master.beastmaster_minions), 1, "Summon a single spirit")
+	TEST_ASSERT(!tome.purchase(master, spirit), "Respect the summoning cooldown")
+	TEST_ASSERT(master.add_beastmaster_minion(/mob/living/basic/beastmaster/giovanni_zombie/level4), "Fill the last free slot")
+	TEST_ASSERT(!tome.purchase(master, spirit), "Respect the Leadership limit")
+	data = tome.ui_data(master)
+	TEST_ASSERT_EQUAL(data["free_slots"], 0, "The book should reflect the current horde")
+	var/mob/living/first = master.beastmaster_minions[1]
+	var/mob/living/second = master.beastmaster_minions[2]
+	first.adjust_brute_loss(10)
+	second.adjust_brute_loss(40)
+	TEST_ASSERT(tome.purchase(master, mend), "Heal the horde")
+	TEST_ASSERT_EQUAL(first.health, first.maxHealth, "Healing cannot exceed maximum health")
+	TEST_ASSERT_EQUAL(second.health, second.maxHealth - 10, "Heal 30 points per wounded minion")
+	TEST_ASSERT(tome.purchase(master, mend), "Spend souls on the same service again")
+	TEST_ASSERT(!tome.purchase(master, mend), "Do not charge for a healthy horde")
+	TEST_ASSERT_EQUAL(master.collected_souls, 4, "One key, one spirit and two heals cost six souls")
+	var/datum/necromancy_offering/obolus/coin = locate() in tome.products_list
+	TEST_ASSERT(tome.purchase(master, coin), "An obolus can be bought once")
+	TEST_ASSERT(!tome.purchase(master, coin), "No second obolus from this copy")
+	TEST_ASSERT_EQUAL(master.collected_souls, 2, "Only the first obolus costs souls")
+	master.collected_souls = 0
+	TEST_ASSERT(!other_book.purchase(master, other_keys), "A purchase requires enough souls")
+	TEST_ASSERT_EQUAL(other_keys.stock, 1, "A failed purchase must not change stock")
+
 /datum/unit_test/necromancy_full_horde/Run()
 	var/mob/living/carbon/human/consistent/master = EASY_ALLOCATE()
 	var/mob/living/carbon/human/consistent/body = EASY_ALLOCATE()

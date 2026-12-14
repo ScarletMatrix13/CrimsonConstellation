@@ -1,126 +1,80 @@
-//THIS IS A DARKPACK UI FILE
-import { classes } from 'tgui-core/react';
+import { Box, Button, Icon, Section, Stack } from 'tgui-core/components';
 import { useBackend } from '../backend';
-import { Box, Button, Section, Table } from 'tgui-core/components';
 import { Window } from '../layouts';
 
-export const NecromancyVendor = (props) => {
-  const { act, data } = useBackend();
-
-  const inventory = data.product_records || [];
-
-  const getGreeting = () => {
-    if (data.user?.has_necromancy){
-      return "Приветствую вас, повелитель смерти и тени...";
-    } else {
-      return "Мёртвые шепчут о вашем приходе, смертный...";
-    }
-  };
+function Offering({ product, souls, purchase }) {
+  const soldOut = product.stock === 0;
+  const blocked =
+    product.blocked || (souls < product.price ? 'Не хватает душ.' : null);
 
   return (
-    <Window width={465} height={500} resizable theme="blood_cult">
+    <Stack align="center" my={1}>
+      <Stack.Item width="28px" textAlign="center">
+        <Icon name={product.icon} size={1.5} color="#c6a5ea" />
+      </Stack.Item>
+      <Stack.Item grow>
+        <Box bold>{product.name}</Box>
+        <Box color="label">{product.details}</Box>
+        {!!blocked && !soldOut && <Box color="average">{blocked}</Box>}
+      </Stack.Item>
+      <Stack.Item width="95px">
+        <Button
+          fluid
+          textAlign="center"
+          disabled={soldOut || !!blocked}
+          onClick={() => purchase(product.ref)}
+        >
+          {soldOut
+            ? 'Куплено'
+            : product.price === 1
+              ? '1 душа'
+              : product.price + ' души'}
+        </Button>
+      </Stack.Item>
+    </Stack>
+  );
+}
+
+export function NecromancyVendor() {
+  const { act, data } = useBackend();
+  const inventory = data.product_records ?? [];
+  const souls = data.souls ?? 0;
+  const renderOffering = (product) => (
+    <Offering
+      key={product.ref}
+      product={product}
+      souls={souls}
+      purchase={(ref) => act('purchase', { ref })}
+    />
+  );
+
+  return (
+    <Window width={510} height={490} theme="blood_cult">
       <Window.Content scrollable>
         <Section
-          title="Жнец душ"
-          style={{
-            'background-color': '#0d0d0d',
-            'border-color': '#333333',
-            'color': '#cccccc'
-          }}
-        >
-          {data.user && (
-            <Box style={{ 'color': '#cccccc' }}>
-              {getGreeting()}
-              <br />
-              Душ, собранных вами у живых:{' '}
-              <b style={{ 'color': '#9966cc' }}>{data.user.souls}</b>
+          title="Гримуар некроманта"
+          buttons={
+            <Box bold color="#d7bbf4">
+              Собрано душ {souls}
             </Box>
-          )}
+          }
+        >
+          <Box color="label">
+            Собирайте души силой «Пепел к пеплу».
+          </Box>
         </Section>
-
         <Section
-          title="Костяной кодекс"
-          style={{
-            'background-color': '#0d0d0d',
-            'border-color': '#333333',
-            'color': '#cccccc'
-          }}
+          title="Помощь орде"
+          buttons={<Box color="label">Свободных мест {data.free_slots}</Box>}
         >
-          <Table style={{ 'background-color': '#000000' }}>
-            {inventory.map((product) => {
-              const canAfford = data.user && product.price <= data.user.souls;
-
-              return (
-                <Table.Row
-                  key={product.name}
-                  style={{
-                    'background-color': '#0d0d0d',
-                    'border-color': '#333333'
-                  }}
-                >
-                  <Table.Cell style={{ 'color': '#cccccc' }}>
-                    <span
-                      className={classes(['vending32x32', product.path])}
-                      style={{
-                        'vertical-align': 'middle',
-                        'filter': 'hue-rotate(270deg) saturate(1.5) brightness(0.8)'
-                      }}
-                    />{' '}
-                    <b style={{ 'color': '#9966cc' }}>{product.name}</b>
-                  </Table.Cell>
-                  <Table.Cell>
-                    <Button
-                      style={{
-                        'min-width': '105px',
-                        'text-align': 'center',
-                        'background-color': canAfford ? '#2d1a4d' : '#1a1a1a',
-                        'border-color': '#4d2d66',
-                        'color': canAfford ? '#ddccff' : '#666666',
-                        'transition': 'all 0.2s ease',
-                        'cursor': canAfford ? 'pointer' : 'not-allowed'
-                      }}
-                      onMouseEnter={(e) => {
-                        if (canAfford) {
-                          e.target.style.backgroundColor = '#4d2d66';
-                          e.target.style.color = '#ffffff';
-                          e.target.style.borderColor = '#6640a0';
-                          e.target.style.boxShadow = '0 0 8px rgba(153, 102, 204, 0.5)';
-                        }
-                      }}
-                      onMouseLeave={(e) => {
-                        if (canAfford) {
-                          e.target.style.backgroundColor = '#2d1a4d';
-                          e.target.style.color = '#ddccff';
-                          e.target.style.borderColor = '#4d2d66';
-                          e.target.style.boxShadow = 'none';
-                        }
-                      }}
-                      disabled={!canAfford}
-                      content={`Душ: ${product.price}`}
-                      onClick={() =>
-                        act('purchase', {
-                          ref: product.ref,
-                        })
-                      }
-                    />
-                  </Table.Cell>
-                </Table.Row>
-              );
-            })}
-          </Table>
-
-          {inventory.length === 0 && (
-            <Box style={{
-              'color': '#666666',
-              'text-align': 'center',
-              'padding': '20px',
-              'font-style': 'italic'
-            }}>
-              Кодекс пуст... и ждёт тёмных знаний, которые заполнят его страницы.
-            </Box>
-          )}
+          <Box color="label">Можно использовать повторно</Box>
+          {inventory.filter((item) => item.stock == null).map(renderOffering)}
+        </Section>
+        <Section title="Предметы">
+          <Box color="label">По одному экземпляру на книгу</Box>
+          {inventory.filter((item) => item.stock != null).map(renderOffering)}
         </Section>
       </Window.Content>
     </Window>
   );
-};
+}
