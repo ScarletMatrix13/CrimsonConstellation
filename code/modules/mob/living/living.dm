@@ -3001,7 +3001,8 @@ GLOBAL_LIST_EMPTY(fire_appearances)
 	if (!has_ally(friend_ref))
 		return FALSE
 	remove_ally(friend_ref)
-	ai_controller?.remove_thing_from_blackboard_key(BB_FRIENDS_LIST, old_friend)
+	// A deleting friend may already have been removed by the AI's COMSIG_QDELETING handler.
+	ai_controller?.remove_from_blackboard_lazylist_key(BB_FRIENDS_LIST, old_friend)
 
 	SEND_SIGNAL(src, COMSIG_LIVING_UNFRIENDED, old_friend)
 	return TRUE

@@ -89,7 +89,7 @@
 //ETHEREAL HORDE
 /datum/discipline_power/necromancy/ethereal_horde
 	name = "Призрачная орда"
-	desc = "Призовите из Земель Теней пару Трутней, которые встанут на вашу защиту."
+	desc = "Призовите до двух духов из Земель Теней. Общий предел духов и зомби — 2 × (Лидерство + 1). Другие слуги занимают по два места."
 
 	level = 2
 	check_flags = DISC_CHECK_CONSCIOUS | DISC_CHECK_CAPABLE | DISC_CHECK_FREE_HAND | DISC_CHECK_IMMOBILE
@@ -106,11 +106,16 @@
 		/datum/discipline_power/necromancy/shambling_horde
 	)
 
+/datum/discipline_power/necromancy/ethereal_horde/can_activate(atom/target, alert = FALSE)
+	return ..() && owner.can_tame_beastmaster_minion(/mob/living/basic/beastmaster/giovanni_zombie/level1, alert)
+
 /datum/discipline_power/necromancy/ethereal_horde/activate()
 	. = ..()
+	if(!.)
+		return FALSE
 	owner.visible_message(span_warning("Из тени [owner.declent_ru(GENITIVE)] выступают стенающие духи."))
-	owner.add_beastmaster_minion(/mob/living/basic/beastmaster/giovanni_zombie/level1)
-	owner.add_beastmaster_minion(/mob/living/basic/beastmaster/giovanni_zombie/level1)
+	for(var/i in 1 to min(2, owner.free_undead_slots()))
+		owner.add_beastmaster_minion(/mob/living/basic/beastmaster/giovanni_zombie/level1)
 
 //ASHES TO ASHES
 /datum/discipline_power/necromancy/ashes_to_ashes
@@ -287,29 +292,27 @@
 
 	)
 
+/datum/discipline_power/necromancy/shambling_horde/can_activate(mob/living/target, alert = FALSE)
+	return ..() && (target.stat != DEAD || owner.can_tame_beastmaster_minion(/mob/living/basic/beastmaster/giovanni_zombie, alert))
+
 /datum/discipline_power/necromancy/shambling_horde/activate(mob/living/target)
 	. = ..()
-	if (target.stat == DEAD)
+	if(!.)
+		return FALSE
+	if(target.stat == DEAD)
+		var/zombie_type = /mob/living/basic/beastmaster/giovanni_zombie/level4
+		if(!iscarbon(target))
+			if(target.maxHealth <= 20)
+				zombie_type = /mob/living/basic/beastmaster/giovanni_zombie/level2
+			else if(target.maxHealth <= 70)
+				zombie_type = /mob/living/basic/beastmaster/giovanni_zombie/level3
+			else if(target.maxHealth > 150)
+				zombie_type = /mob/living/basic/beastmaster/giovanni_zombie/level5
+		if(!owner.add_beastmaster_minion(zombie_type))
+			return FALSE
 		owner.visible_message(span_warning("[capitalize(owner.declent_ru(NOMINATIVE))] водит руками над трупом [target.declent_ru(GENITIVE)]."))
 		target.visible_message(span_danger("[capitalize(target.declent_ru(NOMINATIVE))] дёргается и встаёт, словно марионетка в руках невидимой силы."))
-		if(iscarbon(target))
-			owner.add_beastmaster_minion(/mob/living/basic/beastmaster/giovanni_zombie/level4)
-			qdel(target)
-		else
-			switch(target.maxHealth)
-				if (-INFINITY to 20) //rats and whatnot
-					owner.add_beastmaster_minion(/mob/living/basic/beastmaster/giovanni_zombie/level2)
-					qdel(target)
-				if (20 to 70) //cats and whatnot
-					owner.add_beastmaster_minion(/mob/living/basic/beastmaster/giovanni_zombie/level3)
-					qdel(target)
-				if (70 to 150) //dogs/biters and whatnot
-					owner.add_beastmaster_minion(/mob/living/basic/beastmaster/giovanni_zombie/level4)
-					qdel(target)
-				if (150 to INFINITY) //szlachta and whatnot
-					owner.add_beastmaster_minion(/mob/living/basic/beastmaster/giovanni_zombie/level5)
-					qdel(target)
-
+		qdel(target)
 	else if(target.has_status_effect(/datum/status_effect/zombie))
 		owner.visible_message(span_warning("[capitalize(owner.declent_ru(NOMINATIVE))] резким жестом указывает на [target.declent_ru(ACCUSATIVE)]!"))
 		target.visible_message(span_warning("Плоть [target.declent_ru(GENITIVE)] срастается!"), span_danger("Ваша гнилая плоть восстанавливается!"))
