@@ -99,7 +99,10 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 	if(!vamp_splat)
 		return null
 
+	// Count inactive lessons and powers gained this round once each, using only the current character's save.
 	var/list/discipline_levels = list()
+	if(teacher && human.client?.prefs && human.mind?.original_character?.resolve() == human)
+		discipline_levels = human.client.prefs.get_known_discipline_levels(human.mind.original_character_slot_index)
 	for(var/datum/action/discipline/disc_action as anything in vamp_splat.powers)
 		var/datum/discipline/disc = disc_action.discipline
 		if(!disc?.selectable)

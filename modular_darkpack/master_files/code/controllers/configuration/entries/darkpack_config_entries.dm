@@ -16,7 +16,7 @@
 	default = FALSE
 
 /// Determines if a player can teach another player a discipline
-/// 0 / DISCIPLINE_TEACHING_FULL - Full discipline teaching with no restrictions
+/// 0 / DISCIPLINE_TEACHING_FULL - All common disciplines, native rare disciplines between Kindred
 /// 1 / DISCIPLINE_TEACHING_RARES_DISABLED - Rare disciplines may only be taught by Kindred of the Discipline's native Clan
 /// 2 / DISCIPLINE_TEACHING_IN_CLANS_ONLY - Discipline teaching allowed, but you can only teach disciplines inherent to your clan (A Gangrel can teach Protean, but not Thaumaturgy)
 /// 3 / DISCIPLINE_TEACHING_DISABLED - Discipline teaching completely disabled
