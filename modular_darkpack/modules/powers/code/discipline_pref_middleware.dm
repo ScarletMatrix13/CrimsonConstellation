@@ -212,11 +212,11 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 /proc/get_discipline_point_budget(immortal_age)
 	var/points = 30
 	switch(immortal_age)
-		if(-INFINITY to 9)
+		if(-INFINITY to 10)
 			points = 2
-		if(10 to 24)
+		if(11 to 25)
 			points = 3
-		if(25 to 49)
+		if(26 to 49)
 			points = 4
 		if(50 to 99)
 			points = 5
@@ -238,7 +238,7 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 			points = 25
 		if(5000 to 5999)
 			points = 28
-	if(immortal_age <= 9)
+	if(immortal_age <= 10)
 		return list(
 			"points" = points,
 			"tier" = "Птенец",
