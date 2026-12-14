@@ -125,9 +125,12 @@
 		remove_drinking_overlay(drunk_from)
 		return
 
-	if(grab_state >= GRAB_PASSIVE)
-		stop_sound_channel(CHANNEL_BLOOD)
-		drinksomeblood(drunk_from)
+	// GRAB_PASSIVE is also the default when no one is held. Never continue sipping a released target.
+	if(pulling != drunk_from || grab_state <= GRAB_PASSIVE)
+		remove_drinking_overlay()
+		return
+	stop_sound_channel(CHANNEL_BLOOD)
+	drinksomeblood(drunk_from)
 
 // CORVAX EDIT START
 /mob/living/carbon/human/proc/has_conscious_witness()

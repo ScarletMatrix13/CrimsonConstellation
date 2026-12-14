@@ -76,3 +76,18 @@
 	TEST_ASSERT(ghoul.make_ghoul(human), "Failed to create a Ghoul")
 	TEST_ASSERT_EQUAL(ghoul.get_discipline_level_limit(), 1, "Ghoul Discipline level cap")
 	TEST_ASSERT_EQUAL(ghoul.get_discipline_count_limit(), 3, "Ghoul selectable Discipline count")
+
+/datum/unit_test/caine_drinking/Run()
+	var/mob/living/carbon/human/consistent/caine = EASY_ALLOCATE()
+	var/mob/living/carbon/human/consistent/drinker = EASY_ALLOCATE()
+	TEST_ASSERT(caine.make_kindred(1, get_vampire_clan(/datum/subsplat/vampire_clan/caitiff)), "Failed to make Caine")
+	TEST_ASSERT(drinker.make_kindred(16), "Failed to make a thin-blood")
+	caine.bloodpool = 1
+	drinker.set_blood_pool(2)
+	caine.bloodquality = BLOOD_QUALITY_NORMAL
+	for(var/sip in 1 to 3)
+		drinker.drinksomeblood(caine)
+		TEST_ASSERT_EQUAL(drinker.bloodpool, 2 + sip, "A sip should transfer one blood point")
+		TEST_ASSERT_EQUAL(caine.bloodpool, 1, "The last nominal point must not run out")
+		TEST_ASSERT_EQUAL(caine.get_spendable_blood_pool(), 10, "Caine should retain the full spending rate")
+		TEST_ASSERT(!HAS_TRAIT(caine, TRAIT_NEEDS_BLOOD), "Drinking from Caine must not leave him hungry")
