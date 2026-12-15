@@ -55,6 +55,11 @@
 	installed_programs += new /datum/pc_program/permissions(src)
 	installed_programs += new /datum/pc_program/network_log(src)
 
+// Helios Overnight Services
+/obj/machinery/computer/pc/hos/install_default_programs()
+	. = ..()
+	installed_programs += new /datum/pc_program/security_camera(src)
+
 /obj/machinery/computer/pc/security/install_default_programs()
 	installed_programs += new /datum/pc_program/bank(src)
 	installed_programs += new /datum/pc_program/email(src)

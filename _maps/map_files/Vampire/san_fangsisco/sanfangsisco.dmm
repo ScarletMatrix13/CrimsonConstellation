@@ -7289,6 +7289,9 @@
 /area/vtm/interior/police)
 "bqh" = (
 /obj/structure/table/wood,
+/obj/machinery/computer/pc/hos{
+	dir = 4
+	},
 /turf/open/floor/carpet/darkpack/old,
 /area/vtm/interior/hos)
 "bqj" = (
@@ -11161,6 +11164,16 @@
 /obj/effect/decal/wallpaper/paper/darkred,
 /turf/closed/wall/vampwall/rich/old,
 /area/vtm/interior/church/haven)
+"caa" = (
+/obj/effect/decal/fakelattice{
+	density = 0
+	},
+/obj/structure/table,
+/obj/machinery/computer/pc/clinic/surgery,
+/turf/open/floor/plating/concrete{
+	color = "#9c8064"
+	},
+/area/vtm/interior/police/fed)
 "cae" = (
 /turf/open/floor/city/circled,
 /area/vtm/interior/shop/sanfran/fh_grocery)
@@ -15413,6 +15426,7 @@
 /turf/open/floor/city/plating,
 /area/vtm/interior/clinic)
 "cPX" = (
+/obj/machinery/pc_server/mapped,
 /turf/open/misc/dirt,
 /area/vtm/interior/glasswalker)
 "cPZ" = (
@@ -31545,6 +31559,7 @@
 /obj/item/stack/dollar/hundred,
 /obj/item/stack/dollar/hundred,
 /obj/item/stack/dollar/hundred,
+/obj/machinery/pc_server/mapped,
 /obj/effect/mapping_helpers/pc_server/private,
 /obj/effect/mapping_helpers/pc_server/restricted,
 /obj/effect/mapping_helpers/pc_server/hack_difficulty/seven,
@@ -41495,6 +41510,11 @@
 	},
 /turf/open/floor/plating/rough/cave,
 /area/vtm/interior/house/sanfran/pho_1)
+"iad" = (
+/obj/structure/table,
+/obj/machinery/computer/pc,
+/turf/open/floor/plating/rough,
+/area/vtm/interior/glasswalker)
 "iae" = (
 /obj/effect/decal/rugs,
 /turf/open/floor/wood/smooth/old,
@@ -41505,6 +41525,13 @@
 	},
 /turf/open/water,
 /area/vtm/interior/cog/caern)
+"iag" = (
+/obj/structure/table/wood,
+/obj/machinery/computer/pc/hos{
+	dir = 8
+	},
+/turf/open/floor/wood/smooth/old,
+/area/vtm/interior/hos)
 "ial" = (
 /obj/effect/turf_decal/bordur{
 	dir = 4
@@ -72410,6 +72437,18 @@
 	},
 /turf/open/floor/wood/smooth/old,
 /area/vtm/interior/shop/sanfran/fh_gumma_n)
+"oab" = (
+/obj/machinery/computer/pc{
+	dir = 4;
+	anchored = 0
+	},
+/turf/open/floor/plating/sidewalk,
+/area/vtm/outside/fishermanswharf/lower)
+"oac" = (
+/obj/structure/table/wood,
+/obj/machinery/computer/pc/hos,
+/turf/open/floor/wood/smooth/old,
+/area/vtm/interior/hos)
 "oae" = (
 /obj/structure/musician/piano{
 	icon_state = "piano"
@@ -89588,6 +89627,10 @@
 /area/vtm/interior/house/sanfran/ph_17)
 "rsK" = (
 /obj/structure/table,
+/obj/item/laptop/closed{
+	pixel_x = -5;
+	pixel_y = 8
+	},
 /turf/open/floor/plating/rough/cave,
 /area/vtm/interior/glasswalker)
 "rsL" = (
@@ -100193,6 +100236,9 @@
 /obj/structure/table,
 /obj/item/clothing/suit/apron/chef,
 /obj/structure/platform/lowwall/rich/old,
+/obj/machinery/computer/pc/clinic/surgery{
+	dir = 8
+	},
 /turf/open/floor/plating/rough,
 /area/vtm/interior/glasswalker)
 "tut" = (
@@ -144267,7 +144313,7 @@ equ
 aBo
 iBi
 kzO
-iBi
+iad
 nXr
 arL
 bde
@@ -144524,7 +144570,7 @@ bPy
 aBo
 iBi
 kzO
-iBi
+iad
 nXr
 bKM
 lFU
@@ -150483,7 +150529,7 @@ trt
 eOO
 tko
 cog
-cPU
+caa
 bkN
 wTq
 nwI
@@ -199990,7 +200036,7 @@ oWV
 gSI
 oWV
 oWV
-oWV
+oab
 oWV
 dje
 pOb
@@ -297494,7 +297540,7 @@ kqc
 pLu
 pLu
 jhO
-oQO
+oac
 dMY
 vFp
 wUO
@@ -361484,7 +361530,7 @@ nBn
 bJv
 jhO
 jhO
-iaH
+iag
 tLY
 dFC
 vFp
