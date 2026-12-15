@@ -29,12 +29,12 @@ export const PcNotepad = (props, context) => {
 
   return (
     <Section
-      title="Notepad"
+      title="Блокнот"
       fill
       buttons={
         <Button
           icon="save"
-          content="Save"
+          content="Сохранить"
           onClick={() => act('save', { text })}
         />
       }
@@ -43,7 +43,7 @@ export const PcNotepad = (props, context) => {
         fluid
         height="100%"
         value={text}
-        placeholder="Type notes here..."
+        placeholder="Введите текст…"
         onInput={(a, b) => setText(readInput(a, b))}
         onChange={(a, b) => setText(readInput(a, b))}
       />

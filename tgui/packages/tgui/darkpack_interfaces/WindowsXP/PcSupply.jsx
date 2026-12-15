@@ -8,12 +8,12 @@ export const PcSupply = (props, context) => {
   return (
     <Stack fill vertical>
       <Stack.Item grow>
-        <Section title="Available Supply Packs (Long-range)" fill scrollable>
+        <Section title="Доступные поставки (дальние)" fill scrollable>
           <Table>
             <Table.Row header>
-              <Table.Cell>Name</Table.Cell>
-              <Table.Cell>Cost</Table.Cell>
-              <Table.Cell>Description</Table.Cell>
+              <Table.Cell>Название</Table.Cell>
+              <Table.Cell>Стоимость</Table.Cell>
+              <Table.Cell>Описание</Table.Cell>
               <Table.Cell />
             </Table.Row>
             {packs.map((pack) => (
@@ -24,7 +24,7 @@ export const PcSupply = (props, context) => {
                 <Table.Cell>
                   <Button
                     icon="cart-plus"
-                    content="Order"
+                    content="Заказать"
                     onClick={() => act('order', { id: pack.id })}
                   />
                 </Table.Cell>
@@ -35,7 +35,7 @@ export const PcSupply = (props, context) => {
       </Stack.Item>
       {cart.length > 0 && (
         <Stack.Item>
-          <Section title="Pending Requests">
+          <Section title="Заявки в очереди">
             {cart.map((item, i) => (
               <Box key={i}>
                 {item.name} × {item.amount}

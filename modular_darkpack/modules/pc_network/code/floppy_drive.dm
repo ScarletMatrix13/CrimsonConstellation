@@ -1,12 +1,12 @@
 /datum/storyteller_roll/install_program
-	bumper_text = "install program"
+	bumper_text = "установка программы"
 	applicable_stats = list(STAT_COMPUTER)
 	// reroll_cooldown = 1 TURNS
 	difficulty = 1
 
 /obj/item/pc_floppy
-	name = "floppy disk"
-	desc = "A 3.5\" floppy disk. The label is smudged."
+	name = "дискета"
+	desc = "Дискета 3,5 дюйма. Надпись на этикетке смазана."
 	icon = 'icons/obj/devices/floppy_disks.dmi'
 	icon_state = "datadisk3"
 	w_class = WEIGHT_CLASS_TINY
@@ -19,7 +19,7 @@
 /obj/item/pc_floppy/examine(mob/user)
 	. = ..()
 	if(program_type)
-		. += span_notice("The label reads: [initial(program_type.name)].")
+		. += span_notice("На этикетке написано «[initial(program_type.name)]».")
 
 /obj/item/pc_floppy/network
 	program_type = /datum/pc_program/network_log

@@ -79,8 +79,8 @@ export const NightcrawlerFeed = ({ mapRef, desktopRef, coverRects = [] }) => {
         ) : (
           <Box p={2} color="label">
             {covered
-              ? 'Feed paused (window obscured)'
-              : 'Loading camera feed...'}
+              ? 'Трансляция приостановлена, окно перекрыто'
+              : 'Загрузка видео…'}
           </Box>
         )}
       </div>

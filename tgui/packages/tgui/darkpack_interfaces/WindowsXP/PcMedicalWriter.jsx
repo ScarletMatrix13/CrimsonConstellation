@@ -8,6 +8,7 @@ import {
   TextArea,
 } from 'tgui-core/components';
 import { MedicalDirectory, MedicalSummary, readInput } from './PcMedicalCommon';
+import { printerStatus } from './labels';
 import { useProgram } from './useProgram';
 
 export const PcMedicalWriter = (props, context) => {
@@ -29,7 +30,7 @@ export const PcMedicalWriter = (props, context) => {
 
   if (data.error) {
     return (
-      <Section title="Medical Records Editor">
+      <Section title="Редактор медкарт">
         <Box style={{ color: '#a00' }}>{data.error}</Box>
       </Section>
     );
@@ -47,7 +48,7 @@ export const PcMedicalWriter = (props, context) => {
       {!data.can_write && (
         <Stack.Item>
           <NoticeBox danger>
-            Insert a card and log in with a permitted role to make changes.
+            Для правки вставьте карту и войдите с нужными правами.
           </NoticeBox>
         </Stack.Item>
       )}
@@ -56,19 +57,19 @@ export const PcMedicalWriter = (props, context) => {
           <Section
             fill
             scrollable
-            title={`Editing: ${selected.name}`}
+            title={`Правка — ${selected.name}`}
             buttons={
               <>
                 <Button
                   icon="print"
                   disabled={printCd > 0 || data.printer_status !== 'Ready'}
-                  tooltip={`Printer: ${data.printer_status}`}
+                  tooltip={`Принтер — ${printerStatus(data.printer_status)}`}
                   onClick={() => act('print')}
                 >
-                  {printCd > 0 ? `Wait ${printCd}s` : 'Print'}
+                  {printCd > 0 ? `Ждите ${printCd} с` : 'Печать'}
                 </Button>
                 <Button icon="arrow-left" onClick={() => act('deselect')}>
-                  Back
+                  Назад
                 </Button>
               </>
             }
@@ -76,10 +77,11 @@ export const PcMedicalWriter = (props, context) => {
             <MedicalSummary rec={selected} showText={false} />
 
             <Box style={{ color: '#555' }} mb={1}>
-              Changes are saved to this network only, not the station manifest.
+              Изменения сохранятся только в этой сети. Основной реестр останется
+              прежним.
             </Box>
             <Box style={{ color: '#000', fontWeight: 'bold' }} mb={0.5}>
-              Medical History ({draft.length}/{limits.text})
+              История болезни ({draft.length}/{limits.text})
             </Box>
             <TextArea
               fluid
@@ -96,7 +98,7 @@ export const PcMedicalWriter = (props, context) => {
                 disabled={!data.can_write || !dirty}
                 onClick={() => act('save', { text: draft })}
               >
-                Save to Network
+                Сохранить в сети
               </Button>
               <Button
                 icon="undo"
@@ -104,11 +106,11 @@ export const PcMedicalWriter = (props, context) => {
                 disabled={!data.can_write || !selected.edited}
                 onClick={() => act('revert')}
               >
-                Revert to Manifest
+                Восстановить из реестра
               </Button>
             </Box>
 
-            <Section title="Photo Attachment" mt={2}>
+            <Section title="Фотография" mt={2}>
               {!!selected.attachment && (
                 <Button
                   icon="times"
@@ -116,12 +118,12 @@ export const PcMedicalWriter = (props, context) => {
                   disabled={!data.can_write}
                   onClick={() => act('detach')}
                 >
-                  Remove attached photo
+                  Убрать фото
                 </Button>
               )}
               {photos.length === 0 && (
                 <Box style={{ color: '#555' }}>
-                  Carry a photo to attach it to this record.
+                  Чтобы прикрепить фото, возьмите его с собой.
                 </Box>
               )}
               {photos.map((p) => (

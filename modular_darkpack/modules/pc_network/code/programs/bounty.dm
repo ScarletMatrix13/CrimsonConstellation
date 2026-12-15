@@ -37,7 +37,7 @@ GLOBAL_VAR_INIT(bounty_counter, 0)
 	var/timestamp
 
 /datum/pc_program/bountyboard
-	name = "Bounty Board"
+	name = "Доска заказов"
 	icon_state = "bullseye"
 	tgui_id = "PcBountyBoard"
 	var/current_bounty
@@ -50,8 +50,8 @@ GLOBAL_VAR_INIT(bounty_counter, 0)
 
 /datum/pc_program/bountyboard/proc/get_categories(datum/pc_network/net)
 	if(is_blackmarket(net))
-		return list("Acquisition", "Retrieval", "Information", "Elimination")
-	return list("Item", "Service", "Information", "Other")
+		return list("Приобретение", "Возврат", "Информация", "Устранение")
+	return list("Предмет", "Услуга", "Информация", "Другое")
 
 /datum/pc_program/bountyboard/proc/get_bounties(datum/pc_network/net)
 	RETURN_TYPE(/list)
@@ -179,7 +179,7 @@ GLOBAL_VAR_INIT(bounty_counter, 0)
 		qdel(B)
 		return null
 	B.description = clean_text(params["description"], BOUNTY_MAX_DESC)
-	B.reward = clean_text(params["reward"], BOUNTY_MAX_REWARD) || "Negotiable"
+	B.reward = clean_text(params["reward"], BOUNTY_MAX_REWARD) || "По договорённости"
 
 	var/category = params["category"]
 	var/list/categories = get_categories(net)
@@ -187,7 +187,7 @@ GLOBAL_VAR_INIT(bounty_counter, 0)
 
 	B.owner_address = address
 	if(is_blackmarket(net))
-		B.poster_display = clean_text(params["alias"], BOUNTY_MAX_ALIAS) || "Unknown"
+		B.poster_display = clean_text(params["alias"], BOUNTY_MAX_ALIAS) || "Неизвестно"
 	else
 		B.poster_display = address
 
@@ -228,10 +228,10 @@ GLOBAL_VAR_INIT(bounty_counter, 0)
 			if(world.time < next_post_time)
 				return FALSE
 			if(count_active(net, address) >= BOUNTY_MAX_PER_OWNER)
-				computer.say("You already have the maximum number of active bounties.")
+				computer.say("Достигнут лимит активных заказов.")
 				return FALSE
 			if(!make_room(net))
-				computer.say("The board is full.")
+				computer.say("На доске нет места.")
 				return FALSE
 			var/datum/pc_bounty/B = build_bounty(net, params, ui?.user, address)
 			if(!B)
@@ -249,7 +249,7 @@ GLOBAL_VAR_INIT(bounty_counter, 0)
 			B.status = BOUNTY_CLAIMED
 			B.claimant_address = address
 			if(is_blackmarket(net))
-				B.claimant_display = clean_text(params["alias"], BOUNTY_MAX_ALIAS) || "Anonymous"
+				B.claimant_display = clean_text(params["alias"], BOUNTY_MAX_ALIAS) || "Аноним"
 			else
 				B.claimant_display = address
 			return TRUE

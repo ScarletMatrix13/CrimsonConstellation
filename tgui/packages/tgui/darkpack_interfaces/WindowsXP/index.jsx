@@ -92,7 +92,7 @@ const XP = {
 };
 
 const ICONS_PER_ROW = 7;
-const ICON_WIDTH = 76;
+const ICON_WIDTH = 108;
 const WINDOW_WIDTH = 740;
 const WINDOW_HEIGHT = 480;
 const TITLEBAR_HEIGHT = 28;
@@ -224,7 +224,7 @@ export const WindowsXP = (props, context) => {
     if (!Component) {
       return (
         <Box p={2} style={{ color: '#000' }}>
-          Unknown Program: {prog.tgui_id || prog.id}
+          Неизвестная программа — {prog.tgui_id || prog.id}
         </Box>
       );
     }
@@ -317,7 +317,13 @@ export const WindowsXP = (props, context) => {
                   >
                     <Icon name={prog.icon || 'window-maximize'} size={2} />
                   </Box>
-                  <Box style={{ fontSize: 11, lineHeight: 1.2 }}>
+                  <Box
+                    style={{
+                      fontSize: 11,
+                      lineHeight: 1.2,
+                      overflowWrap: 'anywhere',
+                    }}
+                  >
                     {prog.name}
                   </Box>
                 </Box>
@@ -353,7 +359,7 @@ export const WindowsXP = (props, context) => {
                     <Icon name="save" size={2} />
                   </Box>
                   <Box style={{ fontSize: 11, lineHeight: 1.2 }}>
-                    Floppy (A:)
+                    Дискета (A:)
                   </Box>
                 </Box>
               )}
@@ -467,7 +473,7 @@ export const WindowsXP = (props, context) => {
                     position: 'absolute',
                     left: 0,
                     bottom: 0,
-                    width: 380,
+                    width: 442,
                     zIndex: 40,
                     display: 'flex',
                     flexDirection: 'column',
@@ -504,7 +510,7 @@ export const WindowsXP = (props, context) => {
                     >
                       <Icon name="user" size={1.6} />
                     </Box>
-                    {data.login_name || 'Guest'}
+                    {data.login_name || 'Гость'}
                   </Box>
 
                   <Box
@@ -536,7 +542,7 @@ export const WindowsXP = (props, context) => {
                           autoFocus
                           type="text"
                           value={startSearch}
-                          placeholder="Search programs..."
+                          placeholder="Найти программу…"
                           onChange={(e) => setStartSearch(e.target.value)}
                           onKeyDown={(e) => {
                             if (e.key === 'Enter' && filteredPrograms.length) {
@@ -574,7 +580,7 @@ export const WindowsXP = (props, context) => {
                               fontSize: 12,
                             }}
                           >
-                            No programs found.
+                            Программы не найдены.
                           </Box>
                         )}
                         {filteredPrograms.map((prog) => (
@@ -625,7 +631,7 @@ export const WindowsXP = (props, context) => {
 
                     <Box
                       style={{
-                        width: 150,
+                        width: 178,
                         background: '#d3e5fa',
                         padding: '8px 0',
                         fontSize: 11,
@@ -647,7 +653,7 @@ export const WindowsXP = (props, context) => {
                         }}
                       >
                         <Icon name="sign-out-alt" mr={1} />
-                        Log Off
+                        Выйти
                       </Box>
                       <Box
                         style={{
@@ -658,7 +664,7 @@ export const WindowsXP = (props, context) => {
                       >
                         <Box fontWeight="bold" mb={0.5}>
                           <Icon name="network-wired" mr={1} />
-                          Network: {data.network_name || 'Local'}
+                          Сеть — {data.network_name || 'Локальная'}
                         </Box>
                         {Array.isArray(data.available_networks) &&
                           data.available_networks.map((net) => (
@@ -690,7 +696,7 @@ export const WindowsXP = (props, context) => {
                                 }
                               }}
                             >
-                              {net.name} {!net.allowed ? '(Locked)' : ''}
+                              {net.name} {!net.allowed ? '(закрыта)' : ''}
                             </Box>
                           ))}
                       </Box>
@@ -703,7 +709,7 @@ export const WindowsXP = (props, context) => {
                       >
                         <Box fontWeight="bold" mb={0.5}>
                           <Icon name="save" mr={1} />
-                          Floppy Drive (A:)
+                          Дисковод (A:)
                         </Box>
                         {floppy ? (
                           <>
@@ -720,8 +726,8 @@ export const WindowsXP = (props, context) => {
                               }}
                             >
                               {floppy.program
-                                ? `Contains: ${floppy.program}`
-                                : 'Disk is blank'}
+                                ? `На диске — ${floppy.program}`
+                                : 'Дискета пуста'}
                             </Box>
                             {floppy.program && (
                               <Box
@@ -746,8 +752,8 @@ export const WindowsXP = (props, context) => {
                                 }}
                               >
                                 {floppy.installed
-                                  ? 'Already installed'
-                                  : 'Install'}
+                                  ? 'Уже установлено'
+                                  : 'Установить'}
                               </Box>
                             )}
                             <Box
@@ -759,18 +765,17 @@ export const WindowsXP = (props, context) => {
                                 act('eject_floppy');
                               }}
                             >
-                              Eject
+                              Извлечь
                             </Box>
                           </>
                         ) : (
                           <Box style={{ fontSize: 11, color: '#888' }}>
-                            No disk in drive.
+                            Нет дискеты.
                           </Box>
                         )}
                       </Box>
                       <Box style={{ padding: '8px 12px', color: '#333333' }}>
-                        <Icon name="info-circle" mr={1} />
-                        About PC
+                        <Icon name="info-circle" mr={1} />О компьютере
                       </Box>
                     </Box>
                   </Box>
@@ -801,7 +806,7 @@ export const WindowsXP = (props, context) => {
                       }}
                     >
                       <Icon name="sign-out-alt" mr={1} />
-                      Log Off
+                      Выйти
                     </Box>
                   </Box>
                 </div>
@@ -857,7 +862,7 @@ export const WindowsXP = (props, context) => {
               }}
             >
               <Icon name="microsoft" />
-              start
+              Пуск
             </Box>
 
             <Box
@@ -927,7 +932,7 @@ export const WindowsXP = (props, context) => {
                   {data.login_name}
                 </Box>
               ) : (
-                <Box opacity={0.7}>Not logged in</Box>
+                <Box opacity={0.7}>Вход не выполнен</Box>
               )}
               <Box
                 style={{ fontWeight: 'bold', minWidth: 64, textAlign: 'right' }}

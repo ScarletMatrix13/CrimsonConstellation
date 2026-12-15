@@ -6,8 +6,8 @@
 /obj/machinery/camera/get_pc_actions()
 	return list(
 		"toggle_power" = list(
-			AUTOMATION_NAME = "Toggle Camera Power",
-			AUTOMATION_DESC = "Enable or disable camera feed transmission.",
+			AUTOMATION_NAME = "Переключить камеру",
+			AUTOMATION_DESC = "Включает или отключает трансляцию с камеры.",
 			AUTOMATION_CALLBACK = CALLBACK(src, PROC_REF(pc_toggle_power)),
 			AUTOMATION_MIN_ROLE = network_auth,
 			AUTOMATION_ALLOW_AUTOMATE = TRUE,
@@ -18,6 +18,6 @@
 	if(!user)
 		return FALSE
 	network_enabled = !network_enabled
-	to_chat(user, span_notice("Camera [c_tag || name] transmission is now [network_enabled ? "enabled" : "disabled"]."))
+	to_chat(user, span_notice("Трансляция камеры [c_tag || name] [network_enabled ? "включена" : "отключена"]."))
 	update_icon()
 	return TRUE

@@ -42,11 +42,11 @@ const sanitize = (html) => {
 };
 
 const STARTER = `<center>
-<h1><font color="yellow">~* Welcome to my Homepage *~</font></h1>
-<marquee>Thanks for visiting!! Sign my guestbook!!</marquee>
+<h1><font color="yellow">~* Добро пожаловать на мою страницу *~</font></h1>
+<marquee>Спасибо, что заглянули! Оставьте запись в гостевой книге!</marquee>
 <hr>
-<p><font color="lime">This page is under construction.</font></p>
-<table border="1" cellpadding="6"><tr><td>About me</td><td>Hobbies</td></tr></table>
+<p><font color="lime">Страница в разработке.</font></p>
+<table border="1" cellpadding="6"><tr><td>Обо мне</td><td>Увлечения</td></tr></table>
 </center>`;
 
 const HtmlFrame = ({ html, bg }) => {
@@ -98,7 +98,7 @@ const HtmlFrame = ({ html, bg }) => {
 
 const Viewer = ({ page }) => {
   if (!page) {
-    return <Box p={2}>Pick a homepage from the list to visit it.</Box>;
+    return <Box p={2}>Выберите страницу из списка.</Box>;
   }
   return (
     <Box>
@@ -106,7 +106,7 @@ const Viewer = ({ page }) => {
         {page.title}
       </Box>
       <Box mb={1} style={{ fontSize: '11px' }}>
-        by {page.char_name} · {page.visits} visits · updated {page.updated}
+        · {page.char_name} · {page.visits} посещений · обновлено {page.updated}
       </Box>
       <HtmlFrame html={page.html} bg={page.bg} />
     </Box>
@@ -115,7 +115,7 @@ const Viewer = ({ page }) => {
 
 const Editor = ({ data, act }) => {
   const mine = data.mine;
-  const [title, setTitle] = useState(mine?.title || 'My Homepage');
+  const [title, setTitle] = useState(mine?.title || 'Моя страница');
   const [bg, setBg] = useState(mine?.bg || '#000080');
   const [html, setHtml] = useState(mine?.html || STARTER);
   const [preview, setPreview] = useState(false);
@@ -125,14 +125,14 @@ const Editor = ({ data, act }) => {
     <Stack vertical fill>
       <Stack.Item>
         <Box style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
-          <Box>Title</Box>
+          <Box>Название</Box>
           <Input
             width="260px"
             maxLength={data.max_title}
             value={title}
             onChange={(a, b) => setTitle(readInput(a, b))}
           />
-          <Box>Background</Box>
+          <Box>Фон</Box>
           <input
             type="color"
             value={bg}
@@ -170,7 +170,7 @@ const Editor = ({ data, act }) => {
           icon={preview ? 'code' : 'eye'}
           onClick={() => setPreview(!preview)}
         >
-          {preview ? 'Edit' : 'Preview'}
+          {preview ? 'Редактировать' : 'Предпросмотр'}
         </Button>
         <Button
           icon="upload"
@@ -178,14 +178,14 @@ const Editor = ({ data, act }) => {
           disabled={cooldown > 0}
           onClick={() => act('publish', { title, bg, html })}
         >
-          {cooldown > 0 ? `Wait ${cooldown}s` : 'Publish'}
+          {cooldown > 0 ? `Ждите ${cooldown} с` : 'Опубликовать'}
         </Button>
         <Button
           icon="file"
           onClick={() => setHtml(STARTER)}
-          tooltip="Replace the editor contents with the starter template"
+          tooltip="Заменить содержимое редактора начальным шаблоном"
         >
-          Template
+          Шаблон
         </Button>
         <Button
           icon="trash"
@@ -193,11 +193,11 @@ const Editor = ({ data, act }) => {
           disabled={!mine}
           onClick={() => act('delete')}
         >
-          Delete page
+          Удалить страницу
         </Button>
         <Box inline ml={1} style={{ fontSize: '10px' }}>
-          {html.length}/{data.max_html} · one page per character ({data.my_name}
-          )
+          {html.length}/{data.max_html} · одна страница на персонажа (
+          {data.my_name})
         </Box>
         {!!data.message && (
           <Box inline ml={1} color="average" bold>
@@ -223,10 +223,10 @@ export const PcGeocities = (props, context) => {
             selected={tab === 'browse'}
             onClick={() => setTab('browse')}
           >
-            Browse
+            Обзор
           </Tabs.Tab>
           <Tabs.Tab selected={tab === 'mine'} onClick={() => setTab('mine')}>
-            My Homepage
+            Моя страница
           </Tabs.Tab>
         </Tabs>
       </Stack.Item>
@@ -234,9 +234,9 @@ export const PcGeocities = (props, context) => {
         {tab === 'browse' ? (
           <Stack fill>
             <Stack.Item basis="230px" shrink={0}>
-              <Section fill scrollable title="Who's online">
+              <Section fill scrollable title="Кто в сети">
                 {sites.length === 0 && (
-                  <Box>No homepages from anyone present.</Box>
+                  <Box>У игроков в сети пока нет страниц.</Box>
                 )}
                 {sites.map((s) => (
                   <Button
@@ -248,7 +248,7 @@ export const PcGeocities = (props, context) => {
                   >
                     <Box bold>{s.title}</Box>
                     <Box style={{ fontSize: '10px' }}>
-                      {s.owner} · {s.visits} visits
+                      {s.owner} · {s.visits} посещений
                     </Box>
                   </Button>
                 ))}

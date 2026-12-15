@@ -19,16 +19,16 @@ const readInput = (a, b) => {
 };
 
 const EVENT_INFO = {
-  join: { label: 'Joined', color: 'good', icon: 'sign-in-alt' },
-  leave: { label: 'Left', color: 'average', icon: 'sign-out-alt' },
-  hack_fail: { label: 'Failed hack', color: 'bad', icon: 'user-secret' },
+  join: { label: 'Подключение', color: 'good', icon: 'sign-in-alt' },
+  leave: { label: 'Отключение', color: 'average', icon: 'sign-out-alt' },
+  hack_fail: { label: 'Неудачный взлом', color: 'bad', icon: 'user-secret' },
 };
 
 const FILTERS = [
-  { id: 'all', label: 'All' },
-  { id: 'join', label: 'Joins' },
-  { id: 'leave', label: 'Leaves' },
-  { id: 'hack_fail', label: 'Failed hacks' },
+  { id: 'all', label: 'Все' },
+  { id: 'join', label: 'Подключения' },
+  { id: 'leave', label: 'Отключения' },
+  { id: 'hack_fail', label: 'Неудачные взломы' },
 ];
 
 export const PcNetworkLog = (props, context) => {
@@ -52,7 +52,7 @@ export const PcNetworkLog = (props, context) => {
     <Stack fill vertical>
       <Stack.Item>
         <Section
-          title={`Network Log${data.network_name ? ` - ${data.network_name}` : ''}`}
+          title={`Журнал сети${data.network_name ? ` — ${data.network_name}` : ''}`}
         >
           <Stack>
             <Stack.Item>
@@ -70,7 +70,7 @@ export const PcNetworkLog = (props, context) => {
               <Input
                 fluid
                 value={search}
-                placeholder="Search device id or name..."
+                placeholder="Имя или ID устройства…"
                 onInput={(a, b) => setSearch(readInput(a, b))}
                 onChange={(a, b) => setSearch(readInput(a, b))}
               />
@@ -80,9 +80,9 @@ export const PcNetworkLog = (props, context) => {
       </Stack.Item>
 
       <Stack.Item>
-        <Section title="Connected devices" scrollable height="130px">
+        <Section title="Подключённые устройства" scrollable height="130px">
           {devices.length === 0 ? (
-            <Box>No devices connected.</Box>
+            <Box>Нет подключённых устройств.</Box>
           ) : (
             <Table>
               {devices.map((d) => (
@@ -94,7 +94,7 @@ export const PcNetworkLog = (props, context) => {
                   </Table.Cell>
                   <Table.Cell>
                     {d.device_name}
-                    {!!d.is_self && ' (this computer)'}
+                    {!!d.is_self && ' (этот ПК)'}
                   </Table.Cell>
                   <Table.Cell collapsing>
                     <Button.Confirm
@@ -103,15 +103,15 @@ export const PcNetworkLog = (props, context) => {
                       disabled={!!d.is_self || !data.can_disconnect}
                       tooltip={
                         !data.can_disconnect
-                          ? 'Administrator permissions required'
+                          ? 'Нужны права администратора'
                           : undefined
                       }
-                      confirmContent="Sure?"
+                      confirmContent="Точно?"
                       onClick={() =>
                         act('disconnect', { device_id: d.device_id })
                       }
                     >
-                      Disconnect
+                      Отключить
                     </Button.Confirm>
                   </Table.Cell>
                 </Table.Row>
@@ -124,14 +124,14 @@ export const PcNetworkLog = (props, context) => {
       <Stack.Item grow>
         <Section fill scrollable>
           {shown.length === 0 ? (
-            <NoticeBox info>No matching events recorded.</NoticeBox>
+            <NoticeBox info>Подходящих событий нет.</NoticeBox>
           ) : (
             <Table>
               <Table.Row header>
-                <Table.Cell>Time</Table.Cell>
-                <Table.Cell>Event</Table.Cell>
-                <Table.Cell>Device ID</Table.Cell>
-                <Table.Cell>Device</Table.Cell>
+                <Table.Cell>Время</Table.Cell>
+                <Table.Cell>Событие</Table.Cell>
+                <Table.Cell>ID устройства</Table.Cell>
+                <Table.Cell>Устройство</Table.Cell>
               </Table.Row>
               {shown.map((e, i) => {
                 const info = EVENT_INFO[e.type] || {

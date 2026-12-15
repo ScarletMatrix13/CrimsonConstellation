@@ -20,7 +20,7 @@ const readInput = (a, b) => {
 
 const THEMES = {
   public: {
-    title: 'Bounty Board',
+    title: 'Доска заказов',
     icon: 'clipboard-list',
     accent: '#2d6a4f',
     card: '#eef5ee',
@@ -29,7 +29,7 @@ const THEMES = {
     muted: '#555',
   },
   blackmarket: {
-    title: 'Black Market',
+    title: 'Чёрный рынок',
     accent: '#c0111f',
     card: '#1c1114',
     border: '#5a1a22',
@@ -39,9 +39,9 @@ const THEMES = {
 };
 
 const STATUS_LABEL = {
-  open: 'OPEN',
-  claimed: 'CLAIMED',
-  fulfilled: 'FULFILLED',
+  open: 'ОТКРЫТ',
+  claimed: 'В РАБОТЕ',
+  fulfilled: 'ВЫПОЛНЕН',
 };
 
 const STATUS_COLOR = {
@@ -110,8 +110,8 @@ const BountyCard = ({ b, theme, blackmarket, onOpen }) => (
           <StatusTag status={b.status} />
         </Box>
         <Box style={{ fontSize: '11px', color: theme.muted }}>
-          {b.category} · posted by {b.poster}
-          {blackmarket && ' (alias)'} · {b.time}
+          {b.category} · заказчик {b.poster}
+          {blackmarket && ' (псевдоним)'} · {b.time}
         </Box>
         <Box mt={0.5}>
           <Icon name="coins" mr={1} />
@@ -119,7 +119,7 @@ const BountyCard = ({ b, theme, blackmarket, onOpen }) => (
         </Box>
       </Box>
       <Button icon="eye" onClick={onOpen}>
-        View
+        Открыть
       </Button>
     </Box>
   </Box>
@@ -154,13 +154,13 @@ const PostForm = ({
         {blackmarket && (
           <Stack.Item>
             <Box style={labelStyle} mb={0.5}>
-              Alias (your name is never shown)
+              Псевдоним (ваше имя останется скрытым)
             </Box>
             <Input
               fluid
               value={alias}
               maxLength={limits.alias}
-              placeholder="Unknown"
+              placeholder="Неизвестно"
               onInput={(a, b) => setAlias(readInput(a, b))}
               onChange={(a, b) => setAlias(readInput(a, b))}
             />
@@ -168,7 +168,7 @@ const PostForm = ({
         )}
         <Stack.Item>
           <Box style={labelStyle} mb={0.5}>
-            Title
+            Название
           </Box>
           <Input
             fluid
@@ -180,7 +180,7 @@ const PostForm = ({
         </Stack.Item>
         <Stack.Item>
           <Box style={labelStyle} mb={0.5}>
-            Category
+            Категория
           </Box>
           {categories.map((c) => (
             <Button
@@ -194,7 +194,7 @@ const PostForm = ({
         </Stack.Item>
         <Stack.Item>
           <Box style={labelStyle} mb={0.5}>
-            Details
+            Подробности
           </Box>
           <TextArea
             fluid
@@ -207,13 +207,13 @@ const PostForm = ({
         </Stack.Item>
         <Stack.Item>
           <Box style={labelStyle} mb={0.5}>
-            Reward
+            Награда
           </Box>
           <Input
             fluid
             value={reward}
             maxLength={limits.reward}
-            placeholder="Negotiable"
+            placeholder="По договорённости"
             onInput={(a, b) => setReward(readInput(a, b))}
             onChange={(a, b) => setReward(readInput(a, b))}
           />
@@ -222,11 +222,11 @@ const PostForm = ({
           <Stack.Item>
             <Box style={labelStyle} mb={0.5}>
               {blackmarket
-                ? 'Attach a photo of the target / item'
-                : 'Attach a photo you\u2019re carrying'}
+                ? 'Прикрепить фото цели или предмета'
+                : 'Выберите фото из инвентаря'}
             </Box>
             <Button selected={photo === ''} onClick={() => setPhoto('')}>
-              None
+              Нет
             </Button>
             {photos.map((p) => (
               <Button
@@ -253,7 +253,7 @@ const PostForm = ({
               setPhoto('');
             }}
           >
-            {cooldown > 0 ? `Wait ${cooldown}s` : 'Post Bounty'}
+            {cooldown > 0 ? `Ждите ${cooldown} с` : 'Разместить заказ'}
           </Button>
         </Stack.Item>
       </Stack>
@@ -304,7 +304,7 @@ export const PcBountyBoard = (props, context) => {
               icon="arrow-left"
               onClick={() => act('back')}
             >
-              All bounties
+              Все заказы
             </Button>
           )}
         </Box>
@@ -319,7 +319,7 @@ export const PcBountyBoard = (props, context) => {
                   icon={showForm ? 'minus' : 'plus'}
                   onClick={() => setShowForm(!showForm)}
                 >
-                  {showForm ? 'Cancel' : 'Post a Bounty'}
+                  {showForm ? 'Отмена' : 'Новый заказ'}
                 </Button>
               </Box>
               {showForm && (
@@ -339,8 +339,8 @@ export const PcBountyBoard = (props, context) => {
               {bounties.length === 0 && (
                 <Box>
                   {data.network_name
-                    ? 'No bounties posted yet.'
-                    : 'No network connection.'}
+                    ? 'Заказов пока нет.'
+                    : 'Нет подключения к сети.'}
                 </Box>
               )}
               {bounties.map((x) => (
@@ -372,9 +372,9 @@ export const PcBountyBoard = (props, context) => {
                 <StatusTag status={b.status} />
               </Box>
               <Box style={{ fontSize: '11px', color: theme.muted }} mb={1}>
-                {b.category} · posted by {b.poster}
-                {blackmarket && ' (alias)'} · {b.time}
-                {b.claimant && ` · claimed by ${b.claimant}`}
+                {b.category} · заказчик {b.poster}
+                {blackmarket && ' (псевдоним)'} · {b.time}
+                {b.claimant && ` · исполнитель ${b.claimant}`}
               </Box>
               <Box
                 style={{
@@ -391,12 +391,12 @@ export const PcBountyBoard = (props, context) => {
                     flex: '1 1 auto',
                   }}
                 >
-                  {b.description || 'No further details.'}
+                  {b.description || 'Подробностей нет.'}
                 </Box>
               </Box>
               <Box mt={1}>
                 <Icon name="coins" mr={1} />
-                Reward: <b>{b.reward}</b>
+                Награда <b>{b.reward}</b>
               </Box>
 
               <Box mt={2}>
@@ -408,7 +408,7 @@ export const PcBountyBoard = (props, context) => {
                           fluid
                           value={claimAlias}
                           maxLength={limits.alias}
-                          placeholder="Your alias (optional)"
+                          placeholder="Ваш псевдоним (необязательно)"
                           onInput={(x, y) => setClaimAlias(readInput(x, y))}
                           onChange={(x, y) => setClaimAlias(readInput(x, y))}
                         />
@@ -419,7 +419,7 @@ export const PcBountyBoard = (props, context) => {
                       color="good"
                       onClick={() => act('claim', { alias: claimAlias })}
                     >
-                      Claim
+                      Забрать приз
                     </Button>
                   </>
                 )}
@@ -429,7 +429,7 @@ export const PcBountyBoard = (props, context) => {
                     color="average"
                     onClick={() => act('release')}
                   >
-                    {b.mine ? 'Reopen' : 'Back out'}
+                    {b.mine ? 'Открыть снова' : 'Отказаться'}
                   </Button>
                 )}
                 {b.status === 'claimed' && b.mine && (
@@ -438,7 +438,7 @@ export const PcBountyBoard = (props, context) => {
                     color="good"
                     onClick={() => act('fulfill')}
                   >
-                    Mark Fulfilled
+                    Отметить выполненным
                   </Button>
                 )}
                 {b.mine && (
@@ -447,7 +447,7 @@ export const PcBountyBoard = (props, context) => {
                     color="bad"
                     onClick={() => act('cancel')}
                   >
-                    Delete
+                    Удалить
                   </Button>
                 )}
               </Box>

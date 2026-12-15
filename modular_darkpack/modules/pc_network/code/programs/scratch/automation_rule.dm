@@ -1,6 +1,6 @@
 /datum/pc_rule
 	var/id
-	var/name = "Untitled rule"
+	var/name = "Правило без названия"
 	var/enabled = FALSE
 	var/datum/pc_automation/automation
 	/// The rule runs with the OWNER's clearance, re-checked every run.
@@ -38,12 +38,12 @@
 	switch(trigger_type)
 		if(PC_TRIGGER_DEVICE)
 			var/atom/A = trigger_device?.resolve()
-			return "When [A ? A.name : "(missing device)"]: [trigger_name]"
+			return "Событие «[trigger_name]» на [A ? A.name : "(устройство отсутствует)"]"
 		if(PC_TRIGGER_TIMER)
-			return "Every [trigger_interval / 10]s"
+			return "Каждые [trigger_interval / 10] с"
 		if(PC_TRIGGER_MAIL)
-			return "When mail arrives for [trigger_address]"
-	return "Unknown trigger"
+			return "При получении письма для [trigger_address]"
+	return "Неизвестное событие"
 
 /datum/pc_rule/proc/set_enabled(new_state)
 	enabled = new_state

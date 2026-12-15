@@ -13,7 +13,7 @@
 		plane.color = list(0.3,0.3,0.3, 0.59,0.59,0.59, 0.11,0.11,0.11)
 
 /datum/pc_program/security_camera
-	name = "SecurEye"
+	name = "Камеры"
 	icon_state = "video"
 	tgui_id = "PcSecurityCamera"
 

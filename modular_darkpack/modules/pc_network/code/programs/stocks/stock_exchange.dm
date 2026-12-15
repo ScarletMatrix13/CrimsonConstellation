@@ -1,5 +1,5 @@
 /datum/pc_program/stocks
-	name = "Night Exchange"
+	name = "Ночная биржа"
 	icon_state = "chart-line"
 	tgui_id = "PcStockMarket"
 
@@ -7,7 +7,7 @@
 	var/list/data = list()
 	var/datum/bank_account/acc = computer.get_logged_account()
 	if(!acc)
-		data["error"] = "No account logged in."
+		data["error"] = "Нет активного счёта."
 		return data
 
 	var/dots = SSstocks.finance_dots(user)
@@ -34,7 +34,7 @@
 			"name" = S.name,
 			"desc" = S.desc,
 			"secret" = computer.current_network?.id == PC_NETWORK_SCHRECKNET ? S.secret_desc : null,
-			"sector" = SSstocks.sector_labels[S.sector] || "Other",
+			"sector" = SSstocks.sector_labels[S.sector] || "Другое",
 			"price" = S.price,
 			"last_price" = S.last_price,
 			"dividend" = S.dividend,
@@ -75,7 +75,7 @@
 			amount = min(amount, STOCK_MAX_TRADE)
 			var/success = SSstocks.buy_shares(acc, ticker, amount, fee_rate)
 			if(!success && user)
-				to_chat(user, span_warning("The Exchange declines the order: insufficient funds, or no shares left to sell you."))
+				to_chat(user, span_warning("Биржа отклонила заявку. Недостаточно средств или нет акций."))
 			return success
 
 		if("sell", "sell_all")
@@ -88,11 +88,11 @@
 			if(!result)
 				return FALSE
 			if(user)
-				var/msg = "Sold [result["shares"]] [ticker]: gross [result["gross"]], fee [result["fee"]]"
+				var/msg = "Продано акций [ticker] — [result["shares"]]. Выручка [result["gross"]], комиссия [result["fee"]]"
 				if(result["tax"])
-					msg += ", short-term gains tax [result["tax"]]"
+					msg += ", налог на краткосрочную прибыль [result["tax"]]"
 				if(result["garnish"])
-					msg += ", creditors seized [result["garnish"]]"
-				to_chat(user, span_notice("[msg]. Net [result["net"]]."))
+					msg += ", удержано кредиторами [result["garnish"]]"
+				to_chat(user, span_notice("[msg]. К зачислению [result["net"]]."))
 			return TRUE
 	return FALSE

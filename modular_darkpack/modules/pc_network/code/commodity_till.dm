@@ -1,6 +1,6 @@
 /obj/structure/retail/commodity
-	name = "commodity dealer"
-	desc = "A counter that sells precious materials at the day's market price."
+	name = "торговец сырьём"
+	desc = "Здесь торгуют драгоценными материалами по текущим рыночным ценам."
 	take_area_name = FALSE
 	owner_needed = FALSE
 	/// Multiplier on the market price. 1 = sells at spot, 1.1 = 10% over.
@@ -66,12 +66,12 @@
 	if(!C || C.is_bond)
 		return ..()
 	if(closed)
-		to_chat(user, span_alert("The shop is closed."))
+		to_chat(user, span_alert("Магазин закрыт."))
 		return
 	if(!can_shop(user))
 		return
 	if(owner_needed == TRUE && (!my_owner || (get_dist(src, my_owner) > 4) || (my_owner.stat >= HARD_CRIT)))
-		to_chat(user, span_alert("There's no teller here to buy anything from you..."))
+		to_chat(user, span_alert("За прилавком некому принять товар."))
 		return
 	sell_to_till(I, C, user)
 
@@ -85,7 +85,7 @@
 		units = S.amount
 	var/unit_value = C.price * buyback_rate
 	if(unit_value < 1)
-		to_chat(user, span_alert("The dealer isn't interested."))
+		to_chat(user, span_alert("Продавца это не интересует."))
 		return
 	if(buyback_cap > 0)
 		if(world.time - buyback_window_start >= buyback_window)
@@ -93,11 +93,11 @@
 			buyback_paid = 0
 		units = min(units, floor((buyback_cap - buyback_paid) / unit_value))
 		if(units < 1)
-			to_chat(user, span_alert("The till is out of cash for buybacks right now. Try again later."))
+			to_chat(user, span_alert("В кассе не хватает денег для выкупа. Попробуйте позже."))
 			return
 	var/payout = floor(units * unit_value)
 	if(payout < 1)
-		to_chat(user, span_alert("The dealer isn't interested."))
+		to_chat(user, span_alert("Продавца это не интересует."))
 		return
 
 	if(S && units < S.amount)
@@ -113,4 +113,4 @@
 		user.put_in_hands(cash)
 		remaining -= chunk
 	playsound(get_turf(src), 'sound/effects/cashregister.ogg', 50, TRUE)
-	to_chat(user, span_notice("The dealer buys [units] [C.name] for [payout] [MONEY_NAME]."))
+	to_chat(user, span_notice("Продавец покупает [C.name] ([units] шт.) за [payout] [MONEY_NAME]."))

@@ -1,5 +1,5 @@
 /datum/pc_program/media_player
-	name = "Media Player"
+	name = "Проигрыватель"
 	icon_state = "music"
 	tgui_id = "PcMediaPlayer"
 

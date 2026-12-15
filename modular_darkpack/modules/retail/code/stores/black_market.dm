@@ -52,7 +52,7 @@
 		new /datum/data/vending_product("Серебряные арбалетные болты", /obj/item/ammo_box/darkpack/arrows/silver, 2500),
 // CRIMSON EDIT END - Armory Ammunition Addtions
 // CRIMSON EDIT - PCNET
-		new /datum/data/vending_product("intrusion suite", /obj/item/pc_floppy/intrusion, 2500),
+		new /datum/data/vending_product("Дискета «Взлом сетей» (Intrusion Suite)", /obj/item/pc_floppy/intrusion, 2500),
 // CRIMSON EDIT END - PCNET
 		new /datum/data/vending_product("bodybag", /obj/item/bodybag, 100)
 	)

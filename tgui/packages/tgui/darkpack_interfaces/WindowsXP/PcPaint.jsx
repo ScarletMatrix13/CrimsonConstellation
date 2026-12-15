@@ -32,15 +32,19 @@ const PALETTE = [
   '#99d9ea',
 ];
 const TOOLS = [
-  { id: 'pencil', icon: 'pen', label: 'Pencil' },
-  { id: 'eraser', icon: 'eraser', label: 'Eraser' },
-  { id: 'fill', icon: 'fill-drip', label: 'Fill bucket' },
-  { id: 'picker', icon: 'eye-dropper', label: 'Color picker' },
-  { id: 'line', icon: 'slash', label: 'Line' },
-  { id: 'rect', icon: 'square', label: 'Rectangle' },
-  { id: 'ellipse', icon: 'circle', label: 'Ellipse' },
-  { id: 'move', icon: 'arrows-alt', label: 'Move layer contents' },
-  { id: 'pan', icon: 'hand-paper', label: 'Pan view (or middle/right-drag)' },
+  { id: 'pencil', icon: 'pen', label: 'Карандаш' },
+  { id: 'eraser', icon: 'eraser', label: 'Ластик' },
+  { id: 'fill', icon: 'fill-drip', label: 'Заливка' },
+  { id: 'picker', icon: 'eye-dropper', label: 'Пипетка' },
+  { id: 'line', icon: 'slash', label: 'Линия' },
+  { id: 'rect', icon: 'square', label: 'Прямоугольник' },
+  { id: 'ellipse', icon: 'circle', label: 'Эллипс' },
+  { id: 'move', icon: 'arrows-alt', label: 'Переместить содержимое слоя' },
+  {
+    id: 'pan',
+    icon: 'hand-paper',
+    label: 'Прокрутка холста (также средней или правой кнопкой мыши)',
+  },
 ];
 
 const hex2 = (n) => `0${n.toString(16)}`.slice(-2);
@@ -63,7 +67,7 @@ const makeLayer = (id, name, w, h, fill) => {
 const newDoc = (w, h) => ({
   w,
   h,
-  layers: [makeLayer(1, 'Background', w, h, true)],
+  layers: [makeLayer(1, 'Фон', w, h, true)],
   active: 0,
   nextId: 2,
 });
@@ -324,7 +328,7 @@ export const PcPaint = (props, context) => {
   const [importMode, setImportMode] = useState('new');
   const [sizeW, setSizeW] = useState('48');
   const [sizeH, setSizeH] = useState('48');
-  const [exportName, setExportName] = useState('Painting');
+  const [exportName, setExportName] = useState('Рисунок');
   const [progress, setProgress] = useState(null);
   const S = useRef({});
   S.current = {
@@ -580,7 +584,7 @@ export const PcPaint = (props, context) => {
     doc.layers.splice(
       doc.active + 1,
       0,
-      makeLayer(id, `Layer ${id}`, doc.w, doc.h),
+      makeLayer(id, `Слой ${id}`, doc.w, doc.h),
     );
     doc.active += 1;
     redraw();
@@ -594,7 +598,7 @@ export const PcPaint = (props, context) => {
     doc.layers.splice(doc.active + 1, 0, {
       ...src,
       id,
-      name: `${src.name} copy`,
+      name: `${src.name} — копия`,
       px: new Uint8ClampedArray(src.px),
     });
     doc.active += 1;
@@ -712,7 +716,7 @@ export const PcPaint = (props, context) => {
   return (
     <Stack fill>
       <Stack.Item basis="168px" shrink={0}>
-        <Section fill scrollable title="Tools">
+        <Section fill scrollable title="Инструменты">
           <Box style={{ display: 'flex', flexWrap: 'wrap', gap: '2px' }}>
             {TOOLS.map((t) => (
               <Button
@@ -726,7 +730,7 @@ export const PcPaint = (props, context) => {
           </Box>
 
           <Box mt={1} style={label}>
-            Brush size: {size}px
+            Размер кисти — {size}пкс
           </Box>
           <Button icon="minus" onClick={() => setSize(Math.max(1, size - 1))} />
           <Button icon="plus" onClick={() => setSize(Math.min(16, size + 1))} />
@@ -734,14 +738,14 @@ export const PcPaint = (props, context) => {
             ml={1}
             icon={filled ? 'square' : 'square-o'}
             selected={filled}
-            tooltip="Fill rectangles and ellipses"
+            tooltip="Заливать прямоугольники и эллипсы"
             onClick={() => setFilled(!filled)}
           >
-            Fill
+            Пополнить
           </Button>
 
           <Box mt={1} style={label}>
-            Color
+            Цвет
           </Box>
           <Box style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
             <input
@@ -783,7 +787,7 @@ export const PcPaint = (props, context) => {
           </Box>
 
           <Box mt={1} style={label}>
-            Edit
+            Редактировать
           </Box>
           <Button
             icon="undo"
@@ -797,39 +801,39 @@ export const PcPaint = (props, context) => {
           />
           <Button
             icon="arrows-alt-h"
-            tooltip="Flip layer horizontally"
+            tooltip="Отразить слой по горизонтали"
             onClick={() => flipLayer(true)}
           />
           <Button
             icon="arrows-alt-v"
-            tooltip="Flip layer vertically"
+            tooltip="Отразить слой по вертикали"
             onClick={() => flipLayer(false)}
           />
 
           <Box mt={1} style={label}>
-            View
+            Открыть
           </Box>
           <Button icon="search-minus" onClick={() => stepZoom(-1)} />
           <Button icon="search-plus" onClick={() => stepZoom(1)} />
           <Button
             icon="crosshairs"
-            tooltip="Center the canvas"
+            tooltip="Центрировать холст"
             onClick={() => centerView()}
           />
           <Button
             icon="border-all"
             selected={grid}
-            tooltip="Pixel grid (zoom 6x and up)"
+            tooltip="Сетка пикселей (масштаб от 6×)"
             onClick={() => setGrid(!grid)}
           />
           <Box mt={0.5}>{zoom}x</Box>
           <Box style={{ fontSize: '10px' }}>
-            Wheel zooms. Pan with middle/right-drag, the Hand tool, or by
-            dragging the background.
+            Колесо меняет масштаб. Перемещайте холст средней или правой кнопкой
+            мыши, инструментом «Рука» или потяните за фон.
           </Box>
 
           <Box mt={1} style={label}>
-            Canvas ({d.w}×{d.h})
+            Холст ({d.w}×{d.h})
           </Box>
           <Box style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
             <Input
@@ -845,13 +849,13 @@ export const PcPaint = (props, context) => {
             />
           </Box>
           <Box style={{ fontSize: '10px' }}>
-            {limits.min}–{limits.max} px
+            {limits.min}–{limits.max} пкс
           </Box>
           <Button mt={0.5} icon="file" onClick={newCanvas}>
-            New
+            Создать
           </Button>
           <Button mt={0.5} icon="expand" onClick={resizeCanvas}>
-            Resize
+            Изменить размер
           </Button>
         </Section>
       </Stack.Item>
@@ -929,33 +933,41 @@ export const PcPaint = (props, context) => {
       </Stack.Item>
 
       <Stack.Item basis="210px" shrink={0}>
-        <Section fill scrollable title="Layers">
+        <Section fill scrollable title="Слои">
           <Box style={{ display: 'flex', flexWrap: 'wrap', gap: '2px' }}>
-            <Button icon="plus" tooltip="New layer" onClick={addLayer} />
-            <Button icon="clone" tooltip="Duplicate" onClick={duplicateLayer} />
+            <Button icon="plus" tooltip="Новый слой" onClick={addLayer} />
+            <Button
+              icon="clone"
+              tooltip="Создать копию"
+              onClick={duplicateLayer}
+            />
             <Button
               icon="trash"
-              tooltip="Delete"
+              tooltip="Удалить"
               disabled={d.layers.length <= 1}
               onClick={deleteLayer}
             />
             <Button
               icon="arrow-up"
-              tooltip="Move up"
+              tooltip="Поднять"
               onClick={() => moveLayer(1)}
             />
             <Button
               icon="arrow-down"
-              tooltip="Move down"
+              tooltip="Опустить"
               onClick={() => moveLayer(-1)}
             />
             <Button
               icon="level-down-alt"
-              tooltip="Merge down"
+              tooltip="Объединить с нижним"
               disabled={d.active <= 0}
               onClick={mergeDown}
             />
-            <Button icon="eraser" tooltip="Clear layer" onClick={clearLayer} />
+            <Button
+              icon="eraser"
+              tooltip="Очистить слой"
+              onClick={clearLayer}
+            />
           </Box>
 
           <Box mt={1}>
@@ -993,13 +1005,15 @@ export const PcPaint = (props, context) => {
                   <Box inline ml={0.5}>
                     {l.name}
                   </Box>
-                  <Box style={{ fontSize: '10px' }}>Opacity {l.opacity}%</Box>
+                  <Box style={{ fontSize: '10px' }}>
+                    Непрозрачность {l.opacity}%
+                  </Box>
                 </Box>
               ))}
           </Box>
 
           <Box mt={1} style={label}>
-            Active layer
+            Активный слой
           </Box>
           <Input
             fluid
@@ -1031,24 +1045,24 @@ export const PcPaint = (props, context) => {
           </Box>
 
           <Box mt={2} style={label}>
-            Import a photo
+            Импорт фото
           </Box>
           <Box>
             <Button
               selected={importMode === 'new'}
               onClick={() => setImportMode('new')}
             >
-              New canvas
+              Новый холст
             </Button>
             <Button
               selected={importMode === 'layer'}
               onClick={() => setImportMode('layer')}
             >
-              As layer
+              Как слой
             </Button>
           </Box>
           {photos.length === 0 ? (
-            <Box mt={0.5}>You aren&apos;t carrying any photos.</Box>
+            <Box mt={0.5}>У вас нет фотографий.</Box>
           ) : (
             photos.map((p) => (
               <Button
@@ -1064,7 +1078,7 @@ export const PcPaint = (props, context) => {
           )}
 
           <Box mt={2} style={label}>
-            Export as photo
+            Сохранить как фото
           </Box>
           <Input
             fluid
@@ -1081,14 +1095,14 @@ export const PcPaint = (props, context) => {
             onClick={exportPhoto}
           >
             {progress !== null
-              ? `Sending… ${progress}%`
+              ? `Отправка… ${progress}%`
               : cooldown > 0
-                ? `Wait ${cooldown}s`
-                : 'Export'}
+                ? `Ждите ${cooldown} с`
+                : 'Экспорт'}
           </Button>
           <Box mt={0.5} style={{ fontSize: '10px' }}>
-            Layers are flattened; pixels more than half transparent export as
-            transparent.
+            Слои объединятся. Пиксели с прозрачностью выше 50% станут полностью
+            прозрачными.
           </Box>
           {!!data.message && (
             <Box mt={1} color="average" bold>

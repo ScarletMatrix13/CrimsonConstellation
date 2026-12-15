@@ -2,7 +2,7 @@
 #define PORTRAIT_SEARCH_MAX_LEN 64
 
 /datum/pc_program/portrait_printer
-	name = "Art Galaxy"
+	name = "Галерея"
 	icon_state = "print"
 	tgui_id = "PcPortraitPrinter"
 	/// The last input in the search box, reused in the UI to show whether the list is currently filtered.
@@ -64,19 +64,19 @@
 /datum/pc_program/portrait_printer/proc/print_painting(selected_painting, mob/user)
 	var/obj/machinery/pc_printer/printer = get_printer()
 	if(!printer)
-		to_chat(user, span_warning("Printing error: No printer found on this network."))
+		to_chat(user, span_warning("Печать невозможна. В сети нет принтера."))
 		return
 	if(!istext(selected_painting))
 		return
 	var/datum/painting/chosen_portrait = locate(selected_painting) in SSpersistent_paintings.paintings
 	if(!chosen_portrait)
-		to_chat(user, span_notice("Printing error: That painting no longer exists."))
+		to_chat(user, span_notice("Печать невозможна. Картина больше не существует."))
 		return
 	var/error = printer.print_painting(chosen_portrait, CANVAS_PAPER_COST)
 	if(error)
-		to_chat(user, span_warning("Printing error: [error]"))
+		to_chat(user, span_warning("Ошибка печати — [error]"))
 		return
-	to_chat(user, span_notice("You sent [chosen_portrait.title] to the printer."))
+	to_chat(user, span_notice("Картина «[chosen_portrait.title]» отправлена на печать."))
 
 #undef PORTRAIT_PRINT_COOLDOWN
 #undef PORTRAIT_SEARCH_MAX_LEN

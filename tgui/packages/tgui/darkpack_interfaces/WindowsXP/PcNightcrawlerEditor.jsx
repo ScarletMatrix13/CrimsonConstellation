@@ -8,6 +8,7 @@ import {
   Stack,
   TextArea,
 } from 'tgui-core/components';
+import { printerStatus } from './labels';
 import { useProgram } from './useProgram';
 
 const readInput = (a, b) => {
@@ -35,7 +36,7 @@ export const PcNightcrawlerEditor = (props, context) => {
   if (!data.can_edit) {
     return (
       <NoticeBox danger>
-        You need an account on this network to use the editor.
+        Для работы в редакторе нужна учётная запись в этой сети.
       </NoticeBox>
     );
   }
@@ -55,12 +56,12 @@ export const PcNightcrawlerEditor = (props, context) => {
         </Stack.Item>
       )}
       <Stack.Item grow>
-        <Section fill scrollable title="Nightcrawler Editor">
+        <Section fill scrollable title="Редактор Nightcrawler">
           <Box bold mb={0.5}>
-            Section
+            Рубрика
           </Box>
           <Box mb={1}>
-            {channels.length === 0 && <Box color="label">No sections yet.</Box>}
+            {channels.length === 0 && <Box color="label">Рубрик пока нет.</Box>}
             {channels.map((c) => (
               <Button
                 key={c.id}
@@ -74,7 +75,7 @@ export const PcNightcrawlerEditor = (props, context) => {
           </Box>
 
           <Box bold mb={0.5}>
-            Byline
+            Подпись автора
           </Box>
           <Input
             fluid
@@ -86,7 +87,7 @@ export const PcNightcrawlerEditor = (props, context) => {
           />
 
           <Box bold mb={0.5}>
-            Headline
+            Заголовок
           </Box>
           <Input
             fluid
@@ -98,7 +99,7 @@ export const PcNightcrawlerEditor = (props, context) => {
           />
 
           <Box bold mb={0.5}>
-            Story ({body.length}/{limits.body})
+            Текст ({body.length}/{limits.body})
           </Box>
           <TextArea
             fluid
@@ -112,10 +113,10 @@ export const PcNightcrawlerEditor = (props, context) => {
           {photos.length > 0 && (
             <Box mt={1}>
               <Box bold mb={0.5}>
-                Attach a photo you&apos;re carrying
+                Прикрепить фото из инвентаря
               </Box>
               <Button selected={photo === ''} onClick={() => setPhoto('')}>
-                None
+                Нет
               </Button>
               {photos.map((p) => (
                 <Button
@@ -149,18 +150,18 @@ export const PcNightcrawlerEditor = (props, context) => {
               }}
             >
               {publishCd > 0
-                ? `Wait ${publishCd}s`
+                ? `Ждите ${publishCd} с`
                 : selected
-                  ? `Publish in ${selected.name}`
-                  : 'Pick a section'}
+                  ? `Опубликовать в «${selected.name}»`
+                  : 'Выберите рубрику'}
             </Button>
           </Box>
 
-          <Section title="New Section" mt={2}>
+          <Section title="Новая рубрика" mt={2}>
             <Input
               fluid
               mb={0.5}
-              placeholder="Name"
+              placeholder="Название"
               value={newName}
               maxLength={limits.channel_name}
               onInput={(a, b) => setNewName(readInput(a, b))}
@@ -169,7 +170,7 @@ export const PcNightcrawlerEditor = (props, context) => {
             <Input
               fluid
               mb={0.5}
-              placeholder="Description"
+              placeholder="Описание"
               value={newDesc}
               maxLength={limits.channel_desc}
               onInput={(a, b) => setNewDesc(readInput(a, b))}
@@ -188,20 +189,21 @@ export const PcNightcrawlerEditor = (props, context) => {
                 setNewDesc('');
               }}
             >
-              {data.can_create_channel ? 'Create Section' : 'Section limit'}
+              {data.can_create_channel ? 'Создать рубрику' : 'Лимит рубрик'}
             </Button>
           </Section>
 
-          <Section title="Print Newspaper" mt={2}>
+          <Section title="Печать газеты" mt={2}>
             <Box mb={1} color="label">
-              Printer: {data.printer_status} · uses {data.print_sheets} sheets
+              Принтер — {printerStatus(data.printer_status)} · расход{' '}
+              {data.print_sheets} листов
             </Box>
             <Button
               icon="print"
               disabled={printCd > 0 || data.printer_status !== 'Ready'}
               onClick={() => act('print')}
             >
-              {printCd > 0 ? `Wait ${printCd}s` : 'Print Latest Edition'}
+              {printCd > 0 ? `Ждите ${printCd} с` : 'Печать свежего выпуска'}
             </Button>
           </Section>
         </Section>

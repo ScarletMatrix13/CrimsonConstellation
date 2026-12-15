@@ -1,6 +1,6 @@
 /obj/machinery/computer/pc
-	name = "personal computer"
-	desc = "A desktop computer."
+	name = "персональный компьютер"
+	desc = "Настольный компьютер."
 	icon = 'modular_darkpack/modules/pc_network/icons/computer.dmi'
 	icon_state = "computer"
 	icon_keyboard = "computer_keyboard"
@@ -40,11 +40,11 @@
 
 /obj/machinery/computer/pc/wrench_act(mob/living/user, obj/item/tool)
 	. = ..()
-	balloon_alert(user, "[anchored ? "un" : ""]securing...")
+	balloon_alert(user, anchored ? "открепление…" : "закрепление…")
 	tool.play_tool_sound(src)
 	if(tool.use_tool(src, user, 6 SECONDS))
 		playsound(loc, 'sound/items/deconstruct.ogg', 50, vary = TRUE)
-		balloon_alert(user, "[anchored ? "un" : ""]secured")
+		balloon_alert(user, anchored ? "откреплено" : "закреплено")
 		anchored = !anchored
 		return TRUE
 
@@ -61,13 +61,13 @@
 
 /obj/machinery/computer/pc/proc/install_from_floppy(mob/user)
 	if(!inserted_floppy?.program_type)
-		balloon_alert(user, "disk is blank!")
+		balloon_alert(user, "дискета пуста!")
 		return FALSE
 	var/program_type = inserted_floppy.program_type
 	if(get_program(program_type))
-		balloon_alert(user, "already installed!")
+		balloon_alert(user, "уже установлено!")
 		return FALSE
-	balloon_alert(user, "installing...")
+	balloon_alert(user, "установка…")
 	if(!do_after(user, 3 SECONDS, src))
 		return FALSE
 	if(!inserted_floppy || inserted_floppy.program_type != program_type || get_program(program_type))
@@ -78,11 +78,11 @@
 	var/result = roll.st_roll(user, src)
 	qdel(roll)
 	if(result != ROLL_SUCCESS)
-		to_chat(user, span_warning("The installer chokes and the drive spits an error. Maybe try again."))
+		to_chat(user, span_warning("Ошибка чтения дискеты. Попробуйте установить программу ещё раз."))
 		return FALSE
 
 	installed_programs += new program_type(src)
-	balloon_alert(user, "installed")
+	balloon_alert(user, "установлено")
 	if(inserted_floppy.consumed_on_install)
 		QDEL_NULL(inserted_floppy)
 	return TRUE
@@ -172,7 +172,7 @@
 		qdel(roll)
 		if(result != ROLL_SUCCESS)
 			net.log_event(NETWORK_LOG_HACK_FAIL, src)
-			to_chat(user, span_warning("You fail to break into [net.name]."))
+			to_chat(user, span_warning("Не удалось взломать сеть [net.name]."))
 			return FALSE
 	hacked_networks |= network_id
 	return TRUE
@@ -183,15 +183,15 @@
 		// Nothing usable in the buffer, so store this PC's network instead (same as the server) so we can easily connect from laptops or to pubnet.
 		var/datum/pc_network/player/own_net = current_network
 		if(!istype(own_net))
-			balloon_alert(user, "not on a player network!")
+			balloon_alert(user, "нужна сеть игрока!")
 			return ITEM_INTERACT_BLOCKING
 		tool.set_buffer(own_net)
-		balloon_alert(user, "network paired")
-		to_chat(user, span_notice("You pair [tool] with [own_net.name]."))
+		balloon_alert(user, "сеть привязана")
+		to_chat(user, span_notice("Вы привязываете [tool] к сети [own_net.name]."))
 		return ITEM_INTERACT_SUCCESS
 	if(!hack_network(user, net.id))
 		return ITEM_INTERACT_BLOCKING
-	to_chat(user, span_notice("[net.name] is now available on [src]."))
+	to_chat(user, span_notice("Сеть [net.name] теперь доступна на [src]."))
 	return ITEM_INTERACT_SUCCESS
 
 /obj/item/laptop/multitool_act(mob/living/user, obj/item/multitool/tool)
@@ -201,7 +201,7 @@
 	// If connected to SchreckNet (or any restricted network) and user lacks permissions, revert!
 	if(current_network && current_network.is_restricted)
 		if(!can_access_schrecknet(user))
-			to_chat(user, span_warning("SchreckNet interface locked: Unauthorized user detected. Reverting to local network."))
+			to_chat(user, span_warning("Нет доступа к SchreckNet. Вы снова в локальной сети."))
 			revert_network()
 			return FALSE
 	return TRUE
@@ -235,16 +235,16 @@
 /obj/machinery/computer/pc/attackby(obj/item/I, mob/user, params)
 	if(istype(I, /obj/item/pc_floppy))
 		if(inserted_floppy)
-			to_chat(user, span_warning("There is already a disk in the drive."))
+			to_chat(user, span_warning("В дисководе уже есть дискета."))
 			return
 		if(!user.transferItemToLoc(I, src))
 			return
 		inserted_floppy = I
-		balloon_alert(user, "disk inserted")
+		balloon_alert(user, "дискета вставлена")
 		return
 	if(istype(I, /obj/item/card/credit) || istype(I, /obj/item/card/id))
 		if(inserted_card)
-			to_chat(user, span_warning("There is already a card in the slot."))
+			to_chat(user, span_warning("В разъёме уже есть карта."))
 			return
 		if(!user.transferItemToLoc(I, src))
 			return
@@ -254,12 +254,12 @@
 		return
 	if(istype(I, /obj/item/pc_cd))
 		if(inserted_cd)
-			to_chat(user, span_warning("There is already a CD in the drive."))
+			to_chat(user, span_warning("В приводе уже есть компакт-диск."))
 			return
 		if(!user.transferItemToLoc(I, src))
 			return
 		inserted_cd = I
-		balloon_alert(user, "cd inserted")
+		balloon_alert(user, "диск вставлен")
 		return
 
 	return ..()
@@ -391,7 +391,7 @@
 
 			// Check SchreckNet restrictions
 			if(target_net.id == PC_NETWORK_SCHRECKNET && !can_access_schrecknet(ui.user))
-				to_chat(ui.user, span_warning("Access denied: You lack the required affinity for SchreckNet."))
+				to_chat(ui.user, span_warning("У вас нет доступа к SchreckNet."))
 				return FALSE
 
 			current_network?.leave(src)
@@ -442,8 +442,8 @@
 	addtimer(CALLBACK(SStgui, TYPE_PROC_REF(/datum/controller/subsystem/tgui, update_uis), src), duration + 1 SECONDS)
 
 /obj/item/laptop
-	name = "laptop computer"
-	desc = "A portable computer. Still running that same ancient OS."
+	name = "ноутбук"
+	desc = "Портативный компьютер. На нём всё та же древняя операционная система."
 	icon = 'icons/obj/devices/modular_laptop.dmi'
 	icon_state = "laptop-closed"
 	w_class = WEIGHT_CLASS_NORMAL
@@ -477,15 +477,15 @@
 /obj/item/laptop/examine(mob/user)
 	. = ..()
 	if(screen_on)
-		. += span_notice("Alt-click to close it.")
+		. += span_notice("Нажмите Alt + ЛКМ, чтобы закрыть ноутбук.")
 
 /obj/item/laptop/add_context(atom/source, list/context, obj/item/held_item, mob/living/user)
 	. = ..()
 	if(screen_on)
-		context[SCREENTIP_CONTEXT_ALT_LMB] = "Close"
-		context[SCREENTIP_CONTEXT_RMB] = "Interact"
+		context[SCREENTIP_CONTEXT_ALT_LMB] = "Закрыть"
+		context[SCREENTIP_CONTEXT_RMB] = "Использовать"
 	else
-		context[SCREENTIP_CONTEXT_RMB] = "Open"
+		context[SCREENTIP_CONTEXT_RMB] = "Открыть"
 	return CONTEXTUAL_SCREENTIP_SET
 
 /obj/item/laptop/update_icon_state()
@@ -518,7 +518,7 @@
 	try_toggle_open(user) // close it
 	return CLICK_ACTION_SUCCESS
 
-GAME_VERB_SRC(/obj/item/laptop, open_computer, view(1), "Toggle Open", null)
+GAME_VERB_SRC(/obj/item/laptop, open_computer, view(1), "Открыть или закрыть ноутбук", null)
 
 	try_toggle_open(usr)
 
@@ -533,13 +533,13 @@ GAME_VERB_SRC(/obj/item/laptop, open_computer, view(1), "Toggle Open", null)
 
 /obj/item/laptop/proc/toggle_open(mob/living/user = null)
 	if(screen_on)
-		to_chat(user, span_notice("You close \the [src]."))
+		to_chat(user, span_notice("Вы закрываете ноутбук."))
 		slowdown -= slowdown_open
 		update_weight_class(initial(w_class))
 		drag_slowdown = initial(drag_slowdown)
 		SStgui.close_uis(internal_pc) // nobody keeps using a closed laptop
 	else
-		to_chat(user, span_notice("You open \the [src]."))
+		to_chat(user, span_notice("Вы открываете ноутбук."))
 		slowdown += slowdown_open
 		update_weight_class(w_class_open)
 		drag_slowdown = slowdown_open
@@ -559,7 +559,7 @@ GAME_VERB_SRC(/obj/item/laptop, open_computer, view(1), "Toggle Open", null)
 
 /obj/item/laptop/multitool_act(mob/living/user, obj/item/multitool/tool)
 	if(!screen_on)
-		balloon_alert(user, "open it first!")
+		balloon_alert(user, "сначала откройте ноутбук!")
 		return ITEM_INTERACT_BLOCKING
 	return internal_pc.multitool_act(user, tool)
 

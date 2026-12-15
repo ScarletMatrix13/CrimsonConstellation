@@ -20,16 +20,16 @@ GLOBAL_VAR_INIT(player_network_counter, 0)
 	return ..()
 
 /datum/memory/key/network_password/get_names()
-	return list("The master password for the [network_name] network, [master_password].")
+	return list("Главный пароль сети [network_name] — [master_password].")
 
 /datum/memory/key/network_password/get_starts()
 	return list(
-		"[protagonist_name] typing [master_password] into a server console and committing it to memory.",
-		"A scrap of paper reading [network_name]: [master_password], which [protagonist_name] then burns.",
+		"[protagonist_name] вводит [master_password] на консоли сервера и запоминает пароль.",
+		"[protagonist_name] сжигает клочок бумаги с записью «[network_name] — [master_password]».",
 	)
 
 /datum/storyteller_roll/hack_network
-	bumper_text = "hack network"
+	bumper_text = "взлом сети"
 	applicable_stats = list(STAT_COMPUTER, STAT_INTELLIGENCE)
 	// reroll_cooldown = 1 TURNS
 	roll_output_type = ROLL_FLAG_ROLLER
@@ -37,7 +37,7 @@ GLOBAL_VAR_INIT(player_network_counter, 0)
 
 /datum/pc_network
 	var/id = PC_NETWORK_PUBLIC
-	var/name = "Local Area Network"
+	var/name = "Локальная сеть"
 	var/list/connected = list()             // weakrefs to devices / networked objects
 	var/list/mailboxes = list()             // address -> list of /datum/pc_mail
 	var/list/records = list()             // record_id -> /datum/pc_record
@@ -192,7 +192,7 @@ GLOBAL_VAR_INIT(player_network_counter, 0)
 	if(!user)
 		return
 	creator_name ||= user.real_name
-	to_chat(user, span_boldnotice("You are the owner of [name]. Its master password is: <b>[master_password]</b>. Keep it safe."))
+	to_chat(user, span_boldnotice("Вы владеете сетью [name]. Главный пароль — <b>[master_password]</b>. Сохраните его в надёжном месте."))
 	user.mind?.add_memory(/datum/memory/key/network_password, network_name = name, master_password = master_password)
 
 /datum/pc_network/proc/get_medical_record(crew_name)
@@ -293,7 +293,7 @@ GLOBAL_VAR_INIT(player_network_counter, 0)
 		if(istype(device, /obj/machinery/computer/pc))
 			var/obj/machinery/computer/pc/pc = device
 			pc.revert_network()
-			to_chat(pc.loc, span_warning("The network [name] has gone offline."))
+			to_chat(pc.loc, span_warning("Сеть [name] отключена."))
 		else
 			SEND_SIGNAL(device, COMSIG_NETWORKED_SET_NETWORK, PC_NETWORK_OFFLINE)
 	members.Cut()

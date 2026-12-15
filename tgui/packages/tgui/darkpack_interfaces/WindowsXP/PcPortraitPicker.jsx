@@ -62,7 +62,7 @@ const Painting = ({
       {painting.title}
     </Box>
     <Box style={{ fontSize: '11px', wordBreak: 'break-word' }}>
-      by {painting.creator}
+      · {painting.creator}
     </Box>
     {!!canPrint && selected && (
       <Button
@@ -75,7 +75,7 @@ const Painting = ({
           onPrint();
         }}
       >
-        Print canvas
+        Печать картины
       </Button>
     )}
   </Box>
@@ -103,12 +103,12 @@ export const PcPortraitPrinter = (props, context) => {
     <Stack fill vertical>
       <Stack.Item>
         <Section
-          title="Marlowe Treeby's Art Galaxy"
+          title="Галерея Марлоу Триби"
           buttons={
             canPrint ? (
               <Box inline color={hasPaper ? 'good' : 'bad'}>
                 <Icon name="file" mr={0.5} />
-                Printer paper: {paper} (canvas costs {cost})
+                Бумага в принтере — {paper} (на картину нужно {cost})
               </Box>
             ) : undefined
           }
@@ -117,17 +117,17 @@ export const PcPortraitPrinter = (props, context) => {
             <Stack.Item>
               <Button
                 icon="exchange-alt"
-                tooltip="Switch between searching titles and authors"
+                tooltip="Переключить поиск по названию или автору"
                 onClick={() => act('change_search_mode')}
               >
-                {art.search_mode || 'Title'}
+                {art.search_mode === 'Author' ? 'Автор' : 'Название'}
               </Button>
             </Stack.Item>
             <Stack.Item grow>
               <Input
                 fluid
                 value={search}
-                placeholder={`Search by ${(art.search_mode || 'Title').toLowerCase()}...`}
+                placeholder={`Поиск по ${art.search_mode === 'Author' ? 'автору' : 'названию'}…`}
                 onInput={(a, b) => setSearch(readInput(a, b))}
                 onChange={(a, b) => {
                   const value = readInput(a, b);
@@ -138,7 +138,7 @@ export const PcPortraitPrinter = (props, context) => {
             </Stack.Item>
             <Stack.Item>
               <Button icon="search" onClick={() => doSearch(search)}>
-                Search
+                Поиск
               </Button>
               {!!art.search_string && (
                 <Button
@@ -148,24 +148,24 @@ export const PcPortraitPrinter = (props, context) => {
                     doSearch('');
                   }}
                 >
-                  Clear
+                  Очистить
                 </Button>
               )}
             </Stack.Item>
           </Stack>
           {!canPrint && (
             <NoticeBox info mt={1}>
-              No printer found on this network. Connect to a network with a
-              printer to print canvases.
+              В этой сети нет принтера. Подключитесь к сети с принтером для
+              печати картин.
             </NoticeBox>
           )}
           {canPrint && !hasPaper && (
             <NoticeBox danger mt={1}>
-              The network printer is out of paper.
+              В сетевом принтере нет бумаги.
             </NoticeBox>
           )}
           {canPrint && hasPaper && cooldown > 0 && (
-            <NoticeBox mt={1}>Printer warming up ({cooldown}s)</NoticeBox>
+            <NoticeBox mt={1}>Принтер разогревается ({cooldown} с)</NoticeBox>
           )}
         </Section>
       </Stack.Item>
@@ -173,7 +173,7 @@ export const PcPortraitPrinter = (props, context) => {
       <Stack.Item grow>
         <Section fill scrollable>
           {paintings.length === 0 ? (
-            <Box>No paintings found.</Box>
+            <Box>Картины не найдены.</Box>
           ) : (
             <Box style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
               {paintings.map((p) => (

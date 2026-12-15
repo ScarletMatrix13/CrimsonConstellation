@@ -5,7 +5,7 @@
 	var/source_ref
 
 /datum/pc_program/checkout
-	name = "Library Checkout"
+	name = "Выдача книг"
 	icon_state = "clipboard"
 	tgui_id = "PcCheckout"
 
@@ -102,7 +102,7 @@
 	if(!loan_ref)
 		return FALSE
 	checkouts -= loan_ref
-	status_message = "Book checked in."
+	status_message = "Книга возвращена."
 	refresh_paging()
 	push_update()
 	return TRUE
@@ -221,7 +221,7 @@
 			if(!checking_out_book)
 				return FALSE
 			if(is_on_loan(checking_out_ref))
-				status_message = "That book is already on loan."
+				status_message = "Книга уже выдана."
 				return TRUE
 			var/raw_name = params["loaned_to"]
 			var/loan_to = istext(raw_name) ? copytext_char(sanitize(raw_name), 1, MAX_NAME_LEN + 1) : ""
@@ -233,7 +233,7 @@
 			loan.checkout = world.time
 			loan.duedate = world.time + (minutes MINUTES)
 			checkouts[ref(loan)] = loan
-			status_message = "Checked out \"[loan.book_data.get_title()]\" for [minutes] minute\s."
+			status_message = "Книга «[loan.book_data.get_title()]» выдана на [minutes] мин."
 			clear_selection()
 			refresh_paging()
 			return TRUE
@@ -243,7 +243,7 @@
 			if(!istext(loan_ref) || !checkouts[loan_ref])
 				return FALSE
 			checkouts -= loan_ref
-			status_message = "Book checked in."
+			status_message = "Книга возвращена."
 			refresh_paging()
 			return TRUE
 

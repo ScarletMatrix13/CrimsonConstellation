@@ -13,7 +13,7 @@
 
 /datum/pc_program/medical_base
 	abstract_type = /datum/pc_program/medical_base
-	name = "Medical Records"
+	name = "Медкарты"
 	icon_state = "user-doctor"
 	/// Minimum network role needed to open the program
 	var/read_role = PC_NETWORK_USER
@@ -100,12 +100,12 @@
 	data["limits"] = list("text" = PC_MEDICAL_MAX_LEN)
 	data["records"] = list()
 	if(!net)
-		data["error"] = "Not connected to a network."
+		data["error"] = "Нет подключения к сети."
 		return data
 	var/login = get_login()
 	data["current_role"] = net.get_user_role(login)
 	if(!net.has_access(login, read_role))
-		data["error"] = "Your role cannot access medical records on this network."
+		data["error"] = "У вашей роли нет доступа к медкартам этой сети."
 		return data
 
 	var/list/records = list()
@@ -135,25 +135,25 @@
 /datum/pc_program/medical_base/proc/build_printout(datum/record/crew/crew, datum/pc_network/net)
 	var/datum/pc_medical_record/local = net.get_medical_record(crew.name)
 	var/list/lines = list()
-	lines += "<center><b>MEDICAL RECORD</b></center><br>"
-	lines += "Name: [html_encode(crew.name)]<br>"
-	lines += "Rank: [html_encode(crew.rank)]<br>"
-	lines += "Age: [crew.age] | Gender: [html_encode(crew.gender)] | Species: [html_encode(crew.species)]<br>"
-	lines += "Blood type: [html_encode(crew.blood_type)]<br>"
-	lines += "Physical: [html_encode(crew.physical_status)] | Mental: [html_encode(crew.mental_status)]<br>"
+	lines += "<center><b>МЕДИЦИНСКАЯ КАРТА</b></center><br>"
+	lines += "Имя — [html_encode(crew.name)]<br>"
+	lines += "Должность — [html_encode(crew.rank)]<br>"
+	lines += "Возраст — [crew.age] | Пол — [html_encode(crew.gender)] | Вид — [html_encode(crew.species)]<br>"
+	lines += "Группа крови — [html_encode(crew.blood_type)]<br>"
+	lines += "Физическое состояние — [html_encode(crew.physical_status)] | Психическое состояние — [html_encode(crew.mental_status)]<br>"
 	if(crew.cause_of_death)
-		lines += "Cause of death: [html_encode(crew.cause_of_death)]<br>"
-	lines += "Major conditions: [html_encode(crew.major_disabilities_desc)]<br>"
-	lines += "Minor conditions: [html_encode(crew.minor_disabilities_desc)]<br><br>"
-	lines += "<b>Medical history</b><br>"
+		lines += "Причина смерти — [html_encode(crew.cause_of_death)]<br>"
+	lines += "Тяжёлые заболевания — [html_encode(crew.major_disabilities_desc)]<br>"
+	lines += "Лёгкие заболевания — [html_encode(crew.minor_disabilities_desc)]<br><br>"
+	lines += "<b>История болезни</b><br>"
 	lines += "[replacetext(html_encode(local ? local.text : crew.past_medical_records), "\n", "<br>")]<br><br>"
 	if(length(crew.medical_notes))
-		lines += "<b>Notes</b><br>"
+		lines += "<b>Заметки</b><br>"
 		for(var/datum/medical_note/note as anything in crew.medical_notes)
 			lines += "- [html_encode(note.content)] ([html_encode(note.author)], [html_encode(note.time)])<br>"
 		lines += "<br>"
 	if(local)
-		lines += "<i>Network copy on [html_encode(net.name)], last edited by [html_encode(local.last_editor)] at [html_encode(local.last_edited)]</i><br>"
+		lines += "<i>Копия в сети [html_encode(net.name)]. Последняя правка — [html_encode(local.last_editor)], [html_encode(local.last_edited)]</i><br>"
 	return jointext(lines, "")
 
 /proc/create_medical_printout(obj/machinery/pc_printer/printer, title, html)
@@ -170,10 +170,10 @@
 		return
 	var/datum/pc_network/net = computer?.current_network
 	if(!net)
-		status = "No network connection."
+		status = "Нет подключения к сети."
 		return TRUE
 	if(!net.has_access(get_login(), read_role))
-		status = "Access denied."
+		status = "Нет доступа."
 		return TRUE
 	var/mob/user = ui?.user
 
@@ -181,7 +181,7 @@
 		if("select")
 			var/datum/record/crew/crew = find_crew(clean_text(params["name"], 100))
 			if(!crew)
-				status = "No such record."
+				status = "Запись не найдена."
 				return TRUE
 			selected_name = crew.name
 			selected_front = photo_to_base64(crew.get_front_photo())
@@ -199,29 +199,29 @@
 				return FALSE
 			var/datum/record/crew/crew = find_crew(selected_name)
 			if(!crew)
-				status = "Open a record first."
+				status = "Сначала откройте запись."
 				return TRUE
 			var/obj/machinery/pc_printer/printer = net.find_printer(PC_MEDICAL_PRINT_SHEETS)
 			if(!printer)
-				status = "No printer with enough paper on [net.name]."
+				status = "В сети [net.name] нет принтера с нужным запасом бумаги."
 				return TRUE
-			var/title = "Medical Record: [crew.name]"
+			var/title = "Медкарта — [crew.name]"
 			var/problem = printer.begin_print(PC_MEDICAL_PRINT_SHEETS, CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(create_medical_printout), printer, title, build_printout(crew, net)))
 			if(problem)
 				status = problem
 				return TRUE
 			next_print_time = world.time + PC_MEDICAL_PRINT_COOLDOWN
 			user?.log_message("printed the medical record of [crew.name] on [printer]", LOG_GAME)
-			status = "Printing..."
+			status = "Идёт печать…"
 			return TRUE
 	return FALSE
 
 /datum/pc_program/medical_base/reader
-	name = "Medical Records"
+	name = "Медкарты"
 	tgui_id = "PcMedicalReader"
 
 /datum/pc_program/medical_base/writer
-	name = "Medical Records Editor"
+	name = "Редактор медкарт"
 	tgui_id = "PcMedicalWriter"
 	/// Minimum network role needed to edit
 	var/write_role = PC_NETWORK_USER
@@ -250,14 +250,14 @@
 	var/datum/pc_network/net = computer?.current_network
 	var/mob/user = ui?.user
 	if(!computer?.login_name)
-		status = "Insert a card and log in to edit records."
+		status = "Для правки вставьте карту и войдите в систему."
 		return TRUE
 	if(!net || !net.has_access(computer.login_name, write_role))
-		status = "Access denied."
+		status = "Нет доступа."
 		return TRUE
 	var/datum/record/crew/crew = find_crew(selected_name)
 	if(!crew)
-		status = "Open a record first."
+		status = "Сначала откройте запись."
 		return TRUE
 	var/login = computer.login_name
 
@@ -266,7 +266,7 @@
 			var/text = clean_text(params["text"], PC_MEDICAL_MAX_LEN)
 			net.set_medical_record(crew.name, text, login)
 			user?.log_message("edited the network medical record of [crew.name] on [net.name]: [text]", LOG_GAME)
-			status = "Saved to [net.name]."
+			status = "Сохранено в сети [net.name]."
 			return TRUE
 
 		if("attach")
@@ -278,7 +278,7 @@
 					continue
 				var/image = photo_to_base64(photo)
 				if(!image)
-					status = "That photo can't be read."
+					status = "Не удалось прочитать фотографию."
 					return TRUE
 				var/datum/pc_medical_record/rec = get_or_create_record(net, crew)
 				rec.attachment_image = image
@@ -286,9 +286,9 @@
 				rec.last_editor = login
 				rec.last_edited = time_to_twelve_hour()
 				user?.log_message("attached a photo to the network medical record of [crew.name] on [net.name]", LOG_GAME)
-				status = "Photo attached."
+				status = "Фотография прикреплена."
 				return TRUE
-			status = "You aren't carrying that photo."
+			status = "Этой фотографии у вас нет."
 			return TRUE
 
 		if("detach")
@@ -298,13 +298,13 @@
 				rec.attachment_name = null
 				rec.last_editor = login
 				rec.last_edited = time_to_twelve_hour()
-				status = "Photo removed."
+				status = "Фотография удалена."
 			return TRUE
 
 		if("revert")
 			net.clear_medical_record(crew.name)
 			user?.log_message("reverted the network medical record of [crew.name] on [net.name] to the manifest", LOG_GAME)
-			status = "Reverted to the manifest copy."
+			status = "Восстановлена версия из основного реестра."
 			return TRUE
 	return FALSE
 

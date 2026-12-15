@@ -89,11 +89,11 @@ export const PcCdBurner = (props, context) => {
       {!!data.message && <NoticeBox mb={0}>{data.message}</NoticeBox>}
 
       <Section
-        title="Burn Track"
+        title="Запись трека"
         buttons={
           <Button
             icon="fire"
-            content={burning ? 'Burning...' : 'Burn'}
+            content={burning ? 'Идёт запись…' : 'Записать'}
             color="good"
             disabled={!canBurn}
             onClick={burn}
@@ -101,22 +101,23 @@ export const PcCdBurner = (props, context) => {
         }
       >
         {!data.has_disc ? (
-          <Box>Insert a disc to begin.</Box>
+          <Box>Чтобы начать, вставьте диск.</Box>
         ) : (
           <>
             {data.permission === 'none' && (
               <NoticeBox info>
-                Burning requires admin approval. Press Burn to send a request.
+                Для записи нужно разрешение администратора. Нажмите «Записать»,
+                чтобы отправить запрос.
               </NoticeBox>
             )}
             {data.permission === 'pending' && (
               <NoticeBox danger>
-                Your request is awaiting admin approval.
+                Запрос ожидает одобрения администратора.
               </NoticeBox>
             )}
             {data.permission === 'denied' && (
               <NoticeBox danger>
-                Your request was denied. You can ask again in a few minutes.
+                Запрос отклонён. Повторите попытку через несколько минут.
               </NoticeBox>
             )}
             <LabeledList>
@@ -129,7 +130,7 @@ export const PcCdBurner = (props, context) => {
                   onChange={(a, b) => setUrl(readString(a, b))}
                 />
               </LabeledList.Item>
-              <LabeledList.Item labelColor="black" label="Title">
+              <LabeledList.Item labelColor="black" label="Название">
                 <Input
                   fluid
                   value={title}
@@ -138,7 +139,7 @@ export const PcCdBurner = (props, context) => {
                   onChange={(a, b) => setTitle(readString(a, b))}
                 />
               </LabeledList.Item>
-              <LabeledList.Item labelColor="black" label="Artist">
+              <LabeledList.Item labelColor="black" label="Исполнитель">
                 <Input
                   fluid
                   value={artist}
@@ -147,7 +148,7 @@ export const PcCdBurner = (props, context) => {
                   onChange={(a, b) => setArtist(readString(a, b))}
                 />
               </LabeledList.Item>
-              <LabeledList.Item labelColor="black" label="Genre">
+              <LabeledList.Item labelColor="black" label="Жанр">
                 <Input
                   fluid
                   value={genre}
@@ -156,10 +157,10 @@ export const PcCdBurner = (props, context) => {
                   onChange={(a, b) => setGenre(readString(a, b))}
                 />
               </LabeledList.Item>
-              <LabeledList.Item labelColor="black" label="Length">
+              <LabeledList.Item labelColor="black" label="Длительность">
                 <Input
                   value={duration}
-                  placeholder="3:35 or 215"
+                  placeholder="3:35 или 215"
                   disabled={burning}
                   onChange={(a, b) => setDuration(readString(a, b))}
                 />
@@ -167,12 +168,12 @@ export const PcCdBurner = (props, context) => {
             </LabeledList>
             {burning && (
               <ProgressBar mt={1} value={data.burn_progress} color="good">
-                Writing to disc...
+                Запись на диск…
               </ProgressBar>
             )}
             {full && !burning && (
               <Box mt={1} color="bad">
-                Disc is full.
+                Диск заполнен.
               </Box>
             )}
           </>
@@ -183,35 +184,35 @@ export const PcCdBurner = (props, context) => {
         <Section
           fill
           scrollable
-          title={`Disc Contents (${tracks.length}/${data.max_tracks || 0})`}
+          title={`Содержимое диска (${tracks.length}/${data.max_tracks || 0})`}
           buttons={
             <>
               <Button
                 icon="trash"
-                content="Erase"
+                content="Стереть"
                 color="bad"
                 disabled={!data.has_disc || burning || tracks.length === 0}
                 onClick={() => act('erase')}
               />
               <Button
                 icon="eject"
-                content="Eject"
+                content="Извлечь"
                 disabled={!data.has_disc}
                 onClick={() => act('eject_cd')}
               />
             </>
           }
         >
-          {!data.has_disc && <Box>No disc inserted.</Box>}
-          {!!data.has_disc && tracks.length === 0 && <Box>Blank disc.</Box>}
+          {!data.has_disc && <Box>Диск не вставлен.</Box>}
+          {!!data.has_disc && tracks.length === 0 && <Box>Пустой диск.</Box>}
           {tracks.length > 0 && (
             <Table>
               <Table.Row header>
                 <Table.Cell>#</Table.Cell>
-                <Table.Cell>Title</Table.Cell>
-                <Table.Cell>Artist</Table.Cell>
-                <Table.Cell>Genre</Table.Cell>
-                <Table.Cell>Length</Table.Cell>
+                <Table.Cell>Название</Table.Cell>
+                <Table.Cell>Исполнитель</Table.Cell>
+                <Table.Cell>Жанр</Table.Cell>
+                <Table.Cell>Длительность</Table.Cell>
                 <Table.Cell />
               </Table.Row>
               {tracks.map((track) => (

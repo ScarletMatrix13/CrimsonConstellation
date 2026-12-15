@@ -1,5 +1,5 @@
 /datum/pc_program/permissions
-	name = "Access Manager"
+	name = "Права доступа"
 	icon_state = "key"
 	tgui_id = "PcPermissions"
 
@@ -36,10 +36,10 @@
 			var/pwd = params["password"]
 			if(pwd == net.master_password)
 				net.authenticated_sessions[login] = TRUE
-				to_chat(usr, span_notice("Master password accepted. Full network access granted for this session."))
+				to_chat(usr, span_notice("Пароль принят. До конца сеанса у вас есть полный доступ к сети."))
 				return TRUE
 			else
-				to_chat(usr, span_warning("Incorrect master password."))
+				to_chat(usr, span_warning("Неверный главный пароль."))
 				return FALSE
 
 		if("set_role")

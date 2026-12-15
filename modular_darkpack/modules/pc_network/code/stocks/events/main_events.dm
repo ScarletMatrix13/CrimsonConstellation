@@ -1,95 +1,95 @@
 /datum/stock_event/viral_video
-	headline = "Viral Video Sparks Hoax Debate"
-	body = "A widely shared clip is being called doctored by experts. Streaming traffic is surging, and security firms report a rush of requests for camera audits."
-	whisper = "Someone failed to hide on camera. The Scourge are already scrubbing it."
+	headline = "Вирусное видео вызвало споры о подделке"
+	body = "Эксперты заявляют о монтаже популярного ролика. Число просмотров растёт, а охранные фирмы получают всё больше заявок на проверку камер."
+	whisper = "Кто-то засветился на камере. Чистильщики уже убирают следы."
 	effects = list("media" = 0.04, "security" = 0.05, "data" = -0.04)
 
 /datum/stock_event/curfew
-	headline = "Mayor Orders Overnight Curfew"
-	body = "Citing safety concerns, city hall has imposed a curfew on the entertainment district. Venues report empty floors and investors are rotating into safer assets."
-	whisper = "The Prince has closed Elysium access for the night."
+	headline = "Мэр ввёл ночной комендантский час"
+	body = "Мэрия ограничила передвижение в районе развлечений из соображений безопасности. Залы пустуют, инвесторы выбирают более надёжные активы."
+	whisper = "Князь закрыл доступ в Элизиум до конца ночи."
 	effects = list("vice" = -0.06, "finance" = 0.01, "security" = 0.03)
 
 /datum/stock_event/dock_disturbance
-	headline = "Dockside Disturbance Halts Port"
-	body = "The port authority has suspended container operations after reports of armed groups near the yards. No injuries have been confirmed."
-	whisper = "A Sabbat war party has been sighted near the docks."
+	headline = "Беспорядки в доках остановили работу порта"
+	body = "Порт приостановил обработку контейнеров после сообщений о вооружённых группах у складов. Данных о пострадавших пока нет."
+	whisper = "У доков заметили боевую стаю Шабаша."
 	effects = list("logistics" = -0.07, "security" = 0.04, "industry" = -0.02)
 
 /datum/stock_event/strike
-	headline = "Foundry Workers Walk Out"
-	body = "Picket lines are holding across the foundry district as management and workers refuse to negotiate."
-	whisper = "Anarch agitators are working the picket lines."
+	headline = "Забастовка на литейных заводах"
+	body = "В промышленном районе продолжаются пикеты. Руководство и рабочие отказываются от переговоров."
+	whisper = "Среди бастующих работают агитаторы анархов."
 	effects = list("industry" = -0.06, "logistics" = -0.02, "finance" = -0.01)
 
 /datum/stock_event/biotech_trial
-	headline = "Aurelian Reports Strong Trial Results"
-	body = "Aurelian Biotech announced remarkable early data from a new trial. Analysts called the figures surprising but not implausible."
-	whisper = "The chantry's 'research' has produced something. Tremere hands are in the data."
+	headline = "Aurelian сообщает об успехе испытаний"
+	body = "Первые результаты новых испытаний Aurelian Biotech превзошли ожидания. Аналитики удивлены, но считают цифры правдоподобными."
+	whisper = "«Исследования» в капелле дали результат. К этим данным приложили руку Тремеры."
 	effects = list("pharma" = 0.06, "health" = 0.02)
 
 /datum/stock_event/dumping_probe
-	headline = "Pentex Subsidiary Faces Dumping Probe"
-	body = "A whistleblower has delivered documents alleging toxic dumping by a Pentex subsidiary. Regulators are reviewing the filings."
-	whisper = "A Wyrm-tainted enterprise is being exposed by someone brave, or foolish."
+	headline = "Дочернюю компанию Pentex проверяют из-за сброса отходов"
+	body = "Информатор передал документы о возможном сбросе токсичных отходов дочерней компанией Pentex. Надзорные органы изучают материалы."
+	whisper = "Кто-то очень смелый или очень глупый разоблачает предприятие, осквернённое Вирмом."
 	effects = list("wyrm" = -0.08, "resources" = -0.02)
 
 /datum/stock_event/wildlife_exodus
-	headline = "Wildlife Exodus Puzzles Experts"
-	body = "Residents report birds and strays leaving the area. Scientists point to weather patterns, though traders are buying emergency supplies anyway."
-	whisper = "Animals know. Gehenna omens are stirring."
+	headline = "Учёные озадачены массовым бегством животных"
+	body = "Жители сообщают, что птицы и бездомные животные покидают город. Учёные винят погоду, а торговцы на всякий случай скупают припасы."
+	whisper = "Животные чуют беду. Появились предвестники Геенны."
 	effects = list("funerary" = 0.04, "security" = 0.03, "finance" = -0.03, "wyrm" = 0.04, "health" = -0.03)
 
 /datum/stock_event/feds_blood_bank
-	headline = "Federal Agents Seize Blood Bank Records"
-	body = "Agents executed a warrant at a regional blood bank overnight. No charges have been announced and officials declined to comment."
-	whisper = "The Second Inquisition is moving on Kindred feeding sources."
+	headline = "Федеральные агенты изъяли документы банка крови"
+	body = "Ночью агенты провели обыск в региональном банке крови. Обвинений пока нет. Власти отказались от комментариев."
+	whisper = "Вторая Инквизиция добралась до источников питания Сородичей."
 	effects = list("blood" = -0.07, "security" = 0.05, "data" = 0.02)
 
 /datum/stock_event/wedding
-	headline = "Estate Heir Weds Into Prominent Family"
-	body = "A high-profile wedding has joined two of the city's oldest fortunes. Estate sales are expected to surge in the coming weeks."
-	whisper = "A Giovanni alliance has been sealed."
+	headline = "Наследник состояния породнился с влиятельной семьёй"
+	body = "Громкая свадьба объединила два старейших состояния города. В ближайшие недели ожидается рост продаж недвижимости."
+	whisper = "Джованни скрепили союз."
 	effects = list("funerary" = 0.04, "finance" = 0.03)
 
 /datum/stock_event/pileup
-	headline = "Pileup Floods Emergency Rooms"
-	body = "A major accident has filled local hospitals. Blood drives were launched citywide before dawn."
-	whisper = "Fresh blood supply is flowing, and every faction knows it."
+	headline = "После массовой аварии больницы переполнены"
+	body = "Крупная авария заполнила приёмные отделения местных больниц. Ещё до рассвета по всему городу начался сбор донорской крови."
+	whisper = "Потекла свежая кровь. Об этом знает каждая фракция."
 	effects = list("blood" = 0.05, "health" = 0.03, "funerary" = 0.02)
 
 /datum/stock_event/smart_camera
-	headline = "Smart Camera Grid Announced"
-	body = "A public-safety surveillance network will be installed across downtown. Data brokers say they are concerned about privacy rules."
-	whisper = "The Technocracy is expanding its watch."
+	headline = "В центре города установят умные камеры"
+	body = "В центре появится сеть видеонаблюдения для охраны порядка. Торговцы данными обеспокоены правилами конфиденциальности."
+	whisper = "Технократия расширяет сеть наблюдения."
 	effects = list("tech" = 0.06, "data" = -0.05, "vice" = -0.02)
 
 /datum/stock_event/wildfire
-	headline = "Wildfire Hits Timber Land"
-	body = "A wildfire has swept through timber concessions on the city's edge. Outfitters report damaged equipment and unusual claw marks on it."
-	whisper = "Something in the woods is furious. Gangrel are watching their territory burn."
+	headline = "Лесной пожар охватил лесозаготовки"
+	body = "На окраине города горят участки лесозаготовок. Рабочие сообщают о повреждённой технике и странных следах когтей на ней."
+	whisper = "В лесу что-то в ярости. Гангрелы смотрят, как горит их территория."
 	effects = list("resources" = -0.05, "industry" = 0.01)
 
 /datum/stock_event/gala
-	headline = "Rosewater Gala Sells Out"
-	body = "The season's most talked-about gala drew the city's elite. The society pages are ecstatic."
-	whisper = "A Toreador gala. Half the city's Kindred elite attended."
+	headline = "Все билеты на приём Rosewater проданы"
+	body = "Главный приём сезона собрал городскую элиту. Светская хроника в восторге."
+	whisper = "Приём Тореадоров. Там была половина знатных Сородичей города."
 	effects = list("media" = 0.06, "vice" = 0.02, "finance" = 0.01)
 
 /datum/stock_event/import_crackdown
-	headline = "Import Crackdown Rattles Merchants"
-	body = "Police detained dozens in a gray-market sweep. Several case files then reportedly went missing."
-	whisper = "A Setite front took a hit. The missing files were no accident."
+	headline = "Проверки импорта встревожили торговцев"
+	body = "Полиция задержала десятки человек на сером рынке. Позже несколько дел, по слухам, пропали."
+	whisper = "Пострадала подставная фирма Сетитов. Дела исчезли не случайно."
 	effects = list("vice" = -0.06, "security" = 0.02)
 
 /datum/stock_event/radio_host
-	headline = "Late-Night Radio Host Draws Strange Calls"
-	body = "A local host's rambling broadcast has callers insisting he described their own lives. Clinics report a rise in inquiries."
-	whisper = "A Malkavian prophecy has gone out over the airwaves."
+	headline = "Ночному радиоведущему поступают странные звонки"
+	body = "Слушатели уверяют, что в бессвязном монологе ведущего узнали собственную жизнь. В клиники стало поступать больше обращений."
+	whisper = "В эфир попало пророчество Малкавиана."
 	effects = list("health" = -0.04, "media" = 0.03)
 
 /datum/stock_event/closed_doors
-	headline = "Business Leaders Meet Behind Closed Doors"
-	body = "Several of the city's most prominent names are meeting at a private hotel. Markets are reading the tea leaves."
-	whisper = "Elders convene a conclave. Ventrue and Camarilla fingerprints everywhere."
+	headline = "Лидеры бизнеса встретились за закрытыми дверями"
+	body = "Влиятельные горожане собрались в частной гостинице. Участники рынка гадают о причинах встречи."
+	whisper = "Старейшины созывают конклав. Повсюду видны следы Вентру и Камарильи."
 	effects = list("finance" = 0.04, "security" = 0.02)

@@ -11,34 +11,34 @@ import {
 import { useProgram } from './useProgram';
 
 const TRIGGER_TYPES = [
-  { value: 'device', displayText: 'A device fires a trigger' },
-  { value: 'timer', displayText: 'Every N seconds' },
-  { value: 'mail', displayText: 'Mail arrives at an address' },
+  { value: 'device', displayText: 'Событие устройства' },
+  { value: 'timer', displayText: 'Каждые N секунд' },
+  { value: 'mail', displayText: 'Письмо на адрес' },
 ];
 
 const STEP_TYPES = [
-  { value: 'action', displayText: 'Run device action' },
-  { value: 'read_var', displayText: 'Read device value' },
-  { value: 'wait', displayText: 'Wait' },
-  { value: 'mail', displayText: 'Send mail' },
-  { value: 'set_var', displayText: 'Set variable' },
+  { value: 'action', displayText: 'Выполнить действие' },
+  { value: 'read_var', displayText: 'Считать показание' },
+  { value: 'wait', displayText: 'Подождать' },
+  { value: 'mail', displayText: 'Отправить письмо' },
+  { value: 'set_var', displayText: 'Задать переменную' },
 ];
 
 const VAR_CONDS = [
-  { value: 'var_equals', displayText: 'variable equals' },
-  { value: 'var_not_equals', displayText: 'variable does not equal' },
-  { value: 'compare', displayText: 'compare a value' },
+  { value: 'var_equals', displayText: 'переменная равна' },
+  { value: 'var_not_equals', displayText: 'переменная не равна' },
+  { value: 'compare', displayText: 'сравнить значение' },
 ];
 const MAIL_CONDS = [
-  { value: 'mail_from', displayText: 'mail is from' },
-  { value: 'mail_subject_contains', displayText: 'subject contains' },
-  { value: 'mail_body_contains', displayText: 'body contains' },
+  { value: 'mail_from', displayText: 'письмо от' },
+  { value: 'mail_subject_contains', displayText: 'тема содержит' },
+  { value: 'mail_body_contains', displayText: 'текст содержит' },
 ];
 
 const COMPARE_SOURCES = [
-  { value: 'var', displayText: 'variable' },
-  { value: 'event', displayText: 'trigger data' },
-  { value: 'device', displayText: 'device reading' },
+  { value: 'var', displayText: 'переменная' },
+  { value: 'event', displayText: 'данные события' },
+  { value: 'device', displayText: 'показание устройства' },
 ];
 const COMPARE_OPS = [
   { value: 'eq', displayText: '=' },
@@ -50,7 +50,7 @@ const COMPARE_OPS = [
 ];
 
 const emptyDraft = () => ({
-  name: 'New rule',
+  name: 'Новое правило',
   cooldown: 1,
   trigger: {
     type: 'device',
@@ -62,6 +62,24 @@ const emptyDraft = () => ({
   conditions: [] as any[],
   steps: [] as any[],
 });
+
+type RuleDropdownProps = {
+  options: { value: string; displayText: string }[];
+  selected: string;
+  placeholder?: string;
+  onSelected: (value: string) => void;
+};
+
+const RuleDropdown = (props: RuleDropdownProps) => (
+  <Dropdown
+    {...props}
+    width="100%"
+    displayText={
+      props.options.find((item) => item.value === props.selected)
+        ?.displayText ?? props.placeholder
+    }
+  />
+);
 
 const Block = (props: { color: string; label: string; children?: any }) => (
   <Box
@@ -79,7 +97,10 @@ const Block = (props: { color: string; label: string; children?: any }) => (
   </Box>
 );
 
-export const PcNetworkAutomation = (props, context) => {
+export const PcNetworkAutomation = (
+  props: { programId: string },
+  context?: unknown,
+) => {
   const { act, data } = useProgram(props.programId, context);
   const devices: any[] = data.devices || [];
   const rules: any[] = data.rules || [];
@@ -127,7 +148,7 @@ export const PcNetworkAutomation = (props, context) => {
   const readingOptions = (dev: any) =>
     (dev?.variables || []).map((v) => ({
       value: v.id,
-      displayText: v.allowed ? v.name : `${v.name} [no access]`,
+      displayText: v.allowed ? v.name : `${v.name} [нет доступа]`,
     }));
   const condOptions =
     draft.trigger.type === 'mail' ? [...VAR_CONDS, ...MAIL_CONDS] : VAR_CONDS;
@@ -135,8 +156,8 @@ export const PcNetworkAutomation = (props, context) => {
   return (
     <Stack fill>
       <Stack.Item basis="38%">
-        <Section title="Active Rules" fill scrollable>
-          {rules.length === 0 && <Box>No rules yet.</Box>}
+        <Section title="Активные правила" fill scrollable>
+          {rules.length === 0 && <Box>Правил пока нет.</Box>}
           {rules.map((r) => (
             <Box
               key={r.id}
@@ -145,25 +166,25 @@ export const PcNetworkAutomation = (props, context) => {
               style={{ borderBottom: '1px solid #444' }}
             >
               <Box bold color={r.enabled ? 'good' : 'bad'}>
-                {r.name} {r.running && '(running)'}
+                {r.name} {r.running && '(выполняется)'}
               </Box>
               <Box fontSize="11px">
-                {r.summary} - {r.steps} step(s) - owner {r.owner} - fired{' '}
-                {r.last_fired}
+                {r.summary} · шагов — {r.steps} · владелец — {r.owner} ·
+                последний запуск — {r.last_fired}
               </Box>
               {!!r.can_manage && (
                 <Box mt={0.5}>
                   <Button onClick={() => act('toggle_rule', { id: r.id })}>
-                    {r.enabled ? 'Disable' : 'Enable'}
+                    {r.enabled ? 'Выключить' : 'Включить'}
                   </Button>
                   <Button onClick={() => act('test_rule', { id: r.id })}>
-                    Test
+                    Проверить
                   </Button>
                   <Button
                     color="bad"
                     onClick={() => act('delete_rule', { id: r.id })}
                   >
-                    Delete
+                    Удалить
                   </Button>
                 </Box>
               )}
@@ -171,7 +192,7 @@ export const PcNetworkAutomation = (props, context) => {
           ))}
           {Object.keys(vars).length > 0 && (
             <Box mt={1}>
-              <Box bold>Variables</Box>
+              <Box bold>Переменные</Box>
               {Object.entries(vars).map(([k, v]) => (
                 <Box key={k} fontSize="11px">
                   {k} = {String(v)}
@@ -181,7 +202,7 @@ export const PcNetworkAutomation = (props, context) => {
           )}
           {shownReadingDevices.length > 0 && (
             <Box mt={1}>
-              <Box bold>Device readings</Box>
+              <Box bold>Показания устройств</Box>
               {shownReadingDevices.map((d) => (
                 <Box key={d.ref} mb={0.5}>
                   <Box fontSize="11px" bold>
@@ -190,7 +211,7 @@ export const PcNetworkAutomation = (props, context) => {
                   {d.variables.map((v) => (
                     <Box key={v.id} ml={1} fontSize="11px">
                       {v.name} ={' '}
-                      {v.allowed ? String(v.value ?? '-') : '[no access]'}
+                      {v.allowed ? String(v.value ?? '-') : '[нет доступа]'}
                     </Box>
                   ))}
                 </Box>
@@ -201,10 +222,10 @@ export const PcNetworkAutomation = (props, context) => {
       </Stack.Item>
 
       <Stack.Item grow>
-        <Section title="Rule Builder" fill scrollable>
+        <Section title="Редактор правил" fill scrollable>
           {!canCreate && (
             <Box color="bad" mb={1}>
-              Log in with sufficient network clearance to create rules.
+              Для создания правил войдите с нужными правами.
             </Box>
           )}
           <Input
@@ -214,9 +235,8 @@ export const PcNetworkAutomation = (props, context) => {
             onChange={(v: string) => patch({ name: v })}
           />
 
-          <Block color="#e6a817" label="WHEN">
-            <Dropdown
-              width="100%"
+          <Block color="#e6a817" label="КОГДА">
+            <RuleDropdown
               options={TRIGGER_TYPES}
               selected={draft.trigger.type}
               onSelected={(v: string) => patchTrigger({ type: v })}
@@ -224,9 +244,8 @@ export const PcNetworkAutomation = (props, context) => {
             {draft.trigger.type === 'device' && (
               <Stack vertical mt={0.5}>
                 <Stack.Item>
-                  <Dropdown
-                    width="100%"
-                    placeholder="Device..."
+                  <RuleDropdown
+                    placeholder="Устройство…"
                     options={deviceOptions(triggerDevices)}
                     selected={draft.trigger.device}
                     onSelected={(v: string) =>
@@ -235,9 +254,8 @@ export const PcNetworkAutomation = (props, context) => {
                   />
                 </Stack.Item>
                 <Stack.Item>
-                  <Dropdown
-                    width="100%"
-                    placeholder="Trigger..."
+                  <RuleDropdown
+                    placeholder="Событие…"
                     options={(selTrigDevice?.triggers || []).map((t) => ({
                       value: t.id,
                       displayText: t.name,
@@ -250,7 +268,7 @@ export const PcNetworkAutomation = (props, context) => {
             )}
             {draft.trigger.type === 'timer' && (
               <Box mt={0.5}>
-                Every{' '}
+                Интервал{' '}
                 <NumberInput
                   value={draft.trigger.seconds}
                   minValue={5}
@@ -258,7 +276,7 @@ export const PcNetworkAutomation = (props, context) => {
                   step={5}
                   onChange={(v: number) => patchTrigger({ seconds: v })}
                 />{' '}
-                seconds
+                с
               </Box>
             )}
             {draft.trigger.type === 'mail' && (
@@ -272,7 +290,7 @@ export const PcNetworkAutomation = (props, context) => {
               </Box>
             )}
             <Box mt={0.5}>
-              Cooldown{' '}
+              Пауза между запусками{' '}
               <NumberInput
                 value={draft.cooldown}
                 minValue={1}
@@ -280,11 +298,11 @@ export const PcNetworkAutomation = (props, context) => {
                 step={1}
                 onChange={(v: number) => patch({ cooldown: v })}
               />{' '}
-              seconds
+              с
             </Box>
           </Block>
 
-          <Block color="#4c97ff" label="IF (all must be true)">
+          <Block color="#4c97ff" label="ЕСЛИ (все условия)">
             {draft.conditions.map((c, i) => {
               const condDev = devices.find((d) => d.ref === c.device);
               return (
@@ -299,8 +317,7 @@ export const PcNetworkAutomation = (props, context) => {
                 >
                   <Stack vertical>
                     <Stack.Item>
-                      <Dropdown
-                        width="100%"
+                      <RuleDropdown
                         options={condOptions}
                         selected={c.type}
                         onSelected={(v: string) =>
@@ -323,8 +340,7 @@ export const PcNetworkAutomation = (props, context) => {
                     {c.type === 'compare' && (
                       <>
                         <Stack.Item>
-                          <Dropdown
-                            width="100%"
+                          <RuleDropdown
                             options={COMPARE_SOURCES}
                             selected={c.source}
                             onSelected={(v: string) =>
@@ -340,7 +356,7 @@ export const PcNetworkAutomation = (props, context) => {
                           <Stack.Item>
                             <Input
                               fluid
-                              placeholder="variable"
+                              placeholder="переменная"
                               value={c.key || ''}
                               onChange={(v: string) =>
                                 patchItem('conditions', i, { key: v })
@@ -350,9 +366,8 @@ export const PcNetworkAutomation = (props, context) => {
                         )}
                         {c.source === 'event' && (
                           <Stack.Item>
-                            <Dropdown
-                              width="100%"
-                              placeholder="Data..."
+                            <RuleDropdown
+                              placeholder="Данные…"
                               options={payloadOptions}
                               selected={c.key}
                               onSelected={(v: string) =>
@@ -364,9 +379,8 @@ export const PcNetworkAutomation = (props, context) => {
                         {c.source === 'device' && (
                           <>
                             <Stack.Item>
-                              <Dropdown
-                                width="100%"
-                                placeholder="Device..."
+                              <RuleDropdown
+                                placeholder="Устройство…"
                                 options={deviceOptions(variableDevices)}
                                 selected={c.device}
                                 onSelected={(v: string) =>
@@ -378,9 +392,8 @@ export const PcNetworkAutomation = (props, context) => {
                               />
                             </Stack.Item>
                             <Stack.Item>
-                              <Dropdown
-                                width="100%"
-                                placeholder="Reading..."
+                              <RuleDropdown
+                                placeholder="Показание…"
                                 options={readingOptions(condDev)}
                                 selected={c.key}
                                 onSelected={(v: string) =>
@@ -391,8 +404,7 @@ export const PcNetworkAutomation = (props, context) => {
                           </>
                         )}
                         <Stack.Item>
-                          <Dropdown
-                            width="100%"
+                          <RuleDropdown
                             options={COMPARE_OPS}
                             selected={c.op}
                             onSelected={(v: string) =>
@@ -406,7 +418,7 @@ export const PcNetworkAutomation = (props, context) => {
                       <Stack.Item>
                         <Input
                           fluid
-                          placeholder="variable"
+                          placeholder="переменная"
                           value={c.key || ''}
                           onChange={(v: string) =>
                             patchItem('conditions', i, { key: v })
@@ -417,7 +429,7 @@ export const PcNetworkAutomation = (props, context) => {
                     <Stack.Item>
                       <Input
                         fluid
-                        placeholder="value"
+                        placeholder="значение"
                         value={c.value || ''}
                         onChange={(v: string) =>
                           patchItem('conditions', i, { value: v })
@@ -429,7 +441,7 @@ export const PcNetworkAutomation = (props, context) => {
                         fluid
                         color="bad"
                         icon="times"
-                        content="Delete condition"
+                        content="Удалить условие"
                         onClick={() => removeItem('conditions', i)}
                       />
                     </Stack.Item>
@@ -449,11 +461,11 @@ export const PcNetworkAutomation = (props, context) => {
                 })
               }
             >
-              Add condition
+              Добавить условие
             </Button>
           </Block>
 
-          <Block color="#59c059" label="THEN">
+          <Block color="#59c059" label="ТО">
             {draft.steps.map((s, i) => {
               const stepDev = devices.find((d) => d.ref === s.device);
               return (
@@ -468,8 +480,7 @@ export const PcNetworkAutomation = (props, context) => {
                 >
                   <Stack vertical>
                     <Stack.Item>
-                      <Dropdown
-                        width="100%"
+                      <RuleDropdown
                         options={STEP_TYPES}
                         selected={s.type}
                         onSelected={(v: string) =>
@@ -480,9 +491,8 @@ export const PcNetworkAutomation = (props, context) => {
                     {s.type === 'action' && (
                       <>
                         <Stack.Item>
-                          <Dropdown
-                            width="100%"
-                            placeholder="Device..."
+                          <RuleDropdown
+                            placeholder="Устройство…"
                             options={deviceOptions(actionDevices)}
                             selected={s.device}
                             onSelected={(v: string) =>
@@ -494,14 +504,13 @@ export const PcNetworkAutomation = (props, context) => {
                           />
                         </Stack.Item>
                         <Stack.Item>
-                          <Dropdown
-                            width="100%"
-                            placeholder="Action..."
+                          <RuleDropdown
+                            placeholder="Действие…"
                             options={(stepDev?.actions || []).map((a) => ({
                               value: a.id,
                               displayText: a.allowed
                                 ? a.name
-                                : `${a.name} [no access]`,
+                                : `${a.name} [нет доступа]`,
                             }))}
                             selected={s.action_id}
                             onSelected={(v: string) =>
@@ -514,9 +523,8 @@ export const PcNetworkAutomation = (props, context) => {
                     {s.type === 'read_var' && (
                       <>
                         <Stack.Item>
-                          <Dropdown
-                            width="100%"
-                            placeholder="Device..."
+                          <RuleDropdown
+                            placeholder="Устройство…"
                             options={deviceOptions(variableDevices)}
                             selected={s.device}
                             onSelected={(v: string) =>
@@ -525,9 +533,8 @@ export const PcNetworkAutomation = (props, context) => {
                           />
                         </Stack.Item>
                         <Stack.Item>
-                          <Dropdown
-                            width="100%"
-                            placeholder="Reading..."
+                          <RuleDropdown
+                            placeholder="Показание…"
                             options={readingOptions(stepDev)}
                             selected={s.var_id}
                             onSelected={(v: string) =>
@@ -538,7 +545,7 @@ export const PcNetworkAutomation = (props, context) => {
                         <Stack.Item>
                           <Input
                             fluid
-                            placeholder="store in variable"
+                            placeholder="сохранить в переменную"
                             value={s.key || ''}
                             onChange={(v: string) =>
                               patchItem('steps', i, { key: v })
@@ -558,7 +565,7 @@ export const PcNetworkAutomation = (props, context) => {
                             patchItem('steps', i, { seconds: v })
                           }
                         />{' '}
-                        sec
+                        с
                       </Stack.Item>
                     )}
                     {s.type === 'mail' && (
@@ -566,7 +573,7 @@ export const PcNetworkAutomation = (props, context) => {
                         <Stack.Item>
                           <Input
                             fluid
-                            placeholder="to"
+                            placeholder="кому"
                             value={s.to || ''}
                             onChange={(v: string) =>
                               patchItem('steps', i, { to: v })
@@ -576,7 +583,7 @@ export const PcNetworkAutomation = (props, context) => {
                         <Stack.Item>
                           <Input
                             fluid
-                            placeholder="subject"
+                            placeholder="тема"
                             value={s.subject || ''}
                             onChange={(v: string) =>
                               patchItem('steps', i, { subject: v })
@@ -586,7 +593,7 @@ export const PcNetworkAutomation = (props, context) => {
                         <Stack.Item>
                           <Input
                             fluid
-                            placeholder="body"
+                            placeholder="текст"
                             value={s.body || ''}
                             onChange={(v: string) =>
                               patchItem('steps', i, { body: v })
@@ -600,7 +607,7 @@ export const PcNetworkAutomation = (props, context) => {
                         <Stack.Item>
                           <Input
                             fluid
-                            placeholder="variable"
+                            placeholder="переменная"
                             value={s.key || ''}
                             onChange={(v: string) =>
                               patchItem('steps', i, { key: v })
@@ -610,7 +617,7 @@ export const PcNetworkAutomation = (props, context) => {
                         <Stack.Item>
                           <Input
                             fluid
-                            placeholder="value"
+                            placeholder="значение"
                             value={s.value || ''}
                             onChange={(v: string) =>
                               patchItem('steps', i, { value: v })
@@ -624,7 +631,7 @@ export const PcNetworkAutomation = (props, context) => {
                         fluid
                         color="bad"
                         icon="times"
-                        content="Delete step"
+                        content="Удалить шаг"
                         onClick={() => removeItem('steps', i)}
                       />
                     </Stack.Item>
@@ -644,10 +651,10 @@ export const PcNetworkAutomation = (props, context) => {
                 })
               }
             >
-              Add step
+              Добавить шаг
             </Button>
             <Box mt={0.5} fontSize="11px">
-              Text fields accept {'{var.name}'}
+              В текстовых полях можно использовать {'{var.name}'}
               {payloadNames.map((n) => ` {event.${n}}`)}
             </Box>
           </Block>
@@ -658,9 +665,9 @@ export const PcNetworkAutomation = (props, context) => {
             disabled={!canCreate}
             onClick={() => act('save_rule', { rule: JSON.stringify(draft) })}
           >
-            Save &amp; enable
+            Сохранить и включить
           </Button>
-          <Button onClick={() => setDraft(emptyDraft())}>Clear</Button>
+          <Button onClick={() => setDraft(emptyDraft())}>Очистить</Button>
         </Section>
       </Stack.Item>
     </Stack>

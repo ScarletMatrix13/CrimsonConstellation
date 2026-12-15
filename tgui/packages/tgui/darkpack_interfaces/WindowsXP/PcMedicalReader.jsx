@@ -1,5 +1,6 @@
 import { Box, Button, NoticeBox, Section, Stack } from 'tgui-core/components';
 import { MedicalDirectory, MedicalSummary } from './PcMedicalCommon';
+import { printerStatus } from './labels';
 import { useProgram } from './useProgram';
 
 export const PcMedicalReader = (props, context) => {
@@ -10,7 +11,7 @@ export const PcMedicalReader = (props, context) => {
 
   if (data.error) {
     return (
-      <Section title="Medical Records">
+      <Section title="Медкарты">
         <Box style={{ color: '#a00' }}>{data.error}</Box>
       </Section>
     );
@@ -34,13 +35,13 @@ export const PcMedicalReader = (props, context) => {
                 <Button
                   icon="print"
                   disabled={printCd > 0 || data.printer_status !== 'Ready'}
-                  tooltip={`Printer: ${data.printer_status}`}
+                  tooltip={`Принтер — ${printerStatus(data.printer_status)}`}
                   onClick={() => act('print')}
                 >
-                  {printCd > 0 ? `Wait ${printCd}s` : 'Print'}
+                  {printCd > 0 ? `Ждите ${printCd} с` : 'Печать'}
                 </Button>
                 <Button icon="arrow-left" onClick={() => act('deselect')}>
-                  Back
+                  Назад
                 </Button>
               </>
             }

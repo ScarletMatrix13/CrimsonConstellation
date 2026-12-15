@@ -68,7 +68,7 @@ export const PcMediaPlayer = (props, context) => {
         height: '100%',
       }}
     >
-      <Section title="Now Playing">
+      <Section title="Сейчас играет">
         {nowPlaying ? (
           <Box>
             <Box bold fontSize="1.2em">
@@ -82,24 +82,24 @@ export const PcMediaPlayer = (props, context) => {
             </ProgressBar>
           </Box>
         ) : (
-          <Box>Nothing playing.</Box>
+          <Box>Ничего не воспроизводится.</Box>
         )}
       </Section>
 
       <Section
-        title="Controls"
+        title="Управление"
         buttons={
           <>
             <Button
               icon="play"
-              content="Play"
+              content="Играть"
               color="good"
               disabled={!data.has_disc || tracks.length === 0}
               onClick={() => act('play')}
             />
             <Button
               icon="stop"
-              content="Stop"
+              content="Стоп"
               color="bad"
               disabled={!data.playing}
               onClick={() => act('stop')}
@@ -108,7 +108,7 @@ export const PcMediaPlayer = (props, context) => {
         }
       >
         <LabeledList>
-          <LabeledList.Item labelColor="black" label="Volume">
+          <LabeledList.Item labelColor="black" label="Громкость">
             <Slider
               value={data.volume}
               minValue={0}
@@ -122,14 +122,14 @@ export const PcMediaPlayer = (props, context) => {
               }}
             />
           </LabeledList.Item>
-          <LabeledList.Item labelColor="black" label="Range">
+          <LabeledList.Item labelColor="black" label="Радиус">
             <Slider
               value={data.max_distance}
               minValue={2}
               maxValue={20}
               step={1}
               stepPixelSize={10}
-              unit="tiles"
+              unit="клеток"
               onChange={(a, b) => {
                 const v = readNumber(a, b);
                 if (v !== null) act('set_range', { range: v });
@@ -143,25 +143,25 @@ export const PcMediaPlayer = (props, context) => {
         <Section
           fill
           scrollable
-          title="Disc"
+          title="Диск"
           buttons={
             <Button
               icon="eject"
-              content="Eject"
+              content="Извлечь"
               disabled={!data.has_disc}
               onClick={() => act('eject_cd')}
             />
           }
         >
-          {!data.has_disc && <Box>No disc inserted.</Box>}
-          {!!data.has_disc && tracks.length === 0 && <Box>Blank disc.</Box>}
+          {!data.has_disc && <Box>Диск не вставлен.</Box>}
+          {!!data.has_disc && tracks.length === 0 && <Box>Пустой диск.</Box>}
           {tracks.length > 0 && (
             <Table>
               <Table.Row header>
                 <Table.Cell>#</Table.Cell>
-                <Table.Cell>Title</Table.Cell>
-                <Table.Cell>Artist</Table.Cell>
-                <Table.Cell>Length</Table.Cell>
+                <Table.Cell>Название</Table.Cell>
+                <Table.Cell>Исполнитель</Table.Cell>
+                <Table.Cell>Длительность</Table.Cell>
                 <Table.Cell />
               </Table.Row>
               {tracks.map((track, i) => {

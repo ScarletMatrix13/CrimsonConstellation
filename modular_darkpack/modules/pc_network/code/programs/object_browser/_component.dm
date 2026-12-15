@@ -61,7 +61,7 @@
 		var/result = roll.st_roll(user, parent)
 		qdel(roll)
 		if(result != ROLL_SUCCESS)
-			to_chat(user, span_warning("You fail to break into [net.name]."))
+			to_chat(user, span_warning("Не удалось взломать сеть [net.name]."))
 			return FALSE
 	return set_network(new_id)
 

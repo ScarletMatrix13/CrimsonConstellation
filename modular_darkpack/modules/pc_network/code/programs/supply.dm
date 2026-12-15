@@ -1,5 +1,5 @@
 /datum/pc_program/supply
-	name = "Supply Request"
+	name = "Заказ поставок"
 	icon_state = "shopping-cart"
 	tgui_id = "PcSupply"
 
@@ -26,7 +26,7 @@
 			var/pack = SSshuttle.supply_packs[text2path(params["id"])]
 			if(!pack)
 				return FALSE
-			var/datum/supply_order/order = new(pack, computer.login_name, "PC Operator", null, "Long-range PC order")
+			var/datum/supply_order/order = new(pack, computer.login_name, "Оператор ПК", null, "Дальняя поставка с ПК")
 			SSshuttle.request_list += order
 			return TRUE
 	return FALSE

@@ -42,19 +42,19 @@ type Patient = {
 const DARK_GREEN = '#14532d';
 
 const ZONE_LABELS: Record<string, string> = {
-  head: 'Head',
-  chest: 'Chest',
-  l_arm: 'Left Arm',
-  r_arm: 'Right Arm',
-  l_leg: 'Left Leg',
-  r_leg: 'Right Leg',
-  eyes: 'Eyes',
-  mouth: 'Mouth',
-  groin: 'Groin',
-  l_hand: 'Left Hand',
-  r_hand: 'Right Hand',
-  l_foot: 'Left Foot',
-  r_foot: 'Right Foot',
+  head: 'Голова',
+  chest: 'Грудь',
+  l_arm: 'Левая рука',
+  r_arm: 'Правая рука',
+  l_leg: 'Левая нога',
+  r_leg: 'Правая нога',
+  eyes: 'Глаза',
+  mouth: 'Рот',
+  groin: 'Пах',
+  l_hand: 'Левая кисть',
+  r_hand: 'Правая кисть',
+  l_foot: 'Левая стопа',
+  r_foot: 'Правая стопа',
 };
 
 // tgui-core Input handlers differ between versions: (value) or (event, value).
@@ -112,18 +112,18 @@ export const PcOperating = (props, context) => {
       <Stack.Item basis="38%">
         <Stack vertical fill>
           <Stack.Item grow>
-            <Section fill scrollable title="Patient">
+            <Section fill scrollable title="Пациент">
               {!data.has_table && (
-                <NoticeBox>No operating table linked.</NoticeBox>
+                <NoticeBox>Операционный стол не подключён.</NoticeBox>
               )}
               {!!data.has_table && !patient && (
-                <NoticeBox>No patient on the table.</NoticeBox>
+                <NoticeBox>На столе нет пациента.</NoticeBox>
               )}
               {!!patient && (
                 <LabeledList>
                   <LabeledList.Item
                     labelColor="black"
-                    label="State"
+                    label="Состояние"
                     color={
                       patient.statstate === 'good'
                         ? DARK_GREEN
@@ -132,7 +132,7 @@ export const PcOperating = (props, context) => {
                   >
                     {patient.stat}
                   </LabeledList.Item>
-                  <LabeledList.Item labelColor="black" label="Health">
+                  <LabeledList.Item labelColor="black" label="Здоровье">
                     <ProgressBar
                       value={patient.health}
                       minValue={patient.minHealth}
@@ -146,35 +146,35 @@ export const PcOperating = (props, context) => {
                   </LabeledList.Item>
                   <LabeledList.Item
                     labelColor="black"
-                    label="Brute"
+                    label="Травмы"
                     color="red"
                   >
                     {Math.round(patient.bruteLoss)}
                   </LabeledList.Item>
                   <LabeledList.Item
                     labelColor="black"
-                    label="Burn"
+                    label="Записать"
                     color="orange"
                   >
                     {Math.round(patient.fireLoss)}
                   </LabeledList.Item>
                   <LabeledList.Item
                     labelColor="black"
-                    label="Toxin"
+                    label="Токсины"
                     color={DARK_GREEN}
                   >
                     {Math.round(patient.toxLoss)}
                   </LabeledList.Item>
                   <LabeledList.Item
                     labelColor="black"
-                    label="Suffocation"
+                    label="Удушье"
                     color="blue"
                   >
                     {Math.round(patient.oxyLoss)}
                   </LabeledList.Item>
                   <LabeledList.Item
                     labelColor="black"
-                    label={`Blood (${patient.blood_type})`}
+                    label={`Кровь (${patient.blood_type})`}
                   >
                     <ProgressBar
                       value={patient.blood_level}
@@ -188,7 +188,7 @@ export const PcOperating = (props, context) => {
                     />
                   </LabeledList.Item>
                   {!!patient.surgery_state?.length && (
-                    <LabeledList.Item labelColor="black" label="Surgery">
+                    <LabeledList.Item labelColor="black" label="Хирургия">
                       {patient.surgery_state.join(', ')}
                     </LabeledList.Item>
                   )}
@@ -202,7 +202,7 @@ export const PcOperating = (props, context) => {
       <Stack.Item grow>
         <Stack vertical fill>
           <Stack.Item>
-            <Section title="Target Zone">
+            <Section title="Область">
               {zones.map((zone) => (
                 <Button
                   key={zone}
@@ -224,10 +224,10 @@ export const PcOperating = (props, context) => {
               <Section
                 fill
                 scrollable
-                title="Procedures"
+                title="Операции"
                 buttons={
                   <Input
-                    placeholder="Search..."
+                    placeholder="Поиск…"
                     value={search}
                     width="14em"
                     onChange={(a, b) => setSearch(readText(a, b))}
@@ -250,8 +250,8 @@ export const PcOperating = (props, context) => {
                 {visible.length === 0 && (
                   <Box>
                     {surgeries.length === 0
-                      ? 'No procedures loaded.'
-                      : 'No procedures match your search.'}
+                      ? 'Нет доступных операций.'
+                      : 'По запросу ничего не найдено.'}
                   </Box>
                 )}
               </Section>
@@ -273,24 +273,26 @@ const SurgeryDetail = (props: { surgery: Surgery; onBack: () => void }) => {
       title={surgery.name}
       buttons={
         <Button icon="arrow-left" onClick={onBack}>
-          Back
+          Назад
         </Button>
       }
     >
       {!!surgery.show_as_next && (
-        <NoticeBox success>Suggested next step for this patient.</NoticeBox>
+        <NoticeBox success>
+          Рекомендуемый следующий шаг для этого пациента.
+        </NoticeBox>
       )}
       <Box mb={2}>{surgery.desc}</Box>
       <Box mb={0.5}>
-        <b>Tool:</b> {String(surgery.tool_rec)}
+        <b>Инструмент</b> {String(surgery.tool_rec)}
       </Box>
       {!!surgery.mechanic && (
         <Box mb={0.5}>
-          <b>Type:</b> Mechanical
+          <b>Тип</b> Механика
         </Box>
       )}
       {reqs.length > 0 && (
-        <Section title="Requirements">
+        <Section title="Требования">
           {reqs.map((r) => (
             <Box key={r}>&bull; {r}</Box>
           ))}

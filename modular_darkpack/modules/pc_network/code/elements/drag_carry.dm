@@ -42,12 +42,12 @@
 	if(QDELETED(source) || QDELETED(carrier) || !isturf(source.loc))
 		return FALSE
 	if(source.anchored)
-		source.balloon_alert(carrier, "it's anchored!")
+		source.balloon_alert(carrier, "предмет закреплён!")
 		return FALSE
 	if(!carrier.can_perform_action(source, NEED_HANDS))
 		return FALSE
 	if(force_two_handed && length(carrier.get_empty_held_indexes()) < 2)
-		source.balloon_alert(carrier, "need both hands free!")
+		source.balloon_alert(carrier, "освободите обе руки!")
 		return FALSE
 	return TRUE
 
@@ -58,8 +58,8 @@
 
 	if(do_after_time)
 		carrier.visible_message(
-			span_notice("[carrier] starts picking up [source]."),
-			span_notice("You start picking up [source]..."),
+			span_notice("[carrier] начинает поднимать [source]."),
+			span_notice("Вы начинаете поднимать [source]…"),
 		)
 		if(!do_after(carrier, do_after_time, source))
 			return
@@ -70,17 +70,17 @@
 	var/obj/item/carried_object/holder = new(origin, source, force_two_handed, carry_slowdown, throw_damage, do_after_time)
 	if(!carrier.put_in_hands(holder))
 		holder.release(origin)
-		source.balloon_alert(carrier, "can't pick up!")
+		source.balloon_alert(carrier, "не удаётся поднять!")
 		return
 
 	carrier.visible_message(
-		span_notice("[carrier] picks up [source]."),
-		span_notice("You pick up [source]."),
+		span_notice("[carrier] поднимает [source]."),
+		span_notice("Вы поднимаете [source]."),
 	)
 
 ///evil ass proxy item that kills you.
 /obj/item/carried_object
-	name = "carried object"
+	name = "переносимый предмет"
 	w_class = WEIGHT_CLASS_HUGE
 	force = 0
 	item_flags = NOBLUDGEON | SLOWS_WHILE_IN_HAND
@@ -169,7 +169,7 @@
 	if(!user.Adjacent(target_turf))
 		return NONE
 	if(!can_place_on(target_turf))
-		balloon_alert(user, "no room there!")
+		balloon_alert(user, "не хватает места!")
 		return ITEM_INTERACT_BLOCKING
 
 	// do_after sleeps, so it can't run inside the signal handler
@@ -179,15 +179,15 @@
 /obj/item/carried_object/proc/try_place(mob/living/user, turf/target_turf)
 	if(place_time)
 		user.visible_message(
-			span_notice("[user] starts placing [carried] down."),
-			span_notice("You start placing [carried] down..."),
+			span_notice("[user] начинает опускать [carried]."),
+			span_notice("Вы начинаете опускать [carried]…"),
 		)
 		if(!do_after(user, place_time, target_turf))
 			return
 		if(QDELETED(src) || !carried || !user.is_holding(src))
 			return
 		if(!user.Adjacent(target_turf) || !can_place_on(target_turf))
-			balloon_alert(user, "no room there!")
+			balloon_alert(user, "не хватает места!")
 			return
 
 	if(!user.transferItemToLoc(src, target_turf, silent = TRUE))
@@ -195,8 +195,8 @@
 
 	var/obj/placed = carried
 	user.visible_message(
-		span_notice("[user] places [placed] down."),
-		span_notice("You place [placed] down."),
+		span_notice("[user] ставит [placed]."),
+		span_notice("Вы ставите [placed]."),
 	)
 	release(target_turf)
 

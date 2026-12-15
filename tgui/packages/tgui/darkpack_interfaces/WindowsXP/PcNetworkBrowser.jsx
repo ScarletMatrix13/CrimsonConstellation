@@ -1,5 +1,6 @@
 import { useLocalState } from 'tgui/backend';
 import { Box, Button, Section, Stack } from 'tgui-core/components';
+import { roleName } from './labels';
 import { useProgram } from './useProgram';
 
 export const PcNetworkBrowser = (props, context) => {
@@ -19,18 +20,18 @@ export const PcNetworkBrowser = (props, context) => {
     <Stack fill vertical>
       <Stack.Item>
         <Box px={1} py={0.5} fontSize="11px">
-          Network Role:{' '}
+          Роль в сети —{' '}
           <Box inline fontWeight="bold">
-            {currentRole}
+            {roleName(currentRole)}
           </Box>
         </Box>
       </Stack.Item>
       <Stack.Item grow>
         <Stack fill>
           <Stack.Item basis="45%">
-            <Section title="Networked Devices" fill scrollable>
+            <Section title="Устройства сети" fill scrollable>
               {devices.length === 0 && (
-                <Box p={1}>No networked devices found on this network.</Box>
+                <Box p={1}>К этой сети не подключено ни одного устройства.</Box>
               )}
               {devices.map((dev) => (
                 <Box
@@ -51,7 +52,10 @@ export const PcNetworkBrowser = (props, context) => {
             </Section>
           </Stack.Item>
           <Stack.Item grow>
-            <Section title={selected ? selected.name : 'Select a device'} fill>
+            <Section
+              title={selected ? selected.name : 'Выберите устройство'}
+              fill
+            >
               {selected ? (
                 <Stack vertical>
                   {Object.entries(selected.actions || {}).map(
@@ -60,7 +64,7 @@ export const PcNetworkBrowser = (props, context) => {
                         <Button
                           fluid
                           disabled={!action.allowed}
-                          content={`${action.name || actionId} ${!action.allowed ? `[Req: ${action.min_role}]` : ''}`}
+                          content={`${action.name || actionId} ${!action.allowed ? `[Нужна роль «${roleName(action.min_role)}»]` : ''}`}
                           tooltip={action.desc}
                           onClick={() =>
                             act('run_action', {
@@ -73,11 +77,13 @@ export const PcNetworkBrowser = (props, context) => {
                     ),
                   )}
                   {Object.keys(selected.actions || {}).length === 0 && (
-                    <Box>No actions available.</Box>
+                    <Box>Нет доступных действий.</Box>
                   )}
                 </Stack>
               ) : (
-                <Box>Select a device to view available actions.</Box>
+                <Box>
+                  Выберите устройство, чтобы увидеть доступные действия.
+                </Box>
               )}
             </Section>
           </Stack.Item>

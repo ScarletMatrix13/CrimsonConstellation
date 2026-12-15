@@ -4,7 +4,7 @@
 	return "DEV-[uppertext(copytext(md5(REF(src)), 1, 7))]"
 
 /datum/pc_program/network_log
-	name = "Network Log"
+	name = "Журнал сети"
 	icon_state = "key"
 	tgui_id = "PcNetworkLog"
 
@@ -42,13 +42,13 @@
 	switch(action)
 		if("disconnect")
 			if(!computer?.is_admin)
-				to_chat(ui.user, span_warning("Access denied: administrator permissions required."))
+				to_chat(ui.user, span_warning("Нужны права администратора."))
 				return TRUE
 			var/device_id = clean_text(params["device_id"], 16)
 			if(disconnect_device(device_id))
-				to_chat(ui.user, span_notice("[device_id] was disconnected from the network."))
+				to_chat(ui.user, span_notice("Устройство [device_id] отключено от сети."))
 			else
-				to_chat(ui.user, span_warning("Unable to disconnect [device_id]."))
+				to_chat(ui.user, span_warning("Не удалось отключить [device_id]."))
 			return TRUE
 
 /// Kick a device off the network this computer is on. Can't disconnect the computer you're using.

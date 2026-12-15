@@ -43,7 +43,7 @@ const Photo = (props) => (
           lineHeight: '96px',
         }}
       >
-        No photo
+        Нет фото
       </Box>
     )}
     <Box style={{ color: '#555', fontSize: '11px' }}>{props.label}</Box>
@@ -62,7 +62,7 @@ export const MedicalDirectory = (props) => {
       <Stack.Item>
         <Input
           fluid
-          placeholder="Search name"
+          placeholder="Поиск по имени"
           value={search}
           onInput={(a, b) => setSearch(readInput(a, b))}
           onChange={(a, b) => setSearch(readInput(a, b))}
@@ -72,7 +72,7 @@ export const MedicalDirectory = (props) => {
         <Section fill scrollable>
           {shown.length === 0 && (
             <Box style={{ color: '#444' }} p={2}>
-              No records found.
+              Записи не найдены.
             </Box>
           )}
           {shown.map((rec) => (
@@ -95,8 +95,8 @@ export const MedicalDirectory = (props) => {
               <Box
                 style={{ color: '#444', fontSize: '11px', marginTop: '2px' }}
               >
-                {rec.edited ? '[Edited on network]' : ''}{' '}
-                {rec.has_attachment ? '[Photo attached]' : ''}
+                {rec.edited ? '[Изменено в сети]' : ''}{' '}
+                {rec.has_attachment ? '[Фото прикреплено]' : ''}
               </Box>
             </Box>
           ))}
@@ -112,25 +112,25 @@ export const MedicalSummary = (props) => {
   return (
     <>
       <Box mb={1}>
-        <Photo src={rec.front} label="Front" />
-        <Photo src={rec.side} label="Side" />
+        <Photo src={rec.front} label="Анфас" />
+        <Photo src={rec.side} label="Профиль" />
       </Box>
       <Box mb={1}>
-        <Row label="Age" value={rec.age} />
-        <Row label="Gender" value={rec.gender} />
-        <Row label="Species" value={rec.species} />
-        <Row label="Blood type" value={rec.blood_type} />
-        <Row label="Physical" value={rec.physical_status} />
-        <Row label="Mental" value={rec.mental_status} />
-        <Row label="Cause of death" value={rec.cause_of_death} />
-        <Row label="Major conditions" value={rec.major_conditions} />
-        <Row label="Minor conditions" value={rec.minor_conditions} />
-        <Row label="Quirks" value={rec.quirk_notes} />
+        <Row label="Возраст" value={rec.age} />
+        <Row label="Пол" value={rec.gender} />
+        <Row label="Вид" value={rec.species} />
+        <Row label="Группа крови" value={rec.blood_type} />
+        <Row label="Физическое состояние" value={rec.physical_status} />
+        <Row label="Психическое состояние" value={rec.mental_status} />
+        <Row label="Причина смерти" value={rec.cause_of_death} />
+        <Row label="Тяжёлые заболевания" value={rec.major_conditions} />
+        <Row label="Лёгкие заболевания" value={rec.minor_conditions} />
+        <Row label="Особенности" value={rec.quirk_notes} />
       </Box>
       {notes.length > 0 && (
         <Box mb={1}>
           <Box style={{ color: '#000', fontWeight: 'bold' }} mb={0.5}>
-            Staff Notes
+            Заметки персонала
           </Box>
           {notes.map((n, i) => (
             <Box key={i} style={{ color: '#000' }} mb={0.25}>
@@ -144,24 +144,24 @@ export const MedicalSummary = (props) => {
       )}
       {!!rec.edited && (
         <Box style={{ color: '#555' }} mb={1}>
-          Network copy, last edited by {rec.editor} at {rec.time}
+          Сетевая копия · последняя правка {rec.editor} в {rec.time}
         </Box>
       )}
       {!!rec.attachment && (
         <Box mb={1}>
           <Photo
             src={rec.attachment}
-            label={rec.attachment_name || 'Attached'}
+            label={rec.attachment_name || 'Прикреплено'}
           />
         </Box>
       )}
       {showText && (
         <>
           <Box style={{ color: '#000', fontWeight: 'bold' }} mb={0.5}>
-            Medical History
+            История болезни
           </Box>
           <Box style={{ whiteSpace: 'pre-wrap', color: '#000' }}>
-            {rec.medical || 'No medical history on file.'}
+            {rec.medical || 'История болезни пуста.'}
           </Box>
         </>
       )}

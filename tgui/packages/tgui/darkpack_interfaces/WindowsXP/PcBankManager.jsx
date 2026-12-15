@@ -62,7 +62,7 @@ export const PcBankManager = (props, context) => {
   if (holder == null && data.balance == null) {
     return (
       <Box p={2} style={{ color: '#555' }}>
-        No account data. Log in with a credit card and open Bank Manager again.
+        Нет данных счёта. Вставьте банковскую карту и снова откройте «Банк».
       </Box>
     );
   }
@@ -75,23 +75,23 @@ export const PcBankManager = (props, context) => {
       <Stack fill vertical>
         {/* Account header */}
         <Stack.Item>
-          <Section title={`Account — ${holder || 'Unknown'}`}>
+          <Section title={`Счёт — ${holder || 'Неизвестно'}`}>
             <Stack>
               <Stack.Item grow>
                 <Box fontSize="18px">
-                  Balance:{' '}
+                  Баланс —{' '}
                   <Box inline color="good" fontWeight="bold">
                     {balance.toLocaleString()} ₡
                   </Box>
                 </Box>
                 {debt > 0 && (
                   <Box color="average" mt={0.5}>
-                    Outstanding debt: {debt.toLocaleString()} ₡
+                    Долг — {debt.toLocaleString()} ₡
                   </Box>
                 )}
                 {mining_points > 0 && (
                   <Box mt={0.5} style={{ color: '#555' }}>
-                    Mining points: {mining_points}
+                    Очки майнинга — {mining_points}
                   </Box>
                 )}
               </Stack.Item>
@@ -101,7 +101,7 @@ export const PcBankManager = (props, context) => {
                   fontSize="11px"
                   style={{ color: '#555' }}
                 >
-                  Pay Token
+                  Платёжный код
                   <Box fontFamily="monospace" style={{ color: '#000' }}>
                     {pay_token || '—'}
                   </Box>
@@ -114,7 +114,7 @@ export const PcBankManager = (props, context) => {
         <Stack.Item>
           <Tabs>
             <Tabs.Tab selected={tab === 0} onClick={() => setTab(0)}>
-              Transfer
+              Перевод
             </Tabs.Tab>
             <Tabs.Tab selected={tab === 1} onClick={() => setTab(1)}>
               ETF
@@ -125,19 +125,19 @@ export const PcBankManager = (props, context) => {
         {tab === 0 && (
           <>
             <Stack.Item>
-              <Section title="Transfer / Pay Underling">
+              <Section title="Перевод или оплата помощнику">
                 <Box mb={0.5} style={{ color: '#555' }}>
-                  Target (name or pay token)
+                  Имя или код платежа
                 </Box>
                 <Input
                   fluid
                   value={targetStr}
-                  placeholder="Jane Doe or MO-F-6983"
+                  placeholder="Иван Иванов или MO-F-6983"
                   onInput={(a, b) => setTarget(readInput(a, b))}
                   onChange={(a, b) => setTarget(readInput(a, b))}
                 />
                 <Box mt={1} mb={0.5} style={{ color: '#555' }}>
-                  Amount
+                  Сумма
                 </Box>
                 <Box style={{ width: 120 }}>
                   <Input
@@ -151,7 +151,7 @@ export const PcBankManager = (props, context) => {
                 <Box mt={1}>
                   <Button
                     icon="exchange-alt"
-                    content="Transfer"
+                    content="Перевод"
                     disabled={!targetStr || amountNum <= 0}
                     onClick={() =>
                       act('transfer', {
@@ -162,7 +162,7 @@ export const PcBankManager = (props, context) => {
                   />
                   <Button
                     icon="hand-holding-usd"
-                    content="Pay Underling"
+                    content="Заплатить помощнику"
                     color="good"
                     disabled={!targetStr || amountNum <= 0}
                     onClick={() =>
@@ -175,7 +175,7 @@ export const PcBankManager = (props, context) => {
                   {debt > 0 && (
                     <Button
                       icon="file-invoice-dollar"
-                      content="Pay Debt"
+                      content="Погасить долг"
                       color="average"
                       onClick={() =>
                         act('pay_debt', {
@@ -189,16 +189,16 @@ export const PcBankManager = (props, context) => {
             </Stack.Item>
 
             <Stack.Item grow>
-              <Section title="Transaction History" fill scrollable>
+              <Section title="История операций" fill scrollable>
                 {history.length === 0 ? (
                   <Box p={1} style={{ color: '#555' }}>
-                    No transactions yet.
+                    Операций пока нет.
                   </Box>
                 ) : (
                   <Table>
                     <Table.Row header>
-                      <Table.Cell>Amount</Table.Cell>
-                      <Table.Cell>Reason</Table.Cell>
+                      <Table.Cell>Сумма</Table.Cell>
+                      <Table.Cell>Назначение</Table.Cell>
                     </Table.Row>
                     {[...history].reverse().map((entry, i) => {
                       const money = Number(entry?.adjusted_money) || 0;
@@ -224,37 +224,37 @@ export const PcBankManager = (props, context) => {
 
         {tab === 1 && (
           <Stack.Item grow>
-            <Section title="Network ETF" fill>
+            <Section title="Сетевой фонд ETF" fill>
               {!etfAvailable ? (
                 <Box p={1} style={{ color: '#555' }}>
-                  This network has no ETF.
+                  В этой сети нет фонда ETF.
                 </Box>
               ) : !etfEnrolled ? (
                 <Box p={1} style={{ color: '#555' }}>
-                  You are not enrolled in this network&apos;s ETF.
+                  Вы не участвуете в фонде этой сети.
                   <br />
-                  Scan your card at a network card reader, then have an operator
-                  enroll you in the ETF program.
+                  Проведите картой через сетевой считыватель и попросите
+                  оператора зарегистрировать вас в фонде.
                 </Box>
               ) : (
                 <>
                   <Box mb={1}>
-                    Units:{' '}
+                    Паи —{' '}
                     <Box inline fontFamily="monospace">
                       {etfShares.toFixed(4)}
                     </Box>
-                    {' · '}NAV:{' '}
+                    {' · '}Стоимость пая —{' '}
                     <Box inline fontFamily="monospace">
                       {fmtMoney(etfNav)}
                     </Box>
-                    {' · '}Value:{' '}
+                    {' · '}Стоимость —{' '}
                     <Box inline fontWeight="bold" style={{ color: GREEN }}>
                       {fmtMoney(etfValue)}
                     </Box>
                   </Box>
 
                   <Box mb={0.5} style={{ color: '#555' }}>
-                    Amount (₡) — minimum deposit {etfMin}
+                    Сумма (₡), минимальный взнос {etfMin}
                   </Box>
                   <Box style={{ width: 120 }} mb={1}>
                     <Input
@@ -268,14 +268,14 @@ export const PcBankManager = (props, context) => {
 
                   <Button
                     icon="arrow-down"
-                    content="Deposit"
+                    content="Внести"
                     color="good"
                     disabled={amountNum < etfMin || amountNum > balance}
                     onClick={() => act('etf_deposit', { amount: amountNum })}
                   />
                   <Button
                     icon="arrow-up"
-                    content="Withdraw"
+                    content="Снять"
                     color="average"
                     disabled={etfShares <= 0}
                     onClick={() =>
@@ -284,14 +284,14 @@ export const PcBankManager = (props, context) => {
                   />
                   <Button
                     icon="hand-holding-usd"
-                    content="Redeem All"
+                    content="Погасить все паи"
                     color="bad"
                     disabled={etfShares <= 0}
                     onClick={() => act('etf_withdraw', { amount: 0 })}
                   />
                   <Button
                     icon="sign-out-alt"
-                    content="Leave ETF"
+                    content="Выйти из фонда"
                     onClick={() => act('etf_leave')}
                   />
                 </>
