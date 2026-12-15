@@ -1,3 +1,9 @@
 /mob/dead/observer
 	has_emotion = TRUE
-	var/soul_taken = FALSE //prevents necromancers from farming souls off one singular ghost
+
+/mob/dead/observer/Initialize(mapload)
+	// Keep the body's soul even if ghostize() clears the mind or the corpse turns to dust.
+	var/mob/living/body = astype(loc)
+	if(body)
+		necromantic_soul = body.get_necromantic_soul()
+	return ..()

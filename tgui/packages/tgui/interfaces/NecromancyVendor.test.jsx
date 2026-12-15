@@ -37,3 +37,45 @@ it('only sends an order for an available offering in this book', () => {
     store.set(gameDataAtom, previous);
   }
 });
+
+it('uses only the special balance for supernatural offerings', () => {
+  const previous = store.get(gameDataAtom);
+  const send = spyOn(actions, 'sendAct');
+  try {
+    const inventory = [
+      { name: 'Зов', price: 1, ref: 'a', stock: null, icon: 'ghost' },
+      {
+        name: 'Костяной покров',
+        price: 1,
+        special: true,
+        ref: 'b',
+        stock: null,
+        icon: 'shield',
+      },
+    ];
+    store.set(gameDataAtom, {
+      souls: 5,
+      special_souls: 0,
+      product_records: inventory,
+    });
+    const view = render(<NecromancyVendor />);
+    expect(view.getByText('Не хватает особых душ.')).toBeDefined();
+    fireEvent.click(view.getByText('1 особая душа'));
+    expect(send).not.toHaveBeenCalled();
+    store.set(gameDataAtom, {
+      souls: 0,
+      special_souls: 2,
+      product_records: inventory,
+    });
+    view.rerender(<NecromancyVendor />);
+    expect(view.container.textContent).toContain('Обычных душ 0 · Особых душ 2');
+    fireEvent.click(view.getByText('1 душа'));
+    expect(send).not.toHaveBeenCalled();
+    fireEvent.click(view.getByText('1 особая душа'));
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(send).toHaveBeenCalledWith('purchase', { ref: 'b' });
+  } finally {
+    send.mockRestore();
+    store.set(gameDataAtom, previous);
+  }
+});
