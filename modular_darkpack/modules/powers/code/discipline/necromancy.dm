@@ -120,7 +120,7 @@
 //ASHES TO ASHES
 /datum/discipline_power/necromancy/ashes_to_ashes
 	name = "Пепел к пеплу"
-	desc = "Обратите труп в прах и заберите его жизненную силу или похитьте её у призрака."
+	desc = "Обратите труп в прах или похитьте жизненную силу призрака. Только Гару, Сородичи и Кораксы дают ещё и особую душу. Тело и призрак делят одну награду."
 
 	level = 3
 	check_flags = DISC_CHECK_CONSCIOUS | DISC_CHECK_CAPABLE | DISC_CHECK_FREE_HAND | DISC_CHECK_IMMOBILE
@@ -139,6 +139,33 @@
 		/datum/discipline_power/necromancy/shambling_horde
 	)
 
+/// A corpse and all observers that left it share a single claim, without retaining the body.
+/datum/necromantic_soul
+	var/grants_special_soul = FALSE
+	var/claimed = FALSE
+
+/mob/var/datum/necromantic_soul/necromantic_soul
+
+/mob/proc/get_necromantic_soul()
+	if(!necromantic_soul)
+		necromantic_soul = new
+		necromantic_soul.grants_special_soul = !!(get_garou_splat(src) || get_kindred_splat(src) || get_corax_splat(src))
+	return necromantic_soul
+
+/datum/discipline_power/necromancy/ashes_to_ashes/proc/collect_soul(mob/target)
+	var/datum/necromantic_soul/soul = target.get_necromantic_soul()
+	if(soul.claimed)
+		to_chat(owner, span_warning("Душу этого существа уже забрали."))
+		return FALSE
+	soul.claimed = TRUE
+	owner.collected_souls++
+	if(soul.grants_special_soul)
+		owner.collected_special_souls++
+		to_chat(owner, span_cult("Гримуар принимает обычную и особую души."))
+	else
+		to_chat(owner, span_cult("Гримуар принимает душу усопшего."))
+	return TRUE
+
 /datum/discipline_power/necromancy/ashes_to_ashes/activate(mob/target)
 	. = ..()
 
@@ -147,33 +174,21 @@
 		return
 
 	if (isobserver(target))
-		var/mob/dead/observer/ghost = target
 		to_chat(target, span_notice("[capitalize(owner.declent_ru(NOMINATIVE))] вытягивает вашу плазму и крадёт частицу вашего существа, чтобы поддержать собственное."))
-
-		if(!ghost.soul_taken)
-			to_chat(owner, span_warning("Вы утолили Голод Страстью призрака. Вы получаете <b>КРОВЬ</b> и <b>ДУШУ</b>."))
-			owner.adjust_blood_pool(1)
-			if(isliving(owner))
-				owner.collected_souls += 1
-				to_chat(owner, span_cult("Вы заключаете душу усопшего в свой некромантический гримуар. Теперь её сущность будет помогать вашим изысканиям из-за Завесы..."))
-
-			ghost.soul_taken = TRUE
-		else
-			to_chat(owner, span_warning("Вы утолили Голод Страстью призрака. Вы получаете <b>КРОВЬ</b>, но душа уже ускользнула."))
-			owner.adjust_blood_pool(1)
+		to_chat(owner, span_warning("Вы утолили Голод Страстью призрака. Вы получаете <b>КРОВЬ</b>."))
+		owner.adjust_blood_pool(1)
+		collect_soul(target)
 		return
 
 	if (isliving(target) && target.stat == DEAD)
 		var/mob/living/dusted = target
 		owner.visible_message(span_warning("[capitalize(owner.declent_ru(NOMINATIVE))] делает жест в сторону [target.declent_ru(GENITIVE)]."))
 		dusted.visible_message(span_danger("Тело [target.declent_ru(GENITIVE)] прямо на глазах рассыпается в прах!"))
-		to_chat(owner, span_warning("Вы поглотили остатки жизненной силы, ещё теплившиеся в теле. Вы получаете <b>КРОВЬ</b> и <b>ДУШУ</b>."))
+		to_chat(owner, span_warning("Вы поглотили остатки жизненной силы, ещё теплившиеся в теле. Вы получаете <b>КРОВЬ</b>."))
+		collect_soul(dusted)
 		dusted.dust(just_ash = TRUE)
 		owner.adjust_blood_pool(2) // corpses = 2 blood
 		owner.adjust_brute_loss(-10) // CRIMSON GRID ADD: Necro 3 heals a bit, like, you are stealing lifeforce
-		if(isliving(owner))
-			owner.collected_souls += 1
-			to_chat(owner, span_cult("Вы заключаете душу усопшего в свой некромантический гримуар. Теперь её сущность будет помогать вашим изысканиям из-за Завесы..."))
 		return
 
 	to_chat(owner, span_warning("Смерть ещё не забрала эту жертву, поживиться тут нечем."))

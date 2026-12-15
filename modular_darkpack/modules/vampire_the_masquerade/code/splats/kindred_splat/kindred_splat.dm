@@ -239,8 +239,10 @@
 	SEND_SOUND(kindred, sound('modular_darkpack/modules/vampire_the_masquerade/sounds/final_death.ogg', volume = 50))
 
 	kindred.ghost()
-	var/mob/dead/observer/erebus_resident = kindred.mind.get_ghost()
-	erebus_resident.mind = null
+	// NPCs and disconnected Kindred may leave no observer behind.
+	var/mob/dead/observer/erebus_resident = kindred.mind?.get_ghost()
+	if(erebus_resident)
+		erebus_resident.mind = null
 
 	ADD_TRAIT(kindred, TRAIT_DECOMPOSED, id)
 

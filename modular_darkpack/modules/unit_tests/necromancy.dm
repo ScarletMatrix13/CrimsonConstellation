@@ -108,7 +108,7 @@
 	TEST_ASSERT(!tome.purchase(master, other_keys), "Reject references from another book")
 	TEST_ASSERT(!tome.purchase(master, mend), "No healing without wounded minions")
 	var/list/data = tome.ui_data(master)
-	TEST_ASSERT_EQUAL(length(data["product_records"]), 4, "Both services and both items appear in the shop")
+	TEST_ASSERT_EQUAL(length(data["product_records"]), 6, "Four services and both items appear in the shop")
 	TEST_ASSERT_EQUAL(data["free_slots"], 2, "Zero Leadership permits two spirits")
 	TEST_ASSERT(tome.purchase(master, keys), "Buy the original keys")
 	TEST_ASSERT(!tome.purchase(master, keys), "The original keys are sold out")
@@ -160,3 +160,104 @@
 	TEST_ASSERT(raise.can_activate(master.beastmaster_minions[1]), "A living target doesn't need a new summon slot")
 	TEST_ASSERT_EQUAL(master.bloodpool, 8, "No vitae spent for blocked summons")
 	TEST_ASSERT(!QDELETED(body), "The corpse should remain available")
+
+/datum/unit_test/necromancy_souls/Run()
+	var/mob/living/carbon/human/consistent/master = EASY_ALLOCATE()
+	TEST_ASSERT(master.make_kindred(13), "Create a necromancer")
+	TEST_ASSERT(master.give_st_power(/datum/discipline/necromancy, 3), "Grant Ashes to Ashes")
+	var/datum/discipline/necromancy/necromancy = master.get_discipline(/datum/discipline/necromancy)
+	var/datum/discipline_power/necromancy/ashes_to_ashes/ashes = locate() in necromancy.known_powers
+	var/mob/living/carbon/human/consistent/mortal = EASY_ALLOCATE()
+	ashes.activate(mortal)
+	TEST_ASSERT_EQUAL(master.collected_souls, 0, "A living target gives no reward")
+	mortal.death()
+	ashes.activate(mortal)
+	TEST_ASSERT_EQUAL(master.collected_souls, 1, "A mortal gives an ordinary soul")
+	TEST_ASSERT_EQUAL(master.collected_special_souls, 0, "A mortal never gives a special soul")
+
+	var/mob/living/carbon/human/consistent/ghoul = EASY_ALLOCATE()
+	TEST_ASSERT(ghoul.make_ghoul(master), "Create a ghoul")
+	ghoul.death()
+	var/mob/dead/observer/ghost = allocate(/mob/dead/observer, ghoul)
+	ashes.activate(ghost)
+	TEST_ASSERT_EQUAL(master.collected_souls, 2, "A ghoul's ghost awards a normal soul")
+	TEST_ASSERT_EQUAL(master.collected_special_souls, 0, "A ghoul's ghost gives no special soul")
+	ashes.activate(ghost)
+	ashes.activate(ghoul)
+	TEST_ASSERT_EQUAL(master.collected_souls, 2, "Ghost and corpse share one reward")
+	TEST_ASSERT_EQUAL(master.collected_special_souls, 0, "Neither the ghoul nor its ghost awards a bonus")
+
+	var/mob/living/carbon/human/consistent/vampire = EASY_ALLOCATE()
+	TEST_ASSERT(vampire.make_kindred(15), "Create a thin-blood")
+	vampire.death()
+	var/mob/dead/observer/shade = allocate(/mob/dead/observer, vampire)
+	ashes.activate(vampire)
+	ashes.activate(shade)
+	TEST_ASSERT_EQUAL(master.collected_souls, 3, "The corpse-first order must also count only once")
+	TEST_ASSERT_EQUAL(master.collected_special_souls, 1, "Kindred give a special soul even at generation 15")
+
+/datum/unit_test/necromancy_fera_souls/Run()
+	var/mob/living/carbon/human/consistent/master = EASY_ALLOCATE()
+	TEST_ASSERT(master.make_kindred(13), "Create a necromancer")
+	TEST_ASSERT(master.give_st_power(/datum/discipline/necromancy, 3), "Grant Ashes to Ashes")
+	var/datum/discipline/necromancy/necromancy = master.get_discipline(/datum/discipline/necromancy)
+	var/datum/discipline_power/necromancy/ashes_to_ashes/ashes = locate() in necromancy.known_powers
+	var/list/bonuses = list(
+		/datum/splat/werewolf/kinfolk = 0,
+		/datum/splat/werewolf/shifter/garou = 1,
+		/datum/splat/werewolf/shifter/corax = 1,
+	)
+	for(var/splat_type in bonuses)
+		for(var/ghost_first in list(TRUE, FALSE))
+			var/mob/living/carbon/human/consistent/victim = EASY_ALLOCATE()
+			victim.mind_initialize()
+			TEST_ASSERT(victim.add_splat(splat_type), "Create [splat_type]")
+			victim.death()
+			var/mob/dead/observer/ghost = allocate(/mob/dead/observer, victim)
+			var/expected_ordinary = master.collected_souls + 1
+			var/expected_special = master.collected_special_souls + bonuses[splat_type]
+			ashes.activate(ghost_first ? ghost : victim)
+			TEST_ASSERT_EQUAL(master.collected_souls, expected_ordinary, "[splat_type] gives an ordinary soul")
+			TEST_ASSERT_EQUAL(master.collected_special_souls, expected_special, "Check the bonus for [splat_type]")
+			ashes.activate(ghost_first ? victim : ghost)
+			TEST_ASSERT_EQUAL(master.collected_souls, expected_ordinary, "No second ordinary soul for [splat_type]")
+			TEST_ASSERT_EQUAL(master.collected_special_souls, expected_special, "No second bonus for [splat_type]")
+
+/datum/unit_test/necromancy_special_offerings/Run()
+	var/mob/living/carbon/human/consistent/master = EASY_ALLOCATE()
+	var/obj/item/ritual_tome/necromancy/tome = EASY_ALLOCATE()
+	var/datum/necromancy_offering/special/rally/rally = locate() in tome.products_list
+	var/datum/necromancy_offering/special/mantle/mantle = locate() in tome.products_list
+	TEST_ASSERT(master.make_kindred(13), "Create a necromancer")
+	TEST_ASSERT(master.give_st_power(/datum/discipline/necromancy, 3), "Grant necromancy")
+	master.st_set_stat(STAT_LEADERSHIP, 2)
+	master.collected_special_souls = 3
+	TEST_ASSERT(!tome.purchase(master, rally) && !tome.purchase(master, mantle), "An empty horde cannot use the services")
+	TEST_ASSERT(master.add_beastmaster_minion(/mob/living/basic/beastmaster/giovanni_zombie/level1, run_loc_floor_top_right), "Add a distant spirit")
+	TEST_ASSERT(master.add_beastmaster_minion(/mob/living/basic/beastmaster/giovanni_zombie/level4, run_loc_floor_top_right), "Add a distant zombie")
+	TEST_ASSERT(master.add_beastmaster_minion(/mob/living/basic/mouse/vampire/summoned, run_loc_floor_top_right), "Add a mouse")
+	var/mob/living/spirit = master.beastmaster_minions[1]
+	var/mob/living/zombie = master.beastmaster_minions[2]
+	var/mob/living/mouse = master.beastmaster_minions[3]
+	var/mob/living/basic/beastmaster/giovanni_zombie/level4/stray = EASY_ALLOCATE()
+	var/list/data = tome.ui_data(master)
+	TEST_ASSERT_EQUAL(data["special_souls"], 3, "The grimoire shows the special balance")
+	TEST_ASSERT(tome.purchase(master, rally), "Recall the horde with no ordinary souls")
+	TEST_ASSERT(IN_GIVEN_RANGE(master, spirit, 1) && IN_GIVEN_RANGE(master, zombie, 1), "Both undead return")
+	TEST_ASSERT(spirit.loc != zombie.loc, "Do not stack servants on one tile")
+	TEST_ASSERT_EQUAL(mouse.loc, run_loc_floor_top_right, "Animals stay behind")
+	TEST_ASSERT(!tome.purchase(master, rally), "Do not pay twice for the same recall")
+	TEST_ASSERT(tome.purchase(master, mantle), "Protect the horde")
+	TEST_ASSERT(!tome.purchase(master, mantle), "Protection cannot stack")
+	TEST_ASSERT_EQUAL(master.collected_special_souls, 1, "Charge only for successful actions")
+	TEST_ASSERT_EQUAL(master.collected_souls, 0, "Ordinary souls are independent")
+	TEST_ASSERT(!stray.has_status_effect(/datum/status_effect/bone_mantle), "Unowned zombies are unaffected")
+	TEST_ASSERT(!mouse.has_status_effect(/datum/status_effect/bone_mantle), "Animals are unaffected")
+	TEST_ASSERT_EQUAL(spirit.get_incoming_damage_modifier(10, BRUTE), 0.7, "Reduce physical damage")
+	TEST_ASSERT_EQUAL(zombie.get_incoming_damage_modifier(10, BURN), 0.7, "Reduce burns")
+	TEST_ASSERT_EQUAL(zombie.get_incoming_damage_modifier(10, TOX), 1, "Other damage is unchanged")
+	spirit.remove_status_effect(/datum/status_effect/bone_mantle)
+	TEST_ASSERT_EQUAL(spirit.get_incoming_damage_modifier(10, BRUTE), 1, "Remove protection when the effect ends")
+	master.collected_souls = 20
+	master.collected_special_souls = 0
+	TEST_ASSERT(!tome.purchase(master, mantle), "Ordinary souls cannot buy protection")
