@@ -181,11 +181,11 @@
 	var/mob/dead/observer/ghost = allocate(/mob/dead/observer, ghoul)
 	ashes.activate(ghost)
 	TEST_ASSERT_EQUAL(master.collected_souls, 2, "A ghoul's ghost awards a normal soul")
-	TEST_ASSERT_EQUAL(master.collected_special_souls, 1, "Ghouls qualify for a bonus soul")
+	TEST_ASSERT_EQUAL(master.collected_special_souls, 0, "A ghoul's ghost gives no special soul")
 	ashes.activate(ghost)
 	ashes.activate(ghoul)
 	TEST_ASSERT_EQUAL(master.collected_souls, 2, "Ghost and corpse share one reward")
-	TEST_ASSERT_EQUAL(master.collected_special_souls, 1, "No repeat bonus")
+	TEST_ASSERT_EQUAL(master.collected_special_souls, 0, "Neither the ghoul nor its ghost awards a bonus")
 
 	var/mob/living/carbon/human/consistent/vampire = EASY_ALLOCATE()
 	TEST_ASSERT(vampire.make_kindred(15), "Create a thin-blood")
@@ -194,7 +194,34 @@
 	ashes.activate(vampire)
 	ashes.activate(shade)
 	TEST_ASSERT_EQUAL(master.collected_souls, 3, "The corpse-first order must also count only once")
-	TEST_ASSERT_EQUAL(master.collected_special_souls, 2, "Special souls accumulate")
+	TEST_ASSERT_EQUAL(master.collected_special_souls, 1, "Kindred give a special soul even at generation 15")
+
+/datum/unit_test/necromancy_fera_souls/Run()
+	var/mob/living/carbon/human/consistent/master = EASY_ALLOCATE()
+	TEST_ASSERT(master.make_kindred(13), "Create a necromancer")
+	TEST_ASSERT(master.give_st_power(/datum/discipline/necromancy, 3), "Grant Ashes to Ashes")
+	var/datum/discipline/necromancy/necromancy = master.get_discipline(/datum/discipline/necromancy)
+	var/datum/discipline_power/necromancy/ashes_to_ashes/ashes = locate() in necromancy.known_powers
+	var/list/bonuses = list(
+		/datum/splat/werewolf/kinfolk = 0,
+		/datum/splat/werewolf/shifter/garou = 1,
+		/datum/splat/werewolf/shifter/corax = 1,
+	)
+	for(var/splat_type in bonuses)
+		for(var/ghost_first in list(TRUE, FALSE))
+			var/mob/living/carbon/human/consistent/victim = EASY_ALLOCATE()
+			victim.mind_initialize()
+			TEST_ASSERT(victim.add_splat(splat_type), "Create [splat_type]")
+			victim.death()
+			var/mob/dead/observer/ghost = allocate(/mob/dead/observer, victim)
+			var/expected_ordinary = master.collected_souls + 1
+			var/expected_special = master.collected_special_souls + bonuses[splat_type]
+			ashes.activate(ghost_first ? ghost : victim)
+			TEST_ASSERT_EQUAL(master.collected_souls, expected_ordinary, "[splat_type] gives an ordinary soul")
+			TEST_ASSERT_EQUAL(master.collected_special_souls, expected_special, "Check the bonus for [splat_type]")
+			ashes.activate(ghost_first ? victim : ghost)
+			TEST_ASSERT_EQUAL(master.collected_souls, expected_ordinary, "No second ordinary soul for [splat_type]")
+			TEST_ASSERT_EQUAL(master.collected_special_souls, expected_special, "No second bonus for [splat_type]")
 
 /datum/unit_test/necromancy_special_offerings/Run()
 	var/mob/living/carbon/human/consistent/master = EASY_ALLOCATE()

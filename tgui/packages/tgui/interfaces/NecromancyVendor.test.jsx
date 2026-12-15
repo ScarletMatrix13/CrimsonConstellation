@@ -59,6 +59,7 @@ it('uses only the special balance for supernatural offerings', () => {
       product_records: inventory,
     });
     const view = render(<NecromancyVendor />);
+    expect(view.container.textContent).toContain('Только Гару, Сородичи и Кораксы');
     expect(view.getByText('Не хватает особых душ.')).toBeDefined();
     fireEvent.click(view.getByText('1 особая душа'));
     expect(send).not.toHaveBeenCalled();

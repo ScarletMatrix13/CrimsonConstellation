@@ -120,7 +120,7 @@
 //ASHES TO ASHES
 /datum/discipline_power/necromancy/ashes_to_ashes
 	name = "Пепел к пеплу"
-	desc = "Обратите труп в прах или похитьте жизненную силу призрака. Сверхъестественные существа, включая гулей, дают ещё и особую душу. Тело и призрак делят одну награду."
+	desc = "Обратите труп в прах или похитьте жизненную силу призрака. Только Гару, Сородичи и Кораксы дают ещё и особую душу. Тело и призрак делят одну награду."
 
 	level = 3
 	check_flags = DISC_CHECK_CONSCIOUS | DISC_CHECK_CAPABLE | DISC_CHECK_FREE_HAND | DISC_CHECK_IMMOBILE
@@ -141,7 +141,7 @@
 
 /// A corpse and all observers that left it share a single claim, without retaining the body.
 /datum/necromantic_soul
-	var/supernatural = FALSE
+	var/grants_special_soul = FALSE
 	var/claimed = FALSE
 
 /mob/var/datum/necromantic_soul/necromantic_soul
@@ -149,7 +149,7 @@
 /mob/proc/get_necromantic_soul()
 	if(!necromantic_soul)
 		necromantic_soul = new
-		necromantic_soul.supernatural = !!issupernatural(src)
+		necromantic_soul.grants_special_soul = !!(get_garou_splat(src) || get_kindred_splat(src) || get_corax_splat(src))
 	return necromantic_soul
 
 /datum/discipline_power/necromancy/ashes_to_ashes/proc/collect_soul(mob/target)
@@ -159,7 +159,7 @@
 		return FALSE
 	soul.claimed = TRUE
 	owner.collected_souls++
-	if(soul.supernatural)
+	if(soul.grants_special_soul)
 		owner.collected_special_souls++
 		to_chat(owner, span_cult("Гримуар принимает обычную и особую души."))
 	else
