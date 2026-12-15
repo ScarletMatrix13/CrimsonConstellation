@@ -67,7 +67,8 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 	var/additional_rare = 0
 
 	for(var/disc_path in discipline_levels)
-		if(!discipline_levels[disc_path])
+		// An unlocked discipline still occupies a storage slot at zero allocated dots.
+		if(isnull(discipline_levels[disc_path]))
 			continue
 		total++
 		if(!(disc_path in clan_disciplines))
@@ -316,13 +317,9 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 		return 0
 	return initial(discipline_type.max_selectable_level) || length(subtypesof(initial(discipline_type.power_type)))
 
-/// A lesson unlocks a discipline without replacing an earlier, higher administrative grant.
-/datum/preferences/proc/record_learned_discipline(discipline, level, admin_grant = FALSE)
-	if(admin_grant)
-		discipline_levels -= discipline
-		learned_disciplines[discipline] = level
-	else
-		learned_disciplines[discipline] = max(learned_disciplines[discipline] || 0, level)
+/// Only an in-round lesson grants permanent dots.
+/datum/preferences/proc/record_learned_discipline(discipline, level)
+	learned_disciplines[discipline] = max(learned_disciplines[discipline] || 0, level)
 	active_disciplines[discipline] = TRUE
 	generation_disabled_disciplines -= discipline
 	discipline_state_initialized = TRUE
@@ -368,7 +365,7 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 	var/generation = preferences.read_preference(/datum/preference/numeric/generation)
 	if(preferences.is_thin_blood_character())
 		var/base_level = preferences.learned_disciplines[discipline]
-		if(!base_level)
+		if(isnull(base_level))
 			to_chat(user, span_warning("Сначала изучите Дисциплину в раунде или получите её от администратора."))
 			return FALSE
 		if(new_level <= base_level)
@@ -399,7 +396,7 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 	preferences.discipline_state_initialized = TRUE
 	if(new_level > 0)
 		preferences.active_disciplines[discipline] = TRUE
-	else if(!(discipline in preferences.learned_disciplines))
+	else if(!preferences.learned_disciplines[discipline])
 		preferences.active_disciplines -= discipline
 	preferences.generation_disabled_disciplines -= discipline
 	on_disciplines_changed()
@@ -424,7 +421,8 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 		return FALSE
 
 	if(!active)
-		if(preferences.is_thin_blood_character() || preferences.learned_disciplines[discipline] >= level)
+		var/taught_level = preferences.learned_disciplines[discipline]
+		if(taught_level && (preferences.is_thin_blood_character() || taught_level >= level))
 			preferences.discipline_levels -= discipline
 		preferences.active_disciplines -= discipline
 		preferences.generation_disabled_disciplines -= discipline
@@ -435,7 +433,7 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 
 	if(discipline in preferences.active_disciplines)
 		return TRUE
-	if(preferences.is_thin_blood_character() && !preferences.learned_disciplines[discipline])
+	if(preferences.is_thin_blood_character() && !(discipline in preferences.learned_disciplines))
 		return FALSE
 	var/is_ghoul = ispath(preferences.read_preference(/datum/preference/choiced/splats), /datum/splat/vampire/ghoul)
 	var/generation = preferences.read_preference(/datum/preference/numeric/generation)
@@ -486,7 +484,7 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 		if(allocations[discipline] > 0 && (isnull(active) || (discipline in active) || (discipline in generation_disabled)))
 			known[discipline] = allocations[discipline]
 	for(var/discipline in lessons)
-		if(lessons[discipline] > 0)
+		if(!isnull(lessons[discipline]))
 			known[discipline] = max(known[discipline] || 0, lessons[discipline])
 	for(var/discipline in active)
 		var/discipline_key = "[discipline]"

@@ -178,6 +178,26 @@
 
 	return discipline_cache
 
+/// Admin-assigned dots use the same editable allocation as ordinary starting dots.
+/datum/preferences/proc/set_admin_discipline(disc_path, new_level)
+	if(new_level && is_thin_blood_character())
+		var/generation = read_preference(/datum/preference/numeric/generation)
+		if(!has_discipline_slot(disc_path, get_max_discipline_count(generation)))
+			return FALSE
+		// Unlock the discipline without imposing a minimum level on the player.
+		learned_disciplines[disc_path] = 0
+	else
+		learned_disciplines -= disc_path
+	if(new_level)
+		discipline_levels[disc_path] = new_level
+		active_disciplines[disc_path] = TRUE
+	else
+		discipline_levels -= disc_path
+		active_disciplines -= disc_path
+	generation_disabled_disciplines -= disc_path
+	discipline_state_initialized = TRUE
+	return TRUE
+
 /datum/admin_preference_editor/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
 	. = ..()
 	if(.)
@@ -215,22 +235,9 @@
 			new_level = round(new_level)
 			if(new_level < 0 || new_level > 10)
 				return FALSE
-			if(new_level && target_prefs.is_thin_blood_character())
-				var/generation = target_prefs.read_preference(/datum/preference/numeric/generation)
-				if(!target_prefs.has_discipline_slot(disc_path, get_max_discipline_count(generation)))
-					to_chat(ui.user, span_warning("Хранилище заполнено. Сначала удалите одну из Дисциплин персонажа."))
-					return FALSE
-				target_prefs.record_learned_discipline(disc_path, new_level, admin_grant = TRUE)
-			else
-				target_prefs.learned_disciplines -= disc_path
-				if(new_level == 0)
-					target_prefs.discipline_levels -= disc_path
-					target_prefs.active_disciplines -= disc_path
-				else
-					target_prefs.discipline_levels[disc_path] = new_level
-					target_prefs.active_disciplines[disc_path] = TRUE
-				target_prefs.generation_disabled_disciplines -= disc_path
-				target_prefs.discipline_state_initialized = TRUE
+			if(!target_prefs.set_admin_discipline(disc_path, new_level))
+				to_chat(ui.user, span_warning("Хранилище заполнено. Сначала удалите одну из Дисциплин персонажа."))
+				return FALSE
 			var/client/target_client = GLOB.directory[target_ckey]
 			if(target_client?.mob && ishuman(target_client.mob))
 				var/mob/living/carbon/human/target_mob = target_client.mob

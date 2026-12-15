@@ -104,15 +104,17 @@
 		var/clan_preference = /datum/preference/choiced/subsplat/vampire_clan
 		value_cache[clan_preference] = get_caitiff_clan_choice()
 		recently_updated_keys |= clan_preference
-		// Thin-bloods may spend starting dots only above a lesson or an admin grant.
+		// A stored discipline with no taught dots is an editable admin unlock.
 		var/level_cap = get_max_discipline_level(generation)
 		for(var/discipline in discipline_levels.Copy())
 			var/base_level = learned_disciplines[discipline]
-			if(!base_level || discipline_levels[discipline] <= base_level || discipline_levels[discipline] > level_cap)
+			if(isnull(base_level) || discipline_levels[discipline] <= base_level || discipline_levels[discipline] > level_cap)
 				discipline_levels -= discipline
 		active_disciplines = list()
 		generation_disabled_disciplines = list()
 		for(var/learned_discipline in learned_disciplines)
+			if(!get_known_discipline_level(learned_discipline))
+				continue
 			if(learned_discipline in previous_active)
 				active_disciplines[learned_discipline] = TRUE
 			else if(learned_discipline in previous_generation_disabled)

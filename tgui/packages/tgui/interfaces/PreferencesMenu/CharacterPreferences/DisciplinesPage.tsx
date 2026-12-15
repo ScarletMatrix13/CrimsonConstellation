@@ -215,13 +215,20 @@ function DisciplinesInner(props: DisciplinesInnerProps) {
     position: number,
     currentLevel: number,
   ) => {
-    const newLevel =
-      position <= currentLevel ? (position === 1 ? 0 : position) : position;
+    let newLevel = position;
+    if (learnedDisciplines[path] === 0) {
+      // An admin unlock has no minimum. Clicking the last dot removes it.
+      if (position === currentLevel) {
+        newLevel--;
+      }
+    } else if (position === 1 && currentLevel > 0) {
+      newLevel = 0;
+    }
     act('set_discipline_level', { discipline: path, level: newLevel });
   };
   const disciplineEntries = Object.entries(disciplines).filter(
     ([path]) =>
-      learnedDisciplines[path] > 0 ||
+      path in learnedDisciplines ||
       (!isThinBlood && (clanDisciplines.has(path) || path in disciplineLevels)),
   );
   const pointsAvailable = data.discipline_points_available ?? 12;
@@ -293,7 +300,7 @@ function DisciplinesInner(props: DisciplinesInnerProps) {
         </Box>
         <Box color="label" textAlign="center">
           {isThinBlood
-            ? 'Точки можно вкладывать в дисциплины, изученные в раунде или выданные администратором. Отключение возвращает вложенные точки и сохраняет исходный уровень.'
+            ? 'В выданных администратором дисциплинах можно снять все точки. Дисциплина останется в хранилище. Уровень, изученный в раунде, сохраняется при отключении.'
             : 'Отключение возвращает стартовые точки. Изученная в раунде дисциплина остаётся в хранилище даже после отключения.'}
         </Box>
         <Box color="label" textAlign="center">
@@ -328,7 +335,7 @@ function DisciplinesInner(props: DisciplinesInnerProps) {
             const lockedLevel = isThinBlood ? learnedLevel : 0;
             const startupCost = Math.max(0, startupLevel - lockedLevel);
             const generationDisabled = !!data.generation_disabled_disciplines?.[path];
-            const hasSlot = learnedLevel > 0 || generationDisabled || knownCount < countCap;
+            const hasSlot = path in learnedDisciplines || generationDisabled || knownCount < countCap;
             const active = activeDisciplines.has(path);
             const knownLevel = Math.max(startupLevel, learnedLevel);
             const level = active ? knownLevel : 0;
@@ -362,7 +369,7 @@ function DisciplinesInner(props: DisciplinesInnerProps) {
                   (active || (hasSlot && activeCount < activeCap))
                 }
                 onDotClick={(position) =>
-                  handleDotClick(path, position === lockedLevel ? 0 : position, knownLevel)
+                  handleDotClick(path, position === lockedLevel ? 0 : position, level)
                 }
                 onActiveClick={() =>
                   act('set_discipline_active', {
