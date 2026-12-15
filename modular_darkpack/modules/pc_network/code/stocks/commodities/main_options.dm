@@ -1,25 +1,25 @@
 /datum/commodity/diamond
-	name = "Diamond"
+	name = "Алмазы"
 	ticker = "DMD"
-	desc = "Cut and raw stones. Rare, volatile, and prized by every vault in the city."
+	desc = "Огранённые и необработанные камни. Редкие, дорогие и востребованные, но цена нестабильна."
 	item_type = /obj/item/stack/sheet/mineral/diamond
 	base_price = 250
 	drift = 0.0012
 	volatility = 0.02
 
 /datum/commodity/gold
-	name = "Gold"
+	name = "Золото"
 	ticker = "GLD"
-	desc = "The old reliable. Slow, steady, and always wanted."
+	desc = "Надёжный актив с устойчивым спросом и плавным ростом цены."
 	item_type = /obj/item/stack/sheet/mineral/gold
 	base_price = 120
 	drift = 0.0008
 	volatility = 0.01
 
 /datum/commodity/silver
-	name = "Silver"
+	name = "Серебро"
 	ticker = "SLV"
-	desc = "Gold's poorer cousin. Industrial demand keeps it jumpy."
+	desc = "Дешевле золота. Цена скачет вслед за промышленным спросом."
 	item_type = /obj/item/stack/sheet/mineral/silver
 	base_price = 60
 	drift = 0.0006
@@ -32,9 +32,9 @@
 
 /datum/commodity/bond/treasury
 	abstract = FALSE
-	name = "City Treasury Bond"
+	name = "Муниципальная облигация"
 	ticker = "CTB"
-	desc = "Municipal debt. Dull, safe, pays a small coupon."
+	desc = "Городской долг с небольшим купоном и низким риском."
 	base_price = 100
 	drift = 0.0003
 	volatility = 0.002
@@ -42,9 +42,9 @@
 
 /datum/commodity/bond/corporate
 	abstract = FALSE
-	name = "Corporate Debenture"
+	name = "Корпоративная облигация"
 	ticker = "CDB"
-	desc = "Lent to the big houses. Pays better than the city, moves more too."
+	desc = "Заём крупным компаниям. Доходность выше, чем у городских бумаг, но и цена меняется сильнее."
 	base_price = 100
 	drift = 0.0005
 	volatility = 0.005

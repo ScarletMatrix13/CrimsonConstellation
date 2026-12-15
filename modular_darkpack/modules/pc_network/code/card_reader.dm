@@ -1,6 +1,6 @@
 /obj/machinery/pc_card_reader
-	name = "network card reader"
-	desc = "Scans a credit or ID card and publishes it to the local network's ETF program for a short time so an operator can enroll the account."
+	name = "сетевой считыватель карт"
+	desc = "Сканирует банковскую карту или удостоверение и временно передаёт данные в фонд ETF, чтобы оператор мог зарегистрировать счёт."
 	icon = 'icons/obj/machines/turret_control.dmi'
 	icon_state = "control"
 	density = FALSE
@@ -20,14 +20,14 @@
 			var/obj/item/card/id/ID = I
 			acc = ID.registered_account
 		if(!acc)
-			to_chat(user, span_warning("This card has no linked account."))
+			to_chat(user, span_warning("К карте не привязан счёт."))
 			return
 		if(!current_network?.etf)
-			to_chat(user, span_warning("This network has no ETF."))
+			to_chat(user, span_warning("В этой сети нет фонда ETF."))
 			return
 		current_network.etf.publish_card(acc, scan_duration, src)
-		to_chat(user, span_notice("Card published to [current_network.name] ETF for [DisplayTimeText(scan_duration)]. An operator can now enroll it."))
-		balloon_alert(user, "card published")
+		to_chat(user, span_notice("Карта доступна оператору фонда сети [current_network.name] в течение [DisplayTimeText(scan_duration)] для регистрации."))
+		balloon_alert(user, "карта зарегистрирована")
 		return
 	return ..()
 
@@ -36,4 +36,4 @@
 	var/datum/component/networked/C = GetComponent(/datum/component/networked)
 	var/datum/pc_network/current_network = GLOB.pc_networks[C.network_id]
 	if(current_network)
-		. += span_notice("Connected to [current_network.name].")
+		. += span_notice("Подключено к сети [current_network.name].")

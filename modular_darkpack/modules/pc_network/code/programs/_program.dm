@@ -1,5 +1,5 @@
 /datum/pc_program
-	var/name = "Program"
+	var/name = "Программа"
 	var/icon_state = "generic"
 	var/obj/machinery/computer/pc/computer
 	var/tgui_id = "PcGeneric"

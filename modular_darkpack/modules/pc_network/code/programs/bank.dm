@@ -1,5 +1,5 @@
 /datum/pc_program/bank
-	name = "Bank Manager"
+	name = "Банк"
 	icon_state = "landmark"
 	tgui_id = "PcBankManager"
 
@@ -7,7 +7,7 @@
 	var/list/data = list()
 	var/datum/bank_account/acc = computer.get_logged_account()
 	if(!acc)
-		data["error"] = "No account logged in."
+		data["error"] = "Нет активного счёта."
 		return data
 	data["holder"] = acc.account_holder
 	data["balance"] = acc.account_balance
@@ -44,7 +44,7 @@
 				if(T == acc)
 					continue
 				if(T.account_holder == target_id || T.pay_token == target_id)
-					var/success = T.transfer_money(acc, amount, "PC Transfer")
+					var/success = T.transfer_money(acc, amount, "Перевод с ПК")
 					if(success)
 						notify_tap(acc, T, amount)
 					return success
@@ -59,7 +59,7 @@
 				if(T == acc)
 					continue
 				if(T.account_holder == target_name || T.pay_token == target_name)
-					var/success = T.transfer_money(acc, amount, "Underling Stipend")
+					var/success = T.transfer_money(acc, amount, "Выплата помощнику")
 					if(success)
 						notify_tap(acc, T, amount)
 					return success
@@ -91,7 +91,7 @@
 				etf.withdraw(acc, 0)
 			acc.etf_networks -= net.id
 			if(ui.user)
-				to_chat(ui.user, span_notice("You left the [net.name] ETF."))
+				to_chat(ui.user, span_notice("Вы вышли из фонда сети [net.name]."))
 			return TRUE
 	return FALSE
 

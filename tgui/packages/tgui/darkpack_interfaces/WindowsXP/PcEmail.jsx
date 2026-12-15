@@ -23,7 +23,7 @@ export const PcEmail = (props, context) => {
   const { act, data } = useProgram(props.programId, context);
   const emailData = data.email || data;
   const address = emailData.address || 'anonymous';
-  const network = emailData.network || 'Local Area Network';
+  const network = emailData.network || 'Локальная сеть';
   const isSchrecknet = emailData.is_schrecknet || false;
   const inbox = Array.isArray(emailData.inbox) ? emailData.inbox : [];
 
@@ -42,26 +42,14 @@ export const PcEmail = (props, context) => {
         <Section>
           <Box style={{ color: '#000' }}>
             <Box inline fontWeight="bold">
-              {isSchrecknet ? 'SchreckNet Node:' : 'Telus Mail Service:'}
+              {isSchrecknet ? 'Узел SchreckNet' : 'Почта Telus'}
             </Box>{' '}
             <Box inline fontFamily="monospace" fontWeight="bold">
               {address}
               {domainSuffix}
             </Box>
             <Box inline mx={2}>
-              Network:
-            </Box>{' '}
-            <Box
-              style={{
-                padding: '8px 12px',
-                color: '#000000',
-                borderTop: '1px solid #b8b8b8',
-              }}
-            >
-              <Box fontWeight="bold" mb={0.5}>
-                <Icon name="network-wired" mr={1} />
-                Network: {data.network_name || 'Local'}
-              </Box>
+              Сеть — {network}
             </Box>
           </Box>
         </Section>
@@ -69,13 +57,13 @@ export const PcEmail = (props, context) => {
       <Stack.Item>
         <Tabs>
           <Tabs.Tab selected={tab === 'inbox'} onClick={() => setTab('inbox')}>
-            Inbox ({inbox.length})
+            Входящие ({inbox.length})
           </Tabs.Tab>
           <Tabs.Tab
             selected={tab === 'compose'}
             onClick={() => setTab('compose')}
           >
-            Compose
+            Написать
           </Tabs.Tab>
         </Tabs>
       </Stack.Item>
@@ -83,8 +71,8 @@ export const PcEmail = (props, context) => {
         <Stack.Item grow>
           <Stack fill>
             <Stack.Item basis="40%">
-              <Section title="Messages" fill scrollable>
-                {inbox.length === 0 && <Box p={1}>Inbox empty.</Box>}
+              <Section title="Письма" fill scrollable>
+                {inbox.length === 0 && <Box p={1}>Входящих писем нет.</Box>}
                 {inbox.map((mail, i) => (
                   <Box
                     key={i}
@@ -107,10 +95,10 @@ export const PcEmail = (props, context) => {
                     }}
                   >
                     <Box fontWeight={mail.read ? 'normal' : 'bold'}>
-                      {mail.subject || '(no subject)'}
+                      {mail.subject || '(без темы)'}
                     </Box>
                     <Box fontSize="11px" style={{ color: '#555' }}>
-                      From: {mail.from} — {mail.time}
+                      Отправитель — {mail.from} — {mail.time}
                     </Box>
                   </Box>
                 ))}
@@ -118,7 +106,7 @@ export const PcEmail = (props, context) => {
             </Stack.Item>
             <Stack.Item grow>
               <Section
-                title={selectedMail ? selectedMail.subject : 'Select a message'}
+                title={selectedMail ? selectedMail.subject : 'Выберите письмо'}
                 fill
                 scrollable
               >
@@ -132,16 +120,16 @@ export const PcEmail = (props, context) => {
                         paddingBottom: '4px',
                       }}
                     >
-                      <strong>From:</strong> {selectedMail.from}
+                      <strong>Отправитель</strong> {selectedMail.from}
                       <br />
-                      <strong>Time:</strong> {selectedMail.time}
+                      <strong>Время</strong> {selectedMail.time}
                     </Box>
                     <Box style={{ whiteSpace: 'pre-wrap', color: '#000' }}>
                       {selectedMail.body}
                     </Box>
                   </>
                 ) : (
-                  <Box>No message selected.</Box>
+                  <Box>Письмо не выбрано.</Box>
                 )}
               </Section>
             </Stack.Item>
@@ -150,23 +138,23 @@ export const PcEmail = (props, context) => {
       )}
       {tab === 'compose' && (
         <Stack.Item grow>
-          <Section title="New Message" fill>
+          <Section title="Новое письмо" fill>
             <Stack vertical fill>
               <Stack.Item>
                 <Box style={{ color: '#000', fontWeight: 'bold' }} mb={0.5}>
-                  To (e.g. rusty_venture)
+                  Кому (например, rusty_venture)
                 </Box>
                 <Input
                   fluid
                   value={to}
-                  placeholder="recipient handle or name"
+                  placeholder="адрес или имя получателя"
                   onInput={(a, b) => setTo(readInput(a, b))}
                   onChange={(a, b) => setTo(readInput(a, b))}
                 />
               </Stack.Item>
               <Stack.Item>
                 <Box style={{ color: '#000', fontWeight: 'bold' }} mb={0.5}>
-                  Subject
+                  Тема
                 </Box>
                 <Input
                   fluid
@@ -177,7 +165,7 @@ export const PcEmail = (props, context) => {
               </Stack.Item>
               <Stack.Item grow>
                 <Box style={{ color: '#000', fontWeight: 'bold' }} mb={0.5}>
-                  Body
+                  Текст письма
                 </Box>
                 <TextArea
                   fluid
@@ -190,7 +178,7 @@ export const PcEmail = (props, context) => {
               <Stack.Item>
                 <Button
                   icon="paper-plane"
-                  content="Send"
+                  content="Отправить"
                   color="good"
                   disabled={!to || !body}
                   onClick={() => {

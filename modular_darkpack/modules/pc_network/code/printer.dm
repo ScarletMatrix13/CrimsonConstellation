@@ -2,8 +2,8 @@
 #define PC_PRINTER_MAX_PAPER 30
 
 /obj/machinery/pc_printer
-	name = "network printer"
-	desc = "A printer that accepts jobs from any computer on its network. Load it with paper."
+	name = "сетевой принтер"
+	desc = "Принимает задания со всех компьютеров своей сети. Для работы нужна бумага."
 	icon = 'icons/obj/machines/fax.dmi'
 	icon_state = "fax"
 	density = TRUE
@@ -30,22 +30,22 @@
 /obj/machinery/pc_printer/get_pc_actions()
 	return list(
 		"lock" = list(
-			AUTOMATION_NAME = "Lock printer",
-			AUTOMATION_DESC = "Makes the printer refuse all print jobs.",
+			AUTOMATION_NAME = "Заблокировать принтер",
+			AUTOMATION_DESC = "Приостанавливает приём всех заданий на печать.",
 			AUTOMATION_CALLBACK = CALLBACK(src, PROC_REF(automation_set_lock), TRUE),
 			AUTOMATION_MIN_ROLE = PC_NETWORK_ADMIN,
 			AUTOMATION_ALLOW_AUTOMATE = TRUE,
 		),
 		"unlock" = list(
-			AUTOMATION_NAME = "Unlock printer",
-			AUTOMATION_DESC = "Lets the printer accept print jobs again.",
+			AUTOMATION_NAME = "Разблокировать принтер",
+			AUTOMATION_DESC = "Возобновляет приём заданий на печать.",
 			AUTOMATION_CALLBACK = CALLBACK(src, PROC_REF(automation_set_lock), FALSE),
 			AUTOMATION_MIN_ROLE = PC_NETWORK_ADMIN,
 			AUTOMATION_ALLOW_AUTOMATE = TRUE,
 		),
 		"test_page" = list(
-			AUTOMATION_NAME = "Print test page",
-			AUTOMATION_DESC = "Prints a single page. Uses one sheet of paper.",
+			AUTOMATION_NAME = "Пробная страница",
+			AUTOMATION_DESC = "Печатает одну страницу, расходуя один лист.",
 			AUTOMATION_CALLBACK = CALLBACK(src, PROC_REF(automation_print_test_page)),
 			AUTOMATION_MIN_ROLE = PC_NETWORK_USER,
 			AUTOMATION_ALLOW_AUTOMATE = TRUE,
@@ -55,22 +55,22 @@
 /obj/machinery/pc_printer/get_pc_triggers()
 	return list(
 		"printed" = list(
-			AUTOMATION_NAME = "Finished a print job",
-			AUTOMATION_DESC = "Fires after the printer prints something.",
+			AUTOMATION_NAME = "Печать завершена",
+			AUTOMATION_DESC = "Срабатывает после завершения печати.",
 			AUTOMATION_SIGNAL = COMSIG_PC_PRINTER_PRINTED,
 			AUTOMATION_MIN_ROLE = PC_NETWORK_USER,
 			AUTOMATION_PAYLOAD = list("job"),
 		),
 		"out_of_paper" = list(
-			AUTOMATION_NAME = "Ran out of paper",
-			AUTOMATION_DESC = "Fires when the last sheet is used.",
+			AUTOMATION_NAME = "Бумага закончилась",
+			AUTOMATION_DESC = "Срабатывает при расходовании последнего листа.",
 			AUTOMATION_SIGNAL = COMSIG_PC_PRINTER_OUT_OF_PAPER,
 			AUTOMATION_MIN_ROLE = PC_NETWORK_USER,
 			AUTOMATION_PAYLOAD = list("paper"),
 		),
 		"paper_loaded" = list(
-			AUTOMATION_NAME = "Paper was loaded",
-			AUTOMATION_DESC = "Fires when someone adds paper to the tray.",
+			AUTOMATION_NAME = "Бумага загружена",
+			AUTOMATION_DESC = "Срабатывает при добавлении бумаги в лоток.",
 			AUTOMATION_SIGNAL = COMSIG_PC_PRINTER_PAPER_LOADED,
 			AUTOMATION_MIN_ROLE = PC_NETWORK_USER,
 			AUTOMATION_PAYLOAD = list("paper"),
@@ -81,20 +81,20 @@
 /obj/machinery/pc_printer/get_pc_variables()
 	return list(
 		"paper" = list(
-			AUTOMATION_NAME = "Paper count",
-			AUTOMATION_DESC = "Sheets currently in the tray.",
+			AUTOMATION_NAME = "Листов в лотке",
+			AUTOMATION_DESC = "Текущее количество листов в лотке.",
 			AUTOMATION_CALLBACK = CALLBACK(src, PROC_REF(get_paper)),
 			AUTOMATION_MIN_ROLE = PC_NETWORK_USER,
 		),
 		"max_paper" = list(
-			AUTOMATION_NAME = "Tray capacity",
-			AUTOMATION_DESC = "Maximum sheets the tray holds.",
+			AUTOMATION_NAME = "Ёмкость лотка",
+			AUTOMATION_DESC = "Максимальное количество листов в лотке.",
 			AUTOMATION_CALLBACK = CALLBACK(src, PROC_REF(get_max_paper)),
 			AUTOMATION_MIN_ROLE = PC_NETWORK_USER,
 		),
 		"locked" = list(
-			AUTOMATION_NAME = "Locked",
-			AUTOMATION_DESC = "1 if the network has locked the printer.",
+			AUTOMATION_NAME = "Блокировка",
+			AUTOMATION_DESC = "1, если принтер заблокирован через сеть.",
 			AUTOMATION_CALLBACK = CALLBACK(src, PROC_REF(get_locked)),
 			AUTOMATION_MIN_ROLE = PC_NETWORK_USER,
 		),
@@ -120,51 +120,51 @@
 /obj/machinery/pc_printer/proc/automation_set_lock(new_state, datum/bank_account/account, mob/user)
 	locked = new_state
 	if(user)
-		balloon_alert(user, locked ? "printer locked" : "printer unlocked")
+		balloon_alert(user, locked ? "принтер заблокирован" : "принтер разблокирован")
 
 /obj/machinery/pc_printer/proc/automation_print_test_page(datum/bank_account/account, mob/user)
 	if(print_block_reason(1))
 		return
 	var/obj/item/paper/page = new(get_turf(src))
-	page.name = "test page"
-	page.add_raw_text("Network printer test page.\nNetwork: [get_network_id()]")
+	page.name = "пробная страница"
+	page.add_raw_text("Пробная страница сетевого принтера.\nСеть — [get_network_id()]")
 	page.update_appearance()
-	finish_job(1, "test page")
+	finish_job(1, "пробная страница")
 
 /obj/machinery/pc_printer/examine(mob/user)
 	. = ..()
-	. += span_notice("It holds [paper]/[max_paper] sheets of paper.")
-	. += span_notice("It is [get_network_id() == PC_NETWORK_OFFLINE ? "disconnected from any network" : "connected to a network"].")
+	. += span_notice("В лотке [paper] из [max_paper] листов.")
+	. += span_notice(get_network_id() == PC_NETWORK_OFFLINE ? "Принтер не подключён к сети." : "Принтер подключён к сети.")
 	if(locked)
-		. += span_warning("It is locked by the network.")
+		. += span_warning("Принтер заблокирован через сеть.")
 
 /obj/machinery/pc_printer/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
 	if(!istype(tool, /obj/item/paper))
 		return NONE
 	if(paper >= max_paper)
-		balloon_alert(user, "paper tray full!")
+		balloon_alert(user, "лоток полон!")
 		return ITEM_INTERACT_BLOCKING
 	if(!user.transferItemToLoc(tool, src))
 		return ITEM_INTERACT_BLOCKING
 	qdel(tool)
 	paper++
 	update_appearance()
-	balloon_alert(user, "paper loaded")
+	balloon_alert(user, "бумага загружена")
 	SEND_SIGNAL(src, COMSIG_PC_PRINTER_PAPER_LOADED, paper)
 	return ITEM_INTERACT_SUCCESS
 
 /// Why a job can't run right now, or null if it can.
 /obj/machinery/pc_printer/proc/print_block_reason(sheets_needed)
 	if(!is_operational)
-		return "The printer is unpowered."
+		return "У принтера нет питания."
 	if(get_network_id() == PC_NETWORK_OFFLINE)
-		return "The printer is disconnected from the network."
+		return "Принтер отключён от сети."
 	if(locked)
-		return "The printer has been locked by the network."
+		return "Принтер заблокирован через сеть."
 	if(!COOLDOWN_FINISHED(src, print_cooldown))
-		return "The printer is still warming up."
+		return "Принтер ещё разогревается."
 	if(paper < sheets_needed)
-		return "The printer is out of paper."
+		return "В принтере нет бумаги."
 	return null
 
 /obj/machinery/pc_printer/proc/finish_job(sheets_used, job_name)
@@ -185,7 +185,7 @@
 		return reason
 	var/obj/item/canvas/new_canvas = painting.spawn_canvas(get_turf(src))
 	if(!new_canvas)
-		return "An unknown error has occurred."
+		return "Неизвестная ошибка."
 	finish_job(sheets_needed, painting.title)
 	return null
 
@@ -193,11 +193,11 @@
 /// on_done is invoked with our drop location as its last argument when the print finishes.
 /obj/machinery/pc_printer/proc/begin_print(sheets, datum/callback/on_done)
 	if(!is_operational)
-		return "[src] is offline."
+		return "[src] отключён."
 	if(!COOLDOWN_FINISHED(src, print_cooldown))
-		return "[src] is busy."
+		return "[src] занят."
 	if(paper < sheets)
-		return "[src] needs [sheets] sheet\s of paper ([paper] loaded)."
+		return "Для печати нужно [sheets] листов, в лотке [paper]."
 	paper -= sheets
 	COOLDOWN_START(src, print_cooldown, PC_PRINT_COOLDOWN)
 	playsound(src, 'sound/machines/printer.ogg', 50)
@@ -215,7 +215,7 @@
 // book datum is filled as trusted.
 /proc/pc_make_printed_book(title, author, content, printed_by, atom/where)
 	var/obj/item/book/printed_book = new(where)
-	printed_book.name = "Book: [title]"
+	printed_book.name = "Книга «[title]»"
 	printed_book.book_data = new()
 	var/datum/book_info/fill = printed_book.book_data
 	fill.set_title(title, trusted = TRUE)

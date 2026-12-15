@@ -1,28 +1,28 @@
 /datum/pc_hack/bank_tap
-	name = "Bank Tap"
-	desc = "Intercepts every payment the target makes from Bank Manager. Some get skimmed, and the cut goes to the account logged in on this computer."
+	name = "Перехват переводов"
+	desc = "Записывает платежи из приложения «Банк». Часть средств иногда попадает на счёт, открытый на этом ПК."
 	difficulty_mod = 2
 
 /datum/pc_hack/bank_tap/can_target(atom/target)
 	var/obj/machinery/computer/pc/target_pc = target
 	if(!istype(target_pc))
-		return "[target.get_network_device_id()] isn't a computer."
+		return "[target.get_network_device_id()] не является компьютером."
 	if(!target_pc.get_program(/datum/pc_program/bank))
-		return "[target.get_network_device_id()] doesn't have Bank Manager installed."
+		return "На [target.get_network_device_id()] нет приложения «Банк»."
 	return null
 
 /datum/pc_hack/bank_tap/execute(datum/pc_program/hacking/source, atom/target, mob/user)
 	var/obj/machinery/computer/pc/target_pc = target
 	var/datum/pc_program/bank/bank = istype(target_pc) ? target_pc.get_program(/datum/pc_program/bank) : null
 	if(!bank)
-		return "The target's Bank Manager vanished mid-hack."
+		return "Приложение «Банк» исчезло во время взлома."
 	bank.tap = WEAKREF(source)
 	bank.tap_until = world.time + HACK_BANK_TAP_DURATION
-	return "Tap installed on [target.get_network_device_id()]. Payments will show up under Payments."
+	return "Перехват на [target.get_network_device_id()] включён. Переводы появятся в разделе «Платежи»."
 
 /datum/pc_hack/atm_tap
-	name = "ATM Tap"
-	desc = "Records every withdrawal and deposit at this ATM. Some withdrawals get skimmed, and the cut goes to the account logged in on this computer."
+	name = "Перехват в банкомате"
+	desc = "Записывает пополнения и снятия в этом банкомате. Часть снятых средств иногда попадает на счёт, открытый на этом ПК."
 	difficulty_mod = 2
 
 /datum/pc_hack/atm_tap/applies_to(atom/target)
@@ -31,6 +31,6 @@
 /datum/pc_hack/atm_tap/execute(datum/pc_program/hacking/source, atom/target, mob/user)
 	var/obj/machinery/atm/atm = target
 	if(!istype(atm))
-		return "The ATM dropped off the network mid-hack."
+		return "Банкомат отключился во время взлома."
 	source.tap_atm(atm, HACK_BANK_TAP_DURATION)
-	return "Tap installed on [atm.get_network_device_id()]. Withdrawals and deposits will show up under Payments."
+	return "Перехват на [atm.get_network_device_id()] включён. Снятия и пополнения появятся в разделе «Платежи»."

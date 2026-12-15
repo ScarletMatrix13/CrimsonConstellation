@@ -67,7 +67,7 @@
 
 	import_w = w
 	import_h = h
-	import_name = clean_text(pic.picture_name, PAINT_MAX_NAME) || "Photo"
+	import_name = clean_text(pic.picture_name, PAINT_MAX_NAME) || "Фотография"
 	import_data = jointext(out, "")
 	import_id++
 	return TRUE
@@ -80,7 +80,7 @@
 /// Turns the received buffer into a /datum/picture and a new /obj/item/photo.
 /datum/pc_program/paint/proc/finish_export(mob/user)
 	if(!exporting || length(export_buffer) != export_w * export_h * 6)
-		abort_export("Export failed: the image was incomplete.")
+		abort_export("Не удалось сохранить рисунок. Изображение неполное.")
 		return FALSE
 
 	var/icon/I = icon('icons/blanks/32x32.dmi', "nothing")
@@ -97,7 +97,7 @@
 
 	var/datum/picture/pic = new
 	pic.picture_name = export_name
-	pic.picture_desc = "A digital painting titled \"[export_name]\"."
+	pic.picture_desc = "Цифровой рисунок «[export_name]»."
 	pic.picture_image = I
 	pic.psize_x = export_w
 	pic.psize_y = export_h
@@ -109,7 +109,7 @@
 	next_export_time = world.time + PAINT_EXPORT_COOLDOWN
 	exporting = FALSE
 	export_buffer = ""
-	status_message = "Exported \"[export_name]\" as a photo."
+	status_message = "Рисунок «[export_name]» сохранён как фотография."
 	return TRUE
 
 /datum/pc_program/paint/ui_data(mob/user)
@@ -158,11 +158,11 @@
 				if(REF(photo) != photo_ref)
 					continue
 				if(!load_import(photo.picture))
-					status_message = "That photo is blank."
+					status_message = "Фотография пуста."
 				else
 					status_message = null
 				return TRUE
-			status_message = "You aren't carrying that photo anymore."
+			status_message = "У вас больше нет этой фотографии."
 			return TRUE
 
 		if("import_ack")
@@ -172,17 +172,17 @@
 
 		if("export_begin")
 			if(world.time < next_export_time)
-				status_message = "The export queue is busy; wait a moment."
+				status_message = "Очередь экспорта занята. Подождите немного."
 				return TRUE
 			var/w = round(text2num(params["w"]))
 			var/h = round(text2num(params["h"]))
 			if(!isnum(w) || !isnum(h) || w < PAINT_MIN_SIZE || h < PAINT_MIN_SIZE || w > PAINT_MAX_SIZE || h > PAINT_MAX_SIZE)
-				status_message = "Export failed: invalid canvas size."
+				status_message = "Неверный размер холста."
 				return TRUE
 			exporting = TRUE
 			export_w = w
 			export_h = h
-			export_name = clean_text(params["name"], PAINT_MAX_NAME) || "Painting"
+			export_name = clean_text(params["name"], PAINT_MAX_NAME) || "Рисунок"
 			export_buffer = ""
 			status_message = null
 			return TRUE
@@ -193,14 +193,14 @@
 			var/offset = text2num(params["offset"])
 			var/chunk = params["data"]
 			if(!istext(chunk) || !length(chunk) || length(chunk) > PAINT_CHUNK_MAX)
-				abort_export("Export failed: bad data.")
+				abort_export("Ошибка экспорта. Неверные данные.")
 				return TRUE
 			// Chunks must arrive in order and contain nothing but hex digits and the transparent marker
 			if(offset != length(export_buffer) || findtext(chunk, bad_chars))
-				abort_export("Export failed: data went out of sync.")
+				abort_export("Ошибка экспорта. Нарушена синхронизация данных.")
 				return TRUE
 			if(length(export_buffer) + length(chunk) > export_w * export_h * 6)
-				abort_export("Export failed: too much data.")
+				abort_export("Ошибка экспорта. Слишком много данных.")
 				return TRUE
 			export_buffer += chunk
 			return TRUE

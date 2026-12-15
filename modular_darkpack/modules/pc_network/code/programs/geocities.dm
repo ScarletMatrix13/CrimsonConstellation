@@ -10,7 +10,7 @@ GLOBAL_LIST_EMPTY(geocities_sites)
 	var/key
 	var/ckey
 	var/char_name
-	var/title = "Welcome to my homepage!"
+	var/title = "Добро пожаловать на мою страницу!"
 	var/html = ""
 	var/bg = "#000080"
 	var/updated = ""
@@ -76,7 +76,7 @@ GLOBAL_LIST_EMPTY(geocities_sites)
 	return "#000080"
 
 /datum/pc_program/geocities
-	name = "Homepage Builder"
+	name = "Личные страницы"
 	icon_state = "globe-americas"
 	tgui_id = "PcGeocities"
 	var/viewing_key
@@ -149,7 +149,7 @@ GLOBAL_LIST_EMPTY(geocities_sites)
 					found = TRUE
 					break
 			if(!found)
-				message = "That user is not online."
+				message = "Этот пользователь не в сети."
 				return TRUE
 			var/datum/pc_geosite/S = geo_get_site(key)
 			if(!S)
@@ -165,11 +165,11 @@ GLOBAL_LIST_EMPTY(geocities_sites)
 			if(!key)
 				return FALSE
 			if(world.time < next_publish)
-				message = "Please wait before publishing again."
+				message = "Подождите немного перед следующей публикацией."
 				return TRUE
 			var/title = copytext(STRIP_HTML_SIMPLE(params["title"], GEO_MAX_TITLE + 1), 1, GEO_MAX_TITLE + 1)
 			if(!length(title))
-				title = "Untitled"
+				title = "Без названия"
 			var/datum/pc_geosite/S = geo_get_site(key)
 			if(!S)
 				S = new
@@ -183,7 +183,7 @@ GLOBAL_LIST_EMPTY(geocities_sites)
 			S.updated = time_to_twelve_hour()
 			S.save()
 			next_publish = world.time + GEO_PUBLISH_COOLDOWN
-			message = "Published!"
+			message = "Опубликовано!"
 			return TRUE
 
 		if("delete")
@@ -194,7 +194,7 @@ GLOBAL_LIST_EMPTY(geocities_sites)
 			GLOB.geocities_sites -= key
 			if(viewing_key == key)
 				viewing_key = null
-			message = "Your page was deleted."
+			message = "Ваша страница удалена."
 			return TRUE
 
 	return FALSE

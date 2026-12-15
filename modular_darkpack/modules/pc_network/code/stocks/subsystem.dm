@@ -24,28 +24,28 @@ SUBSYSTEM_DEF(stocks)
 	var/dividend_counter = 0
 	///labels
 	var/list/sector_labels = list(
-		"finance" = "Finance",
-		"media" = "Media & Entertainment",
-		"industry" = "Heavy Industry",
-		"pharma" = "Biotech",
-		"data" = "Information Services",
-		"resources" = "Natural Resources",
-		"health" = "Healthcare",
-		"logistics" = "Shipping & Logistics",
-		"funerary" = "Funeral & Insurance",
-		"vice" = "Hospitality & Imports",
-		"security" = "Security Services",
-		"blood" = "Healthcare Supply",
-		"tech" = "Technology",
-		"wyrm" = "Conglomerate",
+		"finance" = "Финансы",
+		"media" = "СМИ и развлечения",
+		"industry" = "Тяжёлая промышленность",
+		"pharma" = "Биотехнологии",
+		"data" = "Информационные услуги",
+		"resources" = "Природные ресурсы",
+		"health" = "Здравоохранение",
+		"logistics" = "Перевозки и логистика",
+		"funerary" = "Ритуальные услуги и страхование",
+		"vice" = "Гостиничный бизнес и импорт",
+		"security" = "Охранные услуги",
+		"blood" = "Медицинское снабжение",
+		"tech" = "Технологии",
+		"wyrm" = "Многоотраслевой холдинг",
 	)
 
 /datum/controller/subsystem/stocks/Initialize()
 	build_stocks()
 	build_events()
 	if(!GLOB.news_network.network_channels_by_name[STOCK_NEWS_CHANNEL])
-		GLOB.news_network.create_feed_channel(STOCK_NEWS_CHANNEL, STOCK_NEWS_AUTHOR, "Market reports and business news from the Night Exchange floor.", locked = TRUE)
-	local_news("The Night Exchange opens for trading.")
+		GLOB.news_network.create_feed_channel(STOCK_NEWS_CHANNEL, STOCK_NEWS_AUTHOR, "Биржевые сводки и деловые новости с Ночной биржи.", locked = TRUE)
+	local_news("Ночная биржа открывает торги.")
 	return SS_INIT_SUCCESS
 
 /datum/controller/subsystem/stocks/proc/build_stocks()
@@ -112,7 +112,7 @@ SUBSYSTEM_DEF(stocks)
 				continue
 			total += round(count_shares(holdings[ticker]) * S.fundamental * S.dividend)
 		if(total > 0)
-			acc.adjust_money(total, "Night Exchange: dividends")
+			acc.adjust_money(total, "Дивиденды Ночной биржи")
 			paid_any = TRUE
 
 	// ETF pools
@@ -124,7 +124,7 @@ SUBSYSTEM_DEF(stocks)
 			paid_any = TRUE
 
 	if(paid_any)
-		local_news("The Exchange distributes dividends to shareholders.")
+		local_news("Биржа выплачивает дивиденды акционерам.")
 
 /datum/controller/subsystem/stocks/proc/finance_dots(mob/user)
 	var/mob/living/carbon/human/H = user
@@ -217,7 +217,7 @@ SUBSYSTEM_DEF(stocks)
 	var/total = cost + fee
 	if(!acc.has_money(total))
 		return FALSE
-	if(!acc.adjust_money(-total, "Night Exchange: bought [amount] [S.ticker]"))
+	if(!acc.adjust_money(-total, "Покупка на Ночной бирже — [amount] [S.ticker]"))
 		return FALSE
 
 	var/list/lots = get_lots(acc, ticker, TRUE)
@@ -267,7 +267,7 @@ SUBSYSTEM_DEF(stocks)
 	var/tax = round(max(0, short_gain) * tax_rate)
 	var/net = max(0, gross - fee - tax)
 
-	acc.adjust_money(net, "Night Exchange: sold [amount] [S.ticker] (fee [fee], tax [tax])")
+	acc.adjust_money(net, "Продажа на Ночной бирже — [amount] [S.ticker] (комиссия [fee], налог [tax])")
 
 	var/garnish = 0
 	if(acc.account_debt > 0 && net > 0)

@@ -2,7 +2,7 @@
 #define PC_BOOK_PAGE_CHARS 1800
 
 /datum/pc_program/book_reader
-	name = "Book Reader"
+	name = "Читалка"
 	icon_state = "book-open"
 	tgui_id = "PcBookReader"
 

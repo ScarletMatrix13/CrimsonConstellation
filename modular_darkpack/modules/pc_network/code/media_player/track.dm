@@ -28,7 +28,7 @@
 	SHOULD_BE_PURE(TRUE)
 	. = "\"[title]\""
 	if(artist)
-		. += " by [artist]"
+		. += " — [artist]"
 
 /datum/media_track/proc/get_data() as /list
 	return list(

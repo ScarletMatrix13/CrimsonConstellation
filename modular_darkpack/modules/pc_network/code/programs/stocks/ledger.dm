@@ -1,5 +1,5 @@
 /datum/pc_program/ledger
-	name = "Network Ledger"
+	name = "Финансы сети"
 	icon_state = "landmark"
 	tgui_id = "PcLedger"
 
@@ -12,13 +12,13 @@
 	var/list/data = list()
 	var/datum/bank_account/acc = computer.get_logged_account()
 	if(!acc)
-		data["error"] = "No account logged in."
+		data["error"] = "Нет активного счёта."
 		return data
 
 	var/datum/pc_network/net = computer.current_network
 	var/datum/pc_treasury/T = net?.treasury
 	data["holder"] = acc.account_holder
-	data["network_name"] = net?.name || "No Network"
+	data["network_name"] = net?.name || "Нет сети"
 	data["available"] = !!T
 	if(!T)
 		return data
@@ -39,7 +39,7 @@
 	var/list/atms_out = list()
 	for(var/obj/machinery/atm/A as anything in T.get_atms())
 		var/area/atm_area = get_area(A)
-		atms_out += list(list("ref" = REF(A), "name" = A.name, "area" = atm_area ? atm_area.name : "Unknown", "cash" = A.total_stored_cash))
+		atms_out += list(list("ref" = REF(A), "name" = A.name, "area" = atm_area ? atm_area.name : "Неизвестно", "cash" = A.total_stored_cash))
 	data["atms"] = atms_out
 
 	data["pending"] = T.get_pending()
@@ -70,7 +70,7 @@
 		return FALSE
 	if(!can_manage(user, net))
 		if(user)
-			to_chat(user, span_warning("You do not have authority over this network's funds."))
+			to_chat(user, span_warning("У вас нет прав на распоряжение средствами сети."))
 		return FALSE
 
 	var/amount = round(text2num(params["amount"]))
@@ -79,20 +79,20 @@
 		if("scan")
 			var/count = T.rescan_all()
 			if(user)
-				var/text = count ? "Rescanned [count] area scanner\s." : "No area scanners are connected to this network."
+				var/text = count ? "Обновлено сканеров — [count]." : "К сети не подключены сканеры помещений."
 				to_chat(user, span_notice(text))
 			return TRUE
 
 		if("borrow")
 			var/ok = T.borrow(amount)
 			if(!ok && user)
-				to_chat(user, span_warning("The credit line declines the draw: over your limit."))
+				to_chat(user, span_warning("Превышен лимит кредитной линии."))
 			return ok
 
 		if("repay")
 			var/paid = T.repay(amount)
 			if(!paid && user)
-				to_chat(user, span_warning("Nothing repaid: the treasury is empty or nothing is owed."))
+				to_chat(user, span_warning("Казна пуста или долг уже погашен."))
 			return !!paid
 
 		if("fill_atm", "drain_atm")
@@ -103,9 +103,9 @@
 			var/moved = action == "fill_atm" ? T.fill_atm(atm, amount) : T.drain_atm(atm, amount)
 			if(user)
 				if(moved)
-					to_chat(user, span_notice("[action == "fill_atm" ? "Sent" : "Collected"] [moved] [MONEY_NAME] [action == "fill_atm" ? "to" : "from"] [atm.name]."))
+					to_chat(user, span_notice("[action == "fill_atm" ? "Внесено" : "Получено"] [moved] [MONEY_NAME] [action == "fill_atm" ? "в" : "из"] [atm.name]."))
 				else
-					to_chat(user, span_warning("Transfer failed."))
+					to_chat(user, span_warning("Не удалось выполнить перевод."))
 			return !!moved
 
 		if("issue_loan")
@@ -114,16 +114,16 @@
 				if(error)
 					to_chat(user, span_warning(error))
 				else
-					to_chat(user, span_notice("Loan issued."))
+					to_chat(user, span_notice("Заём выдан."))
 			return !error
 
 		if("collect")
 			var/got = T.collect(params["account_id"], amount)
 			if(user)
 				if(got)
-					to_chat(user, span_notice("Collected [got] [MONEY_NAME]."))
+					to_chat(user, span_notice("Взыскано [got] [MONEY_NAME]."))
 				else
-					to_chat(user, span_warning("Nothing collected: card not published, no loan, or the account is empty."))
+					to_chat(user, span_warning("Ничего не взыскано. Проверьте регистрацию карты, наличие долга и баланс счёта."))
 			return !!got
 
 		if("forgive")

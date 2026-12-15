@@ -1,5 +1,5 @@
 /datum/pc_program/browser
-	name = "Network Browser"
+	name = "Устройства сети"
 	icon_state = "globe"
 	tgui_id = "PcNetworkBrowser"
 
@@ -57,7 +57,7 @@
 
 		// Enforce per-action role requirement
 		if(!net.has_access(login, required_role))
-			to_chat(ui.user, span_warning("Access denied: This action requires '[required_role]' network clearance."))
+			to_chat(ui.user, span_warning("У вашей роли нет доступа к этому действию."))
 			return FALSE
 
 		if(islist(act) && act["callback"])

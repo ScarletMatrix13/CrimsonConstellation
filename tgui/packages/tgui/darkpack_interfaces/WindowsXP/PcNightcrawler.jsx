@@ -32,7 +32,7 @@ const Story = ({ s }) => (
       </Box>
     )}
     <Box mb={0.5} style={{ fontSize: '11px', color: C.muted }}>
-      By {s.author} · {s.time}
+      Кто {s.author} · {s.time}
     </Box>
     <Box style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
       {!!s.photo && (
@@ -87,10 +87,10 @@ const StreamTab = ({ data, act, desktopRef, coverRects }) => {
       }}
     >
       <SectionTitle live={liveCams.length > 0}>
-        {liveCams.length > 0 ? '● Live' : 'Live'}
+        {liveCams.length > 0 ? '● В эфире' : 'В эфире'}
       </SectionTitle>
       {liveCams.length === 0 ? (
-        <NoticeBox danger>Nobody is broadcasting right now.</NoticeBox>
+        <NoticeBox danger>Сейчас никто не ведёт трансляцию.</NoticeBox>
       ) : (
         <>
           <Box mb={1} style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
@@ -110,10 +110,12 @@ const StreamTab = ({ data, act, desktopRef, coverRects }) => {
                 ml="auto"
                 icon={data.muted ? 'volume-xmark' : 'volume-high'}
                 color={data.muted ? 'bad' : 'good'}
-                tooltip={data.muted ? 'Unmute broadcast audio' : 'Mute audio'}
+                tooltip={
+                  data.muted ? 'Включить звук трансляции' : 'Отключить звук'
+                }
                 onClick={() => act('toggle_mute')}
               >
-                {data.muted ? 'Muted' : 'Audio on'}
+                {data.muted ? 'Без звука' : 'Со звуком'}
               </Button>
             )}
           </Box>
@@ -136,9 +138,9 @@ const FeedTab = ({ data, act }) => {
     <Box p={1}>
       {!data.channel ? (
         <>
-          <SectionTitle>Sections</SectionTitle>
+          <SectionTitle>Рубрики</SectionTitle>
           {channels.length === 0 && (
-            <Box color="label">Nothing has been printed yet.</Box>
+            <Box color="label">Пока ничего не напечатано.</Box>
           )}
           {channels.map((ch) => (
             <Box key={ch.id} mb={0.5}>
@@ -161,7 +163,7 @@ const FeedTab = ({ data, act }) => {
         <>
           <Box mb={1}>
             <Button icon="arrow-left" onClick={() => act('home')}>
-              Sections
+              Рубрики
             </Button>
             <Box
               inline
@@ -173,7 +175,7 @@ const FeedTab = ({ data, act }) => {
             </Box>
           </Box>
           {stories.length === 0 && (
-            <Box color="label">No stories in this section.</Box>
+            <Box color="label">В этой рубрике пока нет статей.</Box>
           )}
           {stories.map((s) => (
             <Story key={s.id} s={s} />
@@ -222,14 +224,14 @@ export const PcNightcrawler = (props, context) => {
           selected={tab === 'stream'}
           onClick={() => setTab('stream')}
         >
-          {liveCount > 0 ? `Stream (${liveCount} live)` : 'Stream'}
+          {liveCount > 0 ? `В эфире (${liveCount})` : 'Эфир'}
         </Tabs.Tab>
         <Tabs.Tab
           icon="newspaper"
           selected={tab === 'feed'}
           onClick={() => setTab('feed')}
         >
-          Feed
+          Лента
         </Tabs.Tab>
       </Tabs>
 

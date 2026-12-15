@@ -15,7 +15,7 @@ GLOBAL_LIST_INIT(cd_burn_allowed_hosts, list(
 ))
 
 /datum/pc_program/cd_burner
-	name = "CD Burner"
+	name = "Запись CD"
 	icon_state = "compact-disc"
 	tgui_id = "PcCdBurner"
 
@@ -36,10 +36,10 @@ GLOBAL_LIST_INIT(cd_burn_allowed_hosts, list(
 
 /datum/pc_program/cd_burner/proc/validate_url(url)
 	if(length(url) > CD_MAX_URL_LENGTH || !audio_url_regex.Find(url))
-		return "Invalid URL. Use a direct https link to an .ogg, .mp3, .wav or .mid file."
+		return "Нужна прямая ссылка HTTPS на файл .ogg, .mp3, .wav или .mid."
 	var/host = LOWER_TEXT(audio_url_regex.group[1])
 	if(!(host in GLOB.cd_burn_allowed_hosts))
-		return "That host isn't allowed. Allowed hosts: [english_list(GLOB.cd_burn_allowed_hosts)]."
+		return "Источник не разрешён. Допустимые сайты — [english_list(GLOB.cd_burn_allowed_hosts)]."
 	return null
 
 /datum/pc_program/cd_burner/New(obj/machinery/computer/pc/host)
@@ -68,15 +68,15 @@ GLOBAL_LIST_INIT(cd_burn_allowed_hosts, list(
 	var/obj/item/pc_cd/disc = host_atom?.inserted_cd
 	if(!job || QDELETED(host_atom) || QDELETED(disc) || disc != burn_disc_ref?.resolve())
 		burn_disc_ref = null
-		set_message("Burn failed: the disc was removed during writing.")
+		set_message("Запись прервана. Диск извлекли во время записи.")
 		return
 
 	burn_disc_ref = null
 	if(!disc.burn_track(job["url"], job["title"], job["artist"], job["genre"], job["duration"]))
-		set_message("Burn failed: the disc is full or the track was rejected.")
+		set_message("Не удалось записать трек. Диск заполнен или трек отклонён.")
 		return
 
-	set_message("Successfully burned \"[job["title"]]\".", TRUE)
+	set_message("Трек «[job["title"]]» записан.", TRUE)
 
 /datum/pc_program/cd_burner/ui_data(mob/user)
 	var/obj/item/pc_cd/disc = host_atom?.inserted_cd
@@ -115,10 +115,10 @@ GLOBAL_LIST_INIT(cd_burn_allowed_hosts, list(
 			if(burning)
 				return FALSE
 			if(!disc)
-				set_message("No disc inserted.")
+				set_message("Вставьте диск.")
 				return TRUE
 			if(length(disc.tracks) >= disc.max_tracks)
-				set_message("The disc is full.")
+				set_message("Диск заполнен.")
 				return TRUE
 
 			// Permission gate.
@@ -126,13 +126,13 @@ GLOBAL_LIST_INIT(cd_burn_allowed_hosts, list(
 			switch(perms.get_status(ui.user))
 				if("none")
 					perms.request(ui.user)
-					set_message("Burning requires admin approval. A request has been sent; try again once approved.")
+					set_message("Запрос на запись отправлен администратору. После одобрения повторите попытку.")
 					return TRUE
 				if("pending")
-					set_message("Your request is awaiting admin approval.")
+					set_message("Запрос ожидает одобрения администратора.")
 					return TRUE
 				if("denied")
-					set_message("An admin denied your request. You can ask again in a few minutes.")
+					set_message("Администратор отклонил запрос. Повторите попытку через несколько минут.")
 					return TRUE
 
 			var/url = trim("[params["url"]]")
@@ -143,15 +143,15 @@ GLOBAL_LIST_INIT(cd_burn_allowed_hosts, list(
 
 			var/title = clean_text(params["title"], CD_MAX_TEXT_LENGTH)
 			if(!title)
-				set_message("A title is required.")
+				set_message("Укажите название.")
 				return TRUE
 
-			var/artist = clean_text(params["artist"], CD_MAX_TEXT_LENGTH) || "Unknown"
-			var/genre = clean_text(params["genre"], CD_MAX_TEXT_LENGTH) || "Unknown"
+			var/artist = clean_text(params["artist"], CD_MAX_TEXT_LENGTH) || "Неизвестно"
+			var/genre = clean_text(params["genre"], CD_MAX_TEXT_LENGTH) || "Неизвестно"
 
 			var/seconds = text2num(params["duration"])
 			if(isnull(seconds) || seconds < 1)
-				set_message("Enter the track length in seconds.")
+				set_message("Укажите длительность трека в секундах.")
 				return TRUE
 			seconds = clamp(round(seconds), 1, CD_MAX_DURATION_SECONDS)
 
@@ -175,14 +175,14 @@ GLOBAL_LIST_INIT(cd_burn_allowed_hosts, list(
 			var/index = text2num(params["index"])
 			if(isnull(index) || !disc.remove_track(round(index)))
 				return FALSE
-			set_message("Track removed.", TRUE)
+			set_message("Трек удалён.", TRUE)
 			return TRUE
 
 		if("erase")
 			if(burning || !disc)
 				return FALSE
 			disc.clear_tracks()
-			set_message("Disc erased.", TRUE)
+			set_message("Диск очищен.", TRUE)
 			return TRUE
 
 		if("eject_cd")
@@ -193,7 +193,7 @@ GLOBAL_LIST_INIT(cd_burn_allowed_hosts, list(
 				burning = FALSE
 				pending_burn = null
 				burn_disc_ref = null
-				set_message("Burn cancelled.")
+				set_message("Запись отменена.")
 			return TRUE
 
 	return FALSE

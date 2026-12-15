@@ -107,7 +107,7 @@ const Post = ({ post, op, onOpen, onQuote, backlinks = [] }) => (
         {post.time}
       </Box>
       <Box inline style={{ color: COLORS.muted }}>
-        No.
+        №
         <span
           onClick={onQuote ? () => onQuote(post.id) : undefined}
           style={
@@ -126,7 +126,7 @@ const Post = ({ post, op, onOpen, onQuote, backlinks = [] }) => (
       ))}
       {!!onOpen && (
         <Button ml={1} compact icon="comments" onClick={onOpen}>
-          Reply
+          Ответить
         </Button>
       )}
     </Box>
@@ -207,13 +207,13 @@ const PostForm = ({
       <Stack vertical>
         <Stack.Item>
           <Box style={{ color: '#000', fontWeight: 'bold' }} mb={0.5}>
-            Name (optional)
+            Имя (необязательно)
           </Box>
           <Input
             fluid
             value={name}
             maxLength={limits.name}
-            placeholder="Anonymous"
+            placeholder="Аноним"
             onInput={(a, b) => setName(readInput(a, b))}
             onChange={(a, b) => setName(readInput(a, b))}
           />
@@ -221,7 +221,7 @@ const PostForm = ({
         {withSubject && (
           <Stack.Item>
             <Box style={{ color: '#000', fontWeight: 'bold' }} mb={0.5}>
-              Subject
+              Тема
             </Box>
             <Input
               fluid
@@ -234,7 +234,7 @@ const PostForm = ({
         )}
         <Stack.Item>
           <Box style={{ color: '#000', fontWeight: 'bold' }} mb={0.5}>
-            Comment
+            Комментарий
           </Box>
           <TextArea
             fluid
@@ -248,7 +248,7 @@ const PostForm = ({
         {images.length > 0 && (
           <Stack.Item>
             <Box style={{ color: '#000', fontWeight: 'bold' }} mb={0.5}>
-              Image
+              Изображение
             </Box>
             <Box style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
               <Box
@@ -266,7 +266,7 @@ const PostForm = ({
                   fontSize: '10px',
                 }}
               >
-                None
+                Нет
               </Box>
               {images.map((img) => (
                 <img
@@ -293,10 +293,10 @@ const PostForm = ({
         {photos.length > 0 && (
           <Stack.Item>
             <Box style={{ color: '#000', fontWeight: 'bold' }} mb={0.5}>
-              Attach a photo you&apos;re carrying
+              Прикрепить фото из инвентаря
             </Box>
             <Button selected={photo === ''} onClick={() => setPhoto('')}>
-              None
+              Нет
             </Button>
             {photos.map((p) => (
               <Button
@@ -326,7 +326,7 @@ const PostForm = ({
               setPhoto('');
             }}
           >
-            {cooldown > 0 ? `Wait ${cooldown}s` : label}
+            {cooldown > 0 ? `Ждите ${cooldown} с` : label}
           </Button>
         </Stack.Item>
       </Stack>
@@ -389,7 +389,7 @@ export const PcImageBoard = (props, context) => {
           }}
         >
           <Button compact icon="home" onClick={() => act('home')}>
-            Boards
+            Разделы
           </Button>
           {view !== 'index' && (
             <>
@@ -413,7 +413,7 @@ export const PcImageBoard = (props, context) => {
                 /
               </Box>
               <Box inline bold>
-                Thread {ib.thread?.id}
+                Тема {ib.thread?.id}
               </Box>
             </>
           )}
@@ -426,10 +426,10 @@ export const PcImageBoard = (props, context) => {
             <Box style={{ color: '#000' }}>
               <Box bold mb={1} style={{ fontSize: '16px' }}>
                 <Icon name="images" mr={1} />
-                {data.network_name || 'Local'} Boards
+                {data.network_name || 'Локальная'} Разделы
               </Box>
               {boards.length === 0 && (
-                <Box>No boards available. Are you on a network?</Box>
+                <Box>Разделы недоступны. Проверьте подключение к сети.</Box>
               )}
               {boards.map((b) => (
                 <Box key={b.id} mb={0.5}>
@@ -455,14 +455,14 @@ export const PcImageBoard = (props, context) => {
                   icon={showForm ? 'minus' : 'plus'}
                   onClick={() => setShowForm(!showForm)}
                 >
-                  {showForm ? 'Cancel' : 'Start a New Thread'}
+                  {showForm ? 'Отмена' : 'Создать тему'}
                 </Button>
               </Box>
               {showForm && (
                 <PostForm
                   {...formProps}
                   withSubject
-                  label="Post Thread"
+                  label="Опубликовать тему"
                   onSubmit={(p) => {
                     act('new_thread', p);
                     setShowForm(false);
@@ -470,7 +470,7 @@ export const PcImageBoard = (props, context) => {
                 />
               )}
               {(ib.threads || []).length === 0 && (
-                <Box>No threads yet. Be the first.</Box>
+                <Box>Тем пока нет. Создайте первую!</Box>
               )}
               {(ib.threads || []).map((t) => (
                 <Box
@@ -486,8 +486,7 @@ export const PcImageBoard = (props, context) => {
                   />
                   {t.omitted > 0 && (
                     <Box ml={2} mb={0.5} style={{ color: COLORS.muted }}>
-                      {t.omitted} earlier repl{t.omitted === 1 ? 'y' : 'ies'}{' '}
-                      omitted.
+                      Скрыто ответов — {t.omitted}
                     </Box>
                   )}
                   {t.replies.map((r) => (
@@ -517,7 +516,7 @@ export const PcImageBoard = (props, context) => {
               <Box mt={1}>
                 {ib.thread.full ? (
                   <Box color="bad" bold>
-                    This thread has reached its reply limit.
+                    Достигнут лимит ответов в этой теме.
                   </Box>
                 ) : (
                   <>
@@ -526,12 +525,12 @@ export const PcImageBoard = (props, context) => {
                       onClick={() => setShowForm(!showForm)}
                       mb={1}
                     >
-                      {showForm ? 'Cancel' : 'Post a Reply'}
+                      {showForm ? 'Отмена' : 'Написать ответ'}
                     </Button>
                     {showForm && (
                       <PostForm
                         {...formProps}
-                        label="Post Reply"
+                        label="Отправить"
                         onSubmit={(p) => {
                           act('reply', p);
                           setShowForm(false);

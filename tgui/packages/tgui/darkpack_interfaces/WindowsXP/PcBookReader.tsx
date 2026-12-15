@@ -16,11 +16,11 @@ export const PcBookReader = (props, context) => {
             title={book.title}
             buttons={
               <Button icon="arrow-left" onClick={() => act('close')}>
-                Shelf
+                Полка
               </Button>
             }
           >
-            <Box>by {book.author}</Box>
+            <Box>· {book.author}</Box>
           </Section>
         </Stack.Item>
         <Stack.Item grow>
@@ -49,7 +49,7 @@ export const PcBookReader = (props, context) => {
               onClick={() => act('page', { page: book.page - 1 })}
             />
             <Box inline mx={1}>
-              Page {book.page} / {book.page_count}
+              Страница {book.page} / {book.page_count}
             </Box>
             <Button
               icon="chevron-right"
@@ -71,7 +71,7 @@ export const PcBookReader = (props, context) => {
     <Section
       fill
       scrollable
-      title="Saved Books"
+      title="Сохранённые книги"
       buttons={
         <Box inline>
           {books.length}/{reader.saved_max || 0}
@@ -81,8 +81,8 @@ export const PcBookReader = (props, context) => {
       {books.length === 0 ? (
         <Box>
           <Icon name="book" mr={1} />
-          Nothing saved yet. Use the Library Archive app to save books to this
-          device.
+          Книг пока нет. Сохраните книгу на устройство через «Библиотечный
+          архив».
         </Box>
       ) : (
         books.map((b) => (
@@ -100,7 +100,7 @@ export const PcBookReader = (props, context) => {
               <Button
                 icon="trash"
                 color="bad"
-                tooltip="Delete from this device"
+                tooltip="Удалить с устройства"
                 onClick={() => act('remove', { id: b.id })}
               />
             </Stack.Item>

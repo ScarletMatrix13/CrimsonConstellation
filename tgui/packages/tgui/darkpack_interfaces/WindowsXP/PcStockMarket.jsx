@@ -36,7 +36,7 @@ const fmtTime = (s) => {
   const secs = Math.max(0, Math.round(s));
   const m = Math.floor(secs / 60);
   const r = secs % 60;
-  return `${m}m ${String(r).padStart(2, '0')}s`;
+  return `${m} мин ${String(r).padStart(2, '0')} с`;
 };
 
 // price(h) = fundamental * e^(k * h), k = impact_k / float_shares.
@@ -138,8 +138,8 @@ export const PcStockMarket = (props, context) => {
   if (holder == null && data.balance == null) {
     return (
       <Box p={2} style={{ color: '#555' }}>
-        No account data. Log in with a credit card and open Night Exchange
-        again.
+        Нет данных счёта. Вставьте банковскую карту и снова откройте «Ночную
+        биржу».
       </Box>
     );
   }
@@ -208,22 +208,22 @@ export const PcStockMarket = (props, context) => {
     >
       <Stack fill vertical>
         <Stack.Item>
-          <Section title={`Night Exchange — ${holder || 'Unknown'}`}>
+          <Section title={`Ночная биржа — ${holder || 'Неизвестно'}`}>
             <Stack>
               <Stack.Item grow>
-                Cash:{' '}
+                Средства —{' '}
                 <Box inline fontWeight="bold" style={{ color: GREEN }}>
                   {fmtMoney(balance)}
                 </Box>
                 {debt > 0 && (
                   <Box color="average" fontSize="12px">
-                    Debt: {fmtMoney(debt)} ({(garnish * 100).toFixed(0)}% of
-                    sale proceeds are seized)
+                    Долг — {fmtMoney(debt)} ({(garnish * 100).toFixed(0)}%
+                    выручки удерживается)
                   </Box>
                 )}
               </Stack.Item>
               <Stack.Item grow>
-                Portfolio:{' '}
+                Портфель —{' '}
                 <Box inline fontWeight="bold">
                   {fmtMoney(portfolioValue)}
                 </Box>
@@ -234,10 +234,10 @@ export const PcStockMarket = (props, context) => {
                   textAlign="right"
                   style={{ color: '#555' }}
                 >
-                  Broker fee {(fee * 100).toFixed(1)}%
+                  Комиссия брокера {(fee * 100).toFixed(1)}%
                   <br />
                   <Box inline style={{ color: RED }}>
-                    Short-term tax {(taxRate * 100).toFixed(0)}%
+                    Налог на быструю продажу {(taxRate * 100).toFixed(0)}%
                   </Box>
                 </Box>
               </Stack.Item>
@@ -248,13 +248,13 @@ export const PcStockMarket = (props, context) => {
         <Stack.Item grow>
           <Stack fill>
             <Stack.Item basis="48%">
-              <Section title="Listed Companies" fill scrollable>
+              <Section title="Компании на бирже" fill scrollable>
                 <Table>
                   <Table.Row header>
-                    <Table.Cell>Ticker</Table.Cell>
-                    <Table.Cell textAlign="right">Price</Table.Cell>
-                    <Table.Cell textAlign="right">Change</Table.Cell>
-                    <Table.Cell textAlign="right">Held</Table.Cell>
+                    <Table.Cell>Тикер</Table.Cell>
+                    <Table.Cell textAlign="right">Цена</Table.Cell>
+                    <Table.Cell textAlign="right">Изменение</Table.Cell>
+                    <Table.Cell textAlign="right">В портфеле</Table.Cell>
                   </Table.Row>
                   {stocks.map((s) => {
                     const change = pctChange(
@@ -296,7 +296,7 @@ export const PcStockMarket = (props, context) => {
             <Stack.Item grow>
               <Section
                 title={
-                  current ? `${current.ticker} — ${current.name}` : 'Select'
+                  current ? `${current.ticker} — ${current.name}` : 'Выбрать'
                 }
                 fill
                 scrollable
@@ -311,7 +311,7 @@ export const PcStockMarket = (props, context) => {
                     </Box>
                     {current.secret && (
                       <Box mb={1} italic fontSize="12px" color="average">
-                        Whisper: {current.secret}
+                        Слухи — {current.secret}
                       </Box>
                     )}
                     <Box fontSize="18px" mb={0.5}>
@@ -344,24 +344,28 @@ export const PcStockMarket = (props, context) => {
                       />
                     </Box>
                     <Box mb={0.5} style={{ color: '#555' }}>
-                      Sector: {current.sector} · Dividend:{' '}
+                      Сектор — {current.sector} · Дивиденд —{' '}
                       {((Number(current.dividend) || 0) * 100).toFixed(1)}%
                       {current.outlook && (
                         <>
                           {' '}
-                          · Analyst outlook:{' '}
+                          · Прогноз аналитиков —{' '}
                           <Box
                             inline
                             bold
                             style={{ color: outlookColor(current.outlook) }}
                           >
-                            {current.outlook}
+                            {current.outlook === 'bullish'
+                              ? 'рост'
+                              : current.outlook === 'bearish'
+                                ? 'снижение'
+                                : 'нейтральный'}
                           </Box>
                         </>
                       )}
                     </Box>
                     <Box mb={0.5} fontSize="12px" style={{ color: '#555' }}>
-                      Demand premium:{' '}
+                      Надбавка спроса —{' '}
                       <Box
                         inline
                         bold
@@ -370,33 +374,33 @@ export const PcStockMarket = (props, context) => {
                         {premium >= 0 ? '+' : ''}
                         {premium.toFixed(1)}%
                       </Box>{' '}
-                      over fundamentals · Market depth left:{' '}
-                      {maxBuyable.toLocaleString()} shares
+                      к базовой цене · Остаток на рынке —{' '}
+                      {maxBuyable.toLocaleString()} акций
                     </Box>
                     <Box mb={0.5}>
-                      You own: <b>{owned}</b> shares
+                      У вас <b>{owned}</b> акций
                       {owned > 0 && (
                         <Box inline ml={1} style={{ color: upDown(profit) }}>
                           ({profit >= 0 ? '+' : ''}
-                          {profit.toLocaleString()} ₡ if sold now)
+                          {profit.toLocaleString()} ₡ при продаже сейчас)
                         </Box>
                       )}
                     </Box>
                     {shortShares > 0 && (
                       <Box mb={1} fontSize="12px" style={{ color: RED }}>
-                        {shortShares} share{shortShares === 1 ? '' : 's'} in the
-                        short-term window: gains are taxed{' '}
-                        {(taxRate * 100).toFixed(0)}%. Oldest clears in{' '}
+                        Акций с налогом на быструю продажу — {shortShares}.
+                        Ставка {(taxRate * 100).toFixed(0)}%. Для первой партии
+                        налог перестанет действовать через{' '}
                         {fmtTime(oldestShort)}
                         {shortLots.length > 1
-                          ? `, newest in ${fmtTime(nextLongTerm)}`
+                          ? `, последняя — через ${fmtTime(nextLongTerm)}`
                           : ''}
                         .
                       </Box>
                     )}
 
                     <Box mb={0.5} style={{ color: '#555' }}>
-                      Shares
+                      Акции
                     </Box>
                     <Stack>
                       <Stack.Item>
@@ -412,13 +416,13 @@ export const PcStockMarket = (props, context) => {
                       </Stack.Item>
                       <Stack.Item>
                         <Button
-                          content="Max"
+                          content="Макс."
                           onClick={() =>
                             setAmount(String(Math.max(1, maxAfford)))
                           }
                         />
                         <Button
-                          content="All"
+                          content="Все"
                           disabled={owned <= 0}
                           onClick={() => setAmount(String(owned))}
                         />
@@ -426,38 +430,38 @@ export const PcStockMarket = (props, context) => {
                     </Stack>
 
                     <Box mt={0.5} fontSize="11px" style={{ color: '#555' }}>
-                      Buy {buyCount}: {fmtMoney(buyCost)} + {fmtMoney(buyFee)}{' '}
-                      fee · avg {fmtPrice(buyAvg)} · price →{' '}
-                      {fmtPrice(buyAfter)}
+                      Купить {buyCount}: {fmtMoney(buyCost)} +{' '}
+                      {fmtMoney(buyFee)} комиссия · в среднем {fmtPrice(buyAvg)}{' '}
+                      · цена → {fmtPrice(buyAfter)}
                       {amountNum > buyCount && (
                         <Box inline style={{ color: RED }}>
                           {' '}
-                          (market only has {maxBuyable} left)
+                          (на рынке осталось {maxBuyable} шт.)
                         </Box>
                       )}
                     </Box>
                     {sale && (
                       <Box fontSize="11px" style={{ color: '#555' }}>
-                        Sell {sellCount}: {fmtMoney(sale.gross)} − fee{' '}
+                        Продать {sellCount}: {fmtMoney(sale.gross)} − комиссия{' '}
                         {fmtMoney(sale.fee)}
                         {sale.tax > 0 && (
                           <>
                             {' '}
                             −{' '}
                             <Box inline style={{ color: RED }}>
-                              tax {fmtMoney(sale.tax)}
+                              налог {fmtMoney(sale.tax)}
                             </Box>
                           </>
                         )}{' '}
-                        = <b>{fmtMoney(sale.net)}</b> · avg {fmtPrice(sellAvg)}{' '}
-                        · price → {fmtPrice(sellAfter)}
+                        = <b>{fmtMoney(sale.net)}</b> · в среднем{' '}
+                        {fmtPrice(sellAvg)} · цена → {fmtPrice(sellAfter)}
                       </Box>
                     )}
 
                     <Box mt={1}>
                       <Button
                         icon="arrow-down"
-                        content="Buy"
+                        content="Купить"
                         color="good"
                         disabled={buyCount <= 0 || buyCost + buyFee > balance}
                         onClick={() =>
@@ -469,7 +473,7 @@ export const PcStockMarket = (props, context) => {
                       />
                       <Button
                         icon="arrow-up"
-                        content="Sell"
+                        content="Продать"
                         color="average"
                         disabled={amountNum <= 0 || owned <= 0}
                         onClick={() =>
@@ -481,7 +485,7 @@ export const PcStockMarket = (props, context) => {
                       />
                       <Button
                         icon="dollar-sign"
-                        content="Sell All"
+                        content="Продать всё"
                         color="bad"
                         disabled={owned <= 0}
                         onClick={() =>

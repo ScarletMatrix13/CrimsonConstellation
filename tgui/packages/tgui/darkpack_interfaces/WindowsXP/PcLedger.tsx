@@ -31,7 +31,7 @@ const fmtMoney = (n) => `${Math.round(Number(n) || 0).toLocaleString()} ₡`;
 const fmtPct = (n) => `${((Number(n) || 0) * 100).toFixed(1)}%`;
 const fmtAge = (s) => {
   const secs = Math.max(0, Math.round(s));
-  return `${Math.floor(secs / 60)}m ${String(secs % 60).padStart(2, '0')}s`;
+  return `${Math.floor(secs / 60)} мин ${String(secs % 60).padStart(2, '0')} с`;
 };
 const toInt = (v) => Math.max(0, parseInt(String(v), 10) || 0);
 
@@ -65,15 +65,15 @@ export const PcLedger = (props, context) => {
   if (data.available === false) {
     return (
       <Box p={2} style={{ color: GREY }}>
-        This network has no treasury.
+        В этой сети нет казны.
       </Box>
     );
   }
   if (data.available == null) {
     return (
       <Box p={2} style={{ color: GREY }}>
-        No account data. Log in with a credit card and open Network Ledger
-        again.
+        Нет данных счёта. Вставьте банковскую карту и снова откройте «Финансы
+        сети».
       </Box>
     );
   }
@@ -101,27 +101,27 @@ export const PcLedger = (props, context) => {
     >
       <Stack fill vertical>
         <Stack.Item>
-          <Section title={`Network Ledger — ${data.network_name}`}>
+          <Section title={`Финансы сети — ${data.network_name}`}>
             {!can && (
               <NoticeBox>
-                Read only. You do not have authority over this network's funds.
+                Только чтение. Вы не можете распоряжаться средствами сети.
               </NoticeBox>
             )}
             <Stack>
               <Stack.Item grow>
-                Treasury:{' '}
+                Казна —{' '}
                 <Box inline fontWeight="bold" style={{ color: GREEN }}>
                   {fmtMoney(balance)}
                 </Box>
               </Stack.Item>
               <Stack.Item grow>
-                Total wealth:{' '}
+                Стоимость активов —{' '}
                 <Box inline fontWeight="bold">
                   {fmtMoney(wealth.total)}
                 </Box>
               </Stack.Item>
               <Stack.Item grow>
-                Owed:{' '}
+                Долг —{' '}
                 <Box
                   inline
                   fontWeight="bold"
@@ -140,13 +140,13 @@ export const PcLedger = (props, context) => {
               <Stack fill vertical>
                 <Stack.Item grow>
                   <Section
-                    title="Wealth"
+                    title="Активы"
                     fill
                     scrollable
                     buttons={
                       <Button
                         icon="rotate"
-                        content="Rescan"
+                        content="Обновить"
                         disabled={!can}
                         onClick={() => act('scan')}
                       />
@@ -154,13 +154,13 @@ export const PcLedger = (props, context) => {
                   >
                     <Table>
                       <Table.Row>
-                        <Table.Cell>Vault cash</Table.Cell>
+                        <Table.Cell>Наличные в хранилище</Table.Cell>
                         <Table.Cell textAlign="right">
                           {fmtMoney(wealth.dollars)}
                         </Table.Cell>
                       </Table.Row>
                       <Table.Row>
-                        <Table.Cell>Treasury (net of debt)</Table.Cell>
+                        <Table.Cell>Казна за вычетом долга</Table.Cell>
                         <Table.Cell textAlign="right">
                           {fmtMoney(wealth.treasury)}
                         </Table.Cell>
@@ -176,37 +176,36 @@ export const PcLedger = (props, context) => {
                         </Table.Row>
                       ))}
                       <Table.Row>
-                        <Table.Cell>Vault commodities</Table.Cell>
+                        <Table.Cell>Товары в хранилище</Table.Cell>
                         <Table.Cell textAlign="right">
                           {fmtMoney(wealth.commodity_value)}
                         </Table.Cell>
                       </Table.Row>
                       <Table.Row>
-                        <Table.Cell>ETF pool</Table.Cell>
+                        <Table.Cell>Фонд ETF</Table.Cell>
                         <Table.Cell textAlign="right">
                           {fmtMoney(wealth.etf)}
                         </Table.Cell>
                       </Table.Row>
                     </Table>
                     <Box mt={1} fontSize="11px" style={{ color: GREY }}>
-                      {wealth.areas || 0} scanned area
-                      {wealth.areas === 1 ? '' : 's'}
+                      Проверено зон — {wealth.areas || 0}
                       {data.last_scan_ago != null
-                        ? ` · last scan ${fmtAge(data.last_scan_ago)} ago`
-                        : ' · never scanned'}
+                        ? ` · проверка ${fmtAge(data.last_scan_ago)} назад`
+                        : ' · проверок не было'}
                     </Box>
                   </Section>
                 </Stack.Item>
 
                 <Stack.Item>
-                  <Section title="Credit line">
+                  <Section title="Кредитная линия">
                     <Box mb={0.5} style={{ color: GREY }}>
-                      Borrow up to 100% of wealth. Interest{' '}
-                      {fmtPct(data.network_rate)} every {data.interest_minutes}{' '}
-                      minutes, compounding.
+                      Лимит до 100% стоимости активов. Ставка{' '}
+                      {fmtPct(data.network_rate)} каждые {data.interest_minutes}{' '}
+                      мин. Проценты капитализируются.
                     </Box>
                     <Box mb={0.5}>
-                      Available: <b>{fmtMoney(limit)}</b>
+                      Доступно <b>{fmtMoney(limit)}</b>
                     </Box>
                     <Stack>
                       <Stack.Item>
@@ -217,13 +216,13 @@ export const PcLedger = (props, context) => {
                       </Stack.Item>
                       <Stack.Item>
                         <Button
-                          content="Max"
+                          content="Макс."
                           disabled={!can || limit <= 0}
                           onClick={() => setCreditAmt(String(limit))}
                         />
                         <Button
                           icon="arrow-down"
-                          content="Borrow"
+                          content="Взять кредит"
                           color="good"
                           disabled={
                             !can ||
@@ -236,7 +235,7 @@ export const PcLedger = (props, context) => {
                         />
                         <Button
                           icon="arrow-up"
-                          content="Repay"
+                          content="Погасить"
                           color="average"
                           disabled={!can || owed <= 0 || balance <= 0}
                           onClick={() =>
@@ -253,18 +252,18 @@ export const PcLedger = (props, context) => {
             <Stack.Item grow>
               <Stack fill vertical>
                 <Stack.Item grow>
-                  <Section title="ATMs" fill scrollable>
+                  <Section title="Банкоматы" fill scrollable>
                     <Stack mb={1}>
                       <Stack.Item>
                         <AmountInput value={atmAmt} onChange={setAtmAmt} />
                       </Stack.Item>
                       <Stack.Item style={{ color: GREY }} fontSize="11px">
-                        Amount to move per click
+                        Сумма за одно нажатие
                       </Stack.Item>
                     </Stack>
                     {atms.length === 0 && (
                       <Box style={{ color: GREY }}>
-                        No ATMs are connected to this network.
+                        К сети не подключены банкоматы.
                       </Box>
                     )}
                     <Table>
@@ -278,7 +277,7 @@ export const PcLedger = (props, context) => {
                           </Table.Cell>
                           <Table.Cell textAlign="right">
                             <Button
-                              content="Fill"
+                              content="Пополнить"
                               disabled={!can || toInt(atmAmt) <= 0}
                               onClick={() =>
                                 act('fill_atm', {
@@ -288,7 +287,7 @@ export const PcLedger = (props, context) => {
                               }
                             />
                             <Button
-                              content="Drain"
+                              content="Снять"
                               disabled={
                                 !can || toInt(atmAmt) <= 0 || a.cash <= 0
                               }
@@ -307,16 +306,17 @@ export const PcLedger = (props, context) => {
                 </Stack.Item>
 
                 <Stack.Item grow>
-                  <Section title="Loans" fill scrollable>
+                  <Section title="Займы" fill scrollable>
                     <Box mb={0.5} style={{ color: GREY }}>
-                      Scan a card at a loan terminal to list it here.
+                      Отсканируйте карту на кредитном терминале, чтобы она
+                      появилась здесь.
                     </Box>
                     <Stack mb={1}>
                       <Stack.Item>
                         <AmountInput
                           value={loanAmt}
                           onChange={setLoanAmt}
-                          placeholder="Amount"
+                          placeholder="Сумма"
                         />
                       </Stack.Item>
                       <Stack.Item>
@@ -328,7 +328,7 @@ export const PcLedger = (props, context) => {
                         />
                       </Stack.Item>
                       <Stack.Item style={{ color: GREY }} fontSize="11px">
-                        % per {data.interest_minutes}m
+                        % за {data.interest_minutes} мин
                       </Stack.Item>
                     </Stack>
                     {pending.length > 0 && (
@@ -338,12 +338,12 @@ export const PcLedger = (props, context) => {
                             <Table.Cell>
                               {p.holder}
                               <Box fontSize="11px" style={{ color: GREY }}>
-                                expires in {fmtAge(p.remaining)}
+                                истекает через {fmtAge(p.remaining)}
                               </Box>
                             </Table.Cell>
                             <Table.Cell textAlign="right">
                               <Button
-                                content="Lend"
+                                content="Выдать"
                                 color="good"
                                 disabled={
                                   !can ||
@@ -352,7 +352,7 @@ export const PcLedger = (props, context) => {
                                   toInt(loanAmt) > balance
                                 }
                                 tooltip={
-                                  p.has_loan ? 'Already has an open loan' : null
+                                  p.has_loan ? 'Уже есть открытый заём' : null
                                 }
                                 onClick={() =>
                                   act('issue_loan', {
@@ -370,14 +370,14 @@ export const PcLedger = (props, context) => {
                     {loans.length > 0 && (
                       <Box mt={1}>
                         <Box bold mb={0.5}>
-                          Open loans
+                          Открытые займы
                         </Box>
                         <Stack mb={0.5}>
                           <Stack.Item>
                             <AmountInput
                               value={collectAmt}
                               onChange={setCollectAmt}
-                              placeholder="Collect"
+                              placeholder="Взыскать"
                             />
                           </Stack.Item>
                         </Stack>
@@ -387,13 +387,13 @@ export const PcLedger = (props, context) => {
                               <Table.Cell>
                                 {l.holder}
                                 <Box fontSize="11px" style={{ color: GREY }}>
-                                  owes {fmtMoney(l.owed)} of{' '}
+                                  должен {fmtMoney(l.owed)} из{' '}
                                   {fmtMoney(l.principal)} · {fmtPct(l.rate)}
                                 </Box>
                               </Table.Cell>
                               <Table.Cell textAlign="right">
                                 <Button
-                                  content="Collect"
+                                  content="Взыскать"
                                   disabled={
                                     !can ||
                                     !l.card_published ||
@@ -402,7 +402,7 @@ export const PcLedger = (props, context) => {
                                   tooltip={
                                     l.card_published
                                       ? null
-                                      : 'Their card must be published'
+                                      : 'Нужна зарегистрированная карта заёмщика'
                                   }
                                   onClick={() =>
                                     act('collect', {
@@ -412,7 +412,7 @@ export const PcLedger = (props, context) => {
                                   }
                                 />
                                 <Button
-                                  content="Forgive"
+                                  content="Простить долг"
                                   color="bad"
                                   disabled={!can}
                                   onClick={() =>

@@ -25,7 +25,7 @@
 	return computer.book_cache
 
 /datum/pc_program/library
-	name = "Library Archive"
+	name = "Библиотечный архив"
 	icon_state = "book"
 	tgui_id = "PcLibrary"
 
@@ -190,12 +190,12 @@
 /datum/pc_program/library/proc/print_on_network(sheets, datum/callback/on_done)
 	var/datum/pc_network/net = computer?.current_network
 	if(!net)
-		return "Not connected to a network."
+		return "Нет подключения к сети."
 	var/obj/machinery/pc_printer/printer = net.find_printer(sheets)
 	if(!printer)
-		return "No printer found on [net.name]."
+		return "В сети [net.name] нет принтера."
 	var/problem = printer.begin_print(sheets, on_done)
-	return problem || "Printing..."
+	return problem || "Идёт печать…"
 
 /// Prints a book from the device's saved list. Snapshots the text now, so removing
 /// the book or closing the program mid-print doesn't matter.
@@ -313,7 +313,7 @@
 
 /obj/item/barcodescanner/get_pc_triggers()
 	return list(
-		"book_scanned" = list(AUTOMATION_NAME = "Book scanned", AUTOMATION_DESC = "Fires when a book is scanned. Carries the title and scan mode.", AUTOMATION_SIGNAL = COMSIG_BARCODE_SCAN, AUTOMATION_PAYLOAD = list("title", "mode"), AUTOMATION_MIN_ROLE = PC_NETWORK_USER),
+		"book_scanned" = list(AUTOMATION_NAME = "Книга отсканирована", AUTOMATION_DESC = "Передаёт название книги и режим сканирования.", AUTOMATION_SIGNAL = COMSIG_BARCODE_SCAN, AUTOMATION_PAYLOAD = list("title", "mode"), AUTOMATION_MIN_ROLE = PC_NETWORK_USER),
 	)
 
 /// The checkout program on the closest library computer on our network, or null.
@@ -326,39 +326,39 @@
 /obj/item/barcodescanner/interact_with_book(obj/item/book/target_book, mob/living/user)
 	var/datum/pc_program/checkout/program = get_checkout_program()
 	if(!program)
-		user.balloon_alert(user, "no library computer in range!")
+		user.balloon_alert(user, "поблизости нет библиотечного ПК!")
 		return ITEM_INTERACT_BLOCKING
 	if(!program.can_manage(user))
-		user.balloon_alert(user, "access denied!")
+		user.balloon_alert(user, "нет доступа!")
 		return ITEM_INTERACT_BLOCKING
 	var/datum/book_info/scanned = target_book.book_data
 	if(!scanned)
-		user.balloon_alert(user, "unreadable barcode!")
+		user.balloon_alert(user, "штрихкод не читается!")
 		return ITEM_INTERACT_BLOCKING
 
 	switch(scan_mode)
 		if(BARCODE_SCANNER_CHECKIN)
 			if(!program.check_in_book(scanned))
-				user.balloon_alert(user, "isn't checked out!")
+				user.balloon_alert(user, "книга не выдавалась!")
 				return ITEM_INTERACT_BLOCKING
-			return scan_success(user, scanned, "checked in")
+			return scan_success(user, scanned, "возвращено")
 
 		if(BARCODE_SCANNER_CHECKOUT)
 			if(program.find_loan_ref(scanned))
-				user.balloon_alert(user, "already checked out!")
+				user.balloon_alert(user, "уже выдано!")
 				return ITEM_INTERACT_BLOCKING
 			var/datum/book_info/entry = program.find_inventory_entry(scanned)
 			if(!entry)
-				user.balloon_alert(user, "not in inventory!")
+				user.balloon_alert(user, "нет в фонде!")
 				return ITEM_INTERACT_BLOCKING
 			program.set_checkout_book(entry)
-			return scan_success(user, scanned, "set for check out")
+			return scan_success(user, scanned, "выбрано для выдачи")
 
 		if(BARCODE_SCANNER_INVENTORY)
 			if(!program.add_to_inventory(scanned))
-				user.balloon_alert(user, "already in inventory!")
+				user.balloon_alert(user, "уже в фонде!")
 				return ITEM_INTERACT_BLOCKING
-			return scan_success(user, scanned, "added to inventory")
+			return scan_success(user, scanned, "добавлено в фонд")
 
 	return NONE
 

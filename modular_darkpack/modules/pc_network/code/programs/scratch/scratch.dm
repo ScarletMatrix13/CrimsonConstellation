@@ -1,5 +1,5 @@
 /datum/pc_program/automation
-	name = "Network Automation"
+	name = "Автоматизация"
 	icon_state = "cogs"
 	tgui_id = "PcNetworkAutomation"
 
@@ -72,7 +72,7 @@
 			"summary" = R.describe(),
 			"steps" = R.steps.len,
 			"running" = R.running,
-			"last_fired" = R.last_fired ? "[round((world.time - R.last_fired) / 10)]s ago" : "never",
+			"last_fired" = R.last_fired ? "[round((world.time - R.last_fired) / 10)] с назад" : "никогда",
 			"can_manage" = net.automation.can_manage(login, R),
 		))
 
@@ -95,7 +95,7 @@
 			if(error)
 				to_chat(ui.user, span_warning(error))
 				return FALSE
-			to_chat(ui.user, span_notice("Rule saved and enabled."))
+			to_chat(ui.user, span_notice("Правило сохранено и включено."))
 			return TRUE
 		if("toggle_rule")
 			if(!R || !net.automation.can_manage(login, R))

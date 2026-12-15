@@ -121,7 +121,7 @@ export const PcSecurityCamera = (props, context) => {
           <Stack.Item>
             <Input
               fluid
-              placeholder="Search cameras..."
+              placeholder="Поиск камер…"
               value={searchText}
               onInput={(a, b) => setSearchText(toText(a, b))}
             />
@@ -145,10 +145,10 @@ export const PcSecurityCamera = (props, context) => {
             <Stack.Item>
               {selectedCamera?.status ? (
                 <NoticeBox info>
-                  {selectedCamera.name || 'Unnamed camera'} [Signal Active]
+                  {selectedCamera.name || 'Камера без названия'} [Есть сигнал]
                 </NoticeBox>
               ) : (
-                <NoticeBox danger>No input signal</NoticeBox>
+                <NoticeBox danger>Нет сигнала</NoticeBox>
               )}
             </Stack.Item>
 
@@ -183,8 +183,8 @@ export const PcSecurityCamera = (props, context) => {
                 ) : (
                   <Box p={2} color="label">
                     {covered
-                      ? 'Feed paused (window obscured)'
-                      : 'Loading camera feed...'}
+                      ? 'Трансляция приостановлена, окно перекрыто'
+                      : 'Загрузка видео…'}
                   </Box>
                 )}
               </div>
@@ -198,7 +198,7 @@ export const PcSecurityCamera = (props, context) => {
 
 const filteredCamerasList = (cameras, activeRef, setActiveRef, act) => {
   if (cameras.length === 0) {
-    return <Box p={1}>No cameras found.</Box>;
+    return <Box p={1}>Камеры не найдены.</Box>;
   }
 
   return cameras.map((cam) => (
@@ -217,7 +217,7 @@ const filteredCamerasList = (cameras, activeRef, setActiveRef, act) => {
         act('switch_camera', { camera: cam.ref });
       }}
     >
-      <Box fontWeight="bold">{cam.name || 'Unnamed camera'}</Box>
+      <Box fontWeight="bold">{cam.name || 'Камера без названия'}</Box>
     </Box>
   ));
 };

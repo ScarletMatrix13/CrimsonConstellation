@@ -69,7 +69,7 @@ GLOBAL_DATUM_INIT(cd_burn_permissions, /datum/cd_burn_permissions, new)
 /datum/cd_burn_permissions/proc/resolve(target, approve, mob/admin)
 	target = ckey(target)
 	if(!pending[target])
-		to_chat(admin, span_warning("That request has already been handled."))
+		to_chat(admin, span_warning("Этот запрос уже обработан."))
 		return FALSE
 	pending -= target
 
@@ -80,13 +80,13 @@ GLOBAL_DATUM_INIT(cd_burn_permissions, /datum/cd_burn_permissions, new)
 		message_admins("[key_name_admin(admin)] approved CD burning for [target].")
 		log_admin("[key_name(admin)] approved CD burning for [target].")
 		if(requester)
-			to_chat(requester, span_notice("An admin approved your request to burn CDs."))
+			to_chat(requester, span_notice("Администратор разрешил вам записывать диски."))
 	else
 		denied_until[target] = world.time + CD_BURN_DENY_COOLDOWN
 		message_admins("[key_name_admin(admin)] denied CD burning for [target].")
 		log_admin("[key_name(admin)] denied CD burning for [target].")
 		if(requester)
-			to_chat(requester, span_warning("An admin denied your request to burn CDs."))
+			to_chat(requester, span_warning("Администратор отклонил ваш запрос на запись дисков."))
 	return TRUE
 
 /datum/cd_burn_permissions/proc/revoke(target, mob/admin)

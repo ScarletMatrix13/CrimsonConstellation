@@ -77,7 +77,7 @@ export const PcEtf = (props, context) => {
 
   const holder = data.holder;
   const balance = Number(data.balance) || 0;
-  const networkName = data.network_name || 'No Network';
+  const networkName = data.network_name || 'Нет сети';
   const etfAvailable = !!data.etf_available;
   const pending = Array.isArray(data.pending) ? data.pending : [];
   const members = Array.isArray(data.members) ? data.members : [];
@@ -101,8 +101,7 @@ export const PcEtf = (props, context) => {
   if (holder == null && data.balance == null) {
     return (
       <Box p={2} style={{ color: '#555' }}>
-        No account data. Log in with a credit card and open the ETF program
-        again.
+        Нет данных счёта. Вставьте банковскую карту и снова откройте ETF.
       </Box>
     );
   }
@@ -110,7 +109,7 @@ export const PcEtf = (props, context) => {
   if (!etfAvailable) {
     return (
       <Box p={2} style={{ color: '#555' }}>
-        This network has no ETF.
+        В этой сети нет фонда ETF.
       </Box>
     );
   }
@@ -152,15 +151,15 @@ export const PcEtf = (props, context) => {
     >
       <Stack fill vertical>
         <Stack.Item>
-          <Section title={`Night Exchange ETF — ${networkName}`}>
+          <Section title={`Фонд Ночной биржи — ${networkName}`}>
             <Stack>
               <Stack.Item grow>
-                Operator:{' '}
+                Оператор —{' '}
                 <Box inline fontWeight="bold">
                   {holder}
                 </Box>
                 <Box mt={0.5}>
-                  Personal cash:{' '}
+                  Личные средства —{' '}
                   <Box inline fontWeight="bold" style={{ color: GREEN }}>
                     {fmtMoney(balance)}
                   </Box>
@@ -169,19 +168,19 @@ export const PcEtf = (props, context) => {
               <Stack.Item>
                 <Box fontSize="12px" textAlign="right">
                   <Box>
-                    NAV{' '}
+                    Цена пая{' '}
                     <Box inline fontFamily="monospace" fontWeight="bold">
                       {fmtMoney(etfNav)}
                     </Box>
                   </Box>
                   <Box mt={0.3}>
-                    Pool{' '}
+                    Фонд{' '}
                     <Box inline fontWeight="bold">
                       {fmtMoney(etfPoolValue)}
                     </Box>
                   </Box>
                   <Box mt={0.3} style={{ color: '#555' }}>
-                    Cash {fmtMoney(etfCash)} · {fmtUnits(etfTotalShares)} units
+                    Деньги {fmtMoney(etfCash)} · {fmtUnits(etfTotalShares)} паёв
                   </Box>
                 </Box>
               </Stack.Item>
@@ -192,10 +191,10 @@ export const PcEtf = (props, context) => {
         <Stack.Item>
           <Tabs>
             <Tabs.Tab selected={tab === 0} onClick={() => setTab(0)}>
-              Trade Pool
+              Торги фонда
             </Tabs.Tab>
             <Tabs.Tab selected={tab === 1} onClick={() => setTab(1)}>
-              Members{pending.length > 0 ? ` (${pending.length})` : ''}
+              Участники{pending.length > 0 ? ` (${pending.length})` : ''}
             </Tabs.Tab>
           </Tabs>
         </Stack.Item>
@@ -204,13 +203,13 @@ export const PcEtf = (props, context) => {
           {tab === 0 && (
             <Stack fill>
               <Stack.Item basis="42%">
-                <Section title="Listed Companies" fill scrollable>
+                <Section title="Компании на бирже" fill scrollable>
                   <Table>
                     <Table.Row header>
-                      <Table.Cell>Ticker</Table.Cell>
-                      <Table.Cell textAlign="right">Price</Table.Cell>
-                      <Table.Cell textAlign="right">Change</Table.Cell>
-                      <Table.Cell textAlign="right">Pool</Table.Cell>
+                      <Table.Cell>Тикер</Table.Cell>
+                      <Table.Cell textAlign="right">Цена</Table.Cell>
+                      <Table.Cell textAlign="right">Изменение</Table.Cell>
+                      <Table.Cell textAlign="right">Фонд</Table.Cell>
                     </Table.Row>
                     {stocks.map((s) => {
                       const change = pctChange(
@@ -252,7 +251,7 @@ export const PcEtf = (props, context) => {
               <Stack.Item grow>
                 <Section
                   title={
-                    current ? `${current.ticker} — ${current.name}` : 'Select'
+                    current ? `${current.ticker} — ${current.name}` : 'Выбрать'
                   }
                   fill
                   scrollable
@@ -292,20 +291,20 @@ export const PcEtf = (props, context) => {
                         />
                       </Box>
                       <Box mb={0.5} style={{ color: '#555' }}>
-                        Sector: {current.sector} · Dividend:{' '}
+                        Сектор — {current.sector} · Дивиденд —{' '}
                         {((Number(current.dividend) || 0) * 100).toFixed(1)}%
                       </Box>
                       <Box mb={0.5} fontSize="12px" style={{ color: '#555' }}>
-                        Demand premium: {premium >= 0 ? '+' : ''}
-                        {premium.toFixed(1)}% over fundamentals · Market depth
-                        left: {maxBuyable.toLocaleString()} shares
+                        Надбавка спроса — {premium >= 0 ? '+' : ''}
+                        {premium.toFixed(1)}% к базовой цене · Остаток на рынке
+                        — {maxBuyable.toLocaleString()} акций
                       </Box>
                       <Box mb={1}>
-                        Pool owns: <b>{owned}</b> shares
+                        В фонде <b>{owned}</b> акций
                       </Box>
 
                       <Box mb={0.5} style={{ color: '#555' }}>
-                        Shares
+                        Акции
                       </Box>
                       <Stack>
                         <Stack.Item>
@@ -321,13 +320,13 @@ export const PcEtf = (props, context) => {
                         </Stack.Item>
                         <Stack.Item>
                           <Button
-                            content="Max"
+                            content="Макс."
                             onClick={() =>
                               setAmount(String(Math.max(1, maxAfford)))
                             }
                           />
                           <Button
-                            content="All"
+                            content="Все"
                             disabled={owned <= 0}
                             onClick={() => setAmount(String(owned))}
                           />
@@ -335,27 +334,27 @@ export const PcEtf = (props, context) => {
                       </Stack>
 
                       <Box mt={0.5} fontSize="11px" style={{ color: '#555' }}>
-                        Buy {buyCount}: {fmtMoney(buyCost)} · avg{' '}
-                        {fmtPrice(buyAvg)} · price → {fmtPrice(buyAfter)} (pool
-                        cash {fmtMoney(etfCash)})
+                        Купить {buyCount}: {fmtMoney(buyCost)} · в среднем{' '}
+                        {fmtPrice(buyAvg)} · цена → {fmtPrice(buyAfter)}{' '}
+                        (средства фонда {fmtMoney(etfCash)})
                         {amountNum > buyCount && (
                           <Box inline style={{ color: RED }}>
                             {' '}
-                            (market only has {maxBuyable} left)
+                            (на рынке осталось {maxBuyable} шт.)
                           </Box>
                         )}
                       </Box>
                       {sellCount > 0 && (
                         <Box fontSize="11px" style={{ color: '#555' }}>
-                          Sell {sellCount}: {fmtMoney(sellGross)} · avg{' '}
-                          {fmtPrice(sellAvg)} · price → {fmtPrice(sellAfter)}
+                          Продать {sellCount}: {fmtMoney(sellGross)} · в среднем{' '}
+                          {fmtPrice(sellAvg)} · цена → {fmtPrice(sellAfter)}
                         </Box>
                       )}
 
                       <Box mt={1}>
                         <Button
                           icon="arrow-down"
-                          content="Buy for Pool"
+                          content="Купить в фонд"
                           color="good"
                           disabled={buyCount <= 0 || buyCost > etfCash}
                           onClick={() =>
@@ -367,7 +366,7 @@ export const PcEtf = (props, context) => {
                         />
                         <Button
                           icon="arrow-up"
-                          content="Sell from Pool"
+                          content="Продать из фонда"
                           color="average"
                           disabled={amountNum <= 0 || owned <= 0}
                           onClick={() =>
@@ -388,17 +387,16 @@ export const PcEtf = (props, context) => {
           {tab === 1 && (
             <Stack fill vertical>
               <Stack.Item>
-                <Section title="Pending Card Scans">
+                <Section title="Карты на рассмотрении">
                   {pending.length === 0 ? (
                     <Box p={1} style={{ color: '#555' }}>
-                      No cards published. Scan a credit/ID card at a network
-                      card reader.
+                      Нет заявок. Отсканируйте карту на сетевом считывателе.
                     </Box>
                   ) : (
                     <Table>
                       <Table.Row header>
-                        <Table.Cell>Account</Table.Cell>
-                        <Table.Cell>Expires</Table.Cell>
+                        <Table.Cell>Счёт</Table.Cell>
+                        <Table.Cell>Срок действия</Table.Cell>
                         <Table.Cell />
                       </Table.Row>
                       {pending.map((p) => (
@@ -410,12 +408,12 @@ export const PcEtf = (props, context) => {
                             </Box>
                           </Table.Cell>
                           <Table.Cell fontFamily="monospace">
-                            {p.expires_in}s
+                            {p.expires_in}с
                           </Table.Cell>
                           <Table.Cell>
                             <Button
                               icon="user-plus"
-                              content="Enroll"
+                              content="Принять"
                               color="good"
                               onClick={() =>
                                 act('enroll', { account_id: p.account_id })
@@ -430,17 +428,17 @@ export const PcEtf = (props, context) => {
               </Stack.Item>
 
               <Stack.Item grow>
-                <Section title="Enrolled Members" fill scrollable>
+                <Section title="Участники фонда" fill scrollable>
                   {members.length === 0 ? (
                     <Box p={1} style={{ color: '#555' }}>
-                      No members yet.
+                      Участников пока нет.
                     </Box>
                   ) : (
                     <Table>
                       <Table.Row header>
-                        <Table.Cell>Holder</Table.Cell>
-                        <Table.Cell textAlign="right">Units</Table.Cell>
-                        <Table.Cell textAlign="right">Value</Table.Cell>
+                        <Table.Cell>Владелец</Table.Cell>
+                        <Table.Cell textAlign="right">Паи</Table.Cell>
+                        <Table.Cell textAlign="right">Стоимость</Table.Cell>
                       </Table.Row>
                       {members.map((m) => (
                         <Table.Row key={m.account_id}>

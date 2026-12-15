@@ -1,5 +1,5 @@
 /datum/pc_program/operating
-	name = "Operating Monitor"
+	name = "Монитор операций"
 	icon_state = "user-doctor"
 	tgui_id = "PcOperating"
 
@@ -132,8 +132,8 @@
 
 	if(!any_recommended && patient && !HAS_TRAIT(patient, TRAIT_READY_TO_OPERATE))
 		surgeries += list(list(
-			"name" = "Prepare for surgery",
-			"desc" = "Begin surgery by applying surgical drapes to the patient or by buckling the patient to the surgical table.",
+			"name" = "Подготовка к операции",
+			"desc" = "Накройте пациента хирургической простынёй или зафиксируйте его на операционном столе.",
 			"tool_rec" = /obj/item/surgical_drapes::name,
 			"show_as_next" = TRUE,
 			"show_in_list" = FALSE,
@@ -182,16 +182,16 @@
 
 	var/list/info = list()
 	if(patient.stat == DEAD)
-		info["stat"] = "Dead"
+		info["stat"] = "Смерть"
 		info["statstate"] = "bad"
 	else if(patient.stat == HARD_CRIT || patient.stat == SOFT_CRIT)
-		info["stat"] = "Critical"
+		info["stat"] = "Критическое"
 		info["statstate"] = patient.stat == HARD_CRIT ? "bad" : "average"
 	else if(IS_UNCONSCIOUS(patient))
-		info["stat"] = "Unconscious"
+		info["stat"] = "Без сознания"
 		info["statstate"] = "average"
 	else
-		info["stat"] = "Stable"
+		info["stat"] = "Стабильное"
 		info["statstate"] = "good"
 
 	info["health"] = patient.health

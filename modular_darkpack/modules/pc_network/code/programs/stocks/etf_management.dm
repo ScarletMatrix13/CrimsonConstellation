@@ -1,5 +1,5 @@
 /datum/pc_program/etf
-	name = "Night Exchange ETF"
+	name = "Фонд Ночной биржи"
 	icon_state = "chart-pie"
 	tgui_id = "PcEtf"
 
@@ -7,7 +7,7 @@
 	var/list/data = list()
 	var/datum/bank_account/acc = computer.get_logged_account()
 	if(!acc)
-		data["error"] = "No account logged in."
+		data["error"] = "Нет активного счёта."
 		return data
 
 	var/datum/pc_network/net = computer.current_network
@@ -16,7 +16,7 @@
 	data["holder"] = acc.account_holder
 	data["balance"] = acc.account_balance
 	data["debt"] = acc.account_debt
-	data["network_name"] = net?.name || "No Network"
+	data["network_name"] = net?.name || "Нет сети"
 	data["etf_available"] = !!etf
 
 	if(!etf)
@@ -40,7 +40,7 @@
 			"shares" = etf.holdings[ticker],
 			"price" = S.price,
 			"value" = round(S.trade_cost(etf.holdings[ticker], FALSE)),
-			"sector" = SSstocks.sector_labels[S.sector] || "Other",
+			"sector" = SSstocks.sector_labels[S.sector] || "Другое",
 		))
 	data["holdings"] = holdings_out
 
@@ -64,7 +64,7 @@
 			"ticker" = S.ticker,
 			"name" = S.name,
 			"desc" = S.desc,
-			"sector" = SSstocks.sector_labels[S.sector] || "Other",
+			"sector" = SSstocks.sector_labels[S.sector] || "Другое",
 			"price" = S.price,
 			"last_price" = S.last_price,
 			"dividend" = S.dividend,
@@ -101,9 +101,9 @@
 			var/success = etf.enroll(target_id)
 			if(success && user)
 				var/datum/bank_account/target = SSeconomy.bank_accounts_by_id[target_id]
-				to_chat(user, span_notice("Enrolled [target?.account_holder || target_id] into the ETF."))
+				to_chat(user, span_notice("В фонд добавлен счёт [target?.account_holder || target_id]."))
 			else if(user)
-				to_chat(user, span_warning("Enrollment failed (expired or invalid)."))
+				to_chat(user, span_warning("Не удалось добавить счёт. Данные неверны или устарели."))
 			return success
 
 		if("pool_buy")
@@ -113,7 +113,7 @@
 				return FALSE
 			var/success = etf.buy_for_pool(ticker, amount)
 			if(!success && user)
-				to_chat(user, span_warning("Pool buy failed (insufficient cash, no shares left, or invalid)."))
+				to_chat(user, span_warning("Покупка не состоялась. Проверьте сумму и наличие акций."))
 			return success
 
 		if("pool_sell")
@@ -123,7 +123,7 @@
 				return FALSE
 			var/success = etf.sell_for_pool(ticker, amount)
 			if(!success && user)
-				to_chat(user, span_warning("Pool sell failed."))
+				to_chat(user, span_warning("Не удалось продать акции фонда."))
 			return success
 
 	return FALSE

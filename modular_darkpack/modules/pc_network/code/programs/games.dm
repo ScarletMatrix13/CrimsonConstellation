@@ -17,11 +17,11 @@
 			return TRUE
 
 /datum/pc_program/saved_game/solitaire
-	name = "Solitaire"
+	name = "Косынка"
 	icon_state = "heart"
 	tgui_id = "PcSolitaire"
 
 /datum/pc_program/saved_game/minesweeper
-	name = "Minesweeper"
+	name = "Сапёр"
 	icon_state = "broom"
 	tgui_id = "PcMinesweeper"

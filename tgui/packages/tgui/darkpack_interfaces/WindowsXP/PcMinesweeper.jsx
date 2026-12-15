@@ -3,8 +3,8 @@ import { Box, Button, Icon, Section, Stack } from 'tgui-core/components';
 import { useProgram } from './useProgram';
 
 const LEVELS = {
-  Beginner: { rows: 9, cols: 9, mines: 10 },
-  Intermediate: { rows: 16, cols: 16, mines: 40 },
+  Beginner: { name: 'Новичок', rows: 9, cols: 9, mines: 10 },
+  Intermediate: { name: 'Любитель', rows: 16, cols: 16, mines: 40 },
 };
 
 const STATUSES = ['ready', 'playing', 'won', 'lost'];
@@ -303,7 +303,7 @@ export const PcMinesweeper = (props, context) => {
           scrollable
           buttons={Object.keys(LEVELS).map((l) => (
             <Button key={l} selected={level === l} onClick={() => restart(l)}>
-              {l}
+              {LEVELS[l].name}
             </Button>
           ))}
         >
@@ -343,7 +343,9 @@ export const PcMinesweeper = (props, context) => {
                 textAlign="center"
                 color={status === 'won' ? 'good' : 'bad'}
               >
-                {status === 'won' ? `You win! (${time}s)` : 'Boom! You lose.'}
+                {status === 'won'
+                  ? `Победа! (${time} с)`
+                  : 'Бум! Вы проиграли.'}
               </Box>
             )}
           </div>

@@ -8,6 +8,7 @@ import {
   Stack,
   TextArea,
 } from 'tgui-core/components';
+import { roleName } from './labels';
 import { useProgram } from './useProgram';
 
 const readInput = (a, b) => {
@@ -54,18 +55,18 @@ export const PcRecords = (props, context) => {
   if (creating) {
     return (
       <Section
-        title="New Record"
+        title="Новая запись"
         buttons={
           <Button
             icon="times"
-            content="Cancel"
+            content="Отмена"
             onClick={() => setCreating(false)}
           />
         }
       >
         <Box mb={1}>
           <Box style={{ color: '#000', fontWeight: 'bold' }} mb={0.5}>
-            Title
+            Заголовок
           </Box>
           <Input
             fluid
@@ -76,18 +77,21 @@ export const PcRecords = (props, context) => {
         </Box>
         <Box mb={1}>
           <Box style={{ color: '#000', fontWeight: 'bold' }} mb={0.5}>
-            Required Role Access
+            Требуемая роль
           </Box>
           <Dropdown
-            options={availableRoles}
-            value={access}
+            options={availableRoles.map((value) => ({
+              value,
+              displayText: roleName(value),
+            }))}
+            displayText={roleName(access)}
             selected={access}
             onSelected={(val) => setAccess(val)}
           />
         </Box>
         <Box mb={1}>
           <Box style={{ color: '#000', fontWeight: 'bold' }} mb={0.5}>
-            Body
+            Текст записи
           </Box>
           <TextArea
             fluid
@@ -99,7 +103,7 @@ export const PcRecords = (props, context) => {
         </Box>
         <Button
           icon="save"
-          content="Save Record"
+          content="Сохранить запись"
           color="good"
           disabled={!title}
           onClick={() => {
@@ -122,14 +126,14 @@ export const PcRecords = (props, context) => {
           <>
             <Button
               icon="arrow-left"
-              content="Back"
+              content="Назад"
               onClick={() => setViewId(null)}
             />
             {canAdmin && (
               <Button
                 icon="trash"
                 color="bad"
-                content="Delete"
+                content="Удалить"
                 onClick={() => {
                   act('delete', { id: selected.id });
                   setViewId(null);
@@ -140,8 +144,8 @@ export const PcRecords = (props, context) => {
         }
       >
         <Box style={{ color: '#333', fontWeight: 'bold' }} mb={1}>
-          Author: {selected.author} &bull; {selected.time} &bull; Access Level:{' '}
-          {selected.access}
+          Автор — {selected.author} &bull; {selected.time} &bull; Уровень
+          доступа — {roleName(selected.access)}
         </Box>
         <Box style={{ whiteSpace: 'pre-wrap', color: '#000' }}>
           {selected.body}
@@ -154,11 +158,11 @@ export const PcRecords = (props, context) => {
     <Stack fill vertical>
       <Stack.Item>
         <Section
-          title={`Records Database [Role: ${currentRole}]`}
+          title={`База записей · ${roleName(currentRole)}`}
           buttons={
             <Button
               icon="plus"
-              content="New Record"
+              content="Новая запись"
               onClick={() => setCreating(true)}
             />
           }
@@ -168,7 +172,7 @@ export const PcRecords = (props, context) => {
         <Section fill scrollable>
           {records.length === 0 && (
             <Box style={{ color: '#444' }} p={2}>
-              No records found on this network.
+              В сети нет записей.
             </Box>
           )}
           {records.map((rec) => (
@@ -191,7 +195,7 @@ export const PcRecords = (props, context) => {
               </Box>
               <Box fontSize="11px" style={{ color: '#444', marginTop: '2px' }}>
                 {rec.author} — {rec.time}{' '}
-                {rec.access ? `[Access: ${rec.access}]` : ''}
+                {rec.access ? `[Доступ — ${roleName(rec.access)}]` : ''}
               </Box>
             </Box>
           ))}

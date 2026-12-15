@@ -1,5 +1,5 @@
 /datum/pc_program/records
-	name = "Records"
+	name = "Записи"
 	icon_state = "folder"
 	tgui_id = "PcRecords"
 
@@ -38,7 +38,7 @@
 	switch(action)
 		if("create")
 			if(!net.has_access(login, "User"))
-				to_chat(usr, span_warning("Access denied: Insufficient network privileges to create records."))
+				to_chat(usr, span_warning("У вас нет прав на создание записей."))
 				return FALSE
 
 			var/datum/pc_record/R = new
@@ -53,7 +53,7 @@
 
 		if("delete")
 			if(!net.has_access(login, PC_NETWORK_ADMIN))
-				to_chat(usr, span_warning("Access denied: Requires Admin network role to delete records."))
+				to_chat(usr, span_warning("Удалять записи может только администратор сети."))
 				return FALSE
 
 			net.records -= params["id"]

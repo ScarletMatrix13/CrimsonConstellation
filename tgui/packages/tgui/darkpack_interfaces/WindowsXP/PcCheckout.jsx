@@ -27,7 +27,7 @@ const Pager = ({ page, count, onPage }) => (
       onClick={() => onPage(page - 1)}
     />
     <Box inline mx={1}>
-      Page {page} / {count}
+      Страница {page} / {count}
     </Box>
     <Button
       icon="chevron-right"
@@ -47,9 +47,7 @@ export const PcCheckout = (props, context) => {
 
   if (lib.can_manage === false) {
     return (
-      <NoticeBox danger>
-        Librarian access required to manage checkouts.
-      </NoticeBox>
+      <NoticeBox danger>Для учёта выдачи нужны права библиотекаря.</NoticeBox>
     );
   }
 
@@ -64,13 +62,13 @@ export const PcCheckout = (props, context) => {
             selected={tab === 'inventory'}
             onClick={() => setTab('inventory')}
           >
-            Inventory
+            Фонд
           </Tabs.Tab>
           <Tabs.Tab
             selected={tab === 'checkouts'}
             onClick={() => setTab('checkouts')}
           >
-            Checked out ({checkouts.length ? '*' : '0'})
+            На руках ({checkouts.length ? '*' : '0'})
           </Tabs.Tab>
         </Tabs>
       </Stack.Item>
@@ -87,20 +85,20 @@ export const PcCheckout = (props, context) => {
             <Section
               fill
               scrollable
-              title="Shelf inventory"
+              title="Книги на полках"
               buttons={
                 <Button icon="sync" onClick={() => act('rescan')}>
-                  Rescan shelves
+                  Проверить полки
                 </Button>
               }
             >
               {inventory.length === 0 ? (
-                <Box>No books in inventory.</Box>
+                <Box>В фонде нет книг.</Box>
               ) : (
                 <Table>
                   <Table.Row header>
-                    <Table.Cell>Title</Table.Cell>
-                    <Table.Cell>Author</Table.Cell>
+                    <Table.Cell>Название</Table.Cell>
+                    <Table.Cell>Автор</Table.Cell>
                     <Table.Cell collapsing />
                   </Table.Row>
                   {inventory.map((book) => (
@@ -113,16 +111,16 @@ export const PcCheckout = (props, context) => {
                           icon="hand-holding"
                           selected={lib.selected_ref === book.ref}
                           disabled={book.on_loan}
-                          tooltip={book.on_loan ? 'Already on loan' : undefined}
+                          tooltip={book.on_loan ? 'Уже выдана' : undefined}
                           onClick={() => act('select', { ref: book.ref })}
                         >
-                          Select
+                          Выбрать
                         </Button>
                         <Button
                           compact
                           icon="trash"
                           color="bad"
-                          tooltip="Remove from inventory"
+                          tooltip="Исключить из фонда"
                           onClick={() =>
                             act('inventory_remove', { ref: book.ref })
                           }
@@ -141,7 +139,7 @@ export const PcCheckout = (props, context) => {
           </Stack.Item>
 
           <Stack.Item>
-            <Section title="Check out">
+            <Section title="Выдать">
               {lib.selected_title ? (
                 <Stack align="center">
                   <Stack.Item grow>
@@ -151,7 +149,7 @@ export const PcCheckout = (props, context) => {
                     <Input
                       fluid
                       value={borrower}
-                      placeholder="Borrower"
+                      placeholder="Читатель"
                       onInput={(a, b) => setBorrower(readInput(a, b))}
                       onChange={(a, b) => setBorrower(readInput(a, b))}
                     />
@@ -160,7 +158,7 @@ export const PcCheckout = (props, context) => {
                     <Input
                       fluid
                       value={minutes}
-                      placeholder="Min"
+                      placeholder="Мин."
                       onInput={(a, b) => setMinutes(readInput(a, b))}
                       onChange={(a, b) => setMinutes(readInput(a, b))}
                     />
@@ -173,7 +171,7 @@ export const PcCheckout = (props, context) => {
                         setBorrower('');
                       }}
                     >
-                      Check out
+                      Выдать
                     </Button>
                     <Button
                       icon="times"
@@ -182,9 +180,7 @@ export const PcCheckout = (props, context) => {
                   </Stack.Item>
                 </Stack>
               ) : (
-                <Box>
-                  Select a book above, or scan one with a barcode scanner.
-                </Box>
+                <Box>Выберите книгу выше или отсканируйте штрихкод.</Box>
               )}
             </Section>
           </Stack.Item>
@@ -193,15 +189,15 @@ export const PcCheckout = (props, context) => {
 
       {tab === 'checkouts' && (
         <Stack.Item grow>
-          <Section fill scrollable title="Checked out books">
+          <Section fill scrollable title="Выданные книги">
             {checkouts.length === 0 ? (
-              <Box>Nothing is checked out.</Box>
+              <Box>Все книги на месте.</Box>
             ) : (
               <Table>
                 <Table.Row header>
-                  <Table.Cell>Borrower</Table.Cell>
-                  <Table.Cell>Title</Table.Cell>
-                  <Table.Cell>Due</Table.Cell>
+                  <Table.Cell>Читатель</Table.Cell>
+                  <Table.Cell>Название</Table.Cell>
+                  <Table.Cell>Срок возврата</Table.Cell>
                   <Table.Cell collapsing />
                 </Table.Row>
                 {checkouts.map((loan) => (
@@ -209,7 +205,9 @@ export const PcCheckout = (props, context) => {
                     <Table.Cell>{loan.borrower}</Table.Cell>
                     <Table.Cell>{loan.title}</Table.Cell>
                     <Table.Cell color={loan.overdue ? 'bad' : 'good'}>
-                      {loan.overdue ? 'OVERDUE' : `${loan.due_in_minutes} min`}
+                      {loan.overdue
+                        ? 'ПРОСРОЧЕНО'
+                        : `${loan.due_in_minutes} мин`}
                     </Table.Cell>
                     <Table.Cell collapsing>
                       <Button
@@ -217,7 +215,7 @@ export const PcCheckout = (props, context) => {
                         icon="undo"
                         onClick={() => act('checkin', { ref: loan.ref })}
                       >
-                        Check in
+                        Принять
                       </Button>
                     </Table.Cell>
                   </Table.Row>

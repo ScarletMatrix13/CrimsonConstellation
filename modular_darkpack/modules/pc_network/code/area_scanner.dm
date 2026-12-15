@@ -1,6 +1,6 @@
 /obj/machinery/pc_area_scanner
-	name = "network area scanner"
-	desc = "Inventories the room it stands in and reports the dollars and commodities inside to the local network's ledger."
+	name = "сетевой сканер помещения"
+	desc = "Учитывает наличные и товары в помещении и передаёт данные в финансовый журнал сети."
 	icon = 'icons/obj/machines/cell_charger.dmi'
 	icon_state = "scellbig"
 	density = FALSE
@@ -46,11 +46,11 @@
 
 /obj/machinery/pc_area_scanner/attack_hand(mob/living/user, list/modifiers)
 	if(!COOLDOWN_FINISHED(src, scan_cooldown))
-		balloon_alert(user, "recalibrating")
+		balloon_alert(user, "калибровка")
 		return TRUE
 	COOLDOWN_START(src, scan_cooldown, 10 SECONDS)
 	scan()
-	balloon_alert(user, "area scanned")
+	balloon_alert(user, "сканирование завершено")
 	return TRUE
 
 /obj/machinery/pc_area_scanner/examine(mob/user)
@@ -58,11 +58,11 @@
 	var/datum/component/networked/C = GetComponent(/datum/component/networked)
 	var/datum/pc_network/current_network = GLOB.pc_networks[C.network_id]
 	if(current_network)
-		. += span_notice("Connected to [current_network.name].")
+		. += span_notice("Подключено к сети [current_network.name].")
 
 /obj/machinery/pc_card_reader/loan
-	name = "network loan terminal"
-	desc = "Scans a credit or ID card and publishes it to the local network's ledger for a short time so an operator can lend to or collect from the account."
+	name = "сетевой кредитный терминал"
+	desc = "Сканирует банковскую карту или удостоверение. Оператор сети временно получает возможность выдать заём или взыскать долг."
 
 /obj/machinery/pc_card_reader/loan/attackby(obj/item/I, mob/user, params)
 	var/datum/component/networked/comp = GetComponent(/datum/component/networked)
@@ -76,13 +76,13 @@
 			var/obj/item/card/id/ID = I
 			acc = ID.registered_account
 		if(!acc)
-			to_chat(user, span_warning("This card has no linked account."))
+			to_chat(user, span_warning("К карте не привязан счёт."))
 			return
 		if(!current_network?.treasury)
-			to_chat(user, span_warning("This network has no treasury."))
+			to_chat(user, span_warning("У этой сети нет казны."))
 			return
 		current_network.treasury.publish_card(acc, scan_duration)
-		to_chat(user, span_notice("Card published to [current_network.name] ledger for [DisplayTimeText(scan_duration)]. An operator can now lend to or collect from it."))
-		balloon_alert(user, "card published")
+		to_chat(user, span_notice("Карта доступна оператору сети [current_network.name] в течение [DisplayTimeText(scan_duration)] для выдачи займа или взыскания долга."))
+		balloon_alert(user, "карта зарегистрирована")
 		return
 	return ..()

@@ -1,5 +1,5 @@
 /datum/commodity
-	var/name = "Commodity"
+	var/name = "Биржевой товар"
 	var/ticker = "CMD"
 	var/desc = ""
 	var/item_type = null

@@ -5,23 +5,23 @@
 
 /obj/machinery/atm/get_pc_triggers()
 	return list(
-		"swiped" = list(AUTOMATION_NAME = "Card swiped", AUTOMATION_DESC = "Fires when a card is swiped.", AUTOMATION_SIGNAL = COMSIG_ATM_CARD_SWIPED, AUTOMATION_MIN_ROLE = PC_NETWORK_USER),
-		"login" = list(AUTOMATION_NAME = "Successful login", AUTOMATION_DESC = "Fires when someone enters the right PIN.", AUTOMATION_SIGNAL = COMSIG_ATM_LOGIN, AUTOMATION_MIN_ROLE = PC_NETWORK_USER),
-		"login_failed" = list(AUTOMATION_NAME = "Wrong PIN entered", AUTOMATION_DESC = "Fires on a failed PIN attempt.", AUTOMATION_SIGNAL = COMSIG_ATM_LOGIN_FAILED, AUTOMATION_MIN_ROLE = PC_NETWORK_USER),
-		"withdraw" = list(AUTOMATION_NAME = "Cash withdrawn", AUTOMATION_DESC = "Carries the amount.", AUTOMATION_SIGNAL = COMSIG_ATM_WITHDRAW, AUTOMATION_PAYLOAD = list("amount"), AUTOMATION_MIN_ROLE = PC_NETWORK_USER),
-		"deposit" = list(AUTOMATION_NAME = "Cash deposited", AUTOMATION_DESC = "Carries the amount.", AUTOMATION_SIGNAL = COMSIG_ATM_DEPOSIT, AUTOMATION_PAYLOAD = list("amount"), AUTOMATION_MIN_ROLE = PC_NETWORK_USER),
+		"swiped" = list(AUTOMATION_NAME = "Карта считана", AUTOMATION_DESC = "Срабатывает при считывании карты.", AUTOMATION_SIGNAL = COMSIG_ATM_CARD_SWIPED, AUTOMATION_MIN_ROLE = PC_NETWORK_USER),
+		"login" = list(AUTOMATION_NAME = "Успешный вход", AUTOMATION_DESC = "Срабатывает при вводе верного ПИН-кода.", AUTOMATION_SIGNAL = COMSIG_ATM_LOGIN, AUTOMATION_MIN_ROLE = PC_NETWORK_USER),
+		"login_failed" = list(AUTOMATION_NAME = "Неверный ПИН-код", AUTOMATION_DESC = "Срабатывает при неудачном входе.", AUTOMATION_SIGNAL = COMSIG_ATM_LOGIN_FAILED, AUTOMATION_MIN_ROLE = PC_NETWORK_USER),
+		"withdraw" = list(AUTOMATION_NAME = "Снятие наличных", AUTOMATION_DESC = "Передаёт сумму операции.", AUTOMATION_SIGNAL = COMSIG_ATM_WITHDRAW, AUTOMATION_PAYLOAD = list("amount"), AUTOMATION_MIN_ROLE = PC_NETWORK_USER),
+		"deposit" = list(AUTOMATION_NAME = "Внесение наличных", AUTOMATION_DESC = "Передаёт сумму операции.", AUTOMATION_SIGNAL = COMSIG_ATM_DEPOSIT, AUTOMATION_PAYLOAD = list("amount"), AUTOMATION_MIN_ROLE = PC_NETWORK_USER),
 	)
 
 /obj/machinery/atm/get_pc_actions()
 	return list(
-		"lock" = list(AUTOMATION_NAME = "Lock ATM", AUTOMATION_DESC = "Refuses all cards and cash.", AUTOMATION_CALLBACK = CALLBACK(src, PROC_REF(pc_set_lock), TRUE), AUTOMATION_MIN_ROLE = PC_NETWORK_ADMIN, AUTOMATION_ALLOW_AUTOMATE = TRUE),
-		"unlock" = list(AUTOMATION_NAME = "Unlock ATM", AUTOMATION_DESC = "Accepts cards and cash again.", AUTOMATION_CALLBACK = CALLBACK(src, PROC_REF(pc_set_lock), FALSE), AUTOMATION_MIN_ROLE = PC_NETWORK_ADMIN, AUTOMATION_ALLOW_AUTOMATE = TRUE),
+		"lock" = list(AUTOMATION_NAME = "Заблокировать банкомат", AUTOMATION_DESC = "Отключает приём карт и наличных.", AUTOMATION_CALLBACK = CALLBACK(src, PROC_REF(pc_set_lock), TRUE), AUTOMATION_MIN_ROLE = PC_NETWORK_ADMIN, AUTOMATION_ALLOW_AUTOMATE = TRUE),
+		"unlock" = list(AUTOMATION_NAME = "Разблокировать банкомат", AUTOMATION_DESC = "Возобновляет приём карт и наличных.", AUTOMATION_CALLBACK = CALLBACK(src, PROC_REF(pc_set_lock), FALSE), AUTOMATION_MIN_ROLE = PC_NETWORK_ADMIN, AUTOMATION_ALLOW_AUTOMATE = TRUE),
 	)
 
 /obj/machinery/atm/get_pc_variables()
 	return list(
-		"stored_cash" = list(AUTOMATION_NAME = "Cash in machine", AUTOMATION_DESC = "Cash available to withdraw.", AUTOMATION_CALLBACK = CALLBACK(src, PROC_REF(pc_stored_cash)), AUTOMATION_MIN_ROLE = PC_NETWORK_ADMIN),
-		"locked" = list(AUTOMATION_NAME = "Locked", AUTOMATION_DESC = "1 if locked out by the network.", AUTOMATION_CALLBACK = CALLBACK(src, PROC_REF(pc_get_locked)), AUTOMATION_MIN_ROLE = PC_NETWORK_USER),
+		"stored_cash" = list(AUTOMATION_NAME = "Наличные в банкомате", AUTOMATION_DESC = "Сумма, доступная для снятия.", AUTOMATION_CALLBACK = CALLBACK(src, PROC_REF(pc_stored_cash)), AUTOMATION_MIN_ROLE = PC_NETWORK_ADMIN),
+		"locked" = list(AUTOMATION_NAME = "Блокировка", AUTOMATION_DESC = "1, если банкомат заблокирован через сеть.", AUTOMATION_CALLBACK = CALLBACK(src, PROC_REF(pc_get_locked)), AUTOMATION_MIN_ROLE = PC_NETWORK_USER),
 	)
 
 /obj/machinery/atm/proc/pc_stored_cash()

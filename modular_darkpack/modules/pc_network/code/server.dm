@@ -1,10 +1,10 @@
 /obj/item/flatpack/pc_server
-	name = "home server"
+	name = "домашний сервер"
 	machine_path = /obj/machinery/pc_server
 
 /obj/machinery/pc_server
-	name = "network server"
-	desc = "A rack-mounted server. Tune it to a network, or start a new one. A multitool can pair to its network."
+	name = "сетевой сервер"
+	desc = "Сервер в стойке. Подключите его к существующей сети или создайте новую. Мультитул можно привязать к сети сервера."
 	icon = 'modular_darkpack/modules/pc_network/icons/racks.dmi'
 	icon_state = "rack_2"
 	density = TRUE
@@ -17,13 +17,13 @@
 /obj/machinery/pc_server/examine(mob/user)
 	. = ..()
 	if(network)
-		. += span_notice("It is tuned to [network.name] ([length(network.servers)] server\s).")
+		. += span_notice("Сеть [network.name]. Серверов в сети — [length(network.servers)].")
 		if(network.private)
-			. += span_notice("The network is private.")
+			. += span_notice("Сеть частная.")
 		if(network.is_restricted)
-			. += span_notice("The network is restricted.")
+			. += span_notice("Доступ к сети ограничен.")
 	else
-		. += span_notice("It is not tuned to any network.")
+		. += span_notice("Сервер не подключён к сети.")
 
 /obj/machinery/pc_server/Destroy()
 	detune()
@@ -65,10 +65,10 @@
 		if(QDELETED(target) || !user.Adjacent(src))
 			return FALSE
 		if(result != ROLL_SUCCESS)
-			to_chat(user, span_warning("You fail to break into [target.name]."))
+			to_chat(user, span_warning("Не удалось взломать сеть [target.name]."))
 			return FALSE
 	tune(target, user)
-	to_chat(user, span_notice("You tune the server to [target.name]."))
+	to_chat(user, span_notice("Вы подключаете сервер к сети [target.name]."))
 	return TRUE
 
 /obj/machinery/pc_server/attack_hand(mob/user, list/modifiers)
@@ -77,37 +77,37 @@
 		return
 	var/list/options = list()
 	if(network)
-		options += list("Toggle private", "Toggle restricted", "Detune")
-	options += list("Create network", "Tune to network")
-	var/choice = tgui_input_list(user, "Server options", name, options)
+		options += list("Изменить видимость сети", "Изменить ограничение доступа", "Отключиться")
+	options += list("Создать сеть", "Подключиться к сети")
+	var/choice = tgui_input_list(user, "Настройки сервера", name, options)
 	if(!choice || !user.Adjacent(src))
 		return
 
 	switch(choice)
-		if("Create network")
-			var/new_name = sanitize(tgui_input_text(user, "Name the new network.", "Create network", max_length = 32))
+		if("Создать сеть")
+			var/new_name = sanitize(tgui_input_text(user, "Введите название новой сети.", "Создать сеть", max_length = 32))
 			if(!new_name || !user.Adjacent(src))
 				return
 			for(var/net_id in GLOB.pc_networks)
 				var/datum/pc_network/existing = GLOB.pc_networks[net_id]
 				if(existing && LOWER_TEXT(existing.name) == LOWER_TEXT(new_name))
-					to_chat(user, span_warning("A network with that name already exists."))
+					to_chat(user, span_warning("Сеть с таким названием уже есть."))
 					return
 			var/datum/pc_network/player/new_net = new /datum/pc_network/player(new_name)
 			tune(new_net, user)
-			to_chat(user, span_notice("You create the network [new_name] and tune the server to it."))
+			to_chat(user, span_notice("Сеть [new_name] создана. Сервер подключён."))
 			new_net.send_password_to(user)
 
-		if("Tune to network")
+		if("Подключиться к сети")
 			var/list/choices = list()
 			for(var/net_id in GLOB.pc_networks)
 				var/datum/pc_network/player/net = GLOB.pc_networks[net_id]
 				if(istype(net))
 					choices[net.name] = net
 			if(!length(choices))
-				to_chat(user, span_warning("There are no player networks to tune to."))
+				to_chat(user, span_warning("Нет сетей игроков для подключения."))
 				return
-			var/picked = tgui_input_list(user, "Pick a network.", "Tune to network", choices)
+			var/picked = tgui_input_list(user, "Выберите сеть.", "Подключиться к сети", choices)
 			if(!picked || !user.Adjacent(src))
 				return
 			var/datum/pc_network/player/target = choices[picked]
@@ -115,31 +115,31 @@
 				return
 			try_tune(user, target)
 
-		if("Toggle private")
+		if("Изменить видимость сети")
 			if(!network)
 				return
 			network.private = !network.private
-			to_chat(user, span_notice("[network.name] is now [network.private ? "private" : "public"]."))
+			to_chat(user, span_notice("Сеть [network.name] теперь [network.private ? "частная" : "общедоступная"]."))
 
-		if("Toggle restricted")
+		if("Изменить ограничение доступа")
 			if(!network)
 				return
 			network.is_restricted = !network.is_restricted
-			to_chat(user, span_notice("[network.name] is now [network.is_restricted ? "restricted" : "unrestricted"]."))
+			to_chat(user, span_notice("Доступ к сети [network.name] теперь [network.is_restricted ? "ограничен" : "открыт"]."))
 
-		if("Detune")
+		if("Отключиться")
 			var/net_name = network?.name
 			detune()
-			to_chat(user, span_notice("You detune the server from [net_name]."))
+			to_chat(user, span_notice("Сервер отключён от сети [net_name]."))
 
 /// Pairs the multitool with this server's network. The multitool's buffer then holds the network.
 /obj/machinery/pc_server/multitool_act(mob/living/user, obj/item/multitool/tool)
 	if(!network)
-		balloon_alert(user, "not tuned to a network!")
+		balloon_alert(user, "сервер не подключён к сети!")
 		return ITEM_INTERACT_BLOCKING
 	tool.set_buffer(network)
-	balloon_alert(user, "network paired")
-	to_chat(user, span_notice("You pair [tool] with [network.name]."))
+	balloon_alert(user, "сеть привязана")
+	to_chat(user, span_notice("Вы привязываете [tool] к сети [network.name]."))
 	return ITEM_INTERACT_SUCCESS
 
 /proc/find_pc_network_by_name(net_name)

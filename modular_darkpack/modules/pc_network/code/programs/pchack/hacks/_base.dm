@@ -1,6 +1,6 @@
 /datum/pc_hack
-	var/name = "Hack"
-	var/desc = "Does something nasty."
+	var/name = "Взлом"
+	var/desc = "Устраивает неприятности."
 	/// Added to the roll difficulty on top of the network's difficulty
 	var/difficulty_mod = 0
 
@@ -11,7 +11,7 @@
 
 /// Runs on a successful roll. Returns the text shown to the hacker.
 /datum/pc_hack/proc/execute(datum/pc_program/hacking/source, atom/target, mob/user)
-	return "Done."
+	return "Готово."
 
 /// Whether this hack is offered for the target at all. PC hacks are the default.
 /datum/pc_hack/proc/applies_to(atom/target)

@@ -7,7 +7,7 @@ GLOBAL_LIST_INIT(pc_hacks, init_pc_hacks())
 	return hacks
 
 /datum/pc_program/hacking
-	name = "Intrusion Suite"
+	name = "Взлом сетей"
 	icon_state = "user-secret"
 	tgui_id = "PcHacking"
 	var/next_reveal_time = 0
@@ -62,10 +62,10 @@ GLOBAL_LIST_INIT(pc_hacks, init_pc_hacks())
 	if(result == ROLL_SUCCESS)
 		return TRUE
 	net.log_event(NETWORK_LOG_INTRUSION, target)
-	add_result("[label] against [device_id] failed. The attempt was logged.")
+	add_result("Не удалось выполнить «[label]» на [device_id]. Попытка записана в журнал.")
 	if(result == ROLL_BOTCH)
 		net.log_event(NETWORK_LOG_INTRUSION_TRACED, computer)
-		add_result("Warning: your device ID was exposed in the intrusion log.")
+		add_result("В журнале вторжений виден ID вашего устройства.")
 	return FALSE
 
 /datum/pc_program/hacking/proc/validate_reveal()
@@ -167,7 +167,7 @@ GLOBAL_LIST_INIT(pc_hacks, init_pc_hacks())
 			if(world.time < next_reveal_time)
 				return FALSE
 			if(net.id == PC_NETWORK_OFFLINE)
-				add_result("Scan failed: no network connection.")
+				add_result("Нет подключения к сети. Сканирование невозможно.")
 				return TRUE
 			next_reveal_time = world.time + HACK_REVEAL_COOLDOWN
 			var/result = roll_hack(user, get_network_difficulty(net))
@@ -181,12 +181,12 @@ GLOBAL_LIST_INIT(pc_hacks, init_pc_hacks())
 					if(!device || device == computer)
 						continue
 					revealed[device_id] = TRUE
-				add_result("Scan complete: [length(revealed)] device\s found on [net.name].")
+				add_result("В сети [net.name] найдено устройств — [length(revealed)].")
 			else
-				add_result("Scan failed. Nothing useful came back.")
+				add_result("Сканирование не дало результатов.")
 				if(result == ROLL_BOTCH)
 					net.log_event(NETWORK_LOG_INTRUSION_TRACED, computer)
-					add_result("Warning: the scan was traced back to this device.")
+					add_result("Сканирование удалось отследить до вашего устройства.")
 			return TRUE
 
 		if("select")
@@ -208,7 +208,7 @@ GLOBAL_LIST_INIT(pc_hacks, init_pc_hacks())
 				return FALSE
 			var/atom/target = get_revealed_device(device_id)
 			if(!target)
-				add_result("[device_id] is no longer reachable. Run another scan.")
+				add_result("[device_id] больше не отвечает. Повторите сканирование.")
 				return TRUE
 			// Each hack says what it can be used on
 			if(!hack.applies_to(target))
@@ -230,7 +230,7 @@ GLOBAL_LIST_INIT(pc_hacks, init_pc_hacks())
 				return FALSE
 			var/obj/target = get_revealed_device(device_id)
 			if(!target)
-				add_result("[device_id] is no longer reachable. Run another scan.")
+				add_result("[device_id] больше не отвечает. Повторите сканирование.")
 				return TRUE
 			if(istype(target, /obj/machinery/computer/pc))
 				return FALSE
@@ -244,10 +244,10 @@ GLOBAL_LIST_INIT(pc_hacks, init_pc_hacks())
 				return FALSE
 
 			// Role requirements are deliberately ignored here, bypassing them is the point
-			if(!roll_intrusion(user, net, target, device_id, "Forced action", HACK_ACTION_DIFFICULTY_MOD))
+			if(!roll_intrusion(user, net, target, device_id, "Принудительное действие", HACK_ACTION_DIFFICULTY_MOD))
 				return TRUE
 			callback.Invoke(null, user)
-			add_result("Forced '[device_action[AUTOMATION_NAME]]' on [device_id].")
+			add_result("На [device_id] выполнено действие «[device_action[AUTOMATION_NAME]]».")
 			return TRUE
 
 		if("clear_intercepts")

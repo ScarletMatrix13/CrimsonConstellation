@@ -351,10 +351,10 @@ export const PcSolitaire = (props, context) => {
           buttons={
             <>
               <Box inline mr={1}>
-                Moves: {game.moves}
+                Ходов — {game.moves}
               </Box>
               <Button icon="redo" onClick={restart}>
-                New game
+                Новая игра
               </Button>
             </>
           }
@@ -453,7 +453,7 @@ export const PcSolitaire = (props, context) => {
             {won && (
               <Stack.Item>
                 <Box bold color="good">
-                  You win! ({game.moves} moves)
+                  Победа! ({game.moves} ходов)
                 </Box>
               </Stack.Item>
             )}

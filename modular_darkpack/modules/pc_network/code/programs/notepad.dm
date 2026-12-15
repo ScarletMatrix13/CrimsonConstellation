@@ -1,5 +1,5 @@
 /datum/pc_program/notepad
-	name = "Notepad"
+	name = "Блокнот"
 	icon_state = "file-alt"
 	tgui_id = "PcNotepad"
 	var/current_text = ""

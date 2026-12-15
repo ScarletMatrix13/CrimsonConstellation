@@ -7,6 +7,7 @@ import {
   Stack,
   Table,
 } from 'tgui-core/components';
+import { roleName } from './labels';
 import { useProgram } from './useProgram';
 
 const readInput = (a, b) => {
@@ -31,11 +32,13 @@ export const PcPermissions = (props, context) => {
   return (
     <Stack fill vertical p={1}>
       <Stack.Item>
-        <Section title="Network Access Control">
+        <Section title="Доступ к сети">
           <Box mb={1}>
-            <Box inline>Current Role: </Box>
+            <Box inline mr={0.5}>
+              Текущая роль
+            </Box>
             <Box inline fontWeight="bold" fontFamily="monospace">
-              {currentRole}
+              {roleName(currentRole)}
             </Box>
           </Box>
           {!isMasterUnlocked ? (
@@ -44,7 +47,7 @@ export const PcPermissions = (props, context) => {
                 <Input
                   fluid
                   type="password"
-                  placeholder="Master Password"
+                  placeholder="Главный пароль"
                   value={password}
                   onInput={(a, b) => setPassword(readInput(a, b))}
                   onChange={(a, b) => setPassword(readInput(a, b))}
@@ -52,7 +55,7 @@ export const PcPermissions = (props, context) => {
               </Stack.Item>
               <Stack.Item>
                 <Button
-                  content="Authenticate"
+                  content="Войти"
                   icon="key"
                   disabled={!password}
                   onClick={() => {
@@ -63,32 +66,32 @@ export const PcPermissions = (props, context) => {
               </Stack.Item>
             </Stack>
           ) : (
-            <Box color="good">Master Session Active (Full Control)</Box>
+            <Box color="good">Полный доступ активен</Box>
           )}
         </Section>
       </Stack.Item>
 
       <Stack.Item grow>
-        <Section title="Connected Users & Roles" fill scrollable>
+        <Section title="Пользователи и роли" fill scrollable>
           {users.length === 0 ? (
-            <Box p={1}>No users registered on this network yet.</Box>
+            <Box p={1}>В этой сети пока нет пользователей.</Box>
           ) : (
             <Table>
               <Table.Row header>
-                <Table.Cell>User / Address</Table.Cell>
-                <Table.Cell>Assigned Role</Table.Cell>
-                {isMasterUnlocked && <Table.Cell>Change Role</Table.Cell>}
+                <Table.Cell>Пользователь / адрес</Table.Cell>
+                <Table.Cell>Роль</Table.Cell>
+                {isMasterUnlocked && <Table.Cell>Сменить роль</Table.Cell>}
               </Table.Row>
               {users.map((u, i) => (
                 <Table.Row key={i}>
                   <Table.Cell fontFamily="monospace">{u.name}</Table.Cell>
-                  <Table.Cell>{u.role}</Table.Cell>
+                  <Table.Cell>{roleName(u.role)}</Table.Cell>
                   {isMasterUnlocked && (
                     <Table.Cell>
                       {roleHierarchy.map((role) => (
                         <Button
                           key={role}
-                          content={role}
+                          content={roleName(role)}
                           size="compact"
                           color={u.role === role ? 'good' : 'default'}
                           disabled={u.role === role}

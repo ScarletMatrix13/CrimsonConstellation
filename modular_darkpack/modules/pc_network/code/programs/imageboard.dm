@@ -15,7 +15,7 @@ GLOBAL_LIST_EMPTY(imageboard_images)
 
 /datum/pc_post
 	var/id
-	var/name = "Anonymous"
+	var/name = "Аноним"
 	var/subject
 	var/body
 	var/image
@@ -31,7 +31,7 @@ GLOBAL_LIST_EMPTY(imageboard_images)
 	var/list/replies = list()
 
 /datum/pc_program/imageboard
-	name = "Image Board"
+	name = "Имиджборд"
 	icon_state = "images"
 	tgui_id = "PcImageBoard"
 	var/current_board
@@ -43,14 +43,14 @@ GLOBAL_LIST_EMPTY(imageboard_images)
 /datum/pc_program/imageboard/proc/get_boards(datum/pc_network/net)
 	if(net?.id == PC_NETWORK_SCHRECKNET)
 		return list(
-			"elysium" = "Elysium Gossip",
-			"rumors" = "Rumors & Whispers",
-			"hunting" = "Hunting Grounds",
+			"elysium" = "Сплетни Элизиума",
+			"rumors" = "Слухи и пересуды",
+			"hunting" = "Охотничьи угодья",
 		)
 	return list(
-		"general" = "General",
-		"classifieds" = "Classifieds",
-		"lostfound" = "Lost & Found",
+		"general" = "Общий раздел",
+		"classifieds" = "Объявления",
+		"lostfound" = "Бюро находок",
 	)
 
 /datum/pc_program/imageboard/proc/get_threads(datum/pc_network/net, board)
@@ -94,7 +94,7 @@ GLOBAL_LIST_EMPTY(imageboard_images)
 
 /datum/pc_program/imageboard/proc/build_post(list/params, mob/user, with_subject = FALSE)
 	var/datum/pc_post/P = new
-	P.name = clean_text(params["name"], IMAGEBOARD_MAX_NAME) || "Anonymous"
+	P.name = clean_text(params["name"], IMAGEBOARD_MAX_NAME) || "Аноним"
 	if(with_subject)
 		P.subject = clean_text(params["subject"], IMAGEBOARD_MAX_SUBJECT)
 	P.body = clean_text(params["body"], IMAGEBOARD_MAX_BODY)

@@ -98,7 +98,7 @@
 	amount = round(amount)
 	if(amount < 1)
 		return FALSE
-	get_account().adjust_money(amount, "Cash deposit")
+	get_account().adjust_money(amount, "Взнос наличными")
 	return TRUE
 
 /datum/pc_treasury/proc/credit_limit()
@@ -112,7 +112,7 @@
 	rescan_all() // never lend against a stale snapshot
 	if(amount > credit_limit())
 		return FALSE
-	get_account().adjust_money(amount, "Network credit line: drawn")
+	get_account().adjust_money(amount, "Получение кредита сети")
 	owed += amount
 	return TRUE
 
@@ -122,7 +122,7 @@
 	amount = min(round(amount), owed, acc.account_balance)
 	if(amount < 1)
 		return 0
-	acc.adjust_money(-amount, "Network credit line: repayment")
+	acc.adjust_money(-amount, "Погашение кредита сети")
 	owed -= amount
 	return amount
 
@@ -142,7 +142,7 @@
 	amount = min(round(amount), acc.account_balance)
 	if(amount < 1)
 		return 0
-	acc.adjust_money(-amount, "ATM refill: [atm.name]")
+	acc.adjust_money(-amount, "Пополнение банкомата [atm.name]")
 	atm.total_stored_cash += amount
 	return amount
 
@@ -154,7 +154,7 @@
 	if(amount < 1)
 		return 0
 	atm.total_stored_cash -= amount
-	get_account().adjust_money(amount, "ATM collection: [atm.name]")
+	get_account().adjust_money(amount, "Инкассация банкомата [atm.name]")
 	return amount
 
 /datum/pc_treasury/proc/publish_card(datum/bank_account/acc, duration)
@@ -191,22 +191,22 @@
 /// Returns an error string, or null on success.
 /datum/pc_treasury/proc/issue_loan(account_id, amount, rate)
 	if(!card_valid(account_id))
-		return "That card is no longer published."
+		return "Срок регистрации карты истёк."
 	var/datum/bank_account/borrower = SSeconomy.bank_accounts_by_id["[account_id]"]
 	if(!borrower)
-		return "Unknown account."
+		return "Неизвестный счёт."
 	amount = round(amount)
 	if(amount < 1)
-		return "Invalid amount."
+		return "Неверная сумма."
 	if(get_loan_for(account_id))
-		return "That account already has an open loan."
+		return "На этом счёте уже есть открытый заём."
 	var/datum/bank_account/acc = get_account()
 	if(acc.account_balance < amount)
-		return "The treasury cannot cover that."
+		return "В казне недостаточно средств."
 	rate = clamp(isnum(rate) ? rate : 0.01, LENDING_MIN_RATE, LENDING_MAX_RATE)
 
-	acc.adjust_money(-amount, "Loan issued to [borrower.account_holder]")
-	borrower.adjust_money(amount, "Loan from [network.name]", FALSE) // No Garnish
+	acc.adjust_money(-amount, "Заём для [borrower.account_holder]")
+	borrower.adjust_money(amount, "Заём от сети [network.name]", FALSE) // No Garnish
 	var/datum/pc_loan/L = new
 	L.borrower_id = "[account_id]"
 	L.holder = borrower.account_holder
@@ -230,13 +230,13 @@
 	amount = min(round(amount), L.owed, borrower.account_balance)
 	if(amount < 1)
 		return 0
-	borrower.adjust_money(-amount, "Loan repayment to [network.name]")
+	borrower.adjust_money(-amount, "Погашение займа сети [network.name]")
 	apply_payment(L, amount)
 	return amount
 
 /// Credits the treasury and reduces the loan. Closes it when paid off.
 /datum/pc_treasury/proc/apply_payment(datum/pc_loan/L, amount)
-	get_account().adjust_money(amount, "Loan repayment: [L.holder]")
+	get_account().adjust_money(amount, "Погашение займа — [L.holder]")
 	L.owed -= amount
 	if(L.owed <= 0)
 		close_loan(L)
@@ -302,7 +302,7 @@ SUBSYSTEM_DEF(lending)
 		var/pay = min(budget, L.owed, acc.account_balance)
 		if(pay < 1)
 			continue
-		acc.adjust_money(-pay, "Loan repayment: [L.treasury.network?.name]")
+		acc.adjust_money(-pay, "Погашение займа — [L.treasury.network?.name]")
 		L.treasury.apply_payment(L, pay)
 		budget -= pay
 		taken += pay

@@ -1,5 +1,5 @@
 /datum/pc_program/email
-	name = "Mail Client"
+	name = "Почта"
 	icon_state = "envelope"
 	tgui_id = "PcEmail"
 

@@ -40,12 +40,12 @@ export const PcCommodities = (props, context) => {
     >
       <Stack fill>
         <Stack.Item basis="48%">
-          <Section title="Commodity Desk" fill scrollable>
+          <Section title="Товарная биржа" fill scrollable>
             <Table>
               <Table.Row header>
-                <Table.Cell>Ticker</Table.Cell>
-                <Table.Cell textAlign="right">Price</Table.Cell>
-                <Table.Cell textAlign="right">Change</Table.Cell>
+                <Table.Cell>Тикер</Table.Cell>
+                <Table.Cell textAlign="right">Цена</Table.Cell>
+                <Table.Cell textAlign="right">Изменение</Table.Cell>
               </Table.Row>
               {items.map((s) => {
                 const change = pctChange(
@@ -83,7 +83,7 @@ export const PcCommodities = (props, context) => {
 
         <Stack.Item grow>
           <Section
-            title={current ? `${current.ticker} — ${current.name}` : 'Select'}
+            title={current ? `${current.ticker} — ${current.name}` : 'Выбрать'}
             fill
             scrollable
           >
@@ -121,15 +121,17 @@ export const PcCommodities = (props, context) => {
                   />
                 </Box>
                 <Box style={{ color: GREY }}>
-                  Type: {current.kind}
-                  {coupon > 0 && <> · Yield: {(coupon * 100).toFixed(2)}%</>}
+                  Тип — {current.kind}
+                  {coupon > 0 && (
+                    <> · Доходность — {(coupon * 100).toFixed(2)}%</>
+                  )}
                 </Box>
                 <Box style={{ color: GREY }}>
-                  Range: {fmtPrice(Math.min(...history))} –{' '}
+                  Диапазон — {fmtPrice(Math.min(...history))} –{' '}
                   {fmtPrice(Math.max(...history))} ·{' '}
                   <Box inline style={{ color: upDown(overall) }}>
                     {overall >= 0 ? '+' : ''}
-                    {overall.toFixed(2)}% over the window
+                    {overall.toFixed(2)}% за период
                   </Box>
                 </Box>
               </>

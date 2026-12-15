@@ -1,6 +1,6 @@
 /obj/item/pc_cd
-	name = "compact disc"
-	desc = "A blank CD-R."
+	name = "компакт-диск"
+	desc = "Чистый диск CD-R."
 	icon = 'modular_darkpack/modules/pc_network/icons/computer.dmi'
 	icon_state = "cd"
 	w_class = WEIGHT_CLASS_TINY
@@ -17,12 +17,12 @@
 /obj/item/pc_cd/examine(mob/user)
 	. = ..()
 	if(!length(tracks))
-		. += span_notice("It's blank.")
+		. += span_notice("На диске нет записей.")
 		return
-	. += span_notice("It contains [length(tracks)] track\s:")
+	. += span_notice("Треков на диске — [length(tracks)].")
 	for(var/i in 1 to length(tracks))
 		var/datum/media_track/T = tracks[i]
-		. += span_notice("  [i]. [T.title] — [T.artist] ([round(T.duration / 10)]s)")
+		. += span_notice("  [i]. [T.title] — [T.artist] ([round(T.duration / 10)] с)")
 
 /// Adds a track. Returns FALSE if the disc is full or the arguments are invalid.
 /obj/item/pc_cd/proc/burn_track(url, title, artist, genre, duration)
@@ -37,10 +37,10 @@
 	// Nice name / desc once the first track is burned
 	if(length(tracks) == 1)
 		name = "CD: [title]"
-		desc = "A burned CD. [title] by [artist]."
+		desc = "Диск с записью «[title]», исполнитель — [artist]."
 	else
-		name = "CD: [tracks[1].title] + [length(tracks) - 1] more"
-		desc = "A burned multi-track CD ([length(tracks)] tracks)."
+		name = "CD «[tracks[1].title]» и ещё [length(tracks) - 1]"
+		desc = "Диск с несколькими записями. Треков — [length(tracks)]."
 
 	return TRUE
 
@@ -52,11 +52,11 @@
 		if(1)
 			var/datum/media_track/T = tracks[1]
 			name = "CD: [T.title]"
-			desc = "A burned CD. [T.title] by [T.artist]."
+			desc = "Диск с записью «[T.title]», исполнитель — [T.artist]."
 		else
 			var/datum/media_track/T = tracks[1]
-			name = "CD: [T.title] + [length(tracks) - 1] more"
-			desc = "A burned multi-track CD ([length(tracks)] tracks)."
+			name = "CD «[T.title]» и ещё [length(tracks) - 1]"
+			desc = "Диск с несколькими записями. Треков — [length(tracks)]."
 
 /// Removes the track at the given 1-based index. Returns FALSE if out of range.
 /obj/item/pc_cd/proc/remove_track(index)

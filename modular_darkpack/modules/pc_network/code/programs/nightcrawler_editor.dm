@@ -1,5 +1,5 @@
 /datum/pc_program/nightcrawler_editor
-	name = "Nightcrawler Editor"
+	name = "Редактор Nightcrawler"
 	icon_state = "newspaper"
 	tgui_id = "PcNightcrawlerEditor"
 
@@ -9,7 +9,7 @@
 	var/status
 
 /datum/pc_program/nightcrawler_editor/proc/get_byline(raw)
-	return clean_text(raw, NIGHTCRAWLER_MAX_BYLINE) || computer.login_name || "Anonymous"
+	return clean_text(raw, NIGHTCRAWLER_MAX_BYLINE) || computer.login_name || "Аноним"
 
 /datum/pc_program/nightcrawler_editor/proc/printer_status(datum/pc_network/net)
 	if(!net)
@@ -32,7 +32,7 @@
 	var/login = computer.login_name || "anonymous"
 
 	data["can_edit"] = net ? net.has_access(login, PC_NETWORK_USER) : FALSE
-	data["byline"] = computer.login_name || "Anonymous"
+	data["byline"] = computer.login_name || "Аноним"
 	data["status"] = status
 	data["publish_cooldown"] = max(0, round((next_publish_time - world.time) / 10))
 	data["print_cooldown"] = max(0, round((next_print_time - world.time) / 10))
@@ -65,11 +65,11 @@
 	. = ..()
 	var/datum/pc_network/net = computer.current_network
 	if(!net)
-		status = "No network connection."
+		status = "Нет подключения к сети."
 		return TRUE
 	var/login = computer.login_name || "anonymous"
 	if(!net.has_access(login, PC_NETWORK_USER))
-		status = "Access denied."
+		status = "Нет доступа."
 		return TRUE
 	var/mob/user = ui?.user
 
@@ -80,12 +80,12 @@
 			var/channel_id = text2num(params["channel"])
 			var/datum/feed_channel/C = GLOB.news_network.network_channels_by_id["[channel_id]"]
 			if(!C || C.is_admin_channel || C.censored)
-				status = "Pick a section to publish in."
+				status = "Выберите рубрику для публикации."
 				return TRUE
 			var/headline = clean_text(params["headline"], NIGHTCRAWLER_MAX_HEADLINE)
 			var/body = clean_text(params["body"], NIGHTCRAWLER_MAX_BODY)
 			if(!headline || !body)
-				status = "A story needs a headline and a body."
+				status = "Укажите заголовок и текст статьи."
 				return TRUE
 			var/byline = get_byline(params["byline"])
 
@@ -101,25 +101,25 @@
 			GLOB.news_network.submit_article(story_text, byline, C.channel_name, pic, FALSE, TRUE, TRUE, user)
 			user?.log_message("published a Nightcrawler story in [C.channel_name] as [byline]: [story_text]", LOG_GAME)
 			next_publish_time = world.time + NIGHTCRAWLER_PUBLISH_COOLDOWN
-			status = "Published in [C.channel_name]."
+			status = "Статья опубликована в рубрике «[C.channel_name]»."
 			return TRUE
 
 		if("create_channel")
 			var/channel_name = clean_text(params["name"], NIGHTCRAWLER_MAX_CHANNEL_NAME)
 			var/desc = clean_text(params["desc"], NIGHTCRAWLER_MAX_CHANNEL_DESC)
 			if(!channel_name)
-				status = "A section needs a name."
+				status = "Укажите название рубрики."
 				return TRUE
 			if(GLOB.news_network.network_channels_by_name["[channel_name]"])
-				status = "A section with that name already exists."
+				status = "Рубрика с таким названием уже есть."
 				return TRUE
 			if(count_player_channels() >= NIGHTCRAWLER_MAX_CHANNELS)
-				status = "There are too many sections already."
+				status = "Достигнут лимит рубрик."
 				return TRUE
 			var/byline = get_byline(params["byline"])
 			GLOB.news_network.create_feed_channel(channel_name, byline, desc, FALSE)
 			user?.log_message("created Nightcrawler section [channel_name] as [byline]", LOG_GAME)
-			status = "Created section [channel_name]."
+			status = "Создана рубрика «[channel_name]»."
 			return TRUE
 
 		if("print")
@@ -127,7 +127,7 @@
 				return FALSE
 			var/obj/machinery/pc_printer/printer = net.find_printer(NIGHTCRAWLER_PRINT_SHEETS)
 			if(!printer)
-				status = "No printer with enough paper on [net.name]."
+				status = "В сети [net.name] нет принтера с нужным запасом бумаги."
 				return TRUE
 			var/problem = printer.begin_print(NIGHTCRAWLER_PRINT_SHEETS, CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(create_newspaper)))
 			if(problem)
@@ -135,6 +135,6 @@
 				return TRUE
 			next_print_time = world.time + NIGHTCRAWLER_PRINT_COOLDOWN
 			user?.log_message("printed a Nightcrawler newspaper on [printer]", LOG_GAME)
-			status = "Printing..."
+			status = "Идёт печать…"
 			return TRUE
 	return FALSE

@@ -5,8 +5,8 @@
 	price = 240
 	volatility = 0.012
 	dividend = 0.010
-	desc = "Investment bank with a century of private-client relationships."
-	secret_desc = "Ventrue old money. The seed capital's origins are best left unasked."
+	desc = "Инвестиционный банк уже век работает с частными клиентами."
+	secret_desc = "Старые деньги Вентру. Об источнике начального капитала лучше не спрашивать."
 
 /datum/stock/rwm
 	ticker = "RWM"
@@ -15,8 +15,8 @@
 	price = 85
 	volatility = 0.030
 	dividend = 0.004
-	desc = "Galleries, studios and a streaming service."
-	secret_desc = "Toreador patronage. Fashionable, and a little reckless around cameras."
+	desc = "Галереи, студии и стриминговый сервис."
+	secret_desc = "Под покровительством Тореадоров. Всегда в моде, но перед камерами теряют осторожность."
 
 /datum/stock/aiw
 	ticker = "AIW"
@@ -25,8 +25,8 @@
 	price = 62
 	volatility = 0.020
 	dividend = 0.012
-	desc = "Heavy fabrication and foundry operations. Labor relations are tense."
-	secret_desc = "Brujah-friendly union halls. A strike is always one bad shift away."
+	desc = "Тяжёлое машиностроение и литейное производство. Отношения с рабочими напряжены."
+	secret_desc = "Профсоюзы на стороне Бруха. Достаточно одной плохой смены для забастовки."
 
 /datum/stock/aur
 	ticker = "AUR"
@@ -35,8 +35,8 @@
 	price = 310
 	volatility = 0.018
 	dividend = 0.006
-	desc = "Clinical research firm with an unusually strong trial record."
-	secret_desc = "Tremere chantry money. Nobody reads the fine print on the 'research.'"
+	desc = "Клинические исследования с необычайно высоким процентом успеха."
+	secret_desc = "Деньги капеллы Тремеров. Мелкий шрифт в отчётах об «исследованиях» никто не читает."
 
 /datum/stock/uwb
 	ticker = "UWB"
@@ -45,8 +45,8 @@
 	price = 120
 	volatility = 0.035
 	dividend = 0.000
-	desc = "Data hosting and secure-network consulting."
-	secret_desc = "Nosferatu. They know what everyone is worth, and sell it."
+	desc = "Хранение данных и консультации по защищённым сетям."
+	secret_desc = "Носферату знают цену каждому и торгуют этими сведениями."
 
 /datum/stock/wto
 	ticker = "WTO"
@@ -55,8 +55,8 @@
 	price = 48
 	volatility = 0.020
 	dividend = 0.015
-	desc = "Timber concessions and hunting outfitters on the city's edge."
-	secret_desc = "Gangrel keep the wolves away from the shareholders."
+	desc = "Лесозаготовки и охотничье снаряжение на окраине города."
+	secret_desc = "Гангрелы не подпускают волков к акционерам."
 
 /datum/stock/mbh
 	ticker = "MBH"
@@ -65,8 +65,8 @@
 	price = 33
 	volatility = 0.050
 	dividend = 0.000
-	desc = "Private clinics and long-term care."
-	secret_desc = "Malkavian prophecies move this stock more than any earnings report."
+	desc = "Частные клиники и длительный уход за пациентами."
+	secret_desc = "Пророчества Малкавиан влияют на курс сильнее любых отчётов о прибыли."
 
 /datum/stock/bts
 	ticker = "BTS"
@@ -75,8 +75,8 @@
 	price = 77
 	volatility = 0.025
 	dividend = 0.008
-	desc = "Container lines and dock leases."
-	secret_desc = "Moves cargo for the Sabbat, which is fine until it isn't."
+	desc = "Контейнерные перевозки и аренда доков."
+	secret_desc = "Перевозят грузы для Шабаша. Пока всё идёт гладко."
 
 /datum/stock/gmt
 	ticker = "GMT"
@@ -85,8 +85,8 @@
 	price = 180
 	volatility = 0.008
 	dividend = 0.020
-	desc = "Funeral homes, estate law and life insurance."
-	secret_desc = "The family always profits. The family always has."
+	desc = "Похоронные бюро, наследственное право и страхование жизни."
+	secret_desc = "Семья всегда в выигрыше. Так было всегда."
 
 /datum/stock/khm
 	ticker = "KHM"
@@ -95,8 +95,8 @@
 	price = 54
 	volatility = 0.040
 	dividend = 0.005
-	desc = "Antiques, nightclubs and import goods."
-	secret_desc = "Followers of Set trade in favors, and in what people crave."
+	desc = "Антиквариат, ночные клубы и импортные товары."
+	secret_desc = "Последователи Сета торгуют услугами и тем, чего люди жаждут."
 
 /datum/stock/aks
 	ticker = "AKS"
@@ -105,8 +105,8 @@
 	price = 95
 	volatility = 0.020
 	dividend = 0.007
-	desc = "Private security and risk consulting."
-	secret_desc = "Assamite expertise, discreetly priced."
+	desc = "Частная охрана и оценка рисков."
+	secret_desc = "Опыт Ассамитов. Цена за осмотрительность включена."
 
 /datum/stock/ccb
 	ticker = "CCB"
@@ -115,8 +115,8 @@
 	price = 71
 	volatility = 0.015
 	dividend = 0.010
-	desc = "Regional blood bank network."
-	secret_desc = "The Camarilla's quietest feeding infrastructure, and the Inquisition's favorite target."
+	desc = "Региональная сеть банков крови."
+	secret_desc = "Самый тихий источник питания Камарильи и любимая цель Инквизиции."
 
 /datum/stock/syn
 	ticker = "SYN"
@@ -125,8 +125,8 @@
 	price = 150
 	volatility = 0.025
 	dividend = 0.005
-	desc = "Consumer electronics and smart-city infrastructure."
-	secret_desc = "The Technocracy's face for the sleepers."
+	desc = "Бытовая электроника и городская цифровая инфраструктура."
+	secret_desc = "Лицо Технократии для Спящих."
 
 /datum/stock/pnx
 	ticker = "PNX"
@@ -135,7 +135,7 @@
 	price = 400
 	volatility = 0.030
 	dividend = 0.003
-	desc = "Conglomerate with subsidiaries in oil, toys, food and pharma."
-	secret_desc = "Profits are unnaturally good. Something older than the board is behind it. Do not ask why."
+	desc = "Объединение нефтяных, фармацевтических, пищевых и игрушечных компаний."
+	secret_desc = "Прибыль неестественно высока. За этим стоит нечто древнее совета директоров. Лучше не спрашивать."
 	drift = 0.0010
 	float_shares = 8000

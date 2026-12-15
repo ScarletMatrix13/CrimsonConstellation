@@ -101,17 +101,17 @@
 			continue
 		total += round(holdings[ticker] * S.fundamental * S.dividend)
 	if(total > 0)
-		pool_account.adjust_money(total, "ETF dividends")
+		pool_account.adjust_money(total, "Дивиденды ETF")
 	return total
 
 /datum/pc_etf/proc/deposit(datum/bank_account/acc, amount)
 	amount = round(amount)
 	if(amount < min_transaction || !acc || !acc.has_money(amount))
 		return FALSE
-	if(!acc.adjust_money(-amount, "ETF deposit into [network.name]"))
+	if(!acc.adjust_money(-amount, "Взнос в ETF сети [network.name]"))
 		return FALSE
 	var/nav_now = nav() // must be read before the cash lands in the pool
-	pool_account.adjust_money(amount, "ETF deposit from [acc.account_holder]")
+	pool_account.adjust_money(amount, "Взнос в ETF от [acc.account_holder]")
 	var/units = amount / nav_now
 	member_accounts["[acc.account_id]"] = shares_of(acc) + units
 	total_shares += units
@@ -144,8 +144,8 @@
 		if(payout < 1 || units_to_redeem <= 0)
 			return FALSE
 
-	pool_account.adjust_money(-payout, "ETF redeem to [acc.account_holder]")
-	acc.adjust_money(payout, "ETF withdrawal from [network.name]")
+	pool_account.adjust_money(-payout, "Выплата из ETF для [acc.account_holder]")
+	acc.adjust_money(payout, "Вывод из ETF сети [network.name]")
 	member_accounts["[acc.account_id]"] -= units_to_redeem
 	total_shares -= units_to_redeem
 	if(member_accounts["[acc.account_id]"] <= 0.0001)
@@ -170,7 +170,7 @@
 		if(shares_to_sell < 1)
 			continue
 		var/gross = round(S.trade_cost(shares_to_sell, FALSE))
-		pool_account.adjust_money(gross, "ETF internal sell [shares_to_sell] [ticker]")
+		pool_account.adjust_money(gross, "Внутренняя продажа ETF — [shares_to_sell] [ticker]")
 		holdings[ticker] -= shares_to_sell
 		if(holdings[ticker] <= 0)
 			holdings -= ticker
@@ -191,7 +191,7 @@
 	var/cost = round(S.trade_cost(amount, TRUE))
 	if(pool_account.account_balance < cost)
 		return FALSE
-	if(!pool_account.adjust_money(-cost, "ETF pool buy [amount] [ticker]"))
+	if(!pool_account.adjust_money(-cost, "Покупка в фонд ETF — [amount] [ticker]"))
 		return FALSE
 	holdings[ticker] = (holdings[ticker] || 0) + amount
 	S.apply_trade(amount, TRUE)
@@ -208,7 +208,7 @@
 	if(!S)
 		return FALSE
 	var/gross = round(S.trade_cost(amount, FALSE))
-	pool_account.adjust_money(gross, "ETF pool sell [amount] [ticker]")
+	pool_account.adjust_money(gross, "Продажа из фонда ETF — [amount] [ticker]")
 	holdings[ticker] -= amount
 	if(holdings[ticker] <= 0)
 		holdings -= ticker

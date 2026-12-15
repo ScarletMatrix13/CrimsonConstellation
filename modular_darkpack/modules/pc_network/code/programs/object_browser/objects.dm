@@ -36,8 +36,8 @@
 /obj/machinery/button/get_pc_actions()
 	return list(
 		"press" = list(
-			AUTOMATION_NAME = "Emergency Override",
-			AUTOMATION_DESC = "Trigger this secure button.",
+			AUTOMATION_NAME = "Аварийное управление",
+			AUTOMATION_DESC = "Активирует защищённую кнопку.",
 			AUTOMATION_CALLBACK = CALLBACK(src, TYPE_PROC_REF(/obj/machinery/button, pc_network_press)),
 			AUTOMATION_MIN_ROLE = network_auth,
 			AUTOMATION_ALLOW_AUTOMATE = TRUE,
@@ -47,8 +47,8 @@
 /obj/machinery/button/get_pc_triggers()
 	return list(
 		"pressed" = list(
-			AUTOMATION_NAME = "Button Pressed",
-			AUTOMATION_DESC = "Fires whenever someone presses this button.",
+			AUTOMATION_NAME = "Кнопка нажата",
+			AUTOMATION_DESC = "Срабатывает при нажатии кнопки.",
 			AUTOMATION_SIGNAL = COMSIG_BUTTON_PRESSED,
 			AUTOMATION_MIN_ROLE = PC_NETWORK_USER,
 		),
@@ -65,8 +65,8 @@
 /obj/item/assembly/signaler/get_pc_triggers()
 	return list(
 		"received" = list(
-			AUTOMATION_NAME = "Signal Received",
-			AUTOMATION_DESC = "Fires when this signaler receives a signal matching its code.",
+			AUTOMATION_NAME = "Получен сигнал",
+			AUTOMATION_DESC = "Срабатывает при получении сигнала с подходящим кодом.",
 			AUTOMATION_SIGNAL = COMSIG_ASSEMBLY_SIGNALER_RECEIVED,
 			AUTOMATION_MIN_ROLE = PC_NETWORK_USER,
 		),
@@ -75,8 +75,8 @@
 /obj/item/assembly/signaler/get_pc_actions()
 	return list(
 		"send" = list(
-			AUTOMATION_NAME = "Send Signal",
-			AUTOMATION_DESC = "Transmits this signaler's code on its frequency.",
+			AUTOMATION_NAME = "Отправить сигнал",
+			AUTOMATION_DESC = "Передаёт код устройства на заданной частоте.",
 			AUTOMATION_CALLBACK = CALLBACK(src, PROC_REF(pc_send_signal)),
 			AUTOMATION_MIN_ROLE = PC_NETWORK_USER,
 			AUTOMATION_ALLOW_AUTOMATE = TRUE,
@@ -96,8 +96,8 @@
 /obj/item/assembly/infra/get_pc_triggers()
 	return list(
 		"beam_broken" = list(
-			AUTOMATION_NAME = "Beam Broken",
-			AUTOMATION_DESC = "Fires when something crosses the beam.",
+			AUTOMATION_NAME = "Луч прерван",
+			AUTOMATION_DESC = "Срабатывает при пересечении луча.",
 			AUTOMATION_SIGNAL = COMSIG_ASSEMBLY_INFRA_TRIGGERED,
 			AUTOMATION_MIN_ROLE = PC_NETWORK_USER,
 		),
@@ -106,15 +106,15 @@
 /obj/item/assembly/infra/get_pc_actions()
 	return list(
 		"toggle_power" = list(
-			AUTOMATION_NAME = "Toggle Beam",
-			AUTOMATION_DESC = "Switches the emitter on or off.",
+			AUTOMATION_NAME = "Переключить луч",
+			AUTOMATION_DESC = "Включает или отключает излучатель.",
 			AUTOMATION_CALLBACK = CALLBACK(src, PROC_REF(pc_toggle_power)),
 			AUTOMATION_MIN_ROLE = PC_NETWORK_USER,
 			AUTOMATION_ALLOW_AUTOMATE = TRUE,
 		),
 		"toggle_visible" = list(
-			AUTOMATION_NAME = "Toggle Visibility",
-			AUTOMATION_DESC = "Makes the beam visible or invisible.",
+			AUTOMATION_NAME = "Переключить видимость",
+			AUTOMATION_DESC = "Показывает или скрывает луч.",
 			AUTOMATION_CALLBACK = CALLBACK(src, PROC_REF(pc_toggle_visible)),
 			AUTOMATION_MIN_ROLE = PC_NETWORK_USER,
 			AUTOMATION_ALLOW_AUTOMATE = TRUE,
@@ -136,8 +136,8 @@
 /obj/item/assembly/voice/get_pc_triggers()
 	return list(
 		"heard" = list(
-			AUTOMATION_NAME = "Voice Matched",
-			AUTOMATION_DESC = "Fires when the analyzer hears its activation phrase or voice (or any speech in sensor mode).",
+			AUTOMATION_NAME = "Голос распознан",
+			AUTOMATION_DESC = "Срабатывает, когда анализатор слышит заданную фразу или голос, а в режиме датчика — любую речь.",
 			AUTOMATION_SIGNAL = COMSIG_ASSEMBLY_VOICE_TRIGGERED,
 			AUTOMATION_MIN_ROLE = PC_NETWORK_USER,
 		),

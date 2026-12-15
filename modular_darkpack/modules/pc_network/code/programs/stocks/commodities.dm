@@ -1,5 +1,5 @@
 /datum/pc_program/commodities
-	name = "Commodity Desk"
+	name = "Товарная биржа"
 	icon_state = "gem"
 	tgui_id = "PcCommodities"
 
@@ -11,7 +11,7 @@
 			"ticker" = C.ticker,
 			"name" = C.name,
 			"desc" = C.desc,
-			"kind" = C.is_bond ? "Bond" : "Commodity",
+			"kind" = C.is_bond ? "Облигация" : "Товар",
 			"price" = C.price,
 			"last_price" = C.last_price,
 			"coupon" = C.coupon,

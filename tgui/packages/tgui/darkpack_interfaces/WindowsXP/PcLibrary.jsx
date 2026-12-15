@@ -10,7 +10,18 @@ import {
   Stack,
   Table,
 } from 'tgui-core/components';
+import { printerStatus } from './labels';
 import { useProgram } from './useProgram';
+
+const categoryNames = new Map([
+  ['Any', 'Все категории'],
+  ['Fiction', 'Художественная литература'],
+  ['Non-Fiction', 'Документальная литература'],
+  ['Adult', 'Для взрослых'],
+  ['Reference', 'Справочники'],
+  ['Religion', 'Религия'],
+]);
+const categoryName = (value) => categoryNames.get(value) ?? value;
 
 const readInput = (a, b) => {
   if (typeof a === 'string' || typeof a === 'number') return String(a);
@@ -45,16 +56,16 @@ export const PcLibrary = (props, context) => {
   return (
     <Stack fill vertical>
       <Stack.Item>
-        <Section title="Library Archive">
+        <Section title="Библиотечный архив">
           {!lib.can_connect && (
-            <NoticeBox danger>Unable to reach the archive database.</NoticeBox>
+            <NoticeBox danger>Нет связи с базой данных архива.</NoticeBox>
           )}
           <Stack>
             <Stack.Item grow>
               <Input
                 fluid
                 value={title}
-                placeholder="Title"
+                placeholder="Название"
                 onInput={(a, b) => setTitle(readInput(a, b))}
                 onChange={(a, b) => setTitle(readInput(a, b))}
               />
@@ -63,7 +74,7 @@ export const PcLibrary = (props, context) => {
               <Input
                 fluid
                 value={author}
-                placeholder="Author"
+                placeholder="Автор"
                 onInput={(a, b) => setAuthor(readInput(a, b))}
                 onChange={(a, b) => setAuthor(readInput(a, b))}
               />
@@ -82,14 +93,19 @@ export const PcLibrary = (props, context) => {
             <Stack.Item grow>
               <Dropdown
                 width="100%"
-                options={categories}
+                options={categories.map((value) => ({
+                  value,
+                  displayText: categoryName(value),
+                }))}
+                displayText={categoryName(category || lib.category)}
+                placeholder="Выберите категорию"
                 selected={category || lib.category}
                 onSelected={(v) => setCategory(v)}
               />
             </Stack.Item>
             <Stack.Item>
               <Button icon="search" disabled={busy} onClick={search}>
-                Search
+                Поиск
               </Button>
               <Button
                 icon="eraser"
@@ -102,7 +118,7 @@ export const PcLibrary = (props, context) => {
                   act('clear');
                 }}
               >
-                Clear
+                Очистить
               </Button>
             </Stack.Item>
           </Stack>
@@ -113,22 +129,23 @@ export const PcLibrary = (props, context) => {
         <Section
           fill
           scrollable
-          title="Results"
+          title="Результаты"
           buttons={
             <Box inline color={full ? 'bad' : 'label'}>
-              Saved on this device: {lib.saved_count || 0}/{lib.saved_max || 0}
+              Сохранено на устройстве — {lib.saved_count || 0}/
+              {lib.saved_max || 0}
             </Box>
           }
         >
           {pages.length === 0 ? (
-            <Box>No books found.</Box>
+            <Box>Книги не найдены.</Box>
           ) : (
             <Table>
               <Table.Row header>
                 <Table.Cell>ID</Table.Cell>
-                <Table.Cell>Title</Table.Cell>
-                <Table.Cell>Author</Table.Cell>
-                <Table.Cell>Category</Table.Cell>
+                <Table.Cell>Название</Table.Cell>
+                <Table.Cell>Автор</Table.Cell>
+                <Table.Cell>Категория</Table.Cell>
                 <Table.Cell collapsing />
               </Table.Row>
               {pages.map((book) => {
@@ -138,13 +155,13 @@ export const PcLibrary = (props, context) => {
                     <Table.Cell collapsing>#{book.id}</Table.Cell>
                     <Table.Cell>{book.title}</Table.Cell>
                     <Table.Cell>{book.author}</Table.Cell>
-                    <Table.Cell>{book.category}</Table.Cell>
+                    <Table.Cell>{categoryName(book.category)}</Table.Cell>
                     <Table.Cell collapsing>
                       {isSaved ? (
                         <>
                           <Box inline color="good" mr={1}>
                             <Icon name="check" mr={0.5} />
-                            Saved
+                            Сохранено
                           </Box>
                           <Button
                             compact
@@ -152,12 +169,12 @@ export const PcLibrary = (props, context) => {
                             disabled={!printerReady}
                             tooltip={
                               printerReady
-                                ? 'Print a copy'
-                                : `Printer: ${lib.printer_status}`
+                                ? 'Распечатать копию'
+                                : `Принтер — ${printerStatus(lib.printer_status)}`
                             }
                             onClick={() => act('print', { id: book.id })}
                           >
-                            Print
+                            Печать
                           </Button>
                         </>
                       ) : (
@@ -165,10 +182,12 @@ export const PcLibrary = (props, context) => {
                           compact
                           icon="download"
                           disabled={busy || full}
-                          tooltip={full ? 'Device storage is full' : undefined}
+                          tooltip={
+                            full ? 'Память устройства заполнена' : undefined
+                          }
                           onClick={() => act('download', { id: book.id })}
                         >
-                          Save
+                          Сохранить
                         </Button>
                       )}
                     </Table.Cell>
@@ -188,7 +207,7 @@ export const PcLibrary = (props, context) => {
             onClick={() => act('switch_page', { page: lib.our_page - 1 })}
           />
           <Box inline mx={1}>
-            Page {lib.our_page || 1} / {lib.page_count || 1}
+            Страница {lib.our_page || 1} / {lib.page_count || 1}
           </Box>
           <Button
             icon="chevron-right"
@@ -200,10 +219,10 @@ export const PcLibrary = (props, context) => {
 
       <Stack.Item>
         <Section
-          title="Printer"
+          title="Принтер"
           buttons={
             <Box inline color={printerReady ? 'good' : 'bad'}>
-              {lib.printer_status || 'Unknown'}
+              {printerStatus(lib.printer_status)}
             </Box>
           }
         >
@@ -215,7 +234,7 @@ export const PcLibrary = (props, context) => {
                 disabled={!printerReady}
                 onClick={() => act('print_bible')}
               >
-                Print {lib.bible_name || 'bible'}
+                Напечатать «{lib.bible_name || 'Библия'}»
               </Button>
             </Stack.Item>
             {posters.length > 0 && (
@@ -224,7 +243,7 @@ export const PcLibrary = (props, context) => {
                   <Dropdown
                     width="100%"
                     options={posters}
-                    selected={poster || 'Choose a poster'}
+                    selected={poster || 'Выберите плакат'}
                     onSelected={(v) => setPoster(v)}
                   />
                 </Stack.Item>
@@ -234,7 +253,7 @@ export const PcLibrary = (props, context) => {
                     disabled={!printerReady || !poster}
                     onClick={() => act('print_poster', { poster_name: poster })}
                   >
-                    Print poster
+                    Печать плаката
                   </Button>
                 </Stack.Item>
               </>
