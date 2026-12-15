@@ -168,11 +168,7 @@
 
 	var/fail_to_save_reason = student.cant_save_midround_reason()
 	if(student.client?.prefs && !fail_to_save_reason)
-		var/discipline_key = "[discipline_type]"
-		student.client.prefs.learned_disciplines[discipline_key] = max(student.client.prefs.learned_disciplines[discipline_key] || 0, 1)
-		student.client.prefs.active_disciplines[discipline_key] = TRUE
-		student.client.prefs.generation_disabled_disciplines -= discipline_key
-		student.client.prefs.discipline_state_initialized = TRUE
+		student.client.prefs.record_learned_discipline("[discipline_type]", 1)
 		student.client.prefs.save_character()
 
 	var/chosen = initial(discipline_type.name)

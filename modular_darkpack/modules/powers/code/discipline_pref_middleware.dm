@@ -67,7 +67,8 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 	var/additional_rare = 0
 
 	for(var/disc_path in discipline_levels)
-		if(!discipline_levels[disc_path])
+		// An unlocked discipline still occupies a storage slot at zero allocated dots.
+		if(isnull(discipline_levels[disc_path]))
 			continue
 		total++
 		if(!(disc_path in clan_disciplines))
@@ -141,7 +142,7 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 	if(preferences.current_window != PREFERENCE_TAB_CHARACTER_PREFERENCES)
 		return list()
 	var/splat = preferences.read_preference(/datum/preference/choiced/splats)
-	if(ispath(splat, /datum/splat/vampire))
+	if(ispath(splat, /datum/splat/vampire) && (!CONFIG_GET(flag/use_exp_tracking) || (EXP_TYPE_LIVING in preferences.exp)))
 		var/saved_generation = preferences.read_preference(/datum/preference/numeric/generation)
 		preferences.reconcile_disciplines_for_generation(saved_generation)
 
@@ -316,10 +317,23 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 		return 0
 	return initial(discipline_type.max_selectable_level) || length(subtypesof(initial(discipline_type.power_type)))
 
+/// Only an in-round lesson grants permanent dots.
+/datum/preferences/proc/record_learned_discipline(discipline, level)
+	learned_disciplines[discipline] = max(learned_disciplines[discipline] || 0, level)
+	active_disciplines[discipline] = TRUE
+	generation_disabled_disciplines -= discipline
+	discipline_state_initialized = TRUE
+
+/// Store absolute levels for spawning, but never charge a thin-blood for their permanent dots.
+/datum/preferences/proc/discipline_point_cost(discipline, level)
+	if(is_thin_blood_character())
+		return max(0, level - (learned_disciplines[discipline] || 0))
+	return level
+
 /datum/preferences/proc/get_spent_discipline_points()
 	var/spent = 0
 	for(var/discipline in active_disciplines)
-		spent += discipline_levels[discipline] || 0
+		spent += discipline_point_cost(discipline, discipline_levels[discipline] || 0)
 	return spent
 
 // sets the character's level in a given discipline
@@ -349,9 +363,13 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 	if(!(discipline_type in clan?.clan_disciplines) && !(discipline in preferences.discipline_levels) && !(discipline in preferences.learned_disciplines) && !(discipline in preferences.active_disciplines) && !(discipline in preferences.generation_disabled_disciplines))
 		return FALSE
 	var/generation = preferences.read_preference(/datum/preference/numeric/generation)
-	if(!is_ghoul && generation >= 15 && new_level > 0 && !(discipline in preferences.learned_disciplines))
-		to_chat(user, span_warning("Сородич 15-го или 16-го поколения может получить Дисциплины только обучением в раунде."))
-		return FALSE
+	if(preferences.is_thin_blood_character())
+		var/base_level = preferences.learned_disciplines[discipline]
+		if(isnull(base_level))
+			to_chat(user, span_warning("Сначала изучите Дисциплину в раунде или получите её от администратора."))
+			return FALSE
+		if(new_level <= base_level)
+			new_level = 0 // Refund only the extra dots. The learned level remains active.
 	var/max_level = is_ghoul ? 1 : get_max_discipline_level(generation)
 	if(new_level > max_level || (new_level && preferences.learned_disciplines[discipline] > max_level))
 		to_chat(user, span_warning("Максимальный уровень этой Дисциплины для персонажа: [max_level]."))
@@ -361,18 +379,16 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 	var/list/budget_info = is_ghoul ? get_ghoul_discipline_budget() : get_discipline_point_budget(immortal_age)
 	var/point_budget = budget_info["points"]
 	var/old_level = preferences.discipline_levels[discipline] || 0
-	var/old_active_level = (discipline in preferences.active_disciplines) ? old_level : 0
-	var/known_level = preferences.get_known_discipline_level(discipline)
-	var/is_known_discipline = known_level > 0 || (discipline in preferences.active_disciplines) || (discipline in preferences.generation_disabled_disciplines)
-	var/known_count = preferences.get_known_discipline_count()
+	var/old_cost = (discipline in preferences.active_disciplines) ? preferences.discipline_point_cost(discipline, old_level) : 0
+	var/new_cost = preferences.discipline_point_cost(discipline, new_level)
 	var/current_total = preferences.get_spent_discipline_points()
-	var/new_total = current_total - old_active_level + new_level
+	var/new_total = current_total - old_cost + new_cost
 
-	if(new_level > old_active_level && new_total > point_budget) // you can go down, but not up, if you're overbudget. for when adminbus gives you more than you can chew
+	if(new_cost > old_cost && new_total > point_budget) // Allow refunds even when over budget.
 		return FALSE
 
 	var/max_disciplines = is_ghoul ? 3 : get_max_discipline_count(generation)
-	if(!is_known_discipline && new_level > 0 && known_count >= max_disciplines)
+	if(new_level > 0 && !preferences.has_discipline_slot(discipline, max_disciplines))
 		to_chat(user, span_warning("Этот персонаж может владеть не более чем [max_disciplines] Дисциплинами."))
 		return FALSE
 
@@ -380,7 +396,7 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 	preferences.discipline_state_initialized = TRUE
 	if(new_level > 0)
 		preferences.active_disciplines[discipline] = TRUE
-	else if(!(discipline in preferences.learned_disciplines))
+	else if(!preferences.learned_disciplines[discipline])
 		preferences.active_disciplines -= discipline
 	preferences.generation_disabled_disciplines -= discipline
 	on_disciplines_changed()
@@ -405,6 +421,9 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 		return FALSE
 
 	if(!active)
+		var/taught_level = preferences.learned_disciplines[discipline]
+		if(taught_level && (preferences.is_thin_blood_character() || taught_level >= level))
+			preferences.discipline_levels -= discipline
 		preferences.active_disciplines -= discipline
 		preferences.generation_disabled_disciplines -= discipline
 		preferences.discipline_state_initialized = TRUE
@@ -414,6 +433,8 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 
 	if(discipline in preferences.active_disciplines)
 		return TRUE
+	if(preferences.is_thin_blood_character() && !(discipline in preferences.learned_disciplines))
+		return FALSE
 	var/is_ghoul = ispath(preferences.read_preference(/datum/preference/choiced/splats), /datum/splat/vampire/ghoul)
 	var/generation = preferences.read_preference(/datum/preference/numeric/generation)
 	var/max_level = is_ghoul ? 1 : get_max_discipline_level(generation)
@@ -421,10 +442,10 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 	if(level > max_level || level > get_selectable_discipline_level(text2path(discipline)))
 		to_chat(user, span_warning("Эта Дисциплина уровня [level] превышает потолок поколения: [max_level]."))
 		return FALSE
-	if(length(preferences.active_disciplines) >= max_count)
+	if(length(preferences.active_disciplines) >= max_count || !preferences.has_discipline_slot(discipline, max_count))
 		to_chat(user, span_warning("Активно может быть не более [max_count] Дисциплин."))
 		return FALSE
-	var/startup_level = preferences.discipline_levels[discipline] || 0
+	var/startup_level = preferences.discipline_point_cost(discipline, preferences.discipline_levels[discipline] || 0)
 	if(startup_level > 0)
 		var/spent_points = preferences.get_spent_discipline_points()
 		var/list/budget_info = is_ghoul ? get_ghoul_discipline_budget(length(preferences.active_disciplines) + 1) : get_discipline_point_budget(preferences.read_preference(/datum/preference/numeric/immortal_age))
@@ -459,10 +480,11 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 
 	var/list/known = list()
 	for(var/discipline in allocations)
-		if(allocations[discipline] > 0)
+		// Inactive starting choices remember their dots for reactivation without reserving a slot.
+		if(allocations[discipline] > 0 && (isnull(active) || (discipline in active) || (discipline in generation_disabled)))
 			known[discipline] = allocations[discipline]
 	for(var/discipline in lessons)
-		if(lessons[discipline] > 0)
+		if(!isnull(lessons[discipline]))
 			known[discipline] = max(known[discipline] || 0, lessons[discipline])
 	for(var/discipline in active)
 		var/discipline_key = "[discipline]"
@@ -476,6 +498,10 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 
 /datum/preferences/proc/get_known_discipline_count()
 	return length(get_known_discipline_levels())
+
+/datum/preferences/proc/has_discipline_slot(discipline, max_count)
+	var/list/stored = get_known_discipline_levels()
+	return (discipline in stored) || length(stored) < max_count
 
 /// Trim excess knowledge and disable levels that cannot currently be used.
 /datum/preferences/proc/reconcile_disciplines_for_generation(generation)

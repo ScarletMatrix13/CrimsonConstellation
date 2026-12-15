@@ -5,7 +5,7 @@
 	var/list/preference_storyteller_stats = list()
 	// Associative list of disciplines and their current level. like: list("/datum/discipline/animalism" = 2)
 	var/list/discipline_levels = list()
-	/// Disciplines and levels gained through in-round teaching.
+	/// Stored disciplines and their taught levels. An admin unlock has zero taught dots.
 	var/list/learned_disciplines = list()
 	/// Known Discipline paths that should be present on spawn.
 	var/list/active_disciplines = list()
