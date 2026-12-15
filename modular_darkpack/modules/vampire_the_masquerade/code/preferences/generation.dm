@@ -104,8 +104,12 @@
 		var/clan_preference = /datum/preference/choiced/subsplat/vampire_clan
 		value_cache[clan_preference] = get_caitiff_clan_choice()
 		recently_updated_keys |= clan_preference
+		// Thin-bloods may spend starting dots only above a lesson or an admin grant.
+		var/level_cap = get_max_discipline_level(generation)
 		for(var/discipline in discipline_levels.Copy())
-			discipline_levels -= discipline
+			var/base_level = learned_disciplines[discipline]
+			if(!base_level || discipline_levels[discipline] <= base_level || discipline_levels[discipline] > level_cap)
+				discipline_levels -= discipline
 		active_disciplines = list()
 		generation_disabled_disciplines = list()
 		for(var/learned_discipline in learned_disciplines)

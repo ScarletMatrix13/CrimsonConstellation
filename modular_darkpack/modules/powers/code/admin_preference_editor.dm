@@ -215,22 +215,22 @@
 			new_level = round(new_level)
 			if(new_level < 0 || new_level > 10)
 				return FALSE
-			if(new_level == 0)
-				target_prefs.discipline_levels -= disc_path
-				target_prefs.learned_disciplines -= disc_path
-				target_prefs.active_disciplines -= disc_path
+			if(new_level && target_prefs.is_thin_blood_character())
+				var/generation = target_prefs.read_preference(/datum/preference/numeric/generation)
+				if(!target_prefs.has_discipline_slot(disc_path, get_max_discipline_count(generation)))
+					to_chat(ui.user, span_warning("Хранилище заполнено. Сначала удалите одну из Дисциплин персонажа."))
+					return FALSE
+				target_prefs.record_learned_discipline(disc_path, new_level, admin_grant = TRUE)
 			else
-				var/target_generation = target_prefs.read_preference(/datum/preference/numeric/generation)
-				if(target_generation >= 15)
-					// Thin-blood generation reconciliation clears starting allocations; admin grants must persist as learned Disciplines.
+				target_prefs.learned_disciplines -= disc_path
+				if(new_level == 0)
 					target_prefs.discipline_levels -= disc_path
-					target_prefs.learned_disciplines[disc_path] = new_level
+					target_prefs.active_disciplines -= disc_path
 				else
-					target_prefs.learned_disciplines -= disc_path
 					target_prefs.discipline_levels[disc_path] = new_level
-				target_prefs.active_disciplines[disc_path] = TRUE
-			target_prefs.generation_disabled_disciplines -= disc_path
-			target_prefs.discipline_state_initialized = TRUE
+					target_prefs.active_disciplines[disc_path] = TRUE
+				target_prefs.generation_disabled_disciplines -= disc_path
+				target_prefs.discipline_state_initialized = TRUE
 			var/client/target_client = GLOB.directory[target_ckey]
 			if(target_client?.mob && ishuman(target_client.mob))
 				var/mob/living/carbon/human/target_mob = target_client.mob

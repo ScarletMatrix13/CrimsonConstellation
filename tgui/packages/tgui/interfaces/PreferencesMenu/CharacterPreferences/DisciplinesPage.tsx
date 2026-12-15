@@ -25,7 +25,7 @@ type DisciplineCardProps = {
   active: boolean;
   learned: boolean;
   generationDisabled: boolean;
-  learnedOnly: boolean;
+  lockedLevel: number;
   canActivate: boolean;
   canAdd: boolean;
   onDotClick: (position: number) => void;
@@ -44,7 +44,7 @@ function DisciplineCard(props: DisciplineCardProps) {
     active,
     learned,
     generationDisabled,
-    learnedOnly,
+    lockedLevel,
     canActivate,
     canAdd,
     onDotClick,
@@ -147,7 +147,8 @@ function DisciplineCard(props: DisciplineCardProps) {
                 const clickable =
                   !generationDisabled &&
                   (active || !learned) &&
-                  !learnedOnly &&
+                  position >= lockedLevel &&
+                  (position !== lockedLevel || level > lockedLevel) &&
                   canAdd &&
                   (filled || canAfford);
                 return (
@@ -199,6 +200,7 @@ function DisciplinesInner(props: DisciplinesInnerProps) {
   const clanDisciplines = new Set(data.clan_disciplines || []);
   const clanName = data.clan_name ?? null;
   const isGhoul = data.character_preferences.misc.splats === 'splat_ghoul';
+  const isThinBlood = !isGhoul && !!data.generation_info?.thin_blood;
   const pointsSpent = data.discipline_points_spent ?? 0;
   const generationCap = data.generation_discipline_cap ?? 5;
   const countCap = data.generation_discipline_count_cap ?? 5;
@@ -219,9 +221,8 @@ function DisciplinesInner(props: DisciplinesInnerProps) {
   };
   const disciplineEntries = Object.entries(disciplines).filter(
     ([path]) =>
-      clanDisciplines.has(path) ||
-      path in disciplineLevels ||
-      path in learnedDisciplines,
+      learnedDisciplines[path] > 0 ||
+      (!isThinBlood && (clanDisciplines.has(path) || path in disciplineLevels)),
   );
   const pointsAvailable = data.discipline_points_available ?? 12;
   const pointsRemaining = pointsAvailable - pointsSpent;
@@ -291,8 +292,9 @@ function DisciplinesInner(props: DisciplinesInnerProps) {
           </i>
         </Box>
         <Box color="label" textAlign="center">
-          Отключение возвращает стартовые точки. Изученная в раунде дисциплина
-          остаётся в хранилище даже после отключения.
+          {isThinBlood
+            ? 'Точки можно вкладывать в дисциплины, изученные в раунде или выданные администратором. Отключение возвращает вложенные точки и сохраняет исходный уровень.'
+            : 'Отключение возвращает стартовые точки. Изученная в раунде дисциплина остаётся в хранилище даже после отключения.'}
         </Box>
         <Box color="label" textAlign="center">
           <Box inline mr={2}>
@@ -323,6 +325,10 @@ function DisciplinesInner(props: DisciplinesInnerProps) {
           {disciplineEntries.map(([path, discipline]) => {
             const startupLevel = disciplineLevels[path] ?? 0;
             const learnedLevel = learnedDisciplines[path] ?? 0;
+            const lockedLevel = isThinBlood ? learnedLevel : 0;
+            const startupCost = Math.max(0, startupLevel - lockedLevel);
+            const generationDisabled = !!data.generation_disabled_disciplines?.[path];
+            const hasSlot = learnedLevel > 0 || generationDisabled || knownCount < countCap;
             const active = activeDisciplines.has(path);
             const knownLevel = Math.max(startupLevel, learnedLevel);
             const level = active ? knownLevel : 0;
@@ -342,19 +348,21 @@ function DisciplinesInner(props: DisciplinesInnerProps) {
                 pointsSpent={pointsSpent}
                 active={active}
                 learned={learnedLevel > 0}
-                generationDisabled={!!data.generation_disabled_disciplines?.[path]}
-                learnedOnly={learnedLevel > 0 && startupLevel === 0}
+                generationDisabled={generationDisabled}
+                lockedLevel={lockedLevel}
                 canActivate={
                   knownLevel > 0 &&
                   knownLevel <= generationCap &&
                   activeCount < activeCap &&
-                  (startupLevel === 0 || pointsRemaining >= startupLevel)
+                  hasSlot &&
+                  (startupCost === 0 || pointsRemaining >= startupCost)
                 }
                 canAdd={
-                  active || (knownCount < countCap && activeCount < activeCap)
+                  (isThinBlood || !learnedLevel || startupLevel > 0) &&
+                  (active || (hasSlot && activeCount < activeCap))
                 }
                 onDotClick={(position) =>
-                  handleDotClick(path, position, knownLevel)
+                  handleDotClick(path, position === lockedLevel ? 0 : position, knownLevel)
                 }
                 onActiveClick={() =>
                   act('set_discipline_active', {

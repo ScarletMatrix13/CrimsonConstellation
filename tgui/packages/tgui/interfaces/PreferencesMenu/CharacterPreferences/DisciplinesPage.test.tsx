@@ -102,3 +102,44 @@ it('shows both limits even before the first lesson at generation 16', () => {
   expect(view.container.textContent).toContain('В хранилище 0 / 2');
   expect(view.container.textContent).toContain('изучить в раунде');
 });
+
+it.each([15, 16])('lets generation %i improve stored lessons at capacity', (generation) => {
+  const cap = generation === 15 ? 3 : 2;
+  const send = spyOn(actions, 'sendAct');
+  const view = showSheet({
+    generation_info: { generation, thin_blood: true },
+    generation_discipline_cap: cap,
+    generation_discipline_count_cap: cap,
+    known_discipline_count: cap,
+    active_discipline_count: cap,
+    active_disciplines: { thaumaturgy: true, fortitude: true },
+    learned_disciplines: { thaumaturgy: cap - 1, fortitude: 1 },
+    discipline_points_spent: 1,
+  });
+  try {
+    expect(view.queryByText('Величие')).toBeNull();
+    expect(view.queryByLabelText(`Тауматургия, уровень ${cap + 1}`)).toBeNull();
+    fireEvent.click(view.getByLabelText('Тауматургия, уровень 1'));
+    expect(send).not.toHaveBeenCalled();
+    fireEvent.click(view.getByLabelText(`Тауматургия, уровень ${cap}`));
+    expect(send).toHaveBeenCalledWith('set_discipline_level', {
+      discipline: 'thaumaturgy',
+      level: cap,
+    });
+    store.set(gameDataAtom, {
+      ...store.get(gameDataAtom),
+      discipline_levels: { thaumaturgy: cap },
+      discipline_points_spent: 2,
+    });
+    view.rerender(<TestPage />);
+    fireEvent.click(view.getByLabelText('Стойкость, уровень 2'));
+    expect(send).toHaveBeenCalledTimes(1);
+    fireEvent.click(view.getByLabelText(`Тауматургия, уровень ${cap - 1}`));
+    expect(send).toHaveBeenLastCalledWith('set_discipline_level', {
+      discipline: 'thaumaturgy',
+      level: 0,
+    });
+  } finally {
+    send.mockRestore();
+  }
+});
