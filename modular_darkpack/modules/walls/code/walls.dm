@@ -19,8 +19,6 @@
 	if(isnull(loc))
 		. = INITIALIZE_HINT_QDEL
 		CRASH("[type] created in nullspace, this should not happen!")
-	// Turfs don't really move, so we set the reset timer to an abstractly high number so we can enable and disable seethrough at will
-	AddComponent(/datum/component/seethrough, SEE_THROUGH_MAP_WALLS, perimeter_reset_timer = 24 HOURS)
 	update_seethrough()
 
 /* If we want to have transpanecy for ALL mobs instead of just you.
@@ -40,12 +38,18 @@
 /obj/effect/wall_frill/proc/update_seethrough()
 	var/turf/our_turf = get_turf(src)
 	var/datum/component/seethrough/comp = GetComponent(/datum/component/seethrough)
+	// A solid tile cannot be occupied. Smoothing handles later density changes,
+	// so there is no need to watch nine turfs when creating a frill here.
 	if(our_turf.density)
-		comp.dismantle_perimeter()
+		// If a passable tile was just closed, retain the component so pending
+		// fade-out callbacks can still remove their images from clients.
+		if(length(comp?.watched_turfs))
+			comp.dismantle_perimeter()
 		return
 
-	// This is done on init by default, we dont need to override it a ton of times
-	if(!length(comp.watched_turfs))
+	if(!comp)
+		AddComponent(/datum/component/seethrough, SEE_THROUGH_MAP_WALLS, perimeter_reset_timer = 24 HOURS)
+	else if(!length(comp.watched_turfs))
 		comp.setup_perimeter(src)
 
 /turf/closed/wall/vampwall
@@ -148,10 +152,10 @@
 		wall_frill.icon = frill_icon
 		wall_frill.name = name
 		wall_frill.desc = desc
-
+	else
+		// New frills already did this in Initialize().
+		wall_frill.update_seethrough()
 	wall_frill.icon_state = icon_state
-	// This will cover most cases with updating seethrough, except for cases where all the northern walls don't smooth with this turf, and all change from dense to non-dense
-	wall_frill.update_seethrough()
 
 #undef CULL_JUNCTIONS
 
