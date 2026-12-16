@@ -100,6 +100,7 @@
 	var/datum/necromancy_offering/mend/mend = locate() in tome.products_list
 	var/datum/necromancy_offering/keys/keys = locate() in tome.products_list
 	var/datum/necromancy_offering/keys/other_keys = locate() in other_book.products_list
+	var/datum/necromancy_offering/obolus/other_coin = locate() in other_book.products_list
 	master.collected_souls = 10
 	TEST_ASSERT(!tome.purchase(master, keys), "A mortal cannot buy offerings")
 	TEST_ASSERT(master.make_kindred(13), "Create a necromancer")
@@ -110,6 +111,7 @@
 	var/list/data = tome.ui_data(master)
 	TEST_ASSERT_EQUAL(length(data["product_records"]), 7, "The grimoire lists all seven offerings")
 	TEST_ASSERT_EQUAL(data["free_slots"], 2, "Zero Leadership permits two spirits")
+	TEST_ASSERT_EQUAL(data["max_slots"], 2, "Display the current capacity")
 	TEST_ASSERT(tome.purchase(master, keys), "Buy the original keys")
 	TEST_ASSERT_EQUAL(keys.stock, 2, "Two sets of keys remain")
 	TEST_ASSERT_EQUAL(other_keys.stock, 3, "Each book has a separate stock")
@@ -123,6 +125,7 @@
 	TEST_ASSERT(!tome.purchase(master, spirit), "Respect the Leadership limit")
 	data = tome.ui_data(master)
 	TEST_ASSERT_EQUAL(data["free_slots"], 0, "The book should reflect the current horde")
+	TEST_ASSERT_EQUAL(data["max_slots"], 2, "Summoning does not reduce the capacity")
 	var/mob/living/first = master.beastmaster_minions[1]
 	var/mob/living/second = master.beastmaster_minions[2]
 	first.adjust_brute_loss(10)
@@ -135,8 +138,14 @@
 	TEST_ASSERT_EQUAL(master.collected_souls, 4, "One key, one spirit and two heals cost six souls")
 	var/datum/necromancy_offering/obolus/coin = locate() in tome.products_list
 	TEST_ASSERT(tome.purchase(master, coin), "Buy an obolus")
-	TEST_ASSERT_EQUAL(coin.stock, 9, "Nine obols remain")
+	TEST_ASSERT_EQUAL(coin.stock, 2, "Two obols remain")
 	TEST_ASSERT_EQUAL(master.collected_souls, 2, "An obolus costs two souls")
+	master.collected_souls = 10
+	TEST_ASSERT(tome.purchase(master, coin), "Buy a second obolus")
+	TEST_ASSERT(tome.purchase(master, coin), "Buy a third obolus")
+	TEST_ASSERT(!tome.purchase(master, coin), "A fourth obolus is unavailable")
+	TEST_ASSERT_EQUAL(master.collected_souls, 6, "A sold-out obolus costs nothing")
+	TEST_ASSERT_EQUAL(other_coin.stock, 3, "Each book has its own obolus stock")
 	master.collected_souls = 0
 	TEST_ASSERT(!other_book.purchase(master, other_keys), "A purchase requires enough souls")
 	TEST_ASSERT_EQUAL(other_keys.stock, 3, "A failed purchase must not change stock")
@@ -269,12 +278,18 @@
 	var/datum/necromancy_offering/special/rally/rally = locate() in tome.products_list
 	TEST_ASSERT(master.make_kindred(13), "Create a necromancer")
 	TEST_ASSERT(master.give_st_power(/datum/discipline/necromancy, 5), "Grant necromancy")
-	master.st_set_stat(STAT_LEADERSHIP, 4)
+	master.st_set_stat(STAT_LEADERSHIP, 5)
 	master.collected_souls = 93
 	master.collected_special_souls = 3
 	var/initial_slots = master.free_undead_slots()
+	var/list/data = tome.ui_data(master)
+	TEST_ASSERT_EQUAL(initial_slots, 12, "Five Leadership starts with twelve free places")
+	TEST_ASSERT_EQUAL(data["max_slots"], 12, "The initial capacity is twelve")
 	TEST_ASSERT(tome.exchange_souls_for_summon_slot(master), "Buy two places")
 	TEST_ASSERT_EQUAL(master.free_undead_slots(), initial_slots + 2, "Two undead per purchase")
+	data = tome.ui_data(master)
+	TEST_ASSERT_EQUAL(data["free_slots"], 14, "The purchase leaves fourteen places free")
+	TEST_ASSERT_EQUAL(data["max_slots"], 14, "The purchase raises the capacity to fourteen")
 	TEST_ASSERT_EQUAL(master.collected_souls, 90, "One exchange costs three souls")
 	master.bloodpool = 1
 	var/old_limit = master.maxbloodpool
@@ -283,6 +298,9 @@
 	TEST_ASSERT_EQUAL(master.maxbloodpool, old_limit + 5, "Raise the temporary maximum by five")
 	for(var/index in 1 to 12)
 		TEST_ASSERT(master.add_beastmaster_minion(/mob/living/basic/beastmaster/giovanni_zombie/level4, run_loc_floor_top_right), "Add zombie [index]")
+	data = tome.ui_data(master)
+	TEST_ASSERT_EQUAL(data["free_slots"], 2, "Summons use free places")
+	TEST_ASSERT_EQUAL(data["max_slots"], 14, "Summons leave the capacity unchanged")
 	TEST_ASSERT(tome.purchase(master, rally), "Recall the full horde")
 	var/list/occupied = list()
 	for(var/mob/living/servant in master.beastmaster_minions)
@@ -291,11 +309,12 @@
 	TEST_ASSERT_EQUAL(length(occupied), 12, "All twelve zombies land on separate tiles")
 	TEST_ASSERT(!tome.purchase(master, rally), "Don't charge for moving nearby servants again")
 	TEST_ASSERT_EQUAL(master.collected_special_souls, 1, "Exactly one soul per successful service")
-	for(var/index in 2 to 30)
-		TEST_ASSERT(tome.exchange_souls_for_summon_slot(master), "Exchange up to the round limit")
-	TEST_ASSERT(!tome.exchange_souls_for_summon_slot(master), "Reject a 31st exchange")
-	TEST_ASSERT_EQUAL(master.collected_souls, 3, "A rejected exchange is free")
-	TEST_ASSERT_EQUAL(master.free_undead_slots(), initial_slots + 60 - 12, "Count every purchased place and summoned zombie")
+	for(var/index in 2 to 9)
+		TEST_ASSERT(tome.exchange_souls_for_summon_slot(master), "Exchange up to the capacity limit")
+	TEST_ASSERT_EQUAL(master.undead_slot_capacity(), 30, "The total horde capacity is capped at thirty")
+	TEST_ASSERT(!tome.exchange_souls_for_summon_slot(master), "Reject an exchange at maximum capacity")
+	TEST_ASSERT_EQUAL(master.collected_souls, 66, "A rejected exchange is free")
+	TEST_ASSERT_EQUAL(master.free_undead_slots(), 18, "Count purchased places and summoned zombies")
 
 /datum/unit_test/necromancy_access_loss/Run()
 	var/mob/living/carbon/human/consistent/master = EASY_ALLOCATE()
@@ -340,25 +359,63 @@
 	TEST_ASSERT(master.give_st_power(/datum/discipline/necromancy, 5), "Grant necromancy")
 	var/obj/item/ritual_tome/necromancy/tome = EASY_ALLOCATE()
 	master.set_blood_pool(master.maxbloodpool)
-	master.collected_special_souls = 4
+	master.collected_souls = 10
+	master.collected_special_souls = 2
 	var/list/data = tome.ui_data(master)
-	TEST_ASSERT(!data["can_use_supernatural_soul"] && data["nothing_to_restore"], "Disable a pointless exchange")
-	TEST_ASSERT(!tome.use_supernatural_soul(master), "Ignore a stale click at full health and blood")
-	TEST_ASSERT_EQUAL(master.collected_special_souls, 4, "Keep the soul")
+	TEST_ASSERT(data["mortal_souls_heal"] && !data["can_convert_souls"], "Full blood and health disable mortal exchange")
+	TEST_ASSERT_EQUAL(data["max_soul_conversion"], 0, "A healthy body needs no souls")
+	TEST_ASSERT(!tome.convert_mortal_souls(master, 10), "Reject a stale exchange at full health and blood")
+	TEST_ASSERT_EQUAL(master.collected_souls, 10, "Keep mortal souls when nothing needs healing")
+	TEST_ASSERT(!data["can_use_supernatural_soul"] && data["nothing_to_restore"], "Full blood disables supernatural exchange")
 	master.adjust_brute_loss(12)
-	TEST_ASSERT(tome.use_supernatural_soul(master), "Full blood still allows healing")
-	TEST_ASSERT_EQUAL(master.get_brute_loss(), 0, "Heal the wound")
-	TEST_ASSERT(!tome.use_supernatural_soul(master), "Do not spend a second soul on a double click")
-	var/obj/item/organ/organ = master.organs[1]
-	organ.apply_organ_damage(5)
 	data = tome.ui_data(master)
-	TEST_ASSERT(data["can_use_supernatural_soul"], "Organ-only damage counts")
-	TEST_ASSERT(tome.use_supernatural_soul(master), "Heal organ damage")
+	TEST_ASSERT(data["can_convert_souls"] && !data["can_use_supernatural_soul"], "Only mortal souls can heal at full blood")
+	TEST_ASSERT_EQUAL(data["max_soul_conversion"], 3, "Limit healing to the souls needed")
+	TEST_ASSERT(!tome.use_supernatural_soul(master), "A supernatural soul cannot heal at full blood")
+	TEST_ASSERT_EQUAL(master.get_brute_loss(), 12, "The supernatural soul leaves wounds untouched")
+	TEST_ASSERT(tome.convert_mortal_souls(master, 1), "Spend one mortal soul on healing")
+	TEST_ASSERT_EQUAL(master.get_brute_loss(), 7, "One soul heals five body damage")
+	TEST_ASSERT(tome.convert_mortal_souls(master, 99), "A larger request is capped to the remaining damage")
+	TEST_ASSERT_EQUAL(master.get_brute_loss(), 0, "Heal the remaining wound")
+	TEST_ASSERT_EQUAL(master.collected_souls, 7, "Spend only three souls on twelve damage")
+	TEST_ASSERT(!tome.convert_mortal_souls(master, 1), "Do not spend another soul on a double click")
+	var/obj/item/organ/organ = master.organs[1]
+	organ.apply_organ_damage(7)
+	data = tome.ui_data(master)
+	TEST_ASSERT(data["can_convert_souls"], "Organ-only damage counts for mortal healing")
+	TEST_ASSERT_EQUAL(data["max_soul_conversion"], 2, "Seven organ damage needs two souls")
+	TEST_ASSERT(tome.convert_mortal_souls(master, 99), "Heal organ damage")
 	TEST_ASSERT_EQUAL(organ.damage, 0, "The damaged organ was healed")
-	TEST_ASSERT_EQUAL(master.collected_special_souls, 2, "Charge only for actual healing")
+	TEST_ASSERT_EQUAL(master.collected_souls, 5, "Charge only for actual healing")
+	master.adjust_brute_loss(6)
+	master.set_blood_pool(master.maxbloodpool - 0.5)
+	data = tome.ui_data(master)
+	TEST_ASSERT(!data["mortal_souls_heal"] && data["max_soul_conversion"] == 1, "A partially missing blood point needs one whole soul")
+	TEST_ASSERT(tome.convert_mortal_souls(master, 99), "Restore missing blood first")
+	TEST_ASSERT_EQUAL(master.bloodpool, master.maxbloodpool, "Fill the blood pool")
+	TEST_ASSERT_EQUAL(master.get_brute_loss(), 6, "A blood exchange does not heal")
+	TEST_ASSERT_EQUAL(master.collected_souls, 4, "A fractional blood deficit still costs exactly one soul")
+	TEST_ASSERT(tome.convert_mortal_souls(master, 1), "The next exchange can heal")
+	TEST_ASSERT_EQUAL(master.get_brute_loss(), 1, "Heal five damage after blood becomes full")
+	master.set_blood_pool(master.maxbloodpool - 1)
+	var/old_limit = master.maxbloodpool
+	TEST_ASSERT(tome.use_supernatural_soul(master), "Restore blood with a supernatural soul")
+	TEST_ASSERT_EQUAL(master.maxbloodpool, old_limit + 5, "Keep the temporary blood capacity bonus")
+	TEST_ASSERT_EQUAL(master.bloodpool, master.maxbloodpool, "Restore up to ten blood")
+	TEST_ASSERT_EQUAL(master.get_brute_loss(), 1, "Unused supernatural blood does not heal")
+	TEST_ASSERT_EQUAL(master.collected_special_souls, 1, "Spend one supernatural soul")
+	TEST_ASSERT(!tome.use_supernatural_soul(master), "Full blood blocks supernatural healing even when wounded")
+	get_kindred_splat(master).set_generation(3)
+	var/blood_before = master.bloodpool
+	TEST_ASSERT(tome.use_supernatural_soul(master), "An unbounded pool can still gain blood")
+	TEST_ASSERT_EQUAL(master.bloodpool, blood_before + 10, "An unbounded pool gains ten blood")
+	TEST_ASSERT_EQUAL(master.get_brute_loss(), 1, "Supernatural blood never heals")
 	get_kindred_splat(master).set_generation(1)
-	TEST_ASSERT(!tome.use_supernatural_soul(master), "Inexhaustible blood alone never consumes a soul")
-	TEST_ASSERT_EQUAL(master.collected_special_souls, 2, "Keep the balance when healthy")
+	master.collected_special_souls = 1
+	TEST_ASSERT(!tome.use_supernatural_soul(master), "Inexhaustible blood cannot benefit from a supernatural soul")
+	TEST_ASSERT(tome.convert_mortal_souls(master, 1), "Inexhaustible blood permits mortal soul healing")
+	TEST_ASSERT_EQUAL(master.get_brute_loss(), 0, "Heal the last wound")
+	TEST_ASSERT_EQUAL(master.collected_special_souls, 1, "A rejected supernatural soul remains available")
 
 /datum/unit_test/necromancy_feral_horde/Run()
 	var/mob/living/carbon/human/consistent/ally = EASY_ALLOCATE()

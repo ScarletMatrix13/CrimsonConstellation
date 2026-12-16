@@ -123,11 +123,13 @@
 		if(!QDELETED(servant) && servant.stat != DEAD && servant.ai_controller)
 			servant.start_feral_hunt(horde_id)
 
+/// The current horde capacity, expressed in undead-sized slots.
+/mob/living/carbon/human/proc/undead_slot_capacity()
+	return min(30, 2 * (1 + st_get_stat(STAT_LEADERSHIP) + necromancy_summon_slots_bought_this_round))
+
 /// Count in half slots so mixed groups have the same limit in either summon order.
 /mob/living/carbon/human/proc/free_undead_slots()
-	var/remaining = 2 * (1 + st_get_stat(STAT_LEADERSHIP))
-	// Each slot is purchased in the necromancy tome; one slot equals two half-slots.
-	remaining += 2 * necromancy_summon_slots_bought_this_round
+	var/remaining = undead_slot_capacity()
 	for(var/mob/living/minion in beastmaster_minions)
 		remaining -= istype(minion, /mob/living/basic/beastmaster/giovanni_zombie) ? 1 : 2
 	return max(0, remaining)

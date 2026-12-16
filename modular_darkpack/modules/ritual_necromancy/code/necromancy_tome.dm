@@ -21,7 +21,7 @@
 	/// Temporary blood-pool increase from supernatural souls; cleared at round end.
 	var/necromancy_bloodpool_bonus = 0
 	var/datum/callback/necromancy_roundend_callback
-	/// Extra summon slots purchased with souls this round, capped at 30.
+	/// Exchanges that add two summon slots each until the end of the round.
 	var/necromancy_summon_slots_bought_this_round = 0
 
 /mob/living/proc/register_necromancy_roundend_reset()
@@ -50,7 +50,15 @@
 	register_necromancy_roundend_reset()
 	return TRUE
 
-/mob/living/proc/heal_necromancy_overflow(healing_amount)
+/// Damage that can be healed by exchanging mortal souls at full blood.
+/mob/living/proc/get_necromancy_healable_damage()
+	var/damage = get_total_damage() + get_stamina_loss()
+	var/mob/living/carbon/carbon_owner = astype(src)
+	for(var/obj/item/organ/organ as anything in carbon_owner?.organs)
+		damage += max(0, organ.damage)
+	return damage
+
+/mob/living/proc/heal_necromancy_soul_damage(healing_amount)
 	if(healing_amount <= 0)
 		return 0
 	var/healed = heal_ordered_damage(healing_amount, list(BRUTE, TOX, OXY, STAMINA, BURN, AGGRAVATED), update_health = FALSE)
@@ -82,17 +90,9 @@
 	ui_interact(user)
 	. = ..()
 
-/// At full or inexhaustible blood the soul can only heal, including organ damage.
+/// Supernatural souls only restore blood or increase its temporary maximum.
 /mob/living/proc/can_benefit_from_supernatural_soul(generation)
-	if(!has_inexhaustible_bloodpool(generation) && (has_unbounded_bloodpool(generation) || bloodpool < maxbloodpool))
-		return TRUE
-	if(get_total_damage() > 0 || get_stamina_loss() > 0)
-		return TRUE
-	var/mob/living/carbon/reader = astype(src)
-	for(var/obj/item/organ/organ as anything in reader?.organs)
-		if(organ.damage > 0)
-			return TRUE
-	return FALSE
+	return !has_inexhaustible_bloodpool(generation) && (has_unbounded_bloodpool(generation) || bloodpool < maxbloodpool)
 
 // NecromancyVendor.jsx in tgui/interfaces
 /obj/item/ritual_tome/necromancy/ui_status(mob/user, datum/ui_state/state)
@@ -128,24 +128,33 @@
 	var/generation = kindred?.generation || 0
 	var/can_read = !!reader?.get_discipline(/datum/discipline/necromancy)
 	var/needs_restoration = kindred && reader.can_benefit_from_supernatural_soul(generation)
-	var/maximum_soul_conversion = reader?.collected_souls || 0
+	var/maximum_soul_conversion = round(reader?.collected_souls || 0)
+	var/mortal_souls_heal = FALSE
 	var/blood_display = "Кровь доступна только Сородичам."
 	if(kindred)
 		if(has_inexhaustible_bloodpool(generation))
 			blood_display = "Неиссякаемый запас крови"
+			mortal_souls_heal = TRUE
 		else if(has_unbounded_bloodpool(generation))
 			blood_display = "Кровь: [reader.bloodpool] · лимит неограничен"
 		else
 			blood_display = "Кровь: [reader.bloodpool] / [reader.maxbloodpool]"
-			maximum_soul_conversion = min(maximum_soul_conversion, max(0, reader.maxbloodpool - reader.bloodpool))
+			if(reader.bloodpool >= reader.maxbloodpool)
+				mortal_souls_heal = TRUE
+			else
+				maximum_soul_conversion = min(maximum_soul_conversion, CEILING(reader.maxbloodpool - reader.bloodpool, 1))
+		if(mortal_souls_heal)
+			maximum_soul_conversion = min(maximum_soul_conversion, CEILING(reader.get_necromancy_healable_damage() / 5, 1))
 	return list(
 		"souls" = reader?.collected_souls || 0,
 		"special_souls" = reader?.collected_special_souls || 0,
 		"free_slots" = master?.free_undead_slots() || 0,
+		"max_slots" = master?.undead_slot_capacity() || 0,
 		"summon_slots_purchased" = reader?.necromancy_summon_slots_bought_this_round || 0,
 		"blood_display" = blood_display,
 		"max_soul_conversion" = maximum_soul_conversion,
-		"can_convert_souls" = can_read && !!kindred && !has_inexhaustible_bloodpool(generation) && (has_unbounded_bloodpool(generation) || reader.bloodpool < reader.maxbloodpool),
+		"mortal_souls_heal" = mortal_souls_heal,
+		"can_convert_souls" = can_read && !!kindred && maximum_soul_conversion > 0,
 		"can_use_supernatural_soul" = can_read && needs_restoration,
 		"nothing_to_restore" = can_read && !!kindred && !needs_restoration,
 		"product_records" = products,
@@ -176,9 +185,11 @@
 		return FALSE
 	if(!reader.get_discipline(/datum/discipline/necromancy))
 		return FALSE
-	if(reader.necromancy_summon_slots_bought_this_round >= 30)
-		to_chat(reader, span_warning("Вы слишком переоценили свои силы..."))
-		to_chat(reader, span_warning("За раунд можно обменять души на места для нежити только 30 раз."))
+	var/mob/living/carbon/human/master = astype(reader)
+	if(!master)
+		return FALSE
+	if(master.undead_slot_capacity() >= 30)
+		to_chat(reader, span_warning("Достигнут предел в 30 мест для нежити."))
 		return FALSE
 	if(reader.collected_souls < 3)
 		to_chat(reader, span_warning("Для обмена на слот призыва требуется 3 смертные души."))
@@ -186,24 +197,40 @@
 	reader.collected_souls -= 3
 	reader.necromancy_summon_slots_bought_this_round++
 	reader.register_necromancy_roundend_reset()
-	to_chat(reader, span_notice("Вы обмениваете 3 смертные души на 2 места для нежити. Обменов за раунд [reader.necromancy_summon_slots_bought_this_round]/30."))
+	to_chat(reader, span_notice("Вы обмениваете 3 смертные души на 2 места для нежити. Свободных мест [master.free_undead_slots()]/[master.undead_slot_capacity()]."))
 	return TRUE
 
 /obj/item/ritual_tome/necromancy/proc/convert_mortal_souls(mob/living/reader, amount)
 	if(!reader?.get_discipline(/datum/discipline/necromancy))
 		return FALSE
 	var/datum/splat/vampire/kindred/kindred = get_kindred_splat(reader)
-	if(!kindred || has_inexhaustible_bloodpool(kindred.generation) || amount <= 0 || reader.collected_souls <= 0)
+	if(!kindred || !isnum(amount) || amount <= 0 || reader.collected_souls <= 0)
 		return FALSE
-	var/maximum_conversion = reader.collected_souls
+	amount = round(amount)
+	var/maximum_conversion = round(reader.collected_souls)
+	var/blood_is_full = has_inexhaustible_bloodpool(kindred.generation) || (!has_unbounded_bloodpool(kindred.generation) && reader.bloodpool >= reader.maxbloodpool)
+	if(blood_is_full)
+		maximum_conversion = min(maximum_conversion, CEILING(reader.get_necromancy_healable_damage() / 5, 1))
+		amount = min(amount, maximum_conversion)
+		if(amount <= 0)
+			return FALSE
+		var/healed = reader.heal_necromancy_soul_damage(amount * 5)
+		if(healed <= 0)
+			return FALSE
+		amount = min(amount, CEILING(healed / 5, 1))
+		reader.collected_souls -= amount
+		to_chat(reader, span_notice("Вы расходуете [amount] смертных душ и исцеляете [healed] урона тела и органов."))
+		return TRUE
 	if(!has_unbounded_bloodpool(kindred.generation))
-		maximum_conversion = min(maximum_conversion, max(0, reader.maxbloodpool - reader.bloodpool))
+		maximum_conversion = min(maximum_conversion, CEILING(max(0, reader.maxbloodpool - reader.bloodpool), 1))
 	amount = min(amount, maximum_conversion)
 	if(amount <= 0)
 		return FALSE
+	var/blood_before = reader.bloodpool
 	reader.collected_souls -= amount
 	reader.adjust_blood_pool(amount)
-	to_chat(reader, span_notice("Вы превращаете [amount] смертных душ в [amount] пунктов крови."))
+	var/blood_restored = max(0, reader.bloodpool - blood_before)
+	to_chat(reader, span_notice("Вы превращаете [amount] смертных душ в [blood_restored] пунктов крови."))
 	return TRUE
 
 /obj/item/ritual_tome/necromancy/proc/use_supernatural_soul(mob/living/reader)
@@ -213,29 +240,16 @@
 	if(!kindred || reader.collected_special_souls < 1 || !reader.can_benefit_from_supernatural_soul(kindred.generation))
 		return FALSE
 	var/blood_before = reader.bloodpool
-	var/unused_blood = 10
 	var/blood_capacity_bonus = 0
-	if(has_inexhaustible_bloodpool(kindred.generation))
-		// There is no meaningful blood reserve to restore; use the full offering for healing.
-		unused_blood = 10
-	else if(has_unbounded_bloodpool(kindred.generation))
-		unused_blood = 0
-		reader.adjust_blood_pool(10)
-	else if(reader.bloodpool >= reader.maxbloodpool)
-		// At full blood, spend the entire soul on healing rather than creating a temporary reserve.
-		unused_blood = 10
-	else
+	if(!has_unbounded_bloodpool(kindred.generation))
 		reader.add_necromancy_bloodpool_bonus()
 		blood_capacity_bonus = 5
-		unused_blood = max(0, unused_blood - min(unused_blood, max(0, reader.maxbloodpool - reader.bloodpool)))
-		if(unused_blood < 10)
-			reader.adjust_blood_pool(10 - unused_blood)
-	var/healed = reader.heal_necromancy_overflow(unused_blood * 10)
+	reader.adjust_blood_pool(10)
 	var/blood_restored = max(0, reader.bloodpool - blood_before)
-	if(!blood_restored && !blood_capacity_bonus && !healed)
+	if(!blood_restored && !blood_capacity_bonus)
 		return FALSE
 	reader.collected_special_souls--
-	to_chat(reader, span_notice("Вы расходуете сверхъестественную душу: кровь +[blood_restored], временный максимум +[blood_capacity_bonus], исцелено [healed] урона тела и органов."))
+	to_chat(reader, span_notice("Вы расходуете сверхъестественную душу: кровь +[blood_restored], временный максимум +[blood_capacity_bonus]."))
 	return TRUE
 
 /obj/item/ritual_tome/necromancy/proc/purchase(mob/living/reader, datum/necromancy_offering/offer)
@@ -296,10 +310,10 @@
 
 /datum/necromancy_offering/obolus
 	title = "Обол"
-	details = "Старинную монету можно продать в ломбарде. Можно приобрести до 10 раз на гримуар."
+	details = "Старинную монету можно продать в ломбарде. Можно приобрести до 3 раз на гримуар."
 	symbol = "coins"
 	price = 2
-	stock = 10
+	stock = 3
 	item_path = /obj/item/coin/iron/obolus
 
 /datum/necromancy_offering/soul_blade

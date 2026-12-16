@@ -48,8 +48,8 @@ export function NecromancyVendor() {
   const maxSoulConversion = data.max_soul_conversion ?? souls;
   const specialSouls = data.special_souls ?? 0;
   const selectedConversionAmount = Math.min(
-    conversionAmount,
-    Math.max(1, maxSoulConversion),
+    Math.floor(conversionAmount),
+    Math.max(1, Math.floor(maxSoulConversion)),
   );
   const renderOffering = (product) => (
     <Offering
@@ -76,22 +76,22 @@ export function NecromancyVendor() {
             Кораксы дают ещё и сверхъестественную. Тело и призрак делят одну награду.
           </Box>
         </Section>
-        <Section title="Обмен душ на кровь">
+        <Section
+          title="Обмен душ на кровь"
+          buttons={<Box color="label">{data.blood_display}</Box>}
+        >
           <Box color="label" mb={1}>
-            {data.blood_display}
-          </Box>
-          <Box color="label" mb={1}>
-            Смертные души превращаются в кровь. Сверхъестественная душа восстанавливает до 10
-            пунктов крови. Если запас ограничен и неполон, его максимум растёт на 5 до конца раунда.
-            Каждый неиспользованный пункт лечит до 10 единиц урона тела и органов.
+            Смертная душа восстанавливает до 1 пункта крови, а при полном запасе лечит до 5 единиц
+            общего урона тела и органов. Сверхъестественная душа восстанавливает до 10 пунктов
+            крови. Если запас ограничен и неполон, его максимум растёт на 5 до конца раунда.
           </Box>
           <Stack align="center" my={1}>
             <Stack.Item>
               <NumberInput
-                value={conversionAmount}
+                value={selectedConversionAmount}
                 step={1}
                 minValue={1}
-                maxValue={Math.max(1, maxSoulConversion)}
+                maxValue={Math.max(1, Math.floor(maxSoulConversion))}
                 width="64px"
                 onChange={(value) => setConversionAmount(value)}
               />
@@ -100,35 +100,37 @@ export function NecromancyVendor() {
             <Stack.Item>
               <Button
                 icon="tint"
-                color="#dff7ff"
+                color="label"
                 disabled={!data.can_convert_souls || souls < 1}
                 onClick={() =>
                   act('convert_mortal_souls', { amount: selectedConversionAmount })
                 }
               >
-                Обменять смертные души
+                {data.mortal_souls_heal
+                  ? 'Исцелиться смертными душами'
+                  : 'Обменять смертные души'}
               </Button>
             </Stack.Item>
           </Stack>
           <Button
             icon="tint"
-            color="#dff7ff"
+            color="label"
             disabled={!data.can_use_supernatural_soul || specialSouls < 1}
             onClick={() => act('use_supernatural_soul')}
           >
             {data.nothing_to_restore
-              ? 'Кровь полна, лечить нечего'
+              ? 'Кровь не требует восстановления'
               : 'Использовать сверхъестественную душу'}
           </Button>
         </Section>
         <Section
           title="Помощь орде"
-          buttons={<Box color="label">Свободных мест {data.free_slots}</Box>}
+          buttons={
+            <Box color="label">
+              Свободных мест {data.free_slots ?? 0}/{data.max_slots ?? 0}
+            </Box>
+          }
         >
-          <Box color="label">Можно использовать повторно</Box>
-          <Box color="#dff7ff" my={1}>
-            Обменов на места для нежити {data.summon_slots_purchased ?? 0}/30 за раунд
-          </Box>
           <Button
             fluid
             icon="exchange-alt"
@@ -146,7 +148,7 @@ export function NecromancyVendor() {
           {inventory.filter((item) => item.special).map(renderOffering)}
         </Section>
         <Section title="Предметы">
-          <Box color="label">Ключи можно приобрести 3 раза, оболы — 10 раз на книгу.</Box>
+          <Box color="label">Ключи и оболы можно приобрести по 3 раза на книгу.</Box>
           {inventory
             .filter((item) => item.stock != null && !item.artifact)
             .map(renderOffering)}
