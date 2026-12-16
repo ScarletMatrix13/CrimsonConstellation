@@ -99,3 +99,31 @@ it('offers two undead slots per purchase and stops at the round limit', () => {
     store.set(gameDataAtom, previous);
   }
 });
+
+it('disables a wasteful exchange and enables healing when wounded', () => {
+  const previous = store.get(gameDataAtom);
+  const send = spyOn(actions, 'sendAct');
+  try {
+    const data = {
+      special_souls: 2,
+      nothing_to_restore: true,
+      can_use_supernatural_soul: false,
+    };
+    store.set(gameDataAtom, data);
+    const view = render(<NecromancyVendor />);
+    fireEvent.click(view.getByText('Кровь полна, лечить нечего'));
+    expect(send).not.toHaveBeenCalled();
+    store.set(gameDataAtom, {
+      ...data,
+      nothing_to_restore: false,
+      can_use_supernatural_soul: true,
+    });
+    view.rerender(<NecromancyVendor />);
+    fireEvent.click(view.getByText('Использовать сверхъестественную душу'));
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(send).toHaveBeenCalledWith('use_supernatural_soul');
+  } finally {
+    send.mockRestore();
+    store.set(gameDataAtom, previous);
+  }
+});

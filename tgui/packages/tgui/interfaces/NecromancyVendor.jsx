@@ -116,7 +116,9 @@ export function NecromancyVendor() {
             disabled={!data.can_use_supernatural_soul || specialSouls < 1}
             onClick={() => act('use_supernatural_soul')}
           >
-            Использовать сверхъестественную душу
+            {data.nothing_to_restore
+              ? 'Кровь полна, лечить нечего'
+              : 'Использовать сверхъестественную душу'}
           </Button>
         </Section>
         <Section

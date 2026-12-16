@@ -23,6 +23,11 @@
 
 /datum/discipline/necromancy/post_loss()
 	. = ..()
+	if(QDELETED(owner))
+		return
+	// Release spirits and zombies through the normal command cleanup. Keep unrelated pets.
+	for(var/mob/living/basic/beastmaster/giovanni_zombie/servant in owner.beastmaster_minions.Copy())
+		owner.remove_beastmaster_minion(servant)
 	for(var/datum/action/action as anything in owner.actions)
 		if(istype(action, /datum/action/ritual_drawing/necromancy))
 			qdel(action)

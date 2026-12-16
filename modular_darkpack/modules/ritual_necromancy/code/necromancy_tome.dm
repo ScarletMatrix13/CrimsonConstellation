@@ -82,7 +82,25 @@
 	ui_interact(user)
 	. = ..()
 
+/// At full or inexhaustible blood the soul can only heal, including organ damage.
+/mob/living/proc/can_benefit_from_supernatural_soul(generation)
+	if(!has_inexhaustible_bloodpool(generation) && (has_unbounded_bloodpool(generation) || bloodpool < maxbloodpool))
+		return TRUE
+	if(get_total_damage() > 0 || get_stamina_loss() > 0)
+		return TRUE
+	var/mob/living/carbon/reader = astype(src)
+	for(var/obj/item/organ/organ as anything in reader?.organs)
+		if(organ.damage > 0)
+			return TRUE
+	return FALSE
+
 // NecromancyVendor.jsx in tgui/interfaces
+/obj/item/ritual_tome/necromancy/ui_status(mob/user, datum/ui_state/state)
+	var/mob/living/reader = astype(user)
+	if(!reader?.get_discipline(/datum/discipline/necromancy))
+		return UI_CLOSE
+	return ..()
+
 /obj/item/ritual_tome/necromancy/ui_interact(mob/user, datum/tgui/ui)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
@@ -108,6 +126,8 @@
 	var/mob/living/carbon/human/master = astype(reader)
 	var/datum/splat/vampire/kindred/kindred = get_kindred_splat(reader)
 	var/generation = kindred?.generation || 0
+	var/can_read = !!reader?.get_discipline(/datum/discipline/necromancy)
+	var/needs_restoration = kindred && reader.can_benefit_from_supernatural_soul(generation)
 	var/maximum_soul_conversion = reader?.collected_souls || 0
 	var/blood_display = "Кровь доступна только Сородичам."
 	if(kindred)
@@ -125,8 +145,9 @@
 		"summon_slots_purchased" = reader?.necromancy_summon_slots_bought_this_round || 0,
 		"blood_display" = blood_display,
 		"max_soul_conversion" = maximum_soul_conversion,
-		"can_convert_souls" = !!kindred && !has_inexhaustible_bloodpool(generation) && (has_unbounded_bloodpool(generation) || reader.bloodpool < reader.maxbloodpool),
-		"can_use_supernatural_soul" = !!kindred,
+		"can_convert_souls" = can_read && !!kindred && !has_inexhaustible_bloodpool(generation) && (has_unbounded_bloodpool(generation) || reader.bloodpool < reader.maxbloodpool),
+		"can_use_supernatural_soul" = can_read && needs_restoration,
+		"nothing_to_restore" = can_read && !!kindred && !needs_restoration,
 		"product_records" = products,
 	)
 
@@ -135,6 +156,8 @@
 	if(.)
 		return
 	var/mob/living/reader = astype(ui.user, /mob/living)
+	if(!reader?.get_discipline(/datum/discipline/necromancy))
+		return FALSE
 	switch(action)
 		if("purchase")
 			var/datum/necromancy_offering/offer = locate(params["ref"]) in products_list
@@ -167,7 +190,7 @@
 	return TRUE
 
 /obj/item/ritual_tome/necromancy/proc/convert_mortal_souls(mob/living/reader, amount)
-	if(!reader)
+	if(!reader?.get_discipline(/datum/discipline/necromancy))
 		return FALSE
 	var/datum/splat/vampire/kindred/kindred = get_kindred_splat(reader)
 	if(!kindred || has_inexhaustible_bloodpool(kindred.generation) || amount <= 0 || reader.collected_souls <= 0)
@@ -184,12 +207,11 @@
 	return TRUE
 
 /obj/item/ritual_tome/necromancy/proc/use_supernatural_soul(mob/living/reader)
-	if(!reader)
+	if(!reader?.get_discipline(/datum/discipline/necromancy))
 		return FALSE
 	var/datum/splat/vampire/kindred/kindred = get_kindred_splat(reader)
-	if(!kindred || reader.collected_special_souls < 1)
+	if(!kindred || reader.collected_special_souls < 1 || !reader.can_benefit_from_supernatural_soul(kindred.generation))
 		return FALSE
-	reader.collected_special_souls--
 	var/blood_before = reader.bloodpool
 	var/unused_blood = 10
 	var/blood_capacity_bonus = 0
@@ -210,6 +232,9 @@
 			reader.adjust_blood_pool(10 - unused_blood)
 	var/healed = reader.heal_necromancy_overflow(unused_blood * 10)
 	var/blood_restored = max(0, reader.bloodpool - blood_before)
+	if(!blood_restored && !blood_capacity_bonus && !healed)
+		return FALSE
+	reader.collected_special_souls--
 	to_chat(reader, span_notice("Вы расходуете сверхъестественную душу: кровь +[blood_restored], временный максимум +[blood_capacity_bonus], исцелено [healed] урона тела и органов."))
 	return TRUE
 
