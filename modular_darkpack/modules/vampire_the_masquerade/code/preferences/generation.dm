@@ -105,7 +105,7 @@
 		value_cache[clan_preference] = get_caitiff_clan_choice()
 		recently_updated_keys |= clan_preference
 		// A stored discipline with no taught dots is an editable admin unlock.
-		var/level_cap = get_max_discipline_level(generation)
+		var/level_cap = has_whitelist(WHITELIST_TRUSTED) ? INFINITY : get_max_discipline_level(generation)
 		for(var/discipline in discipline_levels.Copy())
 			var/base_level = learned_disciplines[discipline]
 			if(isnull(base_level) || discipline_levels[discipline] <= base_level || discipline_levels[discipline] > level_cap)

@@ -135,6 +135,9 @@
 			gen_value = data["generation"]
 			if(isnum(gen_value))
 				data["generation_info"] = get_generation_info(gen_value)
+				if(is_ghoul)
+					data["generation_info"]["discipline_cap"] = 1
+					data["generation_info"]["discipline_count_cap"] = 3
 				data["max_immortal_age"] = get_max_immortal_age_for_generation(gen_value)
 			// CORVAX EDIT END
 
@@ -180,10 +183,17 @@
 
 /// Admin-assigned dots use the same editable allocation as ordinary starting dots.
 /datum/preferences/proc/set_admin_discipline(disc_path, new_level)
+	var/splat = read_preference(/datum/preference/choiced/splats)
+	if(!ispath(splat, /datum/splat/vampire) || !istext(disc_path) || !isnum(new_level) || new_level < 0 || new_level != round(new_level))
+		return FALSE
+	var/intrinsic = get_selectable_discipline_level(text2path(disc_path))
+	if(!intrinsic || new_level > intrinsic)
+		return FALSE
 	if(new_level)
-		if(is_thin_blood_character())
+		if(!has_whitelist(WHITELIST_TRUSTED))
+			var/is_ghoul = ispath(splat, /datum/splat/vampire/ghoul)
 			var/generation = read_preference(/datum/preference/numeric/generation)
-			if(!has_discipline_slot(disc_path, get_max_discipline_count(generation)))
+			if(new_level > (is_ghoul ? 1 : get_max_discipline_level(generation)) || !has_discipline_slot(disc_path, is_ghoul ? 3 : get_max_discipline_count(generation)))
 				return FALSE
 		// Mark admin-granted Disciplines as stored knowledge at every generation,
 		// without replacing any level the character has actually learned.
@@ -229,7 +239,7 @@
 			return TRUE
 
 		if("set_discipline_level")
-			if(!target_prefs || !selected_slot)
+			if(!target_prefs || !selected_slot || selected_slot != target_prefs.default_slot)
 				return FALSE
 			var/disc_path = params["discipline"]
 			var/new_level = text2num(params["level"])
@@ -239,10 +249,10 @@
 			if(new_level < 0 || new_level > 10)
 				return FALSE
 			if(!target_prefs.set_admin_discipline(disc_path, new_level))
-				to_chat(ui.user, span_warning("Хранилище заполнено. Сначала удалите одну из Дисциплин персонажа."))
+				to_chat(ui.user, span_warning("Проверьте доступность дисциплины, её уровень и свободное место в хранилище."))
 				return FALSE
 			var/client/target_client = GLOB.directory[target_ckey]
-			if(target_client?.mob && ishuman(target_client.mob))
+			if(ishuman(target_client?.mob) && target_client.mob.mind?.original_character_slot_index == selected_slot && target_client.mob.mind.original_character?.resolve() == target_client.mob)
 				var/mob/living/carbon/human/target_mob = target_client.mob
 				var/discipline_path = text2path(disc_path)
 				if(new_level == 0)

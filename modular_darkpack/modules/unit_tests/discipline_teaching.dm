@@ -75,3 +75,18 @@
 	TEST_ASSERT(lesson.finish_discipline_lesson(student, /datum/discipline/dominate), "Fill the second slot with a common discipline")
 	TEST_ASSERT(!lesson.finish_discipline_lesson(student, /datum/discipline/thaumaturgy), "A native rare lesson cannot bypass the count cap")
 	TEST_ASSERT_EQUAL(teacher.bloodpool, 6, "Only successful lessons should change powers and blood")
+
+	// Repeat the blocked rare lesson with a Trusted student. The teacher still has to be native.
+	var/datum/client_interface/player = new()
+	player.prefs = new /datum/preferences(player)
+	player.prefs.grant_whitelist(WHITELIST_TRUSTED)
+	student.mock_client = player
+	TEST_ASSERT(lesson.finish_discipline_lesson(student, /datum/discipline/thaumaturgy), "Trusted accepts a third lesson at generation 16")
+	student.reconcile_discipline_powers()
+	TEST_ASSERT_EQUAL(student.get_discipline_dots(/datum/discipline/thaumaturgy), 1, "The extra lesson survives a live power refresh")
+	TEST_ASSERT(!can_teach_discipline(teacher, student, /datum/discipline/necromancy, DISCIPLINE_TEACHING_FULL), "Trusted cannot bypass the native teacher rule")
+	player.prefs.revoke_whitelist(WHITELIST_TRUSTED)
+	student.reconcile_discipline_powers()
+	var/list/sheet = validate_mob_sheet(student)
+	TEST_ASSERT_EQUAL(sheet["total"], 2, "Untrusted live powers return to the generation limit")
+	student.mock_client = null

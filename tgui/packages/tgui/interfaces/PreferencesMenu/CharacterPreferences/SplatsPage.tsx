@@ -152,15 +152,12 @@ function SplatsPageInner(props: SplatsPageInnerProps) {
                 return (
                   <Button
                     key={splatsKey}
-                    // warn + clear disciplines when switching splats
+                    disabled={isLocked}
                     onClick={() => {
                       if (
                         splatsKey !== data.character_preferences.misc.splats
                       ) {
-                        setPendingConfirm(() => () => {
-                          act('clear_discipline_levels');
-                          setSplats(splatsKey);
-                        });
+                        setPendingConfirm(() => () => setSplats(splatsKey));
                       }
                     }}
                     selected={
@@ -253,6 +250,7 @@ function SplatsPageInner(props: SplatsPageInnerProps) {
       {/* confirm dialog for splat changes */}
       {pendingConfirm !== null && (
         <ConfirmModal
+          body="Смена сплата удалит все дисциплины этого персонажа, включая редкие, неактивные и выданные администратором. Продолжить?"
           onConfirm={() => {
             pendingConfirm?.();
             setPendingConfirm(null);

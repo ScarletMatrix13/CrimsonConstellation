@@ -711,9 +711,9 @@ export function AdminPreferenceEditor() {
                 {generation_info && (
                   <Section title={generation_info.title}>
                     <Box color="label">
-                      Discipline level cap: {generation_info.discipline_cap},
+                      Discipline level cap: {is_trusted ? 'intrinsic' : generation_info.discipline_cap},
                       learned Discipline cap:{' '}
-                      {generation_info.discipline_count_cap}, blood pool:{' '}
+                      {is_trusted ? '∞' : generation_info.discipline_count_cap}, blood pool:{' '}
                       {generation_info.blood_pool}.
                     </Box>
                   </Section>
@@ -770,14 +770,14 @@ export function AdminPreferenceEditor() {
                               bold
                               ml={0.5}
                               color={
-                                discipline_validation.total >
+                                !is_trusted && discipline_validation.total >
                                 (generation_info?.discipline_count_cap ?? 5)
                                   ? 'red'
                                   : 'white'
                               }
                             >
                               {discipline_validation.total} /{' '}
-                              {generation_info?.discipline_count_cap ?? 5}
+                              {is_trusted ? '∞' : (generation_info?.discipline_count_cap ?? 5)}
                             </Box>
                           </Stack.Item>
                           <Stack.Item ml={2}>
@@ -789,7 +789,7 @@ export function AdminPreferenceEditor() {
                               bold
                               ml={0.5}
                               color={
-                                discipline_validation.additional_rare >= 2
+                                !is_trusted && discipline_validation.additional_rare > 2
                                   ? 'red'
                                   : 'white'
                               }
