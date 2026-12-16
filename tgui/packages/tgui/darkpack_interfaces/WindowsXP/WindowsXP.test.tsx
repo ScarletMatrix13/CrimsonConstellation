@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it, spyOn } from 'bun:test';
 import { fireEvent, render } from '@testing-library/react';
 import * as actions from 'tgui/events/act';
-import { gameDataAtom, store } from 'tgui/events/store';
+import { gameDataAtom, gameStaticDataAtom, store } from 'tgui/events/store';
 import { WindowsXP } from './index';
 import { PcLibrary } from './PcLibrary';
 import { PcNetworkAutomation } from './PcNetworkAutomation';
@@ -10,17 +10,22 @@ import { PcPermissions } from './PcPermissions';
 
 let previousData: Record<string, unknown>;
 
+let previousStaticData: Record<string, unknown>;
+
 beforeEach(() => {
+  previousStaticData = store.get(gameStaticDataAtom);
+  store.set(gameStaticDataAtom, {});
   previousData = store.get(gameDataAtom);
 });
 
 afterEach(() => {
   store.set(gameDataAtom, previousData);
+  store.set(gameStaticDataAtom, previousStaticData);
 });
 
 it('searches Russian program names and opens the original DM path', () => {
   const id = '/datum/pc_program/notepad';
-  store.set(gameDataAtom, {
+  store.set(gameStaticDataAtom, {
     programs: [
       { id: '/datum/pc_program/bank', name: 'Банк' },
       { id, name: 'Блокнот' },
@@ -37,6 +42,33 @@ it('searches Russian program names and opens the original DM path', () => {
   } finally {
     send.mockRestore();
   }
+});
+
+it('keeps the XP catalog across live updates and refreshes it after installation', () => {
+  const id = '/datum/pc_program/notepad';
+  const notepad = { id, name: 'Блокнот', tgui_id: 'PcNotepad' };
+  const floppyApp = { id: '/datum/pc_program/paint', name: 'Рисование' };
+  store.set(gameStaticDataAtom, { programs: [notepad] });
+  store.set(gameDataAtom, { program_data: {} });
+  const view = render(<WindowsXP />);
+  expect(view.getByText('Блокнот')).toBeDefined();
+  expect(view.queryByPlaceholderText('Введите текст…')).toBeNull();
+
+  store.set(gameDataAtom, { program_data: { [id]: [] } });
+  view.rerender(<WindowsXP />);
+  expect(view.getByPlaceholderText('Введите текст…')).toBeDefined();
+  store.set(gameDataAtom, { program_data: { [id]: { text: 'Письмо' } } });
+  view.rerender(<WindowsXP />);
+  expect(view.getByDisplayValue('Письмо')).toBeDefined();
+
+  store.set(gameStaticDataAtom, { programs: [notepad, floppyApp] });
+  view.rerender(<WindowsXP />);
+  expect(view.getByText('Рисование')).toBeDefined();
+  expect(view.getByDisplayValue('Письмо')).toBeDefined();
+  store.set(gameDataAtom, { program_data: [] });
+  view.rerender(<WindowsXP />);
+  expect(view.queryByPlaceholderText('Введите текст…')).toBeNull();
+  expect(view.getByText('Блокнот')).toBeDefined();
 });
 
 it('shows Russian role names without sending translated access keys', () => {

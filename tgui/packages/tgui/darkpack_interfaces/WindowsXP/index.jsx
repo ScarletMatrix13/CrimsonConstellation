@@ -117,6 +117,7 @@ let startIgnoreUntil = 0;
 export const WindowsXP = (props, context) => {
   const { act, data = {} } = useBackend(context);
   const programs = data.programs || [];
+  const isOpen = (program) => data.program_data?.[program.id] !== undefined;
   const floppy = data.floppy;
 
   const [positions, setPositions] = useState({});
@@ -143,10 +144,10 @@ export const WindowsXP = (props, context) => {
       w: m.width,
       h: m.height,
     });
-  }, [startOpen, (data.programs || []).length, !!floppy]);
+  }, [startOpen, programs.length, !!floppy]);
 
   const openPrograms = programs
-    .filter((p) => p.open)
+    .filter(isOpen)
     .sort((a, b) => stack.indexOf(a.id) - stack.indexOf(b.id));
   const activeId = openPrograms.length
     ? openPrograms[openPrograms.length - 1].id
@@ -616,7 +617,7 @@ export const WindowsXP = (props, context) => {
                             <Box
                               style={{
                                 color: 'inherit',
-                                fontWeight: prog.open ? 700 : 400,
+                                fontWeight: isOpen(prog) ? 700 : 400,
                                 whiteSpace: 'nowrap',
                                 overflow: 'hidden',
                                 textOverflow: 'ellipsis',
