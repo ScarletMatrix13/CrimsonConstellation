@@ -16,6 +16,7 @@
 
 /datum/discipline/necromancy/post_gain(post_gain_applied)
 	. = ..()
+	RegisterSignals(owner, list(COMSIG_LIVING_DEATH, COMSIG_QDELETING), PROC_REF(on_master_lost), override = TRUE)
 	if(!post_gain_applied)
 		var/datum/action/ritual_drawing/necromancy/ritualist = new()
 		ritualist.Grant(owner)
@@ -25,12 +26,15 @@
 	. = ..()
 	if(QDELETED(owner))
 		return
-	// Release spirits and zombies through the normal command cleanup. Keep unrelated pets.
-	for(var/mob/living/basic/beastmaster/giovanni_zombie/servant in owner.beastmaster_minions.Copy())
-		owner.remove_beastmaster_minion(servant)
+	UnregisterSignal(owner, list(COMSIG_LIVING_DEATH, COMSIG_QDELETING))
+	owner.unbind_necromancy_horde()
 	for(var/datum/action/action as anything in owner.actions)
 		if(istype(action, /datum/action/ritual_drawing/necromancy))
 			qdel(action)
+
+/datum/discipline/necromancy/proc/on_master_lost(mob/living/carbon/human/master)
+	SIGNAL_HANDLER
+	master.unbind_necromancy_horde()
 
 /datum/discipline_power/necromancy/pre_activation_checks(mob/living/target)
 	. = ..()

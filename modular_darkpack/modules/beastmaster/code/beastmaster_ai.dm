@@ -20,7 +20,7 @@
 
 /datum/targeting_strategy/basic/beastmaster_enemies
 
-/// Autonomously hunt only during the undead horde order. Otherwise use the commander's targets.
+/// Hunt autonomously on command or after the summoner's bond breaks.
 /datum/targeting_strategy/basic/beastmaster_enemies/is_valid_target(mob/living/living_mob, atom/the_target, vision_range, datum/ai_controller/controller = null)
 	controller ||= living_mob.ai_controller
 	if(!controller || QDELETED(the_target) || living_mob == the_target || !isliving(the_target))
@@ -55,6 +55,12 @@
 	var/mob/living/living_target = the_target
 	if(living_target.stat > controller.blackboard[BB_TARGET_MINIMUM_STAT])
 		return FALSE
+
+	var/mob/living/basic/beastmaster/giovanni_zombie/hunter = astype(living_mob)
+	if(hunter?.feral_horde_id)
+		var/mob/living/basic/beastmaster/giovanni_zombie/other = astype(living_target)
+		return hunter.feral_horde_id != other?.feral_horde_id
+
 	var/datum/pet_command/current = controller.blackboard[BB_ACTIVE_PET_COMMAND]
 	if(living_target in controller.blackboard[BB_FRIENDS_LIST])
 		if(!istype(current, /datum/pet_command/attack/beastmaster))
