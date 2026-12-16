@@ -120,7 +120,7 @@
 //ASHES TO ASHES
 /datum/discipline_power/necromancy/ashes_to_ashes
 	name = "Пепел к пеплу"
-	desc = "Обратите труп в прах или похитьте жизненную силу призрака. Только Гару, Сородичи и Кораксы дают ещё и особую душу. Тело и призрак делят одну награду."
+	desc = "Обратите труп в прах или похитьте жизненную силу призрака."
 
 	level = 3
 	check_flags = DISC_CHECK_CONSCIOUS | DISC_CHECK_CAPABLE | DISC_CHECK_FREE_HAND | DISC_CHECK_IMMOBILE
@@ -161,9 +161,9 @@
 	owner.collected_souls++
 	if(soul.grants_special_soul)
 		owner.collected_special_souls++
-		to_chat(owner, span_cult("Гримуар принимает обычную и особую души."))
+		to_chat(owner, span_cult("Гримуар принимает смертную и сверхъестественную души."))
 	else
-		to_chat(owner, span_cult("Гримуар принимает душу усопшего."))
+		to_chat(owner, span_cult("Гримуар принимает смертную душу усопшего."))
 	return TRUE
 
 /datum/discipline_power/necromancy/ashes_to_ashes/activate(mob/target)

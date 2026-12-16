@@ -258,7 +258,7 @@ GLOBAL_LIST_INIT(vitae_spending_rate_by_gen, list(
 
 	var/was_full = (owner.bloodpool >= owner.maxbloodpool)
 
-	owner.maxbloodpool = get_max_bloodpool(generation)
+	owner.maxbloodpool = get_max_bloodpool(generation) + (has_unbounded_bloodpool(generation) ? 0 : owner.necromancy_bloodpool_bonus)
 	if(has_inexhaustible_bloodpool(generation))
 		owner.bloodpool = max(owner.bloodpool, 1)
 	else if(has_unbounded_bloodpool(generation))

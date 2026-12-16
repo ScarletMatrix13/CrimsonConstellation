@@ -15,6 +15,12 @@
 	outfit = /datum/outfit/job/vampire/secchief
 
 	allowed_splats = list(SPLAT_GAROU, SPLAT_KINDRED)
+	allowed_clans = list(
+		VAMPIRE_CLAN_BRUJAH,
+		VAMPIRE_CLAN_GANGREL,
+		VAMPIRE_CLAN_BANU_HAQIM,
+	)
+	minimal_generation = 11
 	minimum_masquerade = 4
 	// minimal_renown_rank = 3
 	allowed_tribes = list(TRIBE_BLACK_SPIRAL_DANCERS, TRIBE_RONIN)

@@ -10,6 +10,15 @@
 	minimal_player_age = 25
 	exp_requirements = EXP_REQ_HEAD
 	exp_required_type_department = EXP_TYPE_SPIRAL
+	allowed_splats = list(SPLAT_KINDRED)
+	allowed_clans = list(
+		VAMPIRE_CLAN_VENTRUE,
+		VAMPIRE_CLAN_LASOMBRA,
+		VAMPIRE_CLAN_DOMINATE_MALKAVIAN,
+		VAMPIRE_CLAN_GIOVANNI,
+		VAMPIRE_CLAN_SETITE,
+	)
+	minimal_generation = 9
 	config_tag = "PENTEX_BRANCH_LEAD"
 	job_flags = CITY_JOB_FLAGS
 	outfit = /datum/outfit/job/vampire/branch_lead

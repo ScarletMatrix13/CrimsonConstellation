@@ -248,6 +248,14 @@ GLOBAL_LIST_INIT(v20_job_tiers, list(
 		minimum_immortal_age = 0
 		maximum_immortal_age = 842
 // CORVAX EDIT END
+	// Remove the Generation 14 floor from these city jobs, retaining all other tier settings.
+	if(type in list(
+		/datum/job/vampire/citizen,
+		/datum/job/vampire/janitor,
+		/datum/job/vampire/supply,
+	))
+		minimal_generation = HIGHEST_GENERATION_LIMIT
+
 
 /**
  * This type is used to indicate a lack of a job.

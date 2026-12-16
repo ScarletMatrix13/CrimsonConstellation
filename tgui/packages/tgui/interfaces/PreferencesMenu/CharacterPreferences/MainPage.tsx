@@ -806,12 +806,11 @@ export function MainPage(props: MainPageProps) {
                     // Skeleton button
                     <Button height={4} width={4} disabled />
                   ) : clothingKey === 'vampire_clan' && clanlessGeneration ? (
-                    <Box
+                    <Button
                       position="relative"
                       style={{
                         height: `${CLOTHING_CELL_SIZE}px`,
                         width: `${CLOTHING_CELL_SIZE}px`,
-                        background: 'rgba(56,108,165,0.85)',
                       }}
                       aria-label="Без клана"
                     >
@@ -826,7 +825,7 @@ export function MainPage(props: MainPageProps) {
                             'translateX(-50%) translateY(-50%) scale(1.3)',
                         }}
                       />
-                    </Box>
+                    </Button>
                   ) : (
                     <MainFeature
                       catalog={baseCatalog}

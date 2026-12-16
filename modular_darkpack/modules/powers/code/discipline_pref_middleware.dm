@@ -471,12 +471,21 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 	var/list/lessons = learned_disciplines
 	var/list/active = active_disciplines
 	var/list/generation_disabled = generation_disabled_disciplines
+	var/list/saved_character
+	var/generation = read_preference(/datum/preference/numeric/generation)
+	var/clan_value = read_preference(/datum/preference/choiced/subsplat/vampire_clan)
 	if(slot && slot != default_slot)
-		var/list/saved = savefile.get_entry("character[slot]")
-		allocations = saved?["discipline_levels"]
-		lessons = saved?["learned_disciplines"]
-		active = saved?["active_disciplines"]
-		generation_disabled = saved?["generation_disabled_disciplines"]
+		saved_character = savefile.get_entry("character[slot]")
+		allocations = saved_character?["discipline_levels"]
+		lessons = saved_character?["learned_disciplines"]
+		active = saved_character?["active_disciplines"]
+		generation_disabled = saved_character?["generation_disabled_disciplines"]
+		generation = saved_character?["generation"]
+		clan_value = saved_character?["vampire_clan"]
+	if(istext(generation))
+		generation = text2num(generation)
+	if(generation >= 15)
+		clan_value = /datum/subsplat/vampire_clan/caitiff
 
 	var/list/known = list()
 	for(var/discipline in allocations)
@@ -494,6 +503,15 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 		var/discipline_key = "[discipline]"
 		if(!known[discipline_key])
 			known[discipline_key] = 1
+
+	// Clan Disciplines occupy storage even when they are not separately allocated or activated.
+	var/datum/subsplat/vampire_clan/clan = get_vampire_clan(clan_value)
+	for(var/discipline_type in clan?.clan_disciplines)
+		if(!ispath(discipline_type, /datum/discipline))
+			continue
+		var/discipline_key = "[discipline_type]"
+		if(!known[discipline_key])
+			known[discipline_key] = 1
 	return known
 
 /datum/preferences/proc/get_known_discipline_count()
@@ -509,7 +527,10 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 	var/max_level = is_ghoul ? 1 : get_max_discipline_level(generation)
 	var/max_count = is_ghoul ? 3 : get_max_discipline_count(generation)
 	var/list/clan_disciplines = list()
-	var/datum/subsplat/vampire_clan/clan = get_vampire_clan(read_preference(/datum/preference/choiced/subsplat/vampire_clan))
+	var/clan_value = read_preference(/datum/preference/choiced/subsplat/vampire_clan)
+	if(generation >= 15)
+		clan_value = /datum/subsplat/vampire_clan/caitiff
+	var/datum/subsplat/vampire_clan/clan = get_vampire_clan(clan_value)
 	for(var/discipline_type in clan?.clan_disciplines)
 		clan_disciplines += "[discipline_type]"
 

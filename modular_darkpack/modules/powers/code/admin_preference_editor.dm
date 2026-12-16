@@ -180,12 +180,15 @@
 
 /// Admin-assigned dots use the same editable allocation as ordinary starting dots.
 /datum/preferences/proc/set_admin_discipline(disc_path, new_level)
-	if(new_level && is_thin_blood_character())
-		var/generation = read_preference(/datum/preference/numeric/generation)
-		if(!has_discipline_slot(disc_path, get_max_discipline_count(generation)))
-			return FALSE
-		// Unlock the discipline without imposing a minimum level on the player.
-		learned_disciplines[disc_path] = 0
+	if(new_level)
+		if(is_thin_blood_character())
+			var/generation = read_preference(/datum/preference/numeric/generation)
+			if(!has_discipline_slot(disc_path, get_max_discipline_count(generation)))
+				return FALSE
+		// Mark admin-granted Disciplines as stored knowledge at every generation,
+		// without replacing any level the character has actually learned.
+		if(isnull(learned_disciplines[disc_path]))
+			learned_disciplines[disc_path] = 0
 	else
 		learned_disciplines -= disc_path
 	if(new_level)

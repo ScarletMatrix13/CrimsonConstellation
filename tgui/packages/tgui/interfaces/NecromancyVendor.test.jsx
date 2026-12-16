@@ -28,9 +28,9 @@ it('only sends an order for an available offering in this book', () => {
     expect(view.getByText('Свободных мест 3')).toBeDefined();
     expect(view.getByText('Рядом нет раненых слуг орды.')).toBeDefined();
     fireEvent.click(view.getByText('Куплено'));
-    fireEvent.click(view.getByText('2 души'));
+    fireEvent.click(view.getByText('2 смертных душ'));
     expect(send).not.toHaveBeenCalled();
-    fireEvent.click(view.getByText('1 душа'));
+    fireEvent.click(view.getByText('1 смертная душа'));
     expect(send).toHaveBeenCalledWith('purchase', { ref: 'a' });
   } finally {
     send.mockRestore();
@@ -60,8 +60,8 @@ it('uses only the special balance for supernatural offerings', () => {
     });
     const view = render(<NecromancyVendor />);
     expect(view.container.textContent).toContain('Только Гару, Сородичи и Кораксы');
-    expect(view.getByText('Не хватает особых душ.')).toBeDefined();
-    fireEvent.click(view.getByText('1 особая душа'));
+    expect(view.getByText('Не хватает сверхъестественных душ.')).toBeDefined();
+    fireEvent.click(view.getByText('1 Сверх. Душа'));
     expect(send).not.toHaveBeenCalled();
     store.set(gameDataAtom, {
       souls: 0,
@@ -69,10 +69,10 @@ it('uses only the special balance for supernatural offerings', () => {
       product_records: inventory,
     });
     view.rerender(<NecromancyVendor />);
-    expect(view.container.textContent).toContain('Обычных душ 0 · Особых душ 2');
-    fireEvent.click(view.getByText('1 душа'));
+    expect(view.container.textContent).toContain('Смертных душ 0 · Сверхъестественных душ 2');
+    fireEvent.click(view.getByText('1 смертная душа'));
     expect(send).not.toHaveBeenCalled();
-    fireEvent.click(view.getByText('1 особая душа'));
+    fireEvent.click(view.getByText('1 Сверх. Душа'));
     expect(send).toHaveBeenCalledTimes(1);
     expect(send).toHaveBeenCalledWith('purchase', { ref: 'b' });
   } finally {
