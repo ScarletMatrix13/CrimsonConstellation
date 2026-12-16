@@ -27,6 +27,7 @@
 	if(wl[whitelist_id])
 		return
 	wl[whitelist_id] = TRUE
+	SStgui.update_uis(src)
 
 /datum/preferences/proc/revoke_whitelist(whitelist_id)
 	if(whitelist_id == SPLAT_NONE) // as funny as it would be, this should probably be protected
@@ -35,15 +36,15 @@
 	if(!wl[whitelist_id])
 		return
 	wl[whitelist_id] = FALSE
-	if(whitelist_id != WHITELIST_TRUSTED)
-		return
-
-	// Trusted belongs to the account. Other slots must use their own clan, age and generation.
-	for(var/slot in 1 to max_save_slots)
-		var/list/saved = savefile.get_entry("character[slot]")
-		if(islist(saved))
-			saved["restore_discipline_limits"] = TRUE
-	restore_discipline_limits()
+	if(whitelist_id == WHITELIST_TRUSTED)
+		// Trusted belongs to the account. Other slots must use their own clan, age and generation.
+		for(var/slot in 1 to max_save_slots)
+			var/list/saved = savefile.get_entry("character[slot]")
+			if(islist(saved))
+				saved["restore_discipline_limits"] = TRUE
+		restore_discipline_limits()
+	// Preferences have autoupdate disabled. Send the final sheet after trimming it.
+	SStgui.update_uis(src)
 
 /datum/preferences/proc/restore_discipline_limits()
 	var/list/saved = savefile.get_entry("character[default_slot]")

@@ -89,7 +89,6 @@
 		if(selected_slot > 0)
 			data["character_name"] = target_prefs.read_preference(/datum/preference/name/real_name)
 			data["character_age"] = target_prefs.read_preference(/datum/preference/numeric/age)
-			data["immortal_age"] = target_prefs.read_preference(/datum/preference/numeric/immortal_age)
 			data["flavor_text"] = target_prefs.read_preference(/datum/preference/text/flavor_text)
 			var/headshot = target_prefs.read_preference(/datum/preference/text/headshot) // CORVAX EDIT CHANGE - SAFE_IMAGE_URLS. ORIGINAL: data["headshot"] = target_prefs.read_preference(/datum/preference/text/headshot)
 			data["headshot"] = is_safe_image_url(headshot) ? headshot : null // CORVAX EDIT ADD - SAFE_IMAGE_URLS
@@ -114,7 +113,6 @@
 			if(target_prefs.is_thin_blood_character())
 				clan_value = /datum/subsplat/vampire_clan/caitiff
 			if(clan_value)
-				data["generation"] = gen_value
 				var/datum/subsplat/vampire_clan/clan_datum = get_vampire_clan(clan_value)
 				if(clan_datum)
 					data["clan_name"] = clan_datum.name
@@ -132,12 +130,13 @@
 				is_ghoul ? 3 : get_max_discipline_count(gen_value)
 			)
 			// CORVAX EDIT START
-			gen_value = data["generation"]
-			if(isnum(gen_value))
+			// A ghoul may have a saved Kindred generation. Never use it to describe the ghoul.
+			if(is_ghoul)
+				data["generation_info"] = list("title" = "Гуль", "discipline_cap" = 1, "discipline_count_cap" = 3)
+			else if(ispath(splat_path, /datum/splat/vampire/kindred) && isnum(gen_value))
+				data["generation"] = gen_value
 				data["generation_info"] = get_generation_info(gen_value)
-				if(is_ghoul)
-					data["generation_info"]["discipline_cap"] = 1
-					data["generation_info"]["discipline_count_cap"] = 3
+				data["immortal_age"] = target_prefs.read_preference(/datum/preference/numeric/immortal_age)
 				data["max_immortal_age"] = get_max_immortal_age_for_generation(gen_value)
 			// CORVAX EDIT END
 
@@ -216,6 +215,7 @@
 	if(.)
 		return
 
+	var/can_edit_generation = target_prefs && selected_slot && selected_slot == target_prefs.default_slot && ispath(target_prefs.read_preference(/datum/preference/choiced/splats), /datum/splat/vampire/kindred)
 	switch(action)
 		if("search_ckey")
 			var/search = params["ckey"]
@@ -266,7 +266,7 @@
 			return TRUE
 
 		if("set_generation")
-			if(!target_prefs || !selected_slot)
+			if(!can_edit_generation)
 				return FALSE
 			var/new_gen = round(text2num(params["generation"]))
 			if(!isnum(new_gen))
@@ -295,7 +295,7 @@
 
 		// CORVAX EDIT START
 		if("set_generation_floor")
-			if(!target_prefs || !selected_slot)
+			if(!can_edit_generation)
 				return FALSE
 			var/new_floor = round(text2num(params["floor"]))
 			if(!isnum(new_floor))
@@ -308,7 +308,7 @@
 			return TRUE
 
 		if("clear_generation_floor")
-			if(!target_prefs)
+			if(!can_edit_generation)
 				return FALSE
 			target_prefs.admin_generation_floor = null
 			message_admins("[key_name_admin(ui.user)] cleared generation floor for [ADMIN_LOOKUPFLW(target_ckey)].")
@@ -316,7 +316,7 @@
 			return TRUE
 
 		if("lock_generation_round")
-			if(!target_prefs || !selected_slot)
+			if(!can_edit_generation)
 				return FALSE
 			target_prefs.admin_generation_lock_round = SSticker.round_start_time
 			message_admins("[key_name_admin(ui.user)] locked generation for [ADMIN_LOOKUPFLW(target_ckey)] (this round only).")
@@ -324,7 +324,7 @@
 			return TRUE
 
 		if("unlock_generation_round")
-			if(!target_prefs)
+			if(!can_edit_generation)
 				return FALSE
 			target_prefs.admin_generation_lock_round = null
 			message_admins("[key_name_admin(ui.user)] unlocked round generation lock for [ADMIN_LOOKUPFLW(target_ckey)].")
@@ -332,7 +332,7 @@
 			return TRUE
 
 		if("lock_generation_forever")
-			if(!target_prefs || !selected_slot)
+			if(!can_edit_generation)
 				return FALSE
 			target_prefs.write_preference(GLOB.preference_entries[/datum/preference/toggle/admin_generation_lock_forever], TRUE)
 			target_prefs.save_character()
@@ -341,7 +341,7 @@
 			return TRUE
 
 		if("unlock_generation_forever")
-			if(!target_prefs)
+			if(!can_edit_generation)
 				return FALSE
 			target_prefs.write_preference(GLOB.preference_entries[/datum/preference/toggle/admin_generation_lock_forever], FALSE)
 			target_prefs.save_character()
@@ -350,7 +350,7 @@
 			return TRUE
 
 		if("unlock_diablerie_generation")
-			if(!target_prefs)
+			if(!can_edit_generation)
 				return FALSE
 			target_prefs.write_preference(GLOB.preference_entries[/datum/preference/toggle/diablerie_generation_locked], FALSE)
 			target_prefs.save_character()
@@ -358,7 +358,7 @@
 			return TRUE
 
 		if("unlock_diablerie_toggle")
-			if(!target_prefs)
+			if(!can_edit_generation)
 				return FALSE
 			target_prefs.write_preference(GLOB.preference_entries[/datum/preference/toggle/diablerie_locked], FALSE)
 			target_prefs.save_character()

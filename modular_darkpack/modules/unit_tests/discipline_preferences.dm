@@ -316,3 +316,23 @@
 	prefs.set_admin_discipline("/datum/discipline/dominate", 6)
 	prefs.revoke_whitelist(WHITELIST_TRUSTED)
 	TEST_ASSERT_EQUAL(prefs.get_known_discipline_level("/datum/discipline/dominate"), 5, "A confirmed generation needs no second lookup to revoke Trusted")
+
+/datum/unit_test/discipline_ghoul_admin/Run()
+	var/datum/preferences/prefs = new(new /datum/client_interface)
+	var/datum/admin_preference_editor/editor = new
+	editor.target_prefs = prefs
+	editor.selected_slot = prefs.default_slot
+	prefs.value_cache[/datum/preference/choiced/splats] = /datum/splat/vampire/ghoul
+	prefs.value_cache[/datum/preference/choiced/subsplat/vampire_clan] = "Tremere"
+	prefs.value_cache[/datum/preference/numeric/generation] = 15
+	var/list/data = editor.ui_data()
+	TEST_ASSERT(isnull(data["generation"]) && isnull(data["immortal_age"]), "A ghoul has no Kindred generation controls")
+	var/list/info = data["generation_info"]
+	TEST_ASSERT_EQUAL(info["title"], "Гуль", "Do not label the ghoul a thin-blood")
+	TEST_ASSERT_EQUAL(info["discipline_cap"], 1, "Ghoul level cap")
+	TEST_ASSERT_EQUAL(info["discipline_count_cap"], 3, "Ghoul storage cap")
+	prefs.value_cache[/datum/preference/choiced/splats] = /datum/splat/vampire/kindred
+	data = editor.ui_data()
+	TEST_ASSERT_EQUAL(data["generation"], 15, "A Kindred still has generation controls")
+	qdel(editor)
+	qdel(prefs)

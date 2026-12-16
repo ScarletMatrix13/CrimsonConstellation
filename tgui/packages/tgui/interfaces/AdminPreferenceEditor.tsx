@@ -64,7 +64,7 @@ type Data = {
     title: string;
     discipline_cap: number;
     discipline_count_cap: number;
-    blood_pool: string;
+    blood_pool?: string;
   } | null;
   admin_generation_floor: number | null;
   player_min_generation: number | null;
@@ -608,21 +608,21 @@ export function AdminPreferenceEditor() {
                             {character_age}
                           </Box>
                         </Stack.Item>
-                        <Stack.Item ml={2}>
-                          <Box color="label" inline>
-                            Immortal Age:
-                          </Box>
-                          <Box inline bold ml={0.5}>
-                            {immortal_age}
-                          </Box>
-                          {/* CORVAX EDIT START */}
-                          {max_immortal_age !== null && (
-                            <Box inline color="label" ml={1} fontSize="0.85em">
-                              (max by generation: {max_immortal_age})
+                        {generation !== null && (
+                          <Stack.Item ml={2}>
+                            <Box color="label" inline>
+                              Immortal Age:
                             </Box>
-                          )}
-                          {/* CORVAX EDIT END */}
-                        </Stack.Item>
+                            <Box inline bold ml={0.5}>
+                              {immortal_age}
+                            </Box>
+                            {max_immortal_age !== null && (
+                              <Box inline color="label" ml={1} fontSize="0.85em">
+                                (max by generation: {max_immortal_age})
+                              </Box>
+                            )}
+                          </Stack.Item>
+                        )}
                         <Stack.Item ml={2}>
                           <Box color="label" inline>
                             Clan:
@@ -713,8 +713,10 @@ export function AdminPreferenceEditor() {
                     <Box color="label">
                       Discipline level cap: {is_trusted ? 'intrinsic' : generation_info.discipline_cap},
                       learned Discipline cap:{' '}
-                      {is_trusted ? '∞' : generation_info.discipline_count_cap}, blood pool:{' '}
-                      {generation_info.blood_pool}.
+                      {is_trusted ? '∞' : generation_info.discipline_count_cap}
+                      {generation_info.blood_pool != null &&
+                        `, blood pool: ${generation_info.blood_pool}`}
+                      .
                     </Box>
                   </Section>
                 )}
