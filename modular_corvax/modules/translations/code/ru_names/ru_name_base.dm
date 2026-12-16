@@ -50,18 +50,37 @@ GLOBAL_LIST_EMPTY(ru_names)
 	if(!islist(GLOB.ru_names))
 		GLOB.ru_names = list()
 
+/// Keep the original text (including proper/improper prefixes) in the key and the base form.
+/atom/proc/initial_ru_names()
+	// Early objects can be created before global initialization. Dynamic names
+	// also use the normal lookup so players cannot grow the cache.
+	if(!length(GLOB.ru_names) || !istext(name) || name != initial(name))
+		return ru_names_toml(name)
+	var/static/list/dictionary
+	var/static/list/templates
+	if(dictionary != GLOB.ru_names)
+		dictionary = GLOB.ru_names
+		templates = list()
+	var/list/template = templates[name]
+	if(isnull(template))
+		// A dictionary miss is an empty list and can also be reused.
+		template = ru_names_toml(name)
+		templates[name] = template
+	// An individual object's declensions may change after initialization.
+	return template.Copy()
+
 /atom/New(mapload, ...)
 	. = ..()
 	article = null
 	// outside mapload Initialize has already run in the parent call and may have set its own declensions
 	if(!length(ru_names))
-		ru_names_rename(ru_names_toml(name))
+		ru_names_rename(initial_ru_names())
 
 /turf/New(mapload)
 	. = ..()
 	article = null
 	if(!length(ru_names))
-		ru_names_rename(ru_names_toml(name))
+		ru_names_rename(initial_ru_names())
 
 /datum/proc/ru_names_rename(list/new_list)
 	SHOULD_CALL_PARENT(FALSE)
