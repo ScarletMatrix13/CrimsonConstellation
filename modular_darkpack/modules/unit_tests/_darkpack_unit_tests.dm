@@ -35,6 +35,7 @@
 #include "sale_below_shop_price.dm"
 #include "unallocated_transfer_points.dm"
 #include "vitae_feeding.dm"
+#include "xp_desktop.dm"
 // END_INCLUDE
 
 #undef TEST_ASSERT

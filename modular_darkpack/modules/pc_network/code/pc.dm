@@ -11,7 +11,9 @@
 	var/obj/item/card/credit/inserted_card
 	var/list/installed_programs = list()
 	var/datum/pc_network/current_network
-	var/list/open_windows = list() // program type -> TRUE
+	var/list/open_windows = list() // program type -> installed program instance
+	/// Users whose desktop was still loading when a floppy finished installing.
+	var/list/pending_catalog_updates
 	var/active_program
 	var/login_name
 	var/is_admin = FALSE
@@ -85,6 +87,12 @@
 	balloon_alert(user, "установлено")
 	if(inserted_floppy.consumed_on_install)
 		QDEL_NULL(inserted_floppy)
+	// send_full_update() ignores windows awaiting their first TGUI handshake.
+	for(var/datum/tgui/viewer as anything in open_uis)
+		if(viewer.initialized)
+			viewer.send_full_update()
+		else
+			LAZYOR(pending_catalog_updates, viewer.user)
 	return TRUE
 
 /obj/machinery/computer/pc/proc/eject_floppy(mob/user)
@@ -108,22 +116,20 @@
 		if(program.type != program_type)
 			continue
 		if(!(program_type in open_windows))
-			open_windows[program_type] = TRUE
+			open_windows[program_type] = program
 			program.on_open()
 		active_program = program_type
 		return TRUE
 	return FALSE
 
 /obj/machinery/computer/pc/proc/close_program(program_type)
-	if(!(program_type in open_windows))
+	var/datum/pc_program/program = open_windows[program_type]
+	if(!program)
 		return
 	open_windows -= program_type
 	if(active_program == program_type)
 		active_program = null
-	for(var/datum/pc_program/program as anything in installed_programs)
-		if(program.type == program_type)
-			program.on_close()
-			return
+	program.on_close()
 
 /obj/machinery/computer/pc/proc/close_all_programs()
 	for(var/program_type in open_windows)
@@ -300,14 +306,14 @@
 	. = ..()
 	verify_network_access(user)
 
-	if(active_program)
-		for(var/datum/pc_program/P in installed_programs)
-			if(P.type == active_program)
-				if(hascall(P, "ui_interact"))
-					P.ui_interact(user, ui)
-				break
+	var/datum/pc_program/active = open_windows[active_program]
+	if(active)
+		active.ui_interact(user, ui)
 
 	ui = SStgui.try_update_ui(user, src, ui)
+	if(ui?.initialized && LAZYFIND(pending_catalog_updates, user))
+		LAZYREMOVE(pending_catalog_updates, user)
+		ui.send_full_update()
 	if(!ui)
 		ui = new(user, src, "WindowsXP", name)
 		if(ui.open() && is_only_desktop_user(user))
@@ -315,6 +321,7 @@
 
 /obj/machinery/computer/pc/ui_close(mob/user)
 	. = ..()
+	LAZYREMOVE(pending_catalog_updates, user)
 	if(is_only_desktop_user(user))
 		playsound(src, 'sound/machines/terminal/terminal_off.ogg', 25, FALSE)
 
@@ -329,13 +336,22 @@
 
 /obj/machinery/computer/pc/ui_static_data(mob/user)
 	var/list/data = ..() || list()
-	if(active_program)
-		for(var/datum/pc_program/P in installed_programs)
-			if(P.type == active_program)
-				var/list/prog_static = P.ui_static_data(user)
-				if(islist(prog_static))
-					data += prog_static
-				break
+	var/datum/pc_program/active = open_windows[active_program]
+	if(active)
+		var/list/program_static = active.ui_static_data(user)
+		if(islist(program_static))
+			data += program_static
+
+	// TGUI retains the catalog until a successful install refreshes all viewers.
+	var/list/programs = list()
+	for(var/datum/pc_program/program as anything in installed_programs)
+		programs += list(list(
+			"name" = program.name,
+			"id" = program.type,
+			"tgui_id" = program.tgui_id,
+			"icon" = program.icon_state,
+		))
+	data["programs"] = programs
 	return data
 
 /obj/machinery/computer/pc/ui_data(mob/user)
@@ -369,24 +385,12 @@
 			))
 	data["available_networks"] = nets
 
-	data["programs"] = list()
-	//keyed by program type data
+	// Keep an entry even for an empty window. The desktop uses these keys to show open programs.
 	var/list/program_data = list()
-	for(var/datum/pc_program/P in installed_programs)
-		var/is_open = (P.type in open_windows)
-		data["programs"] += list(list(
-			"name" = P.name,
-			"id" = P.type,
-			"tgui_id" = P.tgui_id,
-			"icon" = P.icon_state,
-			"open" = is_open
-		))
-		if(!is_open)
-			continue
-		var/list/prog_data = P.ui_data(user)
-		if(!islist(prog_data))
-			continue
-		program_data["[P.type]"] = prog_data
+	for(var/program_type in open_windows)
+		var/datum/pc_program/program = open_windows[program_type]
+		var/list/window_data = program.ui_data(user)
+		program_data["[program_type]"] = islist(window_data) ? window_data : list()
 	data["program_data"] = program_data
 	data["time"] = time_to_twelve_hour()
 	return data
@@ -445,10 +449,9 @@
 	var/target_type = active_program
 	if(istext(params["program"]))
 		target_type = text2path(params["program"])
-	if(target_type && (target_type in open_windows))
-		for(var/datum/pc_program/P in installed_programs)
-			if(P.type == target_type)
-				return P.ui_act(action, params, ui)
+	var/datum/pc_program/target = open_windows[target_type]
+	if(target)
+		return target.ui_act(action, params, ui)
 	return FALSE
 
 /obj/machinery/computer/pc/proc/infect_adware(duration)
