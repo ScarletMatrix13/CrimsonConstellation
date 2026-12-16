@@ -155,7 +155,7 @@
 		return FALSE
 	if(reader.necromancy_summon_slots_bought_this_round >= 30)
 		to_chat(reader, span_warning("Вы слишком переоценили свои силы..."))
-		to_chat(reader, span_warning("Превышен лимит дополнительных слотов призыва (30 за раунд)."))
+		to_chat(reader, span_warning("За раунд можно обменять души на места для нежити только 30 раз."))
 		return FALSE
 	if(reader.collected_souls < 3)
 		to_chat(reader, span_warning("Для обмена на слот призыва требуется 3 смертные души."))
@@ -163,7 +163,7 @@
 	reader.collected_souls -= 3
 	reader.necromancy_summon_slots_bought_this_round++
 	reader.register_necromancy_roundend_reset()
-	to_chat(reader, span_notice("Вы обмениваете 3 смертные души на дополнительный слот призыва ([reader.necromancy_summon_slots_bought_this_round]/30 за раунд)."))
+	to_chat(reader, span_notice("Вы обмениваете 3 смертные души на 2 места для нежити. Обменов за раунд [reader.necromancy_summon_slots_bought_this_round]/30."))
 	return TRUE
 
 /obj/item/ritual_tome/necromancy/proc/convert_mortal_souls(mob/living/reader, amount)
@@ -381,29 +381,49 @@
 	details = "Возвращает ваших отставших зомби и духов с этого этажа на свободные клетки рядом с вами. Они прекращают атаку."
 	symbol = "people-group"
 
-/datum/necromancy_offering/special/rally/proc/rally_points(mob/living/reader)
+/// Use the smallest square that fits the horde. The first four rings fit 80 undead.
+/datum/necromancy_offering/special/rally/proc/rally_radius(mob/living/reader)
+	var/count = 0
+	for(var/mob/living/basic/beastmaster/giovanni_zombie/servant in reader.beastmaster_minions)
+		if(can_recall(servant, reader))
+			count++
+	return clamp(CEILING((sqrt(count + 1) - 1) / 2, 1), 1, 4)
+
+/// Expand one step at a time so doors and walls still block the outer rings.
+/datum/necromancy_offering/special/rally/proc/rally_points(mob/living/reader, radius)
 	var/list/points = list()
 	if(!isturf(reader.loc))
 		return points
-	for(var/turf/open/destination in orange(1, reader))
-		if(isspaceturf(destination) || isopenspaceturf(destination) || islava(destination) || destination.is_blocked_turf())
-			continue
-		if(reader.Adjacent(destination))
-			points += destination
+	var/list/visited = list(reader.loc)
+	var/list/frontier = list(reader.loc)
+	for(var/step in 1 to radius)
+		var/list/next_ring = list()
+		for(var/turf/origin as anything in frontier)
+			for(var/turf/open/destination in orange(1, origin))
+				if((destination in visited) || !origin.Adjacent(destination))
+					continue
+				visited += destination
+				if(isspaceturf(destination) || isopenspaceturf(destination) || islava(destination) || destination.is_blocked_turf(exclude_mobs = TRUE))
+					continue
+				next_ring += destination
+				if(!(locate(/mob/living) in destination))
+					points += destination
+		frontier = next_ring
 	return points
 
 /datum/necromancy_offering/special/rally/proc/can_recall(mob/living/servant, mob/living/reader)
-	return !QDELETED(servant) && servant.stat != DEAD && !servant.buckled && !servant.anchored && isturf(servant.loc) && servant.z == reader.z && !IN_GIVEN_RANGE(servant, reader, 1)
+	return !QDELETED(servant) && servant.stat != DEAD && !servant.buckled && !servant.anchored && isturf(servant.loc) && servant.z == reader.z
 
 /datum/necromancy_offering/special/rally/blocked_reason(mob/living/reader)
 	. = ..()
 	if(.)
 		return
-	var/list/points = rally_points(reader)
+	var/radius = rally_radius(reader)
+	var/list/points = rally_points(reader, radius)
 	if(!length(points))
 		return "Рядом нет свободных клеток."
 	for(var/mob/living/basic/beastmaster/giovanni_zombie/servant in reader.beastmaster_minions)
-		if(!can_recall(servant, reader))
+		if(!can_recall(servant, reader) || IN_GIVEN_RANGE(servant, reader, radius))
 			continue
 		for(var/turf/point in points)
 			if(check_teleport_valid(servant, point, TELEPORT_CHANNEL_MAGIC))
@@ -411,10 +431,11 @@
 	return "На этом этаже нет слуг, которых можно вернуть."
 
 /datum/necromancy_offering/special/rally/grant(mob/living/carbon/human/reader)
-	var/list/points = rally_points(reader)
+	var/radius = rally_radius(reader)
+	var/list/points = rally_points(reader, radius)
 	var/recalled = FALSE
 	for(var/mob/living/basic/beastmaster/giovanni_zombie/servant in reader.beastmaster_minions)
-		if(!can_recall(servant, reader))
+		if(!can_recall(servant, reader) || IN_GIVEN_RANGE(servant, reader, radius))
 			continue
 		for(var/turf/point in points)
 			if(!check_teleport_valid(servant, point, TELEPORT_CHANNEL_MAGIC))
