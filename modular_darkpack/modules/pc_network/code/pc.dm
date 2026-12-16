@@ -310,7 +310,22 @@
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
 		ui = new(user, src, "WindowsXP", name)
-		ui.open()
+		if(ui.open() && is_only_desktop_user(user))
+			playsound(src, 'sound/machines/terminal/terminal_on.ogg', 25, FALSE)
+
+/obj/machinery/computer/pc/ui_close(mob/user)
+	. = ..()
+	if(is_only_desktop_user(user))
+		playsound(src, 'sound/machines/terminal/terminal_off.ogg', 25, FALSE)
+
+/// TGUI lists this window after open() and until ui_close() returns. Only count other living users.
+/obj/machinery/computer/pc/proc/is_only_desktop_user(mob/user)
+	if(!isliving(user) || istype(loc, /obj/item/laptop))
+		return FALSE
+	for(var/datum/tgui/other_ui as anything in open_uis)
+		if(other_ui.user != user && isliving(other_ui.user))
+			return FALSE
+	return TRUE
 
 /obj/machinery/computer/pc/ui_static_data(mob/user)
 	var/list/data = ..() || list()
@@ -550,6 +565,8 @@ GAME_VERB_SRC(/obj/item/laptop, open_computer, view(1), "Открыть или �
 		localmob.update_pull_movespeed()
 
 	screen_on = !screen_on
+	if(user) // Opening the lid during Initialize() is silent.
+		playsound(src, screen_on ? 'sound/machines/terminal/terminal_on.ogg' : 'sound/machines/terminal/terminal_off.ogg', 25, FALSE)
 	update_appearance()
 
 /obj/item/laptop/attackby(obj/item/I, mob/user, params)
