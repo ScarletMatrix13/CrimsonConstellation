@@ -63,8 +63,8 @@
 
 /datum/asset/simple/namespaced/lobby_menu_font
 	assets = list(
-		"Pixellari.ttf" = file("interface/fonts/Pixellari.ttf"),
-		"Grand9K_Pixel.ttf" = file("interface/fonts/Grand9K_Pixel.ttf"),
+		"Pixellari.ttf" = file("interface/fonts/PixCyrillic.ttf"),
+		"Grand9K_Pixel.ttf" = file("interface/fonts/Grand9K_Pixel_Rus.ttf"),
 	)
 	parents = list(
 		"fonts.css" = file("tgui/packages/tgui-lobby/styles/fonts.css"),
