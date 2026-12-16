@@ -1,6 +1,7 @@
 /datum/unit_test/discipline_allocation/Run()
 	var/mob/dead/new_player/user = EASY_ALLOCATE()
 	var/datum/preferences/prefs = new(new /datum/client_interface)
+	prefs.revoke_whitelist(WHITELIST_TRUSTED)
 	var/datum/preference_middleware/disciplines/editor = locate() in prefs.middleware
 	prefs.value_cache[/datum/preference/choiced/splats] = /datum/splat/vampire/kindred
 	prefs.value_cache[/datum/preference/choiced/subsplat/vampire_clan] = "Ventrue"
@@ -66,6 +67,7 @@
 	var/mob/dead/new_player/user = EASY_ALLOCATE()
 	for(var/generation in 15 to 16)
 		var/datum/preferences/prefs = new(new /datum/client_interface)
+		prefs.revoke_whitelist(WHITELIST_TRUSTED)
 		var/datum/preference_middleware/disciplines/editor = locate() in prefs.middleware
 		prefs.exp[EXP_TYPE_LIVING] = 0
 		prefs.value_cache[/datum/preference/choiced/splats] = /datum/splat/vampire/kindred
@@ -118,6 +120,7 @@
 	var/mob/dead/new_player/user = EASY_ALLOCATE()
 	for(var/generation in 15 to 16)
 		var/datum/preferences/prefs = new(new /datum/client_interface)
+		prefs.revoke_whitelist(WHITELIST_TRUSTED)
 		var/datum/preference_middleware/disciplines/editor = locate() in prefs.middleware
 		prefs.exp[EXP_TYPE_LIVING] = 0
 		prefs.value_cache[/datum/preference/choiced/splats] = /datum/splat/vampire/kindred
@@ -163,3 +166,173 @@
 		TEST_ASSERT(prefs.set_admin_discipline(grant, 0), "The admin can revoke the unlock")
 		TEST_ASSERT_EQUAL(prefs.get_known_discipline_count(), cap - 1, "Revocation frees the slot")
 		TEST_ASSERT(!editor.set_discipline_level(list("discipline" = grant, "level" = 1), user), "Revoked grants cannot be selected")
+
+/datum/unit_test/discipline_identity_reset/Run()
+	var/mob/dead/new_player/user = EASY_ALLOCATE()
+	var/datum/preferences/prefs = new(new /datum/client_interface)
+	var/datum/preference_middleware/disciplines/editor = locate() in prefs.middleware
+	var/datum/preference/choiced/splats/splat_pref = GLOB.preference_entries[/datum/preference/choiced/splats]
+	var/datum/preference/choiced/subsplat/vampire_clan/clan_pref = GLOB.preference_entries[/datum/preference/choiced/subsplat/vampire_clan]
+	var/ghoul = splat_pref.serialize(/datum/splat/vampire/ghoul)
+	var/kindred = splat_pref.serialize(/datum/splat/vampire/kindred)
+	prefs.grant_whitelist(WHITELIST_TRUSTED)
+	prefs.grant_whitelist(kindred)
+	prefs.grant_whitelist(ghoul)
+	prefs.value_cache[splat_pref.type] = /datum/splat/vampire/kindred
+	prefs.value_cache[clan_pref.type] = get_caitiff_clan_choice()
+	prefs.value_cache[/datum/preference/numeric/generation] = 15
+	prefs.exp[EXP_TYPE_LIVING] = 0
+	var/rare = "/datum/discipline/thaumaturgy"
+	var/common = "/datum/discipline/auspex"
+	prefs.record_learned_discipline(rare, 2)
+	prefs.learned_disciplines[common] = 1
+	prefs.set_admin_discipline("/datum/discipline/quietus", 2)
+	prefs.generation_disabled_disciplines["/datum/discipline/fortitude"] = TRUE
+	TEST_ASSERT(prefs.update_preference(splat_pref, kindred), "Reselect current splat")
+	TEST_ASSERT_EQUAL(prefs.get_known_discipline_level(rare), 2, "Same choice must preserve lessons")
+	prefs.revoke_whitelist(ghoul)
+	TEST_ASSERT(!prefs.update_preference(splat_pref, ghoul), "Reject a locked splat")
+	TEST_ASSERT_EQUAL(length(prefs.learned_disciplines), 3, "Rejected changes must not destroy knowledge")
+	prefs.grant_whitelist(ghoul)
+	TEST_ASSERT(prefs.update_preference(splat_pref, ghoul), "Change to ghoul")
+	TEST_ASSERT(!length(prefs.discipline_levels) && !length(prefs.learned_disciplines) && !length(prefs.active_disciplines) && !length(prefs.generation_disabled_disciplines), "Reset all four lists")
+	TEST_ASSERT(!length(prefs.get_discipline_ids()), "No fallback powers after reset")
+	TEST_ASSERT(prefs.update_preference(clan_pref, "Tremere"), "Select a ghoul clan")
+	prefs.revoke_whitelist(WHITELIST_TRUSTED)
+	var/list/data = editor.get_ui_data(user)
+	TEST_ASSERT_EQUAL(data["known_discipline_count"], 0, "Available clan choices alone do not occupy storage")
+	for(var/discipline in list(common, "/datum/discipline/dominate", rare))
+		TEST_ASSERT(editor.set_discipline_level(list("discipline" = discipline, "level" = 1), user), "Spend each ghoul dot")
+	TEST_ASSERT_EQUAL(prefs.get_spent_discipline_points(), 3, "All three dots are available")
+	TEST_ASSERT_EQUAL(prefs.get_known_discipline_count(), 3, "All three slots are used")
+	prefs.grant_whitelist(WHITELIST_TRUSTED)
+	prefs.record_learned_discipline(rare, 1)
+	TEST_ASSERT(prefs.update_preference(clan_pref, "Tremere"), "Reselect the same clan")
+	TEST_ASSERT_EQUAL(prefs.get_known_discipline_count(), 3, "No reset on same clan")
+	TEST_ASSERT(prefs.update_preference(clan_pref, "Ventrue"), "Change clan")
+	TEST_ASSERT_EQUAL(prefs.get_known_discipline_count(), 0, "No clan carryover")
+	TEST_ASSERT(!length(prefs.get_discipline_ids()), "No automatic default powers on a clan change")
+	prefs.record_learned_discipline(common, 1)
+	TEST_ASSERT(prefs.update_preference(splat_pref, SPLAT_NONE), "Leave the vampire splat")
+	TEST_ASSERT_EQUAL(prefs.get_known_discipline_count(), 0, "No powers survive a switch to mortal")
+
+/datum/unit_test/discipline_trusted_limits/Run()
+	var/mob/dead/new_player/user = EASY_ALLOCATE()
+	for(var/gen in list(15, 16, 1))
+		var/datum/preferences/prefs = new(new /datum/client_interface)
+		var/datum/preference_middleware/disciplines/editor = locate() in prefs.middleware
+		prefs.grant_whitelist(WHITELIST_TRUSTED)
+		prefs.value_cache[/datum/preference/choiced/splats] = /datum/splat/vampire/kindred
+		prefs.value_cache[/datum/preference/choiced/subsplat/vampire_clan] = get_caitiff_clan_choice()
+		prefs.value_cache[/datum/preference/numeric/generation] = gen
+		prefs.value_cache[/datum/preference/numeric/immortal_age] = 10
+		prefs.exp[EXP_TYPE_LIVING] = 0
+		var/lesson = "/datum/discipline/fortitude"
+		var/grant = "/datum/discipline/dominate"
+		var/granted = 0
+		for(var/discipline in subtypesof(/datum/discipline))
+			var/level = get_selectable_discipline_level(discipline)
+			if(!level)
+				continue
+			TEST_ASSERT(prefs.set_admin_discipline("[discipline]", level), "Trusted accepts [discipline] at generation [gen]")
+			granted++
+		TEST_ASSERT(!prefs.set_admin_discipline(grant, 7), "Respect intrinsic maximum even for admins")
+		prefs.record_learned_discipline(lesson, 1)
+		prefs.update_generation_discipline_side_effects(gen)
+		prefs.apply_loaded_generation()
+		var/list/data = editor.get_ui_data(user)
+		TEST_ASSERT_EQUAL(data["known_discipline_count"], granted, "All powers in storage")
+		TEST_ASSERT_EQUAL(data["active_discipline_count"], granted, "All powers stay active")
+		TEST_ASSERT_EQUAL(prefs.get_known_discipline_level(grant), 6, "Loading preserves high levels")
+		TEST_ASSERT(editor.set_discipline_active(list("discipline" = grant, "active" = 0), user), "Disable an over-cap grant")
+		TEST_ASSERT(editor.set_discipline_active(list("discipline" = grant, "active" = 1), user), "Reactivate at full capacity")
+		TEST_ASSERT(editor.set_discipline_level(list("discipline" = grant, "level" = 5), user), "Reduce an admin grant")
+		TEST_ASSERT(editor.set_discipline_level(list("discipline" = grant, "level" = 6), user), "Spend past the normal budget")
+		var/cap = get_max_discipline_count(gen)
+		var/list/validation = validate_discipline_sheet(prefs.get_known_discipline_levels(), list(), TRUE, FALSE, cap)
+		TEST_ASSERT(validation["valid"], "Trusted passes the lesson check")
+		var/mob/living/carbon/human/consistent/character = EASY_ALLOCATE()
+		TEST_ASSERT(character.make_kindred(gen), "Create a Trusted character")
+		prefs.on_prefs_applied_disciplines(character)
+		for(var/key in prefs.active_disciplines)
+			TEST_ASSERT_EQUAL(character.get_discipline_dots(text2path(key)), prefs.get_known_discipline_level(key), "Spawn with [key] at the chosen rank")
+		prefs.revoke_whitelist(WHITELIST_TRUSTED)
+		TEST_ASSERT_EQUAL(prefs.get_known_discipline_count(), cap, "Revocation immediately trims excess storage")
+		TEST_ASSERT_EQUAL(prefs.learned_disciplines[lesson], 1, "Keep taught dots ahead of admin unlocks")
+		TEST_ASSERT(prefs.get_spent_discipline_points() <= 2, "Revocation restores the dot budget")
+		for(var/discipline in subtypesof(/datum/discipline))
+			if(get_selectable_discipline_level(discipline) && !("[discipline]" in prefs.learned_disciplines))
+				TEST_ASSERT(!prefs.set_admin_discipline("[discipline]", 1), "Normal grant restrictions apply again")
+				break
+		prefs.save_preferences()
+		prefs.savefile.set_entry("discipline_trusted", TRUE)
+		prefs.load_preferences()
+		TEST_ASSERT(!prefs.has_whitelist(WHITELIST_TRUSTED), "A stale legacy flag cannot restore Trusted")
+		for(var/discipline in prefs.active_disciplines)
+			TEST_ASSERT(prefs.get_known_discipline_level(discipline) <= get_max_discipline_level(gen), "Respect the generation after revocation")
+
+/datum/unit_test/discipline_revoke_order/Run()
+	var/datum/preferences/prefs = new(new /datum/client_interface)
+	prefs.value_cache[/datum/preference/choiced/splats] = /datum/splat/vampire/ghoul
+	prefs.value_cache[/datum/preference/choiced/subsplat/vampire_clan] = "Ventrue"
+	prefs.value_cache[/datum/preference/numeric/generation] = 15
+	prefs.grant_whitelist(WHITELIST_TRUSTED)
+	prefs.set_admin_discipline("/datum/discipline/auspex", 1)
+	prefs.set_admin_discipline("/datum/discipline/thaumaturgy", 1)
+	prefs.set_admin_discipline("/datum/discipline/dominate", 1)
+	prefs.learned_disciplines["/datum/discipline/necromancy"] = 1
+	prefs.revoke_whitelist(WHITELIST_TRUSTED)
+	TEST_ASSERT_EQUAL(prefs.get_known_discipline_count(), 3, "Only the extra entry is removed")
+	TEST_ASSERT(!("/datum/discipline/auspex" in prefs.learned_disciplines), "Keep the inactive lesson, native and rare grants")
+	TEST_ASSERT(!("/datum/discipline/necromancy" in prefs.active_disciplines), "Inactive knowledge stays inactive")
+
+/datum/unit_test/discipline_pending_revoke/Run()
+	var/old_tracking = CONFIG_GET(flag/use_exp_tracking)
+	CONFIG_SET(flag/use_exp_tracking, TRUE)
+	check_pending_revoke()
+	CONFIG_SET(flag/use_exp_tracking, old_tracking)
+
+/datum/unit_test/discipline_pending_revoke/proc/check_pending_revoke()
+	var/datum/preferences/prefs = new(new /datum/client_interface)
+	prefs.exp = list()
+	prefs.grant_whitelist(WHITELIST_TRUSTED)
+	prefs.value_cache[/datum/preference/choiced/splats] = /datum/splat/vampire/kindred
+	prefs.value_cache[/datum/preference/choiced/subsplat/vampire_clan] = get_caitiff_clan_choice()
+	prefs.value_cache[/datum/preference/numeric/generation] = 15
+	prefs.value_cache[/datum/preference/numeric/immortal_age] = 10
+	var/list/saved = prefs.savefile.get_entry("character[prefs.default_slot]")
+	saved["generation"] = 8
+	saved["immortal_age"] = 900
+	prefs.set_admin_discipline("/datum/discipline/dominate", 5)
+	prefs.revoke_whitelist(WHITELIST_TRUSTED)
+	TEST_ASSERT_EQUAL(prefs.get_known_discipline_level("/datum/discipline/dominate"), 5, "Provisional values must not destroy saved dots")
+	TEST_ASSERT(saved["restore_discipline_limits"], "Defer until the real generation is available")
+	prefs.exp[EXP_TYPE_LIVING] = 1800
+	prefs.refresh_playtime_gating()
+	TEST_ASSERT(!saved["restore_discipline_limits"], "Reconcile on playtime refresh")
+	TEST_ASSERT_EQUAL(prefs.get_known_discipline_level("/datum/discipline/dominate"), 5, "Keep legitimate generation 8 dots")
+	prefs.grant_whitelist(WHITELIST_TRUSTED)
+	prefs.exp = list()
+	prefs.set_admin_discipline("/datum/discipline/dominate", 6)
+	prefs.revoke_whitelist(WHITELIST_TRUSTED)
+	TEST_ASSERT_EQUAL(prefs.get_known_discipline_level("/datum/discipline/dominate"), 5, "A confirmed generation needs no second lookup to revoke Trusted")
+
+/datum/unit_test/discipline_ghoul_admin/Run()
+	var/datum/preferences/prefs = new(new /datum/client_interface)
+	var/datum/admin_preference_editor/editor = new
+	editor.target_prefs = prefs
+	editor.selected_slot = prefs.default_slot
+	prefs.value_cache[/datum/preference/choiced/splats] = /datum/splat/vampire/ghoul
+	prefs.value_cache[/datum/preference/choiced/subsplat/vampire_clan] = "Tremere"
+	prefs.value_cache[/datum/preference/numeric/generation] = 15
+	var/list/data = editor.ui_data()
+	TEST_ASSERT(isnull(data["generation"]) && isnull(data["immortal_age"]), "A ghoul has no Kindred generation controls")
+	var/list/info = data["generation_info"]
+	TEST_ASSERT_EQUAL(info["title"], "Гуль", "Do not label the ghoul a thin-blood")
+	TEST_ASSERT_EQUAL(info["discipline_cap"], 1, "Ghoul level cap")
+	TEST_ASSERT_EQUAL(info["discipline_count_cap"], 3, "Ghoul storage cap")
+	prefs.value_cache[/datum/preference/choiced/splats] = /datum/splat/vampire/kindred
+	data = editor.ui_data()
+	TEST_ASSERT_EQUAL(data["generation"], 15, "A Kindred still has generation controls")
+	qdel(editor)
+	qdel(prefs)

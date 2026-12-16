@@ -20,6 +20,24 @@
 	faction = list(VAMPIRE_CLAN_GIOVANNI)
 	ai_controller = /datum/ai_controller/basic_controller/beastmaster_summon
 
+	/// Shared only by the undead released together. Does not keep the former owner alive.
+	var/feral_horde_id
+
+/mob/living/basic/beastmaster/giovanni_zombie/proc/start_feral_hunt(horde_id)
+	feral_horde_id = horde_id
+	var/list/friends = ai_controller.blackboard[BB_FRIENDS_LIST]
+	for(var/mob/living/former_friend in friends?.Copy())
+		unfriend(former_friend)
+	ai_controller.set_behavior_tree_override(SUBPLAN_ID_PET_COMMAND, /datum/bt_node/subtree/simple_hostile_combat)
+
+/mob/living/basic/beastmaster/giovanni_zombie/proc/stop_feral_hunt()
+	if(!feral_horde_id)
+		return
+	feral_horde_id = null
+	ai_controller.clear_blackboard_key(BB_CURRENT_TARGET)
+	ai_controller.clear_blackboard_key(BB_CURRENT_TARGET_HIDING_LOCATION)
+	ai_controller.set_behavior_tree_override(SUBPLAN_ID_PET_COMMAND, null)
+
 /mob/living/basic/beastmaster/giovanni_zombie/Initialize(mapload)
 	. = ..()
 	AddElement(/datum/element/ai_retaliate)

@@ -18,7 +18,7 @@ type DisciplineCardProps = {
   discipline: DisciplineInfo;
   isClanDiscipline: boolean;
   clanName: string | null;
-  isGhoul: boolean;
+  trusted: boolean;
   level: number;
   pointsAvailable: number;
   pointsSpent: number;
@@ -37,7 +37,7 @@ function DisciplineCard(props: DisciplineCardProps) {
     discipline,
     isClanDiscipline,
     clanName,
-    isGhoul,
+    trusted,
     level,
     pointsAvailable,
     pointsSpent,
@@ -52,7 +52,7 @@ function DisciplineCard(props: DisciplineCardProps) {
   } = props;
   const pointsRemaining = pointsAvailable - pointsSpent;
   const isRare = discipline.rarity === 'rare';
-  const maxLevel = isGhoul ? 1 : discipline.max_level;
+  const maxLevel = discipline.max_level;
 
   return (
     <Box
@@ -143,7 +143,7 @@ function DisciplineCard(props: DisciplineCardProps) {
                 const position = i + 1;
                 const filled = position <= level;
                 const wouldIncrease = position > level;
-                const canAfford = pointsRemaining >= position - level;
+                const canAfford = trusted || pointsRemaining >= position - level;
                 const clickable =
                   !generationDisabled &&
                   (active || !learned) &&
@@ -202,6 +202,7 @@ function DisciplinesInner(props: DisciplinesInnerProps) {
   const isGhoul = data.character_preferences.misc.splats === 'splat_ghoul';
   const isThinBlood = !isGhoul && !!data.generation_info?.thin_blood;
   const pointsSpent = data.discipline_points_spent ?? 0;
+  const trusted = !!data.is_trusted;
   const generationCap = data.generation_discipline_cap ?? 5;
   const countCap = data.generation_discipline_count_cap ?? 5;
   const knownCount = data.known_discipline_count ?? 0;
@@ -233,7 +234,6 @@ function DisciplinesInner(props: DisciplinesInnerProps) {
   );
   const pointsAvailable = data.discipline_points_available ?? 12;
   const pointsRemaining = pointsAvailable - pointsSpent;
-  const overBudget = pointsSpent > pointsAvailable;
 
   return (
     <Stack vertical fill>
@@ -260,42 +260,38 @@ function DisciplinesInner(props: DisciplinesInnerProps) {
               Дисциплины
             </Box>
           </Stack.Item>
-          <Stack.Item>
-            <Stack justify="center">
-              {Array.from({ length: pointsAvailable }, (_, i) => {
-                const filled = i < pointsRemaining;
-                return (
+          {!trusted && (
+            <Stack.Item>
+              <Stack justify="center">
+                {Array.from({ length: pointsAvailable }, (_, i) => (
                   <Stack.Item key={i}>
                     <Icon
                       name="circle"
-                      color={
-                        filled
-                          ? overBudget
-                            ? 'red'
-                            : 'white'
-                          : 'rgba(255,255,255,0.18)'
-                      }
+                      color={i < pointsRemaining ? 'white' : 'rgba(255,255,255,0.18)'}
                       style={{ fontSize: '10px', margin: '0 1px' }}
                     />
                   </Stack.Item>
-                );
-              })}
-            </Stack>
-          </Stack.Item>
+                ))}
+              </Stack>
+            </Stack.Item>
+          )}
         </Stack>
       </Stack.Item>
       <Stack.Item>
         <Box color="label" textAlign="center">
-          Осталось точек: {pointsRemaining >= 0 ? pointsRemaining : 0} /{' '}
-          {pointsAvailable}
+          {trusted
+            ? 'Trusted · точки без ограничений'
+            : <>Осталось точек: {Math.max(pointsRemaining, 0)} / {pointsAvailable}</>}
         </Box>
       </Stack.Item>
       <Stack.Item>
         <Box color="label" textAlign="center">
           <i>
-            {isGhoul
-              ? 'Гулю доступна только одна точка в каждой дисциплине. Чтобы получить больше, гуль должен пройти Становление.'
-              : 'Запас точек зависит от того, сколько лет Сородич провёл в не-жизни: чем он старше, тем больше точек можно распределить.'}
+            {trusted
+              ? 'Для каждой дисциплины доступен её собственный максимум.'
+              : isGhoul
+                ? 'Гулю доступна только одна точка в каждой дисциплине. Чтобы получить больше, гуль должен пройти Становление.'
+                : 'Запас точек зависит от того, сколько лет Сородич провёл в не-жизни: чем он старше, тем больше точек можно распределить.'}
           </i>
         </Box>
         <Box color="label" textAlign="center">
@@ -305,13 +301,13 @@ function DisciplinesInner(props: DisciplinesInnerProps) {
         </Box>
         <Box color="label" textAlign="center">
           <Box inline mr={2}>
-            Потолок дисциплины <b>{generationCap}</b>
+            {!trusted && <>Потолок дисциплины <b>{generationCap}</b></>}
           </Box>
           <Box inline mr={2}>
-            Выбрано <b>{activeCount} / {activeCap}</b>
+            Выбрано <b>{activeCount} / {trusted ? '∞' : activeCap}</b>
           </Box>
           <Box inline>
-            В хранилище <b>{knownCount} / {countCap}</b>
+            В хранилище <b>{knownCount} / {trusted ? '∞' : countCap}</b>
           </Box>
         </Box>
       </Stack.Item>
@@ -335,13 +331,13 @@ function DisciplinesInner(props: DisciplinesInnerProps) {
             const lockedLevel = isThinBlood ? learnedLevel : 0;
             const startupCost = Math.max(0, startupLevel - lockedLevel);
             const generationDisabled = !!data.generation_disabled_disciplines?.[path];
-            const hasSlot = path in learnedDisciplines || generationDisabled || knownCount < countCap;
+            const hasSlot = trusted || path in learnedDisciplines || generationDisabled || knownCount < countCap;
             const active = activeDisciplines.has(path);
             const knownLevel = Math.max(startupLevel, learnedLevel);
             const level = active ? knownLevel : 0;
             const cappedDiscipline = {
               ...discipline,
-              max_level: Math.min(discipline.max_level, generationCap),
+              max_level: trusted ? discipline.max_level : Math.min(discipline.max_level, generationCap),
             };
             return (
               <DisciplineCard
@@ -349,7 +345,7 @@ function DisciplinesInner(props: DisciplinesInnerProps) {
                 discipline={cappedDiscipline}
                 isClanDiscipline={clanDisciplines.has(path)}
                 clanName={clanName}
-                isGhoul={isGhoul}
+                trusted={trusted}
                 level={level}
                 pointsAvailable={pointsAvailable}
                 pointsSpent={pointsSpent}
@@ -359,14 +355,13 @@ function DisciplinesInner(props: DisciplinesInnerProps) {
                 lockedLevel={lockedLevel}
                 canActivate={
                   knownLevel > 0 &&
-                  knownLevel <= generationCap &&
-                  activeCount < activeCap &&
-                  hasSlot &&
-                  (startupCost === 0 || pointsRemaining >= startupCost)
+                  knownLevel <= cappedDiscipline.max_level &&
+                  (trusted || (activeCount < activeCap && hasSlot &&
+                    (startupCost === 0 || pointsRemaining >= startupCost)))
                 }
                 canAdd={
-                  (isThinBlood || !learnedLevel || startupLevel > 0) &&
-                  (active || (hasSlot && activeCount < activeCap))
+                  (trusted || isThinBlood || !learnedLevel || startupLevel > 0) &&
+                  (trusted || active || (hasSlot && activeCount < activeCap))
                 }
                 onDotClick={(position) =>
                   handleDotClick(path, position === lockedLevel ? 0 : position, level)

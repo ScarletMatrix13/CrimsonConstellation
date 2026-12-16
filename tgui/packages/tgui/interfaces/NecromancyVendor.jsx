@@ -81,9 +81,9 @@ export function NecromancyVendor() {
             {data.blood_display}
           </Box>
           <Box color="label" mb={1}>
-            Смертные души превращаются в кровь. За сверхъестественную душу можно восстановить до 10
-            пунктов крови, увеличивая максимальный запас крови на 5. Неиспользованное восстановление
-            лечит по 5 урона тела и органов за пункт.
+            Смертные души превращаются в кровь. Сверхъестественная душа восстанавливает до 10
+            пунктов крови. Если запас ограничен и неполон, его максимум растёт на 5 до конца раунда.
+            Каждый неиспользованный пункт лечит до 10 единиц урона тела и органов.
           </Box>
           <Stack align="center" my={1}>
             <Stack.Item>
@@ -116,7 +116,9 @@ export function NecromancyVendor() {
             disabled={!data.can_use_supernatural_soul || specialSouls < 1}
             onClick={() => act('use_supernatural_soul')}
           >
-            Использовать сверхъестественную душу
+            {data.nothing_to_restore
+              ? 'Кровь полна, лечить нечего'
+              : 'Использовать сверхъестественную душу'}
           </Button>
         </Section>
         <Section
@@ -125,16 +127,16 @@ export function NecromancyVendor() {
         >
           <Box color="label">Можно использовать повторно</Box>
           <Box color="#dff7ff" my={1}>
-            Куплено дополнительных слотов: {data.summon_slots_purchased ?? 0}/30 за раунд
+            Обменов на места для нежити {data.summon_slots_purchased ?? 0}/30 за раунд
           </Box>
           <Button
             fluid
             icon="exchange-alt"
             color="#dff7ff"
-            disabled={souls < 3 && (data.summon_slots_purchased ?? 0) < 30}
+            disabled={souls < 3 || (data.summon_slots_purchased ?? 0) >= 30}
             onClick={() => act('exchange_souls_for_summon_slot')}
           >
-            Обменять 3 смертные души на +1 слот призыва
+            Обменять 3 смертные души на 2 места для нежити
           </Button>
           {inventory
             .filter((item) => item.stock == null && !item.special)

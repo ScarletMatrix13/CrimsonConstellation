@@ -189,3 +189,58 @@ it.each([15, 16])('lets generation %i remove and reassign every admin dot', (gen
     send.mockRestore();
   }
 });
+
+it('allows a ghoul to spend the third dot after a splat change', () => {
+  const send = spyOn(actions, 'sendAct');
+  const view = showSheet({
+    character_preferences: { misc: { splats: 'splat_ghoul' } },
+    generation_info: { generation: 15, thin_blood: true },
+    generation_discipline_cap: 1,
+    clan_disciplines: ['presence', 'fortitude', 'thaumaturgy'],
+    discipline_points_available: 3,
+    discipline_points_spent: 2,
+    active_disciplines: { presence: true, fortitude: true },
+    discipline_levels: { presence: 1, fortitude: 1 },
+    known_discipline_count: 2,
+  });
+  try {
+    expect(view.container.textContent).toContain('В хранилище 2 / 3');
+    fireEvent.click(view.getByLabelText('Тауматургия, уровень 1'));
+    expect(send).toHaveBeenCalledWith('set_discipline_level', {
+      discipline: 'thaumaturgy',
+      level: 1,
+    });
+  } finally {
+    send.mockRestore();
+  }
+});
+
+it('allows Trusted to allocate beyond the generation and point limits', () => {
+  const send = spyOn(actions, 'sendAct');
+  const view = showSheet({
+    is_trusted: true,
+    active_disciplines: { presence: true },
+    discipline_levels: { presence: 2 },
+    learned_disciplines: { thaumaturgy: 1 },
+    discipline_points_spent: 2,
+    known_discipline_count: 4,
+    active_discipline_count: 3,
+  });
+  try {
+    expect(view.container.textContent).toContain('В хранилище 4 / ∞');
+    expect(view.container.textContent).toContain('Выбрано 3 / ∞');
+    expect(view.queryByLabelText('Стойкость, уровень 6')).toBeNull();
+    fireEvent.click(view.getByLabelText('Величие, уровень 6'));
+    expect(send).toHaveBeenCalledWith('set_discipline_level', {
+      discipline: 'presence',
+      level: 6,
+    });
+    fireEvent.click(view.getByLabelText('Включить Тауматургия'));
+    expect(send).toHaveBeenCalledWith('set_discipline_active', {
+      discipline: 'thaumaturgy',
+      active: 1,
+    });
+  } finally {
+    send.mockRestore();
+  }
+});

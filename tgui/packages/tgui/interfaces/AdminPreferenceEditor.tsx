@@ -64,7 +64,7 @@ type Data = {
     title: string;
     discipline_cap: number;
     discipline_count_cap: number;
-    blood_pool: string;
+    blood_pool?: string;
   } | null;
   admin_generation_floor: number | null;
   player_min_generation: number | null;
@@ -608,21 +608,21 @@ export function AdminPreferenceEditor() {
                             {character_age}
                           </Box>
                         </Stack.Item>
-                        <Stack.Item ml={2}>
-                          <Box color="label" inline>
-                            Immortal Age:
-                          </Box>
-                          <Box inline bold ml={0.5}>
-                            {immortal_age}
-                          </Box>
-                          {/* CORVAX EDIT START */}
-                          {max_immortal_age !== null && (
-                            <Box inline color="label" ml={1} fontSize="0.85em">
-                              (max by generation: {max_immortal_age})
+                        {generation !== null && (
+                          <Stack.Item ml={2}>
+                            <Box color="label" inline>
+                              Immortal Age:
                             </Box>
-                          )}
-                          {/* CORVAX EDIT END */}
-                        </Stack.Item>
+                            <Box inline bold ml={0.5}>
+                              {immortal_age}
+                            </Box>
+                            {max_immortal_age !== null && (
+                              <Box inline color="label" ml={1} fontSize="0.85em">
+                                (max by generation: {max_immortal_age})
+                              </Box>
+                            )}
+                          </Stack.Item>
+                        )}
                         <Stack.Item ml={2}>
                           <Box color="label" inline>
                             Clan:
@@ -711,10 +711,12 @@ export function AdminPreferenceEditor() {
                 {generation_info && (
                   <Section title={generation_info.title}>
                     <Box color="label">
-                      Discipline level cap: {generation_info.discipline_cap},
+                      Discipline level cap: {is_trusted ? 'intrinsic' : generation_info.discipline_cap},
                       learned Discipline cap:{' '}
-                      {generation_info.discipline_count_cap}, blood pool:{' '}
-                      {generation_info.blood_pool}.
+                      {is_trusted ? '∞' : generation_info.discipline_count_cap}
+                      {generation_info.blood_pool != null &&
+                        `, blood pool: ${generation_info.blood_pool}`}
+                      .
                     </Box>
                   </Section>
                 )}
@@ -770,14 +772,14 @@ export function AdminPreferenceEditor() {
                               bold
                               ml={0.5}
                               color={
-                                discipline_validation.total >
+                                !is_trusted && discipline_validation.total >
                                 (generation_info?.discipline_count_cap ?? 5)
                                   ? 'red'
                                   : 'white'
                               }
                             >
                               {discipline_validation.total} /{' '}
-                              {generation_info?.discipline_count_cap ?? 5}
+                              {is_trusted ? '∞' : (generation_info?.discipline_count_cap ?? 5)}
                             </Box>
                           </Stack.Item>
                           <Stack.Item ml={2}>
@@ -789,7 +791,7 @@ export function AdminPreferenceEditor() {
                               bold
                               ml={0.5}
                               color={
-                                discipline_validation.additional_rare >= 2
+                                !is_trusted && discipline_validation.additional_rare > 2
                                   ? 'red'
                                   : 'white'
                               }

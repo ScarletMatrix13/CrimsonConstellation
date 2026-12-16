@@ -82,7 +82,25 @@
 	ui_interact(user)
 	. = ..()
 
+/// At full or inexhaustible blood the soul can only heal, including organ damage.
+/mob/living/proc/can_benefit_from_supernatural_soul(generation)
+	if(!has_inexhaustible_bloodpool(generation) && (has_unbounded_bloodpool(generation) || bloodpool < maxbloodpool))
+		return TRUE
+	if(get_total_damage() > 0 || get_stamina_loss() > 0)
+		return TRUE
+	var/mob/living/carbon/reader = astype(src)
+	for(var/obj/item/organ/organ as anything in reader?.organs)
+		if(organ.damage > 0)
+			return TRUE
+	return FALSE
+
 // NecromancyVendor.jsx in tgui/interfaces
+/obj/item/ritual_tome/necromancy/ui_status(mob/user, datum/ui_state/state)
+	var/mob/living/reader = astype(user)
+	if(!reader?.get_discipline(/datum/discipline/necromancy))
+		return UI_CLOSE
+	return ..()
+
 /obj/item/ritual_tome/necromancy/ui_interact(mob/user, datum/tgui/ui)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
@@ -108,6 +126,8 @@
 	var/mob/living/carbon/human/master = astype(reader)
 	var/datum/splat/vampire/kindred/kindred = get_kindred_splat(reader)
 	var/generation = kindred?.generation || 0
+	var/can_read = !!reader?.get_discipline(/datum/discipline/necromancy)
+	var/needs_restoration = kindred && reader.can_benefit_from_supernatural_soul(generation)
 	var/maximum_soul_conversion = reader?.collected_souls || 0
 	var/blood_display = "Кровь доступна только Сородичам."
 	if(kindred)
@@ -125,8 +145,9 @@
 		"summon_slots_purchased" = reader?.necromancy_summon_slots_bought_this_round || 0,
 		"blood_display" = blood_display,
 		"max_soul_conversion" = maximum_soul_conversion,
-		"can_convert_souls" = !!kindred && !has_inexhaustible_bloodpool(generation) && (has_unbounded_bloodpool(generation) || reader.bloodpool < reader.maxbloodpool),
-		"can_use_supernatural_soul" = !!kindred,
+		"can_convert_souls" = can_read && !!kindred && !has_inexhaustible_bloodpool(generation) && (has_unbounded_bloodpool(generation) || reader.bloodpool < reader.maxbloodpool),
+		"can_use_supernatural_soul" = can_read && needs_restoration,
+		"nothing_to_restore" = can_read && !!kindred && !needs_restoration,
 		"product_records" = products,
 	)
 
@@ -135,6 +156,8 @@
 	if(.)
 		return
 	var/mob/living/reader = astype(ui.user, /mob/living)
+	if(!reader?.get_discipline(/datum/discipline/necromancy))
+		return FALSE
 	switch(action)
 		if("purchase")
 			var/datum/necromancy_offering/offer = locate(params["ref"]) in products_list
@@ -155,7 +178,7 @@
 		return FALSE
 	if(reader.necromancy_summon_slots_bought_this_round >= 30)
 		to_chat(reader, span_warning("Вы слишком переоценили свои силы..."))
-		to_chat(reader, span_warning("Превышен лимит дополнительных слотов призыва (30 за раунд)."))
+		to_chat(reader, span_warning("За раунд можно обменять души на места для нежити только 30 раз."))
 		return FALSE
 	if(reader.collected_souls < 3)
 		to_chat(reader, span_warning("Для обмена на слот призыва требуется 3 смертные души."))
@@ -163,11 +186,11 @@
 	reader.collected_souls -= 3
 	reader.necromancy_summon_slots_bought_this_round++
 	reader.register_necromancy_roundend_reset()
-	to_chat(reader, span_notice("Вы обмениваете 3 смертные души на дополнительный слот призыва ([reader.necromancy_summon_slots_bought_this_round]/30 за раунд)."))
+	to_chat(reader, span_notice("Вы обмениваете 3 смертные души на 2 места для нежити. Обменов за раунд [reader.necromancy_summon_slots_bought_this_round]/30."))
 	return TRUE
 
 /obj/item/ritual_tome/necromancy/proc/convert_mortal_souls(mob/living/reader, amount)
-	if(!reader)
+	if(!reader?.get_discipline(/datum/discipline/necromancy))
 		return FALSE
 	var/datum/splat/vampire/kindred/kindred = get_kindred_splat(reader)
 	if(!kindred || has_inexhaustible_bloodpool(kindred.generation) || amount <= 0 || reader.collected_souls <= 0)
@@ -184,12 +207,11 @@
 	return TRUE
 
 /obj/item/ritual_tome/necromancy/proc/use_supernatural_soul(mob/living/reader)
-	if(!reader)
+	if(!reader?.get_discipline(/datum/discipline/necromancy))
 		return FALSE
 	var/datum/splat/vampire/kindred/kindred = get_kindred_splat(reader)
-	if(!kindred || reader.collected_special_souls < 1)
+	if(!kindred || reader.collected_special_souls < 1 || !reader.can_benefit_from_supernatural_soul(kindred.generation))
 		return FALSE
-	reader.collected_special_souls--
 	var/blood_before = reader.bloodpool
 	var/unused_blood = 10
 	var/blood_capacity_bonus = 0
@@ -210,6 +232,9 @@
 			reader.adjust_blood_pool(10 - unused_blood)
 	var/healed = reader.heal_necromancy_overflow(unused_blood * 10)
 	var/blood_restored = max(0, reader.bloodpool - blood_before)
+	if(!blood_restored && !blood_capacity_bonus && !healed)
+		return FALSE
+	reader.collected_special_souls--
 	to_chat(reader, span_notice("Вы расходуете сверхъестественную душу: кровь +[blood_restored], временный максимум +[blood_capacity_bonus], исцелено [healed] урона тела и органов."))
 	return TRUE
 
@@ -381,29 +406,49 @@
 	details = "Возвращает ваших отставших зомби и духов с этого этажа на свободные клетки рядом с вами. Они прекращают атаку."
 	symbol = "people-group"
 
-/datum/necromancy_offering/special/rally/proc/rally_points(mob/living/reader)
+/// Use the smallest square that fits the horde. The first four rings fit 80 undead.
+/datum/necromancy_offering/special/rally/proc/rally_radius(mob/living/reader)
+	var/count = 0
+	for(var/mob/living/basic/beastmaster/giovanni_zombie/servant in reader.beastmaster_minions)
+		if(can_recall(servant, reader))
+			count++
+	return clamp(CEILING((sqrt(count + 1) - 1) / 2, 1), 1, 4)
+
+/// Expand one step at a time so doors and walls still block the outer rings.
+/datum/necromancy_offering/special/rally/proc/rally_points(mob/living/reader, radius)
 	var/list/points = list()
 	if(!isturf(reader.loc))
 		return points
-	for(var/turf/open/destination in orange(1, reader))
-		if(isspaceturf(destination) || isopenspaceturf(destination) || islava(destination) || destination.is_blocked_turf())
-			continue
-		if(reader.Adjacent(destination))
-			points += destination
+	var/list/visited = list(reader.loc)
+	var/list/frontier = list(reader.loc)
+	for(var/step in 1 to radius)
+		var/list/next_ring = list()
+		for(var/turf/origin as anything in frontier)
+			for(var/turf/open/destination in orange(1, origin))
+				if((destination in visited) || !origin.Adjacent(destination))
+					continue
+				visited += destination
+				if(isspaceturf(destination) || isopenspaceturf(destination) || islava(destination) || destination.is_blocked_turf(exclude_mobs = TRUE))
+					continue
+				next_ring += destination
+				if(!(locate(/mob/living) in destination))
+					points += destination
+		frontier = next_ring
 	return points
 
 /datum/necromancy_offering/special/rally/proc/can_recall(mob/living/servant, mob/living/reader)
-	return !QDELETED(servant) && servant.stat != DEAD && !servant.buckled && !servant.anchored && isturf(servant.loc) && servant.z == reader.z && !IN_GIVEN_RANGE(servant, reader, 1)
+	return !QDELETED(servant) && servant.stat != DEAD && !servant.buckled && !servant.anchored && isturf(servant.loc) && servant.z == reader.z
 
 /datum/necromancy_offering/special/rally/blocked_reason(mob/living/reader)
 	. = ..()
 	if(.)
 		return
-	var/list/points = rally_points(reader)
+	var/radius = rally_radius(reader)
+	var/list/points = rally_points(reader, radius)
 	if(!length(points))
 		return "Рядом нет свободных клеток."
 	for(var/mob/living/basic/beastmaster/giovanni_zombie/servant in reader.beastmaster_minions)
-		if(!can_recall(servant, reader))
+		if(!can_recall(servant, reader) || IN_GIVEN_RANGE(servant, reader, radius))
 			continue
 		for(var/turf/point in points)
 			if(check_teleport_valid(servant, point, TELEPORT_CHANNEL_MAGIC))
@@ -411,10 +456,11 @@
 	return "На этом этаже нет слуг, которых можно вернуть."
 
 /datum/necromancy_offering/special/rally/grant(mob/living/carbon/human/reader)
-	var/list/points = rally_points(reader)
+	var/radius = rally_radius(reader)
+	var/list/points = rally_points(reader, radius)
 	var/recalled = FALSE
 	for(var/mob/living/basic/beastmaster/giovanni_zombie/servant in reader.beastmaster_minions)
-		if(!can_recall(servant, reader))
+		if(!can_recall(servant, reader) || IN_GIVEN_RANGE(servant, reader, radius))
 			continue
 		for(var/turf/point in points)
 			if(!check_teleport_valid(servant, point, TELEPORT_CHANNEL_MAGIC))

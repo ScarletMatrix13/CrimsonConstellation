@@ -80,3 +80,50 @@ it('uses only the special balance for supernatural offerings', () => {
     store.set(gameDataAtom, previous);
   }
 });
+
+it('offers two undead slots per purchase and stops at the round limit', () => {
+  const previous = store.get(gameDataAtom);
+  const send = spyOn(actions, 'sendAct');
+  try {
+    const label = 'Обменять 3 смертные души на 2 места для нежити';
+    store.set(gameDataAtom, { souls: 3, summon_slots_purchased: 29 });
+    const view = render(<NecromancyVendor />);
+    fireEvent.click(view.getByText(label));
+    expect(send).toHaveBeenCalledWith('exchange_souls_for_summon_slot');
+    store.set(gameDataAtom, { souls: 3, summon_slots_purchased: 30 });
+    view.rerender(<NecromancyVendor />);
+    fireEvent.click(view.getByText(label));
+    expect(send).toHaveBeenCalledTimes(1);
+  } finally {
+    send.mockRestore();
+    store.set(gameDataAtom, previous);
+  }
+});
+
+it('disables a wasteful exchange and enables healing when wounded', () => {
+  const previous = store.get(gameDataAtom);
+  const send = spyOn(actions, 'sendAct');
+  try {
+    const data = {
+      special_souls: 2,
+      nothing_to_restore: true,
+      can_use_supernatural_soul: false,
+    };
+    store.set(gameDataAtom, data);
+    const view = render(<NecromancyVendor />);
+    fireEvent.click(view.getByText('Кровь полна, лечить нечего'));
+    expect(send).not.toHaveBeenCalled();
+    store.set(gameDataAtom, {
+      ...data,
+      nothing_to_restore: false,
+      can_use_supernatural_soul: true,
+    });
+    view.rerender(<NecromancyVendor />);
+    fireEvent.click(view.getByText('Использовать сверхъестественную душу'));
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(send).toHaveBeenCalledWith('use_supernatural_soul');
+  } finally {
+    send.mockRestore();
+    store.set(gameDataAtom, previous);
+  }
+});

@@ -39,6 +39,8 @@
 	//now we add the obeys commands component and befriend the beastmaster
 	var/list/commands = BEASTMASTER_COMMANDS
 	if(istype(minion, /mob/living/basic/beastmaster/giovanni_zombie))
+		var/mob/living/basic/beastmaster/giovanni_zombie/undead = minion
+		undead.stop_feral_hunt()
 		commands += /datum/pet_command/attack_all_undead
 	var/datum/component/obeys_commands/new_component = minion.AddComponent(/datum/component/obeys_commands, commands)
 	minion_command_components[minion] = new_component
@@ -89,7 +91,7 @@
 
 	minion.unfriend(src)
 
-	// A released summon must not keep hunting after it loses its commander.
+	// Clear the old order before a transfer or an autonomous hunt.
 	if(istype(minion, /mob/living/basic/beastmaster/giovanni_zombie) && !QDELETED(minion) && minion.ai_controller)
 		var/datum/pet_command/current = minion.ai_controller.blackboard[BB_ACTIVE_PET_COMMAND]
 		current?.command_ended(minion.ai_controller)
@@ -110,6 +112,16 @@
 		unregister_beastmaster_signals()
 	else if(istype(minion, /mob/living/basic/beastmaster/giovanni_zombie))
 		update_necromancy_commands()
+
+/// Only a broken bond releases the whole horde. Losing one minion or transferring it does not.
+/mob/living/carbon/human/proc/unbind_necromancy_horde()
+	if(!length(beastmaster_minions))
+		return
+	var/horde_id = GUID()
+	for(var/mob/living/basic/beastmaster/giovanni_zombie/servant in beastmaster_minions.Copy())
+		remove_beastmaster_minion(servant)
+		if(!QDELETED(servant) && servant.stat != DEAD && servant.ai_controller)
+			servant.start_feral_hunt(horde_id)
 
 /// Count in half slots so mixed groups have the same limit in either summon order.
 /mob/living/carbon/human/proc/free_undead_slots()

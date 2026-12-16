@@ -27,8 +27,7 @@
 	if(wl[whitelist_id])
 		return
 	wl[whitelist_id] = TRUE
-	if(whitelist_id == WHITELIST_TRUSTED)
-		discipline_trusted = TRUE
+	SStgui.update_uis(src)
 
 /datum/preferences/proc/revoke_whitelist(whitelist_id)
 	if(whitelist_id == SPLAT_NONE) // as funny as it would be, this should probably be protected
@@ -38,7 +37,47 @@
 		return
 	wl[whitelist_id] = FALSE
 	if(whitelist_id == WHITELIST_TRUSTED)
-		discipline_trusted = FALSE
+		// Trusted belongs to the account. Other slots must use their own clan, age and generation.
+		for(var/slot in 1 to max_save_slots)
+			var/list/saved = savefile.get_entry("character[slot]")
+			if(islist(saved))
+				saved["restore_discipline_limits"] = TRUE
+		restore_discipline_limits()
+	// Preferences have autoupdate disabled. Send the final sheet after trimming it.
+	SStgui.update_uis(src)
+
+/datum/preferences/proc/restore_discipline_limits()
+	var/list/saved = savefile.get_entry("character[default_slot]")
+	var/splat = read_preference(/datum/preference/choiced/splats)
+	// A failed playtime lookup must not leave the current character with Trusted powers.
+	// Defer destructive edits only when the provisional values conflict with a saved sheet.
+	if(ispath(splat, /datum/splat/vampire/kindred) && CONFIG_GET(flag/use_exp_tracking) && !(EXP_TYPE_LIVING in exp))
+		var/saved_generation = saved?["generation"]
+		var/saved_age = saved?["immortal_age"]
+		if(!isnull(saved_generation) && text2num("[saved_generation]") != read_preference(/datum/preference/numeric/generation))
+			return
+		if(!isnull(saved_age) && text2num("[saved_age]") != read_preference(/datum/preference/numeric/immortal_age))
+			return
+	if(islist(saved))
+		saved -= "restore_discipline_limits"
+	if(!ispath(splat, /datum/splat/vampire) || has_whitelist(WHITELIST_TRUSTED))
+		return
+	var/list/previous = active_disciplines.Copy()
+	reconcile_disciplines_for_generation(read_preference(/datum/preference/numeric/generation), TRUE)
+	var/datum/preference_middleware/disciplines/editor = locate() in middleware
+	editor.on_disciplines_changed()
+	save_character()
+
+	// Only touch this character's powers. Other bodies and round-only powers are unrelated.
+	var/mob/living/carbon/human/character = parent?.mob
+	if(!istype(character) || character.mind?.original_character_slot_index != default_slot || character.mind.original_character?.resolve() != character)
+		return
+	for(var/key in previous)
+		if(!(key in active_disciplines))
+			character.remove_st_power(text2path(key))
+		else
+			character.change_st_power_level(text2path(key), get_known_discipline_level(key))
+	character.reconcile_discipline_powers()
 
 /datum/preference_middleware/disciplines/get_ui_data(mob/user)
 	var/list/data = ..()

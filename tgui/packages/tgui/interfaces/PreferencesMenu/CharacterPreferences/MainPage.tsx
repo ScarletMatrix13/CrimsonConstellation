@@ -498,9 +498,10 @@ export function MainPage(props: MainPageProps) {
   const [multiNameInputOpen, setMultiNameInputOpen] = useState(false);
   const [vocalsInputOpen, setVocalsInputOpen] = useState(false); // DARKPACK EDIT ADDITION
   const [randomToggleEnabled] = useRandomToggleState();
-  const [pendingConfirm, setPendingConfirm] = useState<(() => void) | null>(
-    null,
-  ); // DARKPACK EDIT ADD - for popups
+  const [pendingConfirm, setPendingConfirm] = useState<{
+    apply: () => void;
+    clanChange?: boolean;
+  } | null>(null);
   // DARKPACK EDIT START
   const whitelistSet = new Set(data.player_whitelists || []);
   const isTrusted = whitelistSet.has('trusted');
@@ -603,9 +604,7 @@ export function MainPage(props: MainPageProps) {
                     step={1}
                     disabled={!!data.generation_locked}
                     onChange={(value) =>
-                      setPendingConfirm(() => () => {
-                        createSetPreference(act, 'generation')(value);
-                      })
+                      setPendingConfirm({ apply: () => createSetPreference(act, 'generation')(value) })
                     }
                   />
                   <Box color="label" fontSize="0.9em">
@@ -642,9 +641,7 @@ export function MainPage(props: MainPageProps) {
                   }
                   step={immortalAgeServerData?.step ?? 1}
                   onChange={(value) =>
-                    setPendingConfirm(() => () => {
-                      createSetPreference(act, 'immortal_age')(value);
-                    })
+                    setPendingConfirm({ apply: () => createSetPreference(act, 'immortal_age')(value) })
                   }
                 />
               ) : undefined,
@@ -694,8 +691,13 @@ export function MainPage(props: MainPageProps) {
       {/* DARKPACK EDIT START - popup for clan, age, etc. changes */}
       {pendingConfirm !== null && (
         <ConfirmModal
+          body={
+            pendingConfirm.clanChange
+              ? 'Смена клана удалит все дисциплины этого персонажа, включая редкие, неактивные и выданные администратором. Продолжить?'
+              : 'Игра пересчитает доступные точки и лимиты дисциплин. Продолжить?'
+          }
           onConfirm={() => {
-            pendingConfirm?.();
+            pendingConfirm.apply();
             setPendingConfirm(null);
           }}
           onCancel={() => setPendingConfirm(null)}
@@ -774,9 +776,9 @@ export function MainPage(props: MainPageProps) {
                 clothingKey === 'vampire_clan'
                   ? (newValue: string) => {
                       if (newValue !== clothing) {
-                        setPendingConfirm(() => () => {
-                          createSetPreference(act, 'vampire_clan')(newValue);
-                          act('clear_discipline_levels');
+                        setPendingConfirm({
+                          clanChange: true,
+                          apply: () => baseSelect(newValue),
                         });
                       } else {
                         baseSelect(newValue);

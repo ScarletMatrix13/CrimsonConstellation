@@ -217,21 +217,23 @@ GLOBAL_LIST_INIT(vitae_spending_rate_by_gen, list(
 	var/datum/splat/vampire/vampire = get_splat_with_discipline(src)
 	if(!vampire)
 		return
-	var/generation = get_generation()
-	var/max_level = get_max_discipline_level(generation)
-	var/max_count = get_max_discipline_count(generation)
+	var/client/player = GET_CLIENT(src)
+	var/datum/preferences/preferences = player?.prefs
+	var/trusted = preferences?.has_whitelist(WHITELIST_TRUSTED)
+	var/max_level = trusted ? INFINITY : get_discipline_level_limit()
+	var/max_count = trusted ? INFINITY : get_discipline_count_limit()
 	var/active_count = 0
 	if(length(vampire.powers))
 		for(var/datum/action/discipline/action as anything in vampire.powers.Copy())
 			var/datum/discipline/discipline = action.discipline
 			if(!discipline?.selectable || ispath(discipline.type, /datum/discipline/path))
 				continue
-			active_count++
-			if(discipline.level > max_level || active_count > max_count)
+			if(discipline.level > max_level || active_count >= max_count)
 				remove_st_power(discipline.type)
+			else
+				active_count++
 
-	var/datum/preferences/preferences = client?.prefs
-	if(!preferences?.discipline_state_initialized)
+	if(!preferences?.discipline_state_initialized || (mind?.original_character_slot_index && mind.original_character_slot_index != preferences.default_slot))
 		return
 	active_count = 0
 	for(var/datum/action/discipline/current_action as anything in vampire.powers)

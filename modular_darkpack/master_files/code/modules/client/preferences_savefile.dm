@@ -15,15 +15,11 @@
 	var/discipline_state_initialized = FALSE
 	// Alternative job titles stored in preferences. Assoc list, ie. alt_job_titles["Scientist"] = "Cytologist"
 	var/list/alt_job_titles = list()
-	/// Whether this player is whitelisted to bypass discipline sheet validation limits /// LEGACY
-	var/discipline_trusted = TRUE // CRIMSON EDIT CHANGE - Original: var/discipline_trusted = FALSE
-
 
 /datum/preferences/load_preferences()
-	discipline_trusted = savefile.get_entry("discipline_trusted", FALSE) // deserialization and its consequences
-
 	// WHITELIST
 	var/list/saved = savefile.get_entry("player_whitelists")
+	var/migrate_trusted = !islist(saved) || !(WHITELIST_TRUSTED in saved)
 	if(isnull(saved) || !islist(saved) || !length(saved))
 		player_whitelists = get_default_player_whitelists().Copy()
 	else
@@ -40,18 +36,15 @@
 			to_chat(parent, span_boldnotice("Из ваших вайтлистов удалён недействительный ключ"))
 			player_whitelists[key] = null
 
-	if(discipline_trusted && !player_whitelists[WHITELIST_TRUSTED]) // backwards compatibility
-		player_whitelists[WHITELIST_TRUSTED] = TRUE
-		if(!isnull(parent))
-			to_chat(parent, span_boldnotice("Отличные новости! Ваш статус доверенного игрока перенесён в новую систему вайтлистов по сплатам."))
-
-	discipline_trusted = player_whitelists[WHITELIST_TRUSTED]
+	// A legacy flag must never undo an explicit revocation in the current whitelist.
+	if(migrate_trusted)
+		player_whitelists[WHITELIST_TRUSTED] = savefile.get_entry("discipline_trusted", defaults[WHITELIST_TRUSTED])
 	// WHITELIST
 
 	. = ..()
 
 /datum/preferences/save_preferences()
-	savefile.set_entry("discipline_trusted", discipline_trusted) // since existing load/save is per character, save and load it from a level above that
+	savefile.set_entry("discipline_trusted", has_whitelist(WHITELIST_TRUSTED))
 
 	// WHITELIST
 	if(!isnull(player_whitelists))
@@ -75,6 +68,9 @@
 	apply_loaded_generation()
 
 /datum/preferences/proc/apply_loaded_generation()
+	var/list/saved = savefile.get_entry("character[default_slot]")
+	if(saved?["restore_discipline_limits"])
+		restore_discipline_limits()
 	if(CONFIG_GET(flag/use_exp_tracking) && !(EXP_TYPE_LIVING in exp))
 		return
 	if(is_thin_blood_character())
