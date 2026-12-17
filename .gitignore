@@ -267,6 +267,3 @@ config/dbconfig.txt
 config/admins.txt
 config/admin_ranks.txt
 
-config/admin_ranks.txt
-config/admins.txt
-config/dbconfig.txt
