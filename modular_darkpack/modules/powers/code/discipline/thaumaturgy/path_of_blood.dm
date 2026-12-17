@@ -201,7 +201,7 @@
 	level = 3
 
 	duration_length = 0 // This power's length depends on the amount chosen by the user.
-	cooldown_override = TRUE // This power can only be used once per night.
+	cooldown_override = TRUE // The active status effect determines when the power can be used again.
 
 	target_type = NONE
 	check_flags = DISC_CHECK_TORPORED
@@ -211,13 +211,18 @@
 	frenzy_usable = FALSE
 
 	grouped_powers = list()
-	var/activated = FALSE
 
-/datum/discipline_power/thaumaturgy/blood_of_potency/can_activate(atom/target, alert = FALSE)
+/datum/discipline_power/thaumaturgy/blood_of_potency/can_activate_untargeted(alert = FALSE)
 	. = ..()
-	if(activated)
+	if(!.)
+		return FALSE
+	if(owner.has_status_effect(/datum/status_effect/blood_of_potency))
 		if(alert)
-			to_chat(owner, span_warning("[src] можно применить лишь раз за ночь!"))
+			to_chat(owner, span_warning("Могущество крови уже действует. Дождитесь окончания эффекта."))
+		return FALSE
+	if(owner.get_generation() <= BLOOD_POTENCY_GENERATION)
+		if(alert)
+			to_chat(owner, span_warning("Сделать вашу кровь ещё могущественнее невозможно!"))
 		return FALSE
 	return TRUE
 
@@ -225,7 +230,7 @@
 	if(..())
 		return
 	var/current_generation = owner.get_generation()
-	if(current_generation <= 4)
+	if(current_generation <= BLOOD_POTENCY_GENERATION)
 		to_chat(owner, span_warning("Сделать вашу кровь ещё могущественнее невозможно!"))
 		return
 	var/points_to_spend = success_count
@@ -234,7 +239,7 @@
 
 	var/list/generation_choices = list()
 	for(var/i in 1 to points_to_spend)
-		generation_choices += clamp((current_generation - i), 4, HIGHEST_GENERATION_LIMIT) //No becoming an Antediluvian.
+		generation_choices += clamp((current_generation - i), BLOOD_POTENCY_GENERATION, HIGHEST_GENERATION_LIMIT) //No becoming an Antediluvian.
 	chosen_generation = tgui_input_list(owner, "До какого поколения сгустить кровь?", "Поколение", generation_choices, null)
 
 	if(!chosen_generation)
@@ -251,7 +256,6 @@
 
 	chosen_generation = max(BLOOD_POTENCY_GENERATION, chosen_generation) //Lowest im gonna let you go is BLOOD_POTENCY_GENERATION bucko
 	owner.apply_status_effect(/datum/status_effect/blood_of_potency, chosen_generation, set_time * 22 MINUTES)
-	activated = TRUE
 
 //------------------------------------------------------------------------------------------------
 

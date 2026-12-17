@@ -1,7 +1,7 @@
 /datum/status_effect/blood_of_potency
 	id = "blood_of_potency"
 	duration = 30 MINUTES
-	status_type = STATUS_EFFECT_REFRESH
+	status_type = STATUS_EFFECT_UNIQUE
 	alert_type = /atom/movable/screen/alert/status_effect/blood_of_potency
 	var/stored_generation
 
@@ -11,6 +11,7 @@
 		duration = time
 	stored_generation = owner.get_generation()
 	get_kindred_splat(owner)?.set_generation(generation)
+	owner.update_action_buttons()
 
 /datum/status_effect/blood_of_potency/on_remove()
 	. = ..()
@@ -21,6 +22,7 @@
 
 	if(owner.bloodpool > owner.maxbloodpool)
 		owner.set_blood_pool(owner.maxbloodpool)
+	owner.update_action_buttons()
 
 /atom/movable/screen/alert/status_effect/blood_of_potency
 	name = "Могущество крови"
