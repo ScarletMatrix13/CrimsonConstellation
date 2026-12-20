@@ -51,7 +51,7 @@
 	var/splat = read_preference(/datum/preference/choiced/splats)
 	// A failed playtime lookup must not leave the current character with Trusted powers.
 	// Defer destructive edits only when the provisional values conflict with a saved sheet.
-	if(ispath(splat, /datum/splat/vampire/kindred) && CONFIG_GET(flag/use_exp_tracking) && !(EXP_TYPE_LIVING in exp))
+	if(ispath(splat, /datum/splat/vampire/kindred) && CONFIG_GET(flag/use_exp_tracking) && !(EXP_TYPE_KINDRED in exp))
 		var/saved_generation = saved?["generation"]
 		var/saved_age = saved?["immortal_age"]
 		if(!isnull(saved_generation) && text2num("[saved_generation]") != read_preference(/datum/preference/numeric/generation))

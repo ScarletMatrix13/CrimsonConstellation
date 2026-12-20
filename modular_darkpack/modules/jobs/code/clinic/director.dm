@@ -25,7 +25,7 @@
 
 	description = "Следите, чтобы клиника Святого Иоанна работала без сбоев. Запасайте кровь, помогая смертным пациентам."
 	allowed_splats = list(SPLAT_KINDRED, SPLAT_GHOUL, SPLAT_NONE)
-	allowed_clans = list(VAMPIRE_CLAN_HEALER_SALUBRI, VAMPIRE_CLAN_MALKAVIAN, VAMPIRE_CLAN_DOMINATE_MALKAVIAN, VAMPIRE_CLAN_BANU_HAQIM, VAMPIRE_CLAN_BANU_HAQIM_VIZIER)	// CORVAX EDIT
+	allowed_clans = list(VAMPIRE_CLAN_HEALER_SALUBRI, VAMPIRE_CLAN_MALKAVIAN, VAMPIRE_CLAN_DOMINATE_MALKAVIAN, VAMPIRE_CLAN_BANU_HAQIM_VIZIER)
 
 /datum/outfit/job/vampire/clinic_director
 	name = JOB_CLINIC_DIRECTOR

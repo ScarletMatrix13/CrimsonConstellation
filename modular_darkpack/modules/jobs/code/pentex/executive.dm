@@ -25,10 +25,16 @@
 		"Endron Chief Science Officer",
 		"Endron Chief Financial Officer"
 	)
-
+	minimal_renown_rank = 3
 	allowed_splats = list(SPLAT_GAROU, SPLAT_KINDRED)
+	allowed_clans = list(
+		VAMPIRE_CLAN_LASOMBRA,
+		VAMPIRE_CLAN_VENTRUE,
+		VAMPIRE_CLAN_GIOVANNI,
+		VAMPIRE_CLAN_SETITE,
+		VAMPIRE_CLAN_DOMINATE_MALKAVIAN,
+	)
 	minimum_masquerade = 4
-	// minimal_renown_rank = 3
 	allowed_tribes = list(TRIBE_BLACK_SPIRAL_DANCERS, TRIBE_RONIN)
 
 	display_order = JOB_DISPLAY_ORDER_EXECUTIVE
@@ -55,7 +61,7 @@
 	name = JOB_PENTEX_EXEC
 	jobtype = /datum/job/vampire/executive
 
-//	ears = /obj/item/p25radio
+	ears = /obj/item/radio/headset/darkpack
 	id = /obj/item/card/pentex/executive
 	uniform =  /obj/item/clothing/under/vampire/pentex_executive_suit
 	shoes = /obj/item/clothing/shoes/vampire/businessblack

@@ -90,6 +90,7 @@ export const JOBS_RU = {
   // Sabbat
   'Sabbat Ductus': 'Дуктус Шабаша',
   'Sabbat Priest': 'Духовник Шабаша',
+  'Knight Inquisitor': 'Рыцарь Инквизитор',
   'Sabbat Pack': 'Член стаи Шабаша',
   // Police
   'Police Captain': 'Капитан полиции',

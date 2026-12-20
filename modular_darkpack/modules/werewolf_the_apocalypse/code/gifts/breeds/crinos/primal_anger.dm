@@ -1,6 +1,6 @@
 /datum/action/cooldown/power/gift/primal_anger
-	name = "Primal Anger"
-	desc = "The character may inflict a single level of aggravated damage on herself once per scene, and gain three points of Rage in exchange."
+	name = "Первобытный гнев"
+	desc = "Раз за сцену нанесите себе один уровень губительных повреждений, чтобы получить три пункта Ярости."
 	button_icon_state = "primal_anger"
 	rank = 1
 	cooldown_time = 1 SCENES

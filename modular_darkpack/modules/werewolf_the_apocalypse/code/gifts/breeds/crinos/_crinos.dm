@@ -11,8 +11,8 @@
  *
  */
 /datum/action/cooldown/power/gift/shed
-	name = "Shed"
-	desc = "The Garou knows the trick of shedding and growing fur at an alarming rate."
+	name = "Линька"
+	desc = "Гару стремительно сбрасывает шерсть, чтобы вырваться из захвата."
 	button_icon_state = "shed"
 	rank = 1
 	cooldown_time = 1 TURNS
@@ -32,7 +32,7 @@
 		return FALSE // eh
 
 	if(!carbon_owner.pulledby && !carbon_owner.handcuffed && !carbon_owner.legcuffed)
-		to_chat(carbon_owner, span_warning("No one is grappling or restraining you, all this would amount to is theatrics."))
+		to_chat(carbon_owner, span_warning("Вас никто не удерживает и не связывает: применять этот Дар незачем."))
 		return FALSE
 
 	. = ..()
@@ -61,19 +61,19 @@
 	. = ..()
 
 	if(carbon_owner.pulledby)
-		to_chat(carbon_owner, span_notice("You shed your fur, and [carbon_owner.pulledby] loses [carbon_owner.pulledby.p_their()] grip on you!"))
+		to_chat(carbon_owner, span_notice("Вы сбрасываете шерсть, и [carbon_owner.pulledby] теряет хватку!"))
 		carbon_owner.pulledby.stop_pulling()
 	if(carbon_owner.handcuffed || carbon_owner.legcuffed)
-		to_chat(carbon_owner, span_notice("You shed your fur, using the slick coating as lubrication to slip out of your restraints."))
+		to_chat(carbon_owner, span_notice("Вы сбрасываете шерсть и выскальзываете."))
 		carbon_owner.uncuff()
 
 /atom/movable/screen/alert/status_effect/gift/shed
 	name = /datum/action/cooldown/power/gift/shed::name
-	desc = "The shedding fur reduces the difficulty of slipping restraints by two."
+	desc = "Сброшенная шерсть снижает сложность освобождения на два."
 	overlay_state = /datum/action/cooldown/power/gift/shed::button_icon_state
 
 
 /datum/storyteller_roll/gift/shed
-	bumper_text = "shedding fur"
+	bumper_text = "линька"
 	difficulty = 7
 	applicable_stats = list(STAT_DEXTERITY)

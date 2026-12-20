@@ -169,6 +169,8 @@ GLOBAL_PROTECT(exp_to_update)
 			play_records |= mob_exp_list
 
 		play_records[EXP_TYPE_LIVING] = minutes
+		if(get_kindred_splat(living_mob))
+			play_records[EXP_TYPE_KINDRED] = minutes
 	// Lobby surfing? /mob/dead/new_player? Not worth any exp!
 	else
 		return
@@ -187,6 +189,8 @@ GLOBAL_PROTECT(exp_to_update)
 			"job" = jtype,
 			"ckey" = ckey,
 			"minutes" = jvalue)))
+		if(!(jtype in prefs.exp))
+			prefs.exp[jtype] = 0
 		prefs.exp[jtype] += jvalue
 	addtimer(CALLBACK(SSblackbox, TYPE_PROC_REF(/datum/controller/subsystem/blackbox, update_exp_db)),20,TIMER_OVERRIDE|TIMER_UNIQUE)
 

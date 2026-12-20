@@ -10,11 +10,10 @@
 /datum/preference/numeric/generation/apply_to_human(mob/living/carbon/human/target, value, datum/preferences/preferences)
 	get_kindred_splat(target)?.set_generation(value)
 
-// CORVAX EDIT START
 /proc/get_player_playtime_hours(datum/preferences/prefs)
 	if(!prefs?.exp)
 		return 0
-	return (prefs.exp[EXP_TYPE_LIVING] || 0) / 60
+	return (prefs.exp[EXP_TYPE_KINDRED] || 0) / 60
 
 /proc/get_min_generation_from_playtime(datum/preferences/prefs)
 	if(!CONFIG_GET(flag/use_exp_tracking))
@@ -48,7 +47,8 @@
 
 /proc/get_max_immortal_age_for_generation(gen)
 	switch(gen)
-		if(-INFINITY to 2)	return 12000
+		if(-INFINITY to 1)	return 15000
+		if(2)				return 12000
 		if(3)				return 9999
 		if(4)				return 5999
 		if(5)				return 4999
@@ -141,4 +141,3 @@
 		return
 	value_cache[age_preference.type] = max_age
 	recently_updated_keys |= age_preference.type
-// CORVAX EDIT END

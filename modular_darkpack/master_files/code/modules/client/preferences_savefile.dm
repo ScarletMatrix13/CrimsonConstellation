@@ -71,7 +71,7 @@
 	var/list/saved = savefile.get_entry("character[default_slot]")
 	if(saved?["restore_discipline_limits"])
 		restore_discipline_limits()
-	if(CONFIG_GET(flag/use_exp_tracking) && !(EXP_TYPE_LIVING in exp))
+	if(ispath(read_preference(/datum/preference/choiced/splats), /datum/splat/vampire/kindred) && CONFIG_GET(flag/use_exp_tracking) && !(EXP_TYPE_KINDRED in exp))
 		return
 	if(is_thin_blood_character())
 		update_generation_discipline_side_effects(read_preference(/datum/preference/numeric/generation))

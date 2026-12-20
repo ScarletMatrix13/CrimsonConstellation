@@ -15,13 +15,13 @@
 
 	tgui_icon = FA_ICON_CROSS
 
-	description = "Вы духовник стаи Шабаша. На вас надзор за обрядами стаи, и вы в ней второй после Дуктуса. Освящайте обряд Братания для новых шабашитов, ищите в своей книге обряды, которые помогут стае, и следите, чтобы Шабаш и впредь жил в милости Каина. ВНИМАНИЕ: ВЫБИРАЯ ЭТУ РОЛЬ, ВЫ ПОДТВЕРЖДАЕТЕ, ЧТО ПРОЧЛИ ПРАВИЛА СЕРВЕРА ОБ ЭСКАЛАЦИИ ДЛЯ АНТАГОНИСТОВ И СОГЛАСНЫ С НИМИ. ДЕЛАЙТЕ ИГРУ ИНТЕРЕСНОЙ И УВЛЕКАТЕЛЬНОЙ ДЛЯ ОБЕИХ СТОРОН. ЗА УБИЙСТВО ИГРОКОВ ПРОСТО ПОТОМУ, ЧТО ВЫ МОЖЕТЕ, МОЖНО ПОЛУЧИТЬ БАН РОЛИ."
+	description = "Вы духовник стаи Шабаша. На вас надзор за обрядами стаи, и вы в ней второй после Дуктуса. Освящайте обряд Братания для новых шабашитов, ищите в своей книге обряды, которые помогут стае, и следите, чтобы Шабаш и впредь жил в милости Каина."
 	minimum_masquerade = 0
 	desensitized_base = DESENSITIZED_THRESHOLD // CRIMSON EDIT ADDITION - JOB MOOD
 	display_order = JOB_DISPLAY_ORDER_SABBATPRIEST
 	whitelisted = TRUE
 
-	allowed_clans = list(VAMPIRE_CLAN_LASOMBRA, VAMPIRE_CLAN_TZIMISCE, VAMPIRE_CLAN_CITY_GANGREL, VAMPIRE_CLAN_HARBINGER, VAMPIRE_CLAN_KIASYD, VAMPIRE_CLAN_MALKAVIAN) // CORVAX EDIT v20
+	allowed_clans = list(VAMPIRE_CLAN_LASOMBRA, VAMPIRE_CLAN_TZIMISCE, VAMPIRE_CLAN_CITY_GANGREL, VAMPIRE_CLAN_HARBINGER, VAMPIRE_CLAN_KIASYD, VAMPIRE_CLAN_MALKAVIAN, VAMPIRE_CLAN_WARRIOR_SALUBRI)
 
 	known_contacts = list(
 		JOB_SABBAT_DUCTUS,

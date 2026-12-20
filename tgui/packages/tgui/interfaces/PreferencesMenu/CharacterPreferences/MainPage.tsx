@@ -545,12 +545,12 @@ export function MainPage(props: MainPageProps) {
   const generationValue = contextualPreferences.generation as
     | number
     | undefined;
-  const livingMinutes = data.living_minutes;
+  const kindredMinutes = data.kindred_minutes;
   const playtimeLabel = !data.playtime_tracking
     ? 'Учёт времени отключён'
-    : livingMinutes == null
+    : kindredMinutes == null
       ? 'Нет данных о наигранном времени'
-      : `Наиграно за живых ${Math.floor(livingMinutes / 60)} ч ${livingMinutes % 60} мин`;
+      : `Наиграно на сплате Сородич ${Math.floor(kindredMinutes / 60)} ч ${kindredMinutes % 60} мин`;
   const minGeneration =
     data.player_min_generation ??
     (data.is_trusted

@@ -3,7 +3,6 @@
 	faction = FACTION_CITY
 	total_positions = 6
 	spawn_positions = 6
-	supervisors = SUPERVISOR_CAMARILLA
 	config_tag = "JANITOR"
 	outfit = /datum/outfit/job/vampire/janitor
 	job_flags = CITY_JOB_FLAGS
@@ -15,14 +14,11 @@
 	tgui_icon = FA_ICON_SOAP
 
 	description = "Следите за чистотой улиц. Вам платят за то, чтобы вы помалкивали обо всём, что видите."
-	maximal_generation = 11
-	maximum_immortal_age = 100
 	minimum_masquerade = 0
 
 	known_contacts = list(
 		JOB_STREET_JANITOR
 	)
-	allowed_splats = list(SPLAT_GHOUL)	//CORVAX EDIT V20
 
 /datum/outfit/job/vampire/janitor
 	name = JOB_STREET_JANITOR

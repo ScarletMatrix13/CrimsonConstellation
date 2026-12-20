@@ -35,7 +35,7 @@
 		return FALSE
 
 	var/mob/living/carbon/human/human_owner = owner
-	if (human_owner.get_spendable_blood_pool() < current_bp_cost(human_owner))
+	if (!can_afford_activation(human_owner))
 		if (feedback)
 			SEND_SOUND(human_owner, sound('modular_darkpack/modules/deprecated/sounds/need_blood.ogg', volume = 75))
 			owner.balloon_alert(owner, "не хватает КРОВИ!")
@@ -72,6 +72,20 @@
 		cost = round(cost * 1.5)
 	cost = round(cost * human_owner.blood_efficiency)
 	return cost
+
+/// Blood Power's total cost spans multiple turns: enforce the generation's spending cap per turn, not against the whole duration.
+/datum/action/cooldown/blood_power/proc/can_afford_activation(mob/living/carbon/human/human_owner)
+	var/datum/splat/vampire/kindred/kindred = get_kindred_splat(human_owner)
+	if(!kindred)
+		return FALSE
+	var/total_cost = current_bp_cost(human_owner)
+	var/maximum_total_spend = get_usable_blood_per_use(kindred.generation) * turns_activated
+	if(total_cost > maximum_total_spend)
+		return FALSE
+	if(has_inexhaustible_bloodpool(kindred.generation))
+		return TRUE
+	var/available_blood = max(human_owner.bloodpool - get_inactive_blood_reserve(kindred.generation), 0)
+	return total_cost <= available_blood
 
 /datum/action/cooldown/blood_power/proc/end_bloodpower()
 	if (!owner || !ishuman(owner))

@@ -16,7 +16,7 @@
 
 	allowed_splats = list(SPLAT_GAROU)
 	minimum_masquerade = 5
-	// minimal_renown_rank = 3
+	minimal_renown_rank = 3
 	allowed_tribes = list(TRIBE_BLACK_SPIRAL_DANCERS, TRIBE_RONIN)
 	desensitized_base = DESENSITIZED_THRESHOLD // CRIMSON EDIT ADDITION - JOB MOOD
 	display_order = JOB_DISPLAY_ORDER_AFFAIRS
@@ -43,7 +43,7 @@
 	name = JOB_PENTEX_AFFAIRS
 	jobtype = /datum/job/vampire/affairs
 
-//	ears = /obj/item/p25radio
+	ears = /obj/item/radio/headset/darkpack
 	id = /obj/item/card/pentex/affairs
 	uniform =  /obj/item/clothing/under/vampire/pentex_suit
 	shoes = /obj/item/clothing/shoes/vampire/businessblack

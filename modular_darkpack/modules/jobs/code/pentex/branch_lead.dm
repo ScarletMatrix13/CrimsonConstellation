@@ -12,13 +12,11 @@
 	exp_required_type_department = EXP_TYPE_SPIRAL
 	allowed_splats = list(SPLAT_KINDRED)
 	allowed_clans = list(
-		VAMPIRE_CLAN_VENTRUE,
-		VAMPIRE_CLAN_LASOMBRA,
-		VAMPIRE_CLAN_DOMINATE_MALKAVIAN,
 		VAMPIRE_CLAN_GIOVANNI,
 		VAMPIRE_CLAN_SETITE,
+		VAMPIRE_CLAN_VENTRUE,
+		VAMPIRE_CLAN_DOMINATE_MALKAVIAN,
 	)
-	minimal_generation = 9
 	config_tag = "PENTEX_BRANCH_LEAD"
 	job_flags = CITY_JOB_FLAGS
 	outfit = /datum/outfit/job/vampire/branch_lead
@@ -31,8 +29,6 @@
 	)
 
 	minimum_masquerade = 5
-	// minimal_renown_rank = 4
-	allowed_tribes = list(TRIBE_BLACK_SPIRAL_DANCERS, TRIBE_RONIN)
 
 	display_order = JOB_DISPLAY_ORDER_BRANCH_LEAD
 	departments_list = list(
@@ -64,7 +60,7 @@
 	name = MAIN_EVIL_COMPANY + " Branch Lead"
 	jobtype = /datum/job/vampire/branch_lead
 
-//	ears = /obj/item/p25radio
+	ears = /obj/item/radio/headset/darkpack
 	id = /obj/item/card/pentex/branch_lead
 	uniform =  /obj/item/clothing/under/vampire/pentex_executive_suit
 	shoes = /obj/item/clothing/shoes/vampire/businessblack

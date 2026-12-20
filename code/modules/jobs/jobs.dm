@@ -1,6 +1,7 @@
 // TO DO: Replace this with job datum flags instead.
 GLOBAL_LIST_INIT(exp_specialmap, list(
 	EXP_TYPE_LIVING = list(), // all living mobs
+	EXP_TYPE_KINDRED = list(), // living playtime while using the Kindred splat
 	EXP_TYPE_ANTAG = list(),
 	EXP_TYPE_SPECIAL = list(
 		ROLE_LIFEBRINGER,

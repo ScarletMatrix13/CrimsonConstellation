@@ -1,7 +1,7 @@
 /datum/action/cooldown/power/gift/hares_leap
-	name = "Hare's Leap"
-	desc = {"The player makes a reflexive Strength + Athletics roll (difficulty 7) to activate this Gift.
-	If successful, the character's leaping distances are doubled for a scene — or tripled for a single turn with the expenditure of a Willpower point"}
+	name = "Прыжок зайца"
+	desc = {"Для применения Дара сделайте рефлекторный бросок Силы + Атлетики со сложностью 7.
+	При успехе дальность прыжка удваивается на сцену. Потратив пункт Силы Воли, можно утроить её на один ход."}
 	button_icon_state = "hares_leap"
 	rank = 1
 
@@ -47,10 +47,9 @@
 
 
 /datum/action/cooldown/power/gift/predators_arsenal
-	name = "Predator's Arsenal"
-	desc = {"One of the most unnerving aspects of the Homid shape is its lack of proper weapons.
-	This Gift remedies that problem (while still retaining much of the Homid shape's ability to blend in with the human world),
-	granting the Garou battle-ready claws and teeth in Homid form."}
+	name = "Арсенал хищника"
+	desc = {"Этот Дар позволяет гару отрастить боевые когти и клыки в человеческой форме,
+	сохранив возможность затеряться среди людей."}
 	button_icon_state = "predators_arsenal"
 	rank = 1
 
@@ -108,7 +107,7 @@
 
 	var/roll_result = roll_datum.st_roll(user, source)
 	if(roll_result == ROLL_SUCCESS)
-		examine_list += span_warning("[source.p_They()] [source.p_have()] sharp, long claws for hands and [source.p_their()] voice has a strange distortion")
+		examine_list += span_warning("У [source.declent_ru(GENITIVE)] длинные острые когти, а голос странно искажён.")
 
 
 /atom/movable/screen/alert/status_effect/gift/predators_arsenal
@@ -118,7 +117,7 @@
 
 
 /datum/storyteller_roll/predators_arsenal_examine
-	bumper_text = "examine"
+	bumper_text = "осмотр"
 	difficulty = 9
 	applicable_stats = list(STAT_PERCEPTION, STAT_ALERTNESS)
 	roll_output_type = ROLL_FLAG_ROLLER

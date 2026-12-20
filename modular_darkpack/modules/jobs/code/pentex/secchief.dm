@@ -20,9 +20,8 @@
 		VAMPIRE_CLAN_GANGREL,
 		VAMPIRE_CLAN_BANU_HAQIM,
 	)
-	minimal_generation = 11
 	minimum_masquerade = 4
-	// minimal_renown_rank = 3
+	minimal_renown_rank = 3
 	allowed_tribes = list(TRIBE_BLACK_SPIRAL_DANCERS, TRIBE_RONIN)
 	desensitized_base = DESENSITIZED_THRESHOLD // CRIMSON EDIT ADDITION - JOB MOOD
 	display_order = JOB_DISPLAY_ORDER_SECCHIEF
@@ -49,7 +48,7 @@
 	name = JOB_PENTEX_SEC_CHIEF
 	jobtype = /datum/job/vampire/secchief
 
-//	ears = /obj/item/p25radio
+	ears = /obj/item/radio/headset/darkpack
 	id = /obj/item/card/pentex/secchief
 	uniform =  /obj/item/clothing/under/vampire/pentex_turtleneck
 	shoes = /obj/item/clothing/shoes/vampire/jackboots

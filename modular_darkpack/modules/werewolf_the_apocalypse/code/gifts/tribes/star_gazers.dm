@@ -1,6 +1,6 @@
 /datum/action/cooldown/power/gift/channeling
-	name = "Channeling"
-	desc = "The user burns 1 to 3 rage in exchange for that many bonus dice on there next roll."
+	name = "Сосредоточение Ярости"
+	desc = "Потратьте от одного до трёх пунктов Ярости, чтобы получить столько же дополнительных кубиков к следующему броску."
 	button_icon_state = "channeling"
 	rank = 1
 	rage_cost = 1
@@ -12,9 +12,9 @@
 		return
 
 	var/static/list/radial_menu_options = list(
-			"One" = icon('modular_darkpack/modules/werewolf_the_apocalypse/icons/gifts/tribes/bone_gnawers.dmi', "radial_one"),
-			"Two" = icon('modular_darkpack/modules/werewolf_the_apocalypse/icons/gifts/tribes/bone_gnawers.dmi', "radial_two"),
-			"Three" = icon('modular_darkpack/modules/werewolf_the_apocalypse/icons/gifts/tribes/bone_gnawers.dmi', "radial_three"),
+			"Один" = icon('modular_darkpack/modules/werewolf_the_apocalypse/icons/gifts/tribes/bone_gnawers.dmi', "radial_one"),
+			"Два" = icon('modular_darkpack/modules/werewolf_the_apocalypse/icons/gifts/tribes/bone_gnawers.dmi', "radial_two"),
+			"Три" = icon('modular_darkpack/modules/werewolf_the_apocalypse/icons/gifts/tribes/bone_gnawers.dmi', "radial_three"),
 		)
 
 	var/pick = show_radial_menu(owner, owner, radial_menu_options)
@@ -59,5 +59,5 @@
 
 /atom/movable/screen/alert/status_effect/gift/channeling
 	name = /datum/action/cooldown/power/gift/channeling::name
-	desc = "Your next roll will will get extra dice added to that roll"
+	desc = "Ваш следующий бросок получит дополнительные кубики."
 	overlay_state = /datum/action/cooldown/power/gift/channeling::button_icon_state

@@ -17,13 +17,13 @@
 	exp_requirements = EXP_REQ_HEAD
 	exp_required_type_department = EXP_TYPE_SABBAT
 
-	description = "Вы Дуктус, вожак своей стаи Шабаша. Ваш долг - бунт против старейшин и Камарильи, против Извечной Борьбы, против Маскарада и Традиций. Ваш долг - признать Каина истинным Тёмным Отцом всех каинитов. ВНИМАНИЕ: ВЫБИРАЯ ЭТУ РОЛЬ, ВЫ ПОДТВЕРЖДАЕТЕ, ЧТО ПРОЧЛИ ПРАВИЛА СЕРВЕРА ОБ ЭСКАЛАЦИИ ДЛЯ АНТАГОНИСТОВ И СОГЛАСНЫ С НИМИ. ДЕЛАЙТЕ ИГРУ ИНТЕРЕСНОЙ И УВЛЕКАТЕЛЬНОЙ ДЛЯ ОБЕИХ СТОРОН. ЗА УБИЙСТВО ИГРОКОВ ПРОСТО ПОТОМУ, ЧТО ВЫ МОЖЕТЕ, МОЖНО ПОЛУЧИТЬ БАН РОЛИ."
+	description = "Вы Дуктус, вожак своей стаи Шабаша. Ваш долг - бунт против старейшин и Камарильи, против Извечной Борьбы, против Маскарада и Традиций. Ваш долг - признать Каина истинным Тёмным Отцом всех каинитов."
 	minimum_masquerade = 0
 	desensitized_base = DESENSITIZED_THRESHOLD // CRIMSON EDIT ADDITION - JOB MOOD
 	display_order = JOB_DISPLAY_ORDER_SABBATDUCTUS
 	whitelisted = TRUE
 
-	allowed_clans = list(VAMPIRE_CLAN_LASOMBRA, VAMPIRE_CLAN_TZIMISCE, VAMPIRE_CLAN_CITY_GANGREL, VAMPIRE_CLAN_HARBINGER, VAMPIRE_CLAN_KIASYD, VAMPIRE_CLAN_MALKAVIAN) // CORVAX EDIT v20
+	allowed_clans = list(VAMPIRE_CLAN_LASOMBRA, VAMPIRE_CLAN_TZIMISCE, VAMPIRE_CLAN_CITY_GANGREL, VAMPIRE_CLAN_HARBINGER, VAMPIRE_CLAN_KIASYD, VAMPIRE_CLAN_MALKAVIAN, VAMPIRE_CLAN_WARRIOR_SALUBRI)
 
 	known_contacts = list(
 		JOB_SABBAT_PACK,

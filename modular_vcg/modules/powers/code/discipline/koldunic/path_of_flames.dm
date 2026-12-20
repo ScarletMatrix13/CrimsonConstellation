@@ -1,11 +1,11 @@
 /datum/discipline/path_of_flames
-	name = "Path of Flames"
-	desc = {"Gives Power over flames allowing one to command firey death upon ones enemies
-	● Combust: Manipulation + Occult
-	●● Magma Surge: Manipulation + Occult
-	●●● Wall of Magma: Manipulation + Occult
-	●●●● Heat Wave: Manipulation + Occult
-	●●●●● Volcanic BLast: Manipulation + Occult"}
+	name = "Путь пламени"
+	desc = {"Власть над пламенем позволяет обрушить огненную смерть на врагов.
+	● Возгорание: Манипуляция + Оккультизм
+	●● Всплеск магмы: Манипуляция + Оккультизм
+	●●● Стена магмы: Манипуляция + Оккультизм
+	●●●● Волна жара: Манипуляция + Оккультизм
+	●●●●● Вулканический взрыв: Манипуляция + Оккультизм"}
 	icon = 'modular_vcg/modules/powers/icons/koldun_icon2.dmi'
 	icon_state = "koldun_fire"
 	clan_restricted = TRUE
@@ -13,16 +13,16 @@
 	signature_clan = VAMPIRE_CLAN_OLD_CLAN_TZIMISCE
 
 /datum/discipline_power/path_of_flames
-	name = "path of flames power name"
-	desc = "path of flames power description"
+	name = "Сила Пути пламени"
+	desc = "Колдовская власть над пламенем."
 
 	activate_sound = 'modular_darkpack/modules/powers/sounds/visceratika.ogg'//placeholder sound ignore
 
 
 
 /datum/discipline_power/path_of_flames/combust
-	name = "Combust"
-	desc = "Instantly combust a target"
+	name = "Возгорание"
+	desc = "Охватите цель сверхъестественным пламенем."
 
 	level = 1
 	check_flags = DISC_CHECK_CAPABLE | DISC_CHECK_SEE
@@ -40,16 +40,16 @@
 	. = ..()
 	if(!.)
 		return
-	owner.visible_message(span_warning("[owner] focuses on [target] as supernatural flames gather!"),span_notice("You focus on [target] and summon supernatural flames."))
+	owner.visible_message(span_warning("[owner] сосредотачивает взгляд на [target.declent_ru(PREPOSITIONAL)], призывая сверхъестественное пламя!"),span_notice("Вы сосредотачиваетесь на [target.declent_ru(PREPOSITIONAL)] и призываете сверхъестественное пламя."))
 	var/successes = SSroll.storyteller_roll_datum(owner,target,	difficulty = 7,applic_stats = list(STAT_MANIPULATION, STAT_OCCULT),	numerical = TRUE)
 
 	if(successes <= 0)
-		to_chat(owner, span_warning("Your flames fail to catch hold."))
+		to_chat(owner, span_warning("Вам не удаётся разжечь пламя."))
 		return
 
 	target.adjust_fire_stacks(successes*1.5)
 	target.ignite_mob()
-	to_chat(target, span_userdanger("Supernatural flames engulf you!"))
+	to_chat(target, span_userdanger("Вас охватывает сверхъестественное пламя!"))
 
 //datum/discipline_power/path_of_flames/magma_surge
 //	name = "Magma surge"

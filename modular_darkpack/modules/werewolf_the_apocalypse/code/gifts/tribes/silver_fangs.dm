@@ -9,8 +9,8 @@
  * This extra Strength does not apply to damage rolls.
  **/
 /datum/action/cooldown/power/gift/falcons_grasp
-	name = "Falcon's Grasp"
-	desc = "The Garou's hands or jaws tighten in a mighty death-grip, making it nearly impossible to escape."
+	name = "Хватка сокола"
+	desc = "Гару сжимает цель руками или челюстями мёртвой хваткой, из которой почти невозможно вырваться."
 	button_icon_state = "falcons_grasp"
 	cooldown_time = 1 SCENES
 	rank = 1
@@ -53,8 +53,8 @@
 		target.drop_all_held_items()
 		source.setGrabState(GRAB_NECK) //Instant aggressive grab if on grab intent
 		playsound(source.loc, 'sound/items/weapons/thudswoosh.ogg', 50, TRUE, -1)
-		target.visible_message(span_warning("[source] clamp-grabs [target] by [target.p_their()] neck!"), span_warning("[source] clamp-grabs you by your neck!"), null, null, src)
-		to_chat(src, span_notice("You clamp-grab [target] by [target.p_their()] neck!"))
+		target.visible_message(span_warning("[source] мёртвой хваткой сжимает шею [target.declent_ru(GENITIVE)]!"), span_warning("[source] мёртвой хваткой сжимает вашу шею!"), null, null, src)
+		to_chat(src, span_notice("Вы мёртвой хваткой сжимаете шею [target.declent_ru(GENITIVE)]!"))
 		return COMPONENT_SKIP_ATTACK
 	return NONE // meh
 
@@ -67,5 +67,5 @@
 
 /atom/movable/screen/alert/status_effect/gift/falcons_grasp
 	name = /datum/action/cooldown/power/gift/falcons_grasp::name
-	desc = "For the rest of the scene, you gain a +3 bonus to grappling rolls, and your grabs instantly escalate to neck grabs."
+	desc = "До конца сцены вы получаете +3 кубика к проверкам захвата и сразу хватаетесь за шею цели."
 	overlay_state = /datum/action/cooldown/power/gift/falcons_grasp::button_icon_state

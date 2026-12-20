@@ -331,7 +331,12 @@ function DisciplinesInner(props: DisciplinesInnerProps) {
             const lockedLevel = isThinBlood ? learnedLevel : 0;
             const startupCost = Math.max(0, startupLevel - lockedLevel);
             const generationDisabled = !!data.generation_disabled_disciplines?.[path];
-            const hasSlot = trusted || path in learnedDisciplines || generationDisabled || knownCount < countCap;
+            const hasSlot =
+              trusted ||
+              path in learnedDisciplines ||
+              generationDisabled ||
+              clanDisciplines.has(path) ||
+              knownCount < countCap;
             const active = activeDisciplines.has(path);
             const knownLevel = Math.max(startupLevel, learnedLevel);
             const level = active ? knownLevel : 0;

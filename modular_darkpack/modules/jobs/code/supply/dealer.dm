@@ -31,7 +31,6 @@
 		JOB_CITY_MAILMAN, // Crimson Grid Addition - Mail Office
 	)
 	allowed_splats = list(SPLAT_KINDRED, SPLAT_GHOUL, SPLAT_GAROU, SPLAT_NONE)
-	splat_slots = list(SPLAT_NONE = 1)
 	description = "Вы снабжаете товаром, законным и не очень, тех, у кого по ночам хватает дел. Вы сами себе хозяин, но знаете, что на вас точат зуб. Пора пристегнуться..."
 	minimum_masquerade = 0
 

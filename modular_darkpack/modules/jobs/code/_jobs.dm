@@ -156,7 +156,7 @@
 				spawned_human.real_name, spawned_human.real_name,
 				silent = TRUE, temporary = TRUE,
 			)
-// CORVAX EDIT ADD END
+
 /datum/job/vampire/get_lobby_icon()
 	return icon(DEFAULT_HUDS_DMI, "hudno_id")
 
@@ -166,9 +166,9 @@
 	exp_granted_type = EXP_TYPE_PLAYTIME
 	tgui_icon = FA_ICON_QUESTION
 
-// CORVAX EDIT START
-// gen	Fledgling/Neonate 0-100, 	Ancilla 101-200, 	 Elder 201+.
-// age			  Neonate 12-14, 	Ancilla 10-11,		 Elder 6-9.
+
+// age	  Neonate 50-149,  	Ancilla 150-499, 	 Elder 500-2999,	Methuselah 3000-5999,	Patriarch 6000-9999,	Children of Cain 10000-12000, 	Cain 12000+.
+// gen	  Neonate 13-12,	Ancilla 11-10,		 Elder 8-6,			Methuselah 5-4,			Patriarch 3,			Children of Cain 2,			  	Cain 1.
 #define V20_JOB_TIER_ELDER "elder"
 #define V20_JOB_TIER_ANCILLA "ancilla"
 #define V20_JOB_TIER_NEONATE "neonate"
@@ -189,6 +189,10 @@ GLOBAL_LIST_INIT(v20_job_tiers, list(
 	/datum/job/vampire/primogen_toreador = V20_JOB_TIER_ELDER,
 	/datum/job/vampire/primogen_ventrue = V20_JOB_TIER_ELDER,
 	/datum/job/vampire/towerwork = V20_JOB_TIER_NEONATE,
+	// Pentex
+	/datum/job/vampire/branch_lead = V20_JOB_TIER_ELDER,
+	/datum/job/vampire/executive = V20_JOB_TIER_ELDER,
+	/datum/job/vampire/secchief = V20_JOB_TIER_ANCILLA,
 	// Anarchs
 	/datum/job/vampire/baron = V20_JOB_TIER_ELDER,
 	/datum/job/vampire/emissary = V20_JOB_TIER_ANCILLA,
@@ -205,6 +209,7 @@ GLOBAL_LIST_INIT(v20_job_tiers, list(
 	// Sabbat
 	/datum/job/vampire/sabbatductus = V20_JOB_TIER_ELDER,
 	/datum/job/vampire/sabbatpriest = V20_JOB_TIER_ANCILLA,
+	/datum/job/vampire/sabbatinquisitor_knights = V20_JOB_TIER_ANCILLA,
 	/datum/job/vampire/sabbatpack = V20_JOB_TIER_NEONATE,
 	// Tzimisce
 	/datum/job/vampire/voivode = V20_JOB_TIER_ELDER,
@@ -215,9 +220,6 @@ GLOBAL_LIST_INIT(v20_job_tiers, list(
 	/datum/job/vampire/clinic_guard = V20_JOB_TIER_NEONATE,
 	/datum/job/vampire/priest = V20_JOB_TIER_ANCILLA,
 	/datum/job/vampire/club_worker = V20_JOB_TIER_NEONATE,
-	/datum/job/vampire/citizen = V20_JOB_TIER_NEONATE,
-	/datum/job/vampire/janitor = V20_JOB_TIER_NEONATE,
-	/datum/job/vampire/supply = V20_JOB_TIER_NEONATE,
 	/datum/job/vampire/dealer = V20_JOB_TIER_NEONATE,
 ))
 
@@ -228,26 +230,25 @@ GLOBAL_LIST_INIT(v20_job_tiers, list(
 /datum/job/vampire/proc/apply_v20_job_tier()
 	switch(GLOB.v20_job_tiers[type])
 		if(V20_JOB_TIER_ELDER)
-			minimal_generation = 9
+			minimal_generation = 8
 			maximal_generation = 6
-			minimum_immortal_age = 201
-			maximum_immortal_age = null
+			minimum_immortal_age = 500
+			maximum_immortal_age = 2999
 		if(V20_JOB_TIER_ANCILLA)
 			minimal_generation = 11
 			maximal_generation = 10
-			minimum_immortal_age = 101
-			maximum_immortal_age = 200
+			minimum_immortal_age = 150
+			maximum_immortal_age = 499
 		if(V20_JOB_TIER_NEONATE)
-			minimal_generation = 14
+			minimal_generation = 13
 			maximal_generation = 12
-			minimum_immortal_age = 0
-			maximum_immortal_age = 100
+			minimum_immortal_age = 50
+			maximum_immortal_age = 149
 	if(type == /datum/job/vampire/gargoyle)
-		minimal_generation = 10
+		minimal_generation = 11
 		maximal_generation = 8
 		minimum_immortal_age = 0
 		maximum_immortal_age = 842
-// CORVAX EDIT END
 	// Remove the Generation 14 floor from these city jobs, retaining all other tier settings.
 	if(type in list(
 		/datum/job/vampire/citizen,

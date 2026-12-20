@@ -69,7 +69,7 @@
 		var/datum/preferences/prefs = new(new /datum/client_interface)
 		prefs.revoke_whitelist(WHITELIST_TRUSTED)
 		var/datum/preference_middleware/disciplines/editor = locate() in prefs.middleware
-		prefs.exp[EXP_TYPE_LIVING] = 0
+		prefs.exp[EXP_TYPE_KINDRED] = 0
 		prefs.value_cache[/datum/preference/choiced/splats] = /datum/splat/vampire/kindred
 		prefs.value_cache[/datum/preference/numeric/generation] = generation
 		prefs.value_cache[/datum/preference/numeric/immortal_age] = 10
@@ -122,7 +122,7 @@
 		var/datum/preferences/prefs = new(new /datum/client_interface)
 		prefs.revoke_whitelist(WHITELIST_TRUSTED)
 		var/datum/preference_middleware/disciplines/editor = locate() in prefs.middleware
-		prefs.exp[EXP_TYPE_LIVING] = 0
+		prefs.exp[EXP_TYPE_KINDRED] = 0
 		prefs.value_cache[/datum/preference/choiced/splats] = /datum/splat/vampire/kindred
 		prefs.value_cache[/datum/preference/numeric/generation] = generation
 		prefs.value_cache[/datum/preference/numeric/immortal_age] = 10
@@ -181,7 +181,7 @@
 	prefs.value_cache[splat_pref.type] = /datum/splat/vampire/kindred
 	prefs.value_cache[clan_pref.type] = get_caitiff_clan_choice()
 	prefs.value_cache[/datum/preference/numeric/generation] = 15
-	prefs.exp[EXP_TYPE_LIVING] = 0
+	prefs.exp[EXP_TYPE_KINDRED] = 0
 	var/rare = "/datum/discipline/thaumaturgy"
 	var/common = "/datum/discipline/auspex"
 	prefs.record_learned_discipline(rare, 2)
@@ -226,7 +226,7 @@
 		prefs.value_cache[/datum/preference/choiced/subsplat/vampire_clan] = get_caitiff_clan_choice()
 		prefs.value_cache[/datum/preference/numeric/generation] = gen
 		prefs.value_cache[/datum/preference/numeric/immortal_age] = 10
-		prefs.exp[EXP_TYPE_LIVING] = 0
+		prefs.exp[EXP_TYPE_KINDRED] = 0
 		var/lesson = "/datum/discipline/fortitude"
 		var/grant = "/datum/discipline/dominate"
 		var/granted = 0
@@ -307,7 +307,7 @@
 	prefs.revoke_whitelist(WHITELIST_TRUSTED)
 	TEST_ASSERT_EQUAL(prefs.get_known_discipline_level("/datum/discipline/dominate"), 5, "Provisional values must not destroy saved dots")
 	TEST_ASSERT(saved["restore_discipline_limits"], "Defer until the real generation is available")
-	prefs.exp[EXP_TYPE_LIVING] = 1800
+	prefs.exp[EXP_TYPE_KINDRED] = 1800
 	prefs.refresh_playtime_gating()
 	TEST_ASSERT(!saved["restore_discipline_limits"], "Reconcile on playtime refresh")
 	TEST_ASSERT_EQUAL(prefs.get_known_discipline_level("/datum/discipline/dominate"), 5, "Keep legitimate generation 8 dots")

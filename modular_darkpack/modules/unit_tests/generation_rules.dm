@@ -152,16 +152,17 @@
 	TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/choiced/subsplat/vampire_clan), "Ventrue", "Pending playtime must not overwrite the clan")
 	prefs.savefile.set_entry("character[prefs.default_slot]", list("generation" = 8, "immortal_age" = 900))
 	prefs.exp[EXP_TYPE_GHOST] = 12000
-	prefs.exp[EXP_TYPE_LIVING] = 30 * 60
+	prefs.exp[EXP_TYPE_LIVING] = 200 * 60 // Living time from other splats must not unlock Kindred generations.
+	prefs.exp[EXP_TYPE_KINDRED] = 30 * 60
 	prefs.refresh_playtime_gating()
 	TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/numeric/generation), 8, "Reload the saved generation once living minutes are known")
 	TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/numeric/immortal_age), 900, "Restore the saved age")
 	TEST_ASSERT_EQUAL(prefs.get_spent_discipline_points(), 2, "Keep the original allocation")
-	TEST_ASSERT_EQUAL(get_player_playtime_hours(prefs), 30, "Ghost time must not unlock generations")
+	TEST_ASSERT_EQUAL(get_player_playtime_hours(prefs), 30, "Only Kindred playtime unlocks generations")
 	for(var/threshold in list(2, 5, 8, 10, 15, 20, 30, 40, 50, 75, 100, 200))
-		prefs.exp[EXP_TYPE_LIVING] = threshold * 60 - 1
+		prefs.exp[EXP_TYPE_KINDRED] = threshold * 60 - 1
 		var/previous_min = get_min_generation_from_playtime(prefs)
-		prefs.exp[EXP_TYPE_LIVING]++
+		prefs.exp[EXP_TYPE_KINDRED]++
 		TEST_ASSERT_EQUAL(get_min_generation_from_playtime(prefs), previous_min - 1, "Exact threshold at [threshold] living hours")
 	TEST_ASSERT_EQUAL(get_player_min_generation(prefs), MAX_PUBLIC_GENERATION, "Public generation floor")
 	prefs.grant_whitelist(WHITELIST_TRUSTED)
@@ -169,7 +170,7 @@
 	prefs.admin_generation_floor = 1
 	TEST_ASSERT_EQUAL(get_player_min_generation(prefs), 1, "Admin override")
 	prefs.admin_generation_floor = null
-	prefs.exp[EXP_TYPE_LIVING] = 0
+	prefs.exp[EXP_TYPE_KINDRED] = 0
 	prefs.refresh_playtime_gating()
 	TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/numeric/generation), 15, "Apply the public playtime limit once the loaded value is zero")
 	TEST_ASSERT_EQUAL(prefs.get_known_discipline_count(), 0, "A confirmed thin-blood should not keep starting dots")

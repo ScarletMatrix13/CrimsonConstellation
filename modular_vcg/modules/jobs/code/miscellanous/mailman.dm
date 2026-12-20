@@ -26,13 +26,8 @@
 		JOB_STREET_JANITOR,
 	)
 
-	allowed_splats = list(SPLAT_GHOUL, SPLAT_KINFOLK, SPLAT_NONE, SPLAT_GAROU, SPLAT_CORAX, SPLAT_KINDRED)
 	allowed_tribes = list(TRIBE_GLASS_WALKERS, TRIBE_RONIN, TRIBE_STARGAZERS)
 	description = "Вы — почтальон Федерального правительства США. Ваша обязанность — безопасно и в срок доставлять посылки. Ваш федеральный почтовый статус не даёт вам никакой власти над городом и не освобождает от его законов. Уважайте местные власти и правоохранительные органы, как любой другой гражданин."
-	minimum_masquerade = 3
-	maximal_generation = 11
-	maximum_immortal_age = 100
-	minimum_masquerade = 2
 
 
 /datum/outfit/job/vampire/mailman

@@ -1,6 +1,6 @@
 /datum/action/cooldown/power/gift/sense_wyrm
-	name = "Sense Wyrm"
-	desc = "This Gift allows the werewolf to trace the location of all wyrm-tainted entities within the area."
+	name = "Чутьё Вирма"
+	desc = "Почуйте местонахождение существ, отмеченных скверной Вирма поблизости."
 	button_icon_state = "sense_wyrm"
 	rank = 1
 	var/list/navigation_images = list()

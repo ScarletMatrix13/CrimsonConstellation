@@ -14,9 +14,8 @@
 	outfit = /datum/outfit/job/vampire/pentex_sec
 
 	allowed_tribes = list(TRIBE_BLACK_SPIRAL_DANCERS, TRIBE_RONIN)
-	maximal_generation = 9
-	maximum_immortal_age = 200
 	minimum_masquerade = 3
+	minimal_renown_rank = 3
 	desensitized_base = DESENSITIZED_THRESHOLD // CRIMSON EDIT ADDITION - JOB MOOD
 	display_order = JOB_DISPLAY_ORDER_PENTEX_SEC
 	departments_list = list(
@@ -26,9 +25,7 @@
 	tgui_icon = FA_ICON_SHIELD_VIRUS
 
 	known_contacts = list(
-		JOB_PENTEX_LEAD,
 		JOB_PENTEX_EXEC,
-		JOB_PENTEX_AFFAIRS,
 		JOB_PENTEX_SEC_CHIEF,
 		JOB_PENTEX_EMPLOYEE,
 		JOB_PENTEX_SEC
@@ -43,7 +40,7 @@
 	name = JOB_PENTEX_SEC
 	jobtype = /datum/job/vampire/pentex_sec
 
-//	ears = /obj/item/p25radio
+	ears = /obj/item/radio/headset/darkpack
 	id = /obj/item/card/pentex/sec
 	uniform =  /obj/item/clothing/under/vampire/pentex_shortsleeve
 	shoes = /obj/item/clothing/shoes/vampire/jackboots

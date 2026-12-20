@@ -147,16 +147,16 @@ GLOBAL_LIST_INIT(vitae_spending_rate_by_gen, list(
 		if(2)
 			return "Дети Каина"
 		if(3)
-			return "Допотопный"
+			return "Патриарх"
 		if(4 to 5)
 			return "Мафусаил"
 		if(6 to 8)
 			return "Старейшина"
-		if(9 to 10)
-			return "Служитель"
-		if(11 to 13)
+		if(9 to 11)
+			return "Анцилла"
+		if(12 to 14)
 			return "Неонат"
-		if(14 to 16)
+		if(15 to 16)
 			return "Слабокровный"
 	return "Сородич"
 

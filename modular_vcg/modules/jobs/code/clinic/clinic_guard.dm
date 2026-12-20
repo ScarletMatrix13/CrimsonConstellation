@@ -20,7 +20,7 @@
 
 	allowed_splats = list(SPLAT_GHOUL, SPLAT_KINFOLK, SPLAT_NONE, SPLAT_GAROU, SPLAT_KINDRED)
 	splat_slots = list(SPLAT_GHOUL = 2, SPLAT_KINFOLK = 2)
-	allowed_clans = list(VAMPIRE_CLAN_BANU_HAQIM, VAMPIRE_CLAN_BANU_HAQIM_VIZIER)	// CORVAX EDIT
+	allowed_clans = list(VAMPIRE_CLAN_BANU_HAQIM, VAMPIRE_CLAN_BANU_HAQIM_VIZIER, VAMPIRE_CLAN_WARRIOR_SALUBRI, VAMPIRE_CLAN_HEALER_SALUBRI)
 
 	description = "Вы санитар клиники. Ваша главная забота - безопасность врачей, пациентов и оборудования."
 	minimum_masquerade = 0

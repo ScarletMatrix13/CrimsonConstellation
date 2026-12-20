@@ -1,7 +1,7 @@
 /datum/action/cooldown/power/gift/sense_magic
-	name = "Sense Magic"
-	desc = {"The werewolf can sense the pulse and flux of mystic energies, whether the righteous Gifts of the Garou,
-	the arrogant wizardry of mages, the debased powers of vampires, or even the black arts of the Wyrm's minions"}
+	name = "Чутьё магии"
+	desc = {"Оборотень ощущает движение мистических сил: Дары гару, чародейство магов,
+	силы вампиров и даже чёрное искусство прислужников Вирма."}
 	button_icon_state = "sense_magic"
 	cooldown_time = DEFAULT_REROLL_COOLDOWN
 	rank = 1
@@ -63,7 +63,18 @@
 						extra_info |= magic_information.magic_subtype
 
 	if(length(extra_info))
-		to_chat(owner, span_notice("You sense hints of [english_list(extra_info)]."))
+		var/list/translated_info = list()
+		for(var/magic_info in extra_info)
+			switch(magic_info)
+				if(MAGIC_TYPE_BLOOD)
+					translated_info += "магии крови"
+				if(MAGIC_TYPE_SPIRIT)
+					translated_info += "духовной магии"
+				if(MAGIC_SUBTYPE_BLOOD_TIME)
+					translated_info += "искажения времени"
+				else
+					translated_info += "[magic_info]"
+		to_chat(owner, span_notice("Вы ощущаете следы [english_list(translated_info)]."))
 
 	/*
 	for(var/atom/magic_of_intrest in magic_sources)
