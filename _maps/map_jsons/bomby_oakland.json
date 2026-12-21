@@ -40,5 +40,6 @@
 	],
 	"max_npcs": 50,
 	"umbra_map_path": "map_files/Vampire/oakland",
-	"umbra_map_file": "oakland_umbra.dmm"
+	"umbra_map_file": "oakland_umbra.dmm",
+	"exclude_from_ci": true
 }

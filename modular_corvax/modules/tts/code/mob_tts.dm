@@ -33,6 +33,8 @@
 	var/tts_message = LAZYACCESS(message_mods, MODE_TTS_MESSAGE_OVERRIDE) || raw_message
 	if(message_language)
 		tts_message = translate_language(speaker, message_language, tts_message, spans, message_mods)
+	if(speech_filter_hides(client, tts_message))
+		return
 
 	speaker.cast_tts(
 		src,

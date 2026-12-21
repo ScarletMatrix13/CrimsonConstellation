@@ -17,16 +17,6 @@
 	exp_required_type_department = EXP_TYPE_GIOVANNI
 	exp_requirements = EXP_REQ_HEAD
 
-	known_contacts = list(
-		JOB_LA_FAMIGLIA,
-		JOB_LA_SQUADRA,
-		JOB_PRINCE,
-		JOB_SENESCHAL,
-		JOB_SHERIFF,
-		JOB_BARON,
-		JOB_EMISSARY
-	)
-
 	description = "В ваших жилах течёт чистая кровь, а с ней и древняя сила. За долгую жизнь вы научились держаться за две вещи и никогда их не отпускать: за деньги и за семью."
 	minimum_masquerade = 0
 	allowed_splats = list(SPLAT_KINDRED)

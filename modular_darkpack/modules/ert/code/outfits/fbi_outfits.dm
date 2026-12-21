@@ -1,6 +1,6 @@
 /datum/outfit/job/vampire/fbi_rifleman
 	name = "FBI Swat Rifleman"
-	ears = /obj/item/radio/headset/darkpack/police
+	ears = /obj/item/radio/headset/darkpack/police/autolink	// CORVAX EDIT
 	mask = /obj/item/clothing/mask/vampire/balaclava
 	uniform = /obj/item/clothing/under/vampire/police/fbi/utility
 	gloves = /obj/item/clothing/gloves/fingerless
@@ -23,7 +23,7 @@
 
 /datum/outfit/job/vampire/fbi_lieutenant
 	name = "FBI Swat Lieutenant"
-	ears = /obj/item/radio/headset/darkpack/police
+	ears = /obj/item/radio/headset/darkpack/police/autolink	// CORVAX EDIT
 	mask = /obj/item/clothing/mask/vampire/balaclava
 	glasses = /obj/item/clothing/glasses/vampire/sun
 	uniform = /obj/item/clothing/under/vampire/police/fbi
@@ -47,7 +47,7 @@
 
 /datum/outfit/job/vampire/fbi_medic
 	name = "FBI Swat Field Medic"
-	ears = /obj/item/radio/headset/darkpack/police
+	ears = /obj/item/radio/headset/darkpack/police/autolink	// CORVAX EDIT
 	mask = /obj/item/clothing/mask/vampire/balaclava
 	glasses = /obj/item/clothing/glasses/vampire/sun
 	uniform = /obj/item/clothing/under/vampire/police/fbi/utility
@@ -71,7 +71,7 @@
 
 /datum/outfit/job/vampire/fbi_marksman
 	name = "FBI Swat Marksman"
-	ears = /obj/item/radio/headset/darkpack/police
+	ears = /obj/item/radio/headset/darkpack/police/autolink	// CORVAX EDIT
 	mask = /obj/item/clothing/mask/vampire/balaclava
 	glasses = /obj/item/clothing/glasses/vampire/sun
 	uniform = /obj/item/clothing/under/vampire/police/fbi/utility

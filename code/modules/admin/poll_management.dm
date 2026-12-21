@@ -74,12 +74,12 @@
 	var/list/output = list("Current and future polls<br>Note when editing polls or their options changes are not saved until you press Submit Poll.<br><a href='byond://?_src_=holder;[HrefToken()];newpoll=1'>New Poll</a><a href='byond://?_src_=holder;[HrefToken()];reloadpolls=1'>Reload Polls</a><hr>")
 	for(var/p in GLOB.polls)
 		var/datum/poll_question/poll = p
-		output += {"[poll.question]
+		output += {"[html_encode(poll.question)] <!-- CORVAX EDIT CHANGE - SECURITY_FIXES -->
 		<a href='byond://?_src_=holder;[HrefToken()];editpoll=[REF(poll)]'> Edit</a>
 		<a href='byond://?_src_=holder;[HrefToken()];deletepoll=[REF(poll)]'> Delete</a>
 		"}
 		if(poll.subtitle)
-			output += "<br>[poll.subtitle]"
+			output += "<br>[html_encode(poll.subtitle)]" // CORVAX EDIT CHANGE - SECURITY_FIXES. ORIGINAL: output += "<br>[poll.subtitle]"
 		output += "<br>[poll.future_poll ? "Starts" : "Started"] at [poll.start_datetime] | Ends at [poll.end_datetime]"
 		if(poll.admin_only)
 			output += " | Admin only"
@@ -107,7 +107,7 @@
 		</select>
 	</div>
 	Question
-	<input type='text' name='question' size='34' value='[poll?.question]'>
+	<input type='text' name='question' size='34' value="[html_encode(poll?.question)]"> <!-- CORVAX EDIT CHANGE - SECURITY_FIXES -->
 	Multiple-choice options allowed
 	<input type='text' name='optionsallowed' size='2' value='[poll?.options_allowed]'>
 	<br>
@@ -177,7 +177,7 @@
 		<div class='column left'>
 			Subtitle (Optional)
 			<br>
-			<textarea class='textbox' name='subtitle'>[poll?.subtitle]</textarea>
+			<textarea class='textbox' name='subtitle'>[html_encode(poll?.subtitle)]</textarea> <!-- CORVAX EDIT CHANGE - SECURITY_FIXES -->
 		</div>
 		<div class='column spacer'>
 		"}
@@ -218,13 +218,13 @@
 					output += {"Option [option_count]
 					<a href='byond://?_src_=holder;[HrefToken()];editpolloption=[REF(option)];parentpoll=[REF(poll)]'> Edit</a>
 					<a href='byond://?_src_=holder;[HrefToken()];deletepolloption=[REF(option)]'> Delete</a>
-					<br>[option.text]
+					<br>[html_encode(option.text)] <!-- CORVAX EDIT CHANGE - SECURITY_FIXES -->
 					"}
 					if(poll.poll_type == POLLTYPE_RATING)
 						output += {"<br>Minimum value: [option.min_val] | Maximum value: [option.max_val]
-						<br>Minimum description: [option.desc_min]
-						<br>Middle description: [option.desc_mid]
-						<br>Maximum description: [option.desc_max]
+						<br>Minimum description: [html_encode(option.desc_min)] <!-- CORVAX EDIT CHANGE - SECURITY_FIXES -->
+						<br>Middle description: [html_encode(option.desc_mid)] <!-- CORVAX EDIT CHANGE - SECURITY_FIXES -->
+						<br>Maximum description: [html_encode(option.desc_max)] <!-- CORVAX EDIT CHANGE - SECURITY_FIXES -->
 						"}
 					output += "<hr style='background:#000000; border:0; height:3px'>"
 	var/datum/browser/panel = new(usr, "pmpanel", "Poll Management Panel", 780, 640)
@@ -433,7 +433,7 @@
 		log_admin_private("[kn] [msg]")
 	else
 		log_admin("[kn] [msg]")
-	message_admins("[kna] [msg]")
+	message_admins("[kna] [html_encode(msg)]") // CORVAX EDIT CHANGE - SECURITY_FIXES. ORIGINAL: message_admins("[kna] [msg]")
 
 /**
  * Saves all options of a poll to the database.
@@ -481,9 +481,9 @@
  */
 /datum/admins/proc/poll_option_panel(datum/poll_question/poll, datum/poll_option/option)
 	var/list/output = list("<form method='get' action='?src=[REF(src)]'>[HrefTokenFormField()]")
-	output += {"<input type='hidden' name='src' value='[REF(src)]'> Option for poll [poll.question]
+	output += {"<input type='hidden' name='src' value='[REF(src)]'> Option for poll [html_encode(poll.question)] <!-- CORVAX EDIT CHANGE - SECURITY_FIXES -->
 	<br>
-	<textarea class='textbox' name='optiontext'>[option?.text]</textarea>
+	<textarea class='textbox' name='optiontext'>[html_encode(option?.text)]</textarea> <!-- CORVAX EDIT CHANGE - SECURITY_FIXES -->
 	<br>
 	"}
 	if(poll.poll_type == POLLTYPE_RATING)
@@ -506,11 +506,11 @@
 				<div class='inputbox'></div></label>
 			</div>
 			<div class='column'>
-				<input type='text' name='descmintext' size='26' value='[option?.desc_min]'>
+				<input type='text' name='descmintext' size='26' value="[html_encode(option?.desc_min)]"> <!-- CORVAX EDIT CHANGE - SECURITY_FIXES -->
 				<br>
-				<input type='text' name='descmidtext' size='26' value='[option?.desc_mid]'>
+				<input type='text' name='descmidtext' size='26' value="[html_encode(option?.desc_mid)]"> <!-- CORVAX EDIT CHANGE - SECURITY_FIXES -->
 				<br>
-				<input type='text' name='descmaxtext' size='26' value='[option?.desc_max]'>
+				<input type='text' name='descmaxtext' size='26' value="[html_encode(option?.desc_max)]"> <!-- CORVAX EDIT CHANGE - SECURITY_FIXES -->
 			</div>
 		</div>
 		"}

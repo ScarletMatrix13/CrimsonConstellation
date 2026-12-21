@@ -11,7 +11,13 @@ GLOBAL_LIST_EMPTY(ru_names)
 		CRASH("ru_names_list() received incomplete declent list!")
 	return list("base" = base, NOMINATIVE = nominative, GENITIVE = genitive, DATIVE = dative, ACCUSATIVE = accusative, INSTRUMENTAL = instrumental, PREPOSITIONAL = prepositional, "gender" = gender)
 
+/// The result is shared by every atom with the same name, never edit it in place
 /proc/ru_names_toml(name, prefix, suffix, override_base)
+	var/static/list/cache = list()
+	var/cache_key = "[name]|[prefix]|[suffix]|[override_base]"
+	. = cache[cache_key]
+	if(.)
+		return .
 	. = list()
 	var/formatted_name = trimtext(format_text(name))
 	if(!length(GLOB.ru_names))
@@ -33,6 +39,8 @@ GLOBAL_LIST_EMPTY(ru_names)
 			"[prefix][instrumental_form][suffix]",
 			"[prefix][prepositional_form][suffix]",
 			gender = "[GLOB.ru_names[formatted_name]["gender"] || null]",)
+	if(length(GLOB.ru_names))
+		cache[cache_key] = .
 
 /// A broken file is read once and logged, retrying it on every lookup stalled world init past TGS's launch timeout
 /proc/load_ru_names()
@@ -41,6 +49,9 @@ GLOBAL_LIST_EMPTY(ru_names)
 		return
 	var/toml_path = "[PATH_TO_TRANSLATE_DATA]/ru_names.toml"
 	if(!fexists(file(toml_path)))
+		load_failed = TRUE
+		GLOB.ru_names = list()
+		stack_trace("[toml_path] is missing, objects keep their English names")
 		return
 	try
 		GLOB.ru_names = rustg_read_toml_file(toml_path)

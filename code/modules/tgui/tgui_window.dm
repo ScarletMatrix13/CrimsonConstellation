@@ -340,6 +340,10 @@
 	// being suspended.
 	if(type == "log" && href_list["fatal"])
 		fatally_errored = TRUE
+	// CORVAX EDIT ADD START - Streamer Mode
+	if(type == "ready")
+		send_speech_filter_on_ready()
+	// CORVAX EDIT ADD END
 	// Mark window as ready since we received this message from somewhere
 	if(status != TGUI_WINDOW_READY)
 		status = TGUI_WINDOW_READY
@@ -370,7 +374,12 @@
 		if("close")
 			close(can_be_suspended = FALSE)
 		if("openLink")
-			client << link(href_list["url"])
+			// CORVAX EDIT CHANGE START - SECURITY_FIXES. ORIGINAL: client << link(href_list["url"])
+			var/url = href_list["url"]
+			var/static/regex/web_scheme = regex(@"^https?://", "i")
+			if(istext(url) && web_scheme.Find(url))
+				client << link(url)
+			// CORVAX EDIT CHANGE END
 		if("cacheReloaded")
 			reinitialize()
 		if("chat/resend")

@@ -76,6 +76,10 @@
 		new /datum/data/vending_product("Семена табака", /obj/item/seeds/tobacco, 50),
 		new /datum/data/vending_product("Семена пшеницы", /obj/item/seeds/wheat, 50),
 		new /datum/data/vending_product("Бочка для брожения", /obj/structure/fermenting_barrel, 230),
+		// CRIMSON GRID EDIT START
+		new /datum/data/vending_product("Горшечное растение", /obj/item/kirbyplants/darkpack/random, 75),
+		new /datum/data/vending_product("Странное горшечное растение", /obj/item/kirbyplants/random, 75),
+		// CRIMSON GRID EDIT END
 		new /datum/data/vending_product("Мешок грунта", /obj/item/soil_sack),
 		new /datum/data/vending_product("Мешок плодородного грунта", /obj/item/soil_sack/rich),
 		new /datum/data/vending_product("Мешок вермикулита", /obj/item/soil_sack/vermaculite),

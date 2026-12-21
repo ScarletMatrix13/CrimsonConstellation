@@ -14,7 +14,7 @@
 	// Who owns this phone on initialization?
 	var/datum/weakref/owner_weakref
 	// There's a radio in my phone that calls me stud muffin.
-	var/obj/item/radio/phone_radio
+	var/obj/item/radio/vampire/phone_radio
 	// Cooldown for the phone call sound.
 	COOLDOWN_DECLARE(ringer_cooldown)
 	// Contacts the phone has saved.
@@ -62,7 +62,6 @@
 	var/list/conversations = list()
 	var/current_viewed_conversation = null
 	var/phone_background = ""
-	var/custom_background = null // ori's request to add a custom background URL
 	var/endpost_username = null //username for the endpost app
 
 /obj/item/smartphone/Initialize(mapload)
@@ -78,7 +77,6 @@
 	irc_channel = new()
 	wiki_book = new()
 	become_hearing_sensitive(ROUNDSTART_TRAIT)
-	RegisterSignal(src, COMSIG_MOVABLE_HEAR, PROC_REF(handle_hearing))
 	phone_background = "BG_[rand(1,18)]" // pick a random phone background when spawned
 
 /obj/item/smartphone/proc/update_initialized_contacts(mob/living/carbon/owner, client/owner_client)
@@ -108,6 +106,8 @@
 	var/name_pref = owner_client?.prefs?.read_preference(/datum/preference/text/phone_published_name)
 	if(name_pref)
 		publish_number(owner, name_pref, save = FALSE)
+
+	SEND_SIGNAL(src, COMSIG_PHONE_CONTACTS_INITIALIZED, owner, owner_client)	// CORVAX EDIT ADD
 
 /obj/item/smartphone/Destroy(force)
 	unpublish_number()
@@ -284,7 +284,7 @@
 
 	var/list/conversations_list = list()
 	for(var/datum/phone_conversation/convo in conversations)
-		var/contact_name = convo.contact_number
+		var/contact_name = convo.service_name || convo.contact_number // CORVAX EDIT CHANGE - BANK_SMS. ORIGINAL: var/contact_name = convo.contact_number
 
 		for(var/datum/phonecontact/contact in contacts)
 			if(contact.number == convo.contact_number)
@@ -397,6 +397,7 @@
 				unpublish_number(user, contact, save = (make_persistent == "Удалить"))
 				return TRUE
 
+		// ori's request to add a custom background URL
 		if("custom_background")
 			// CRIMSON EDIT START
 			if(!user.client?.is_donator())
@@ -409,15 +410,13 @@
 				return
 			// CRIMSON EDIT END
 			to_chat(user, span_danger("НЕ ставьте изображения, которые можно счесть оскорбительными или непристойными, а также отсылающие к событиям после [CURRENT_STATION_YEAR] года. Рекомендуемый размер: 400x600 "))
-			custom_background = tgui_input_text(user, "Вставьте ссылку на изображение", "Свои обои")
+			var/custom_background = tgui_input_text(user, "Вставьте ссылку на изображение", "Свои обои")
 			if(!custom_background)
 				to_chat(user, span_danger("Чтобы поставить свои обои, нужна ссылка на изображение."))
 				return
-			// CORVAX EDIT ADD START - SAFE_IMAGE_URLS
-			if(!is_safe_image_url(custom_background))
-				to_chat(user, span_danger("Нужна прямая ссылка на картинку с одного из сайтов: Gyazo (i.gyazo.com), Catbox (catbox.moe), Imgbox (images2.imgbox.com), Postimages (i.postimg.cc), toyhou.se, file.garden, file.house."))
-				return
-			// CORVAX EDIT ADD END
+			if(!validate_allowed_image_url(user, custom_background))
+				return FALSE
+
 			phone_background = custom_background
 			log_phone("[key_name(user)] set a custom background image on [src]: [custom_background]")
 			return TRUE

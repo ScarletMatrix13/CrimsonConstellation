@@ -7,6 +7,7 @@
 	can_randomize = FALSE
 
 /datum/preference/toggle/admin_generation_lock_forever/visible_in_page(datum/preferences/preferences)
+	..()
 	return FALSE
 
 /datum/preference/toggle/admin_generation_lock_forever/apply_to_human(mob/living/carbon/human/target, value, datum/preferences/preferences)
@@ -21,6 +22,7 @@
 	can_randomize = FALSE
 
 /datum/preference/toggle/diablerie_locked/visible_in_page(datum/preferences/preferences)
+	..()
 	return FALSE
 
 /datum/preference/toggle/diablerie_locked/apply_to_human(mob/living/carbon/human/target, value, datum/preferences/preferences)
@@ -35,6 +37,7 @@
 	can_randomize = FALSE
 
 /datum/preference/toggle/diablerie_generation_locked/visible_in_page(datum/preferences/preferences)
+	..()
 	return FALSE
 
 /datum/preference/toggle/diablerie_generation_locked/apply_to_human(mob/living/carbon/human/target, value, datum/preferences/preferences)

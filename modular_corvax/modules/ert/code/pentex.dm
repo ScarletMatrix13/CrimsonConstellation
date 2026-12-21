@@ -1,4 +1,5 @@
 /datum/antagonist/ert/darkpack/pentex
+	martial_art_to_grant = /datum/martial_art/cqc
 	bonus_skills = list(
 		STAT_FIREARMS = 4,
 		STAT_BRAWL = 4,

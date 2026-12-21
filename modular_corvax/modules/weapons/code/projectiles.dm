@@ -23,29 +23,25 @@
 	if(HAS_TRAIT(victim, TRAIT_STAKE_IMMUNE))
 		return FALSE
 
-	if(ishuman(victim) && hit_zone == BODY_ZONE_CHEST)
+	if(ishuman(victim) && (!hit_zone || hit_zone == BODY_ZONE_CHEST))
 		var/mob/living/carbon/human/H = victim
-		var/obj/item/clothing/armor_item = H.get_item_by_slot(ITEM_SLOT_OCLOTHING) || H.get_item_by_slot(ITEM_SLOT_ICLOTHING)
 
-		if(istype(armor_item))
-			var/armor_val = max(armor_item.armor["melee"], armor_item.armor["bullet"])
+		var/armor_val = max(H.getarmor(BODY_ZONE_CHEST, MELEE), H.getarmor(BODY_ZONE_CHEST, BULLET))
 
-			if(armor_val > 30)
-				var/penalty_steps = (armor_val - 30) / 10
-				var/armor_pierce_chance = max(0, 100 - (penalty_steps * armor_pierce_penalty))
-
-				if(!prob(armor_pierce_chance))
-					H.visible_message(
-						span_warning("Деревянный болт отскакивает от брони [H.declent_ru(GENITIVE)]!"),
-						span_warning("Деревянный болт отскакивает от вашей брони!")
-					)
-					return FALSE
-				else
-					H.visible_message(
-						span_warning("Деревянный болт с трудом пробивает броню [H.declent_ru(GENITIVE)]!"),
-						span_warning("Деревянный болт с трудом пробивает вашу броню!")
-					)
-
+		if(armor_val > 30)
+			var/penalty_steps = (armor_val - 30) / 10
+			var/armor_pierce_chance = max(0, 100 - (penalty_steps * armor_pierce_penalty))
+			if(!prob(armor_pierce_chance))
+				H.visible_message(
+					span_warning("Деревянный болт отскакивает от брони [H.declent_ru(GENITIVE)]!"),
+					span_warning("Деревянный болт отскакивает от вашей брони!")
+				)
+				return FALSE
+			else
+				H.visible_message(
+					span_warning("Деревянный болт с трудом пробивает броню [H.declent_ru(GENITIVE)]!"),
+					span_warning("Деревянный болт с трудом пробивает вашу броню!")
+				)
 	if(HAS_TRAIT(victim, TRAIT_STAKE_RESISTANT))
 		if(!prob(pierce_resistance_chance))
 			victim.visible_message(
@@ -63,11 +59,11 @@
 /datum/embedding/stake/wooden_bolt/set_owner(mob/living/carbon/victim, obj/item/bodypart/target_limb)
 	if(istype(target_limb) && target_limb.body_zone == BODY_ZONE_CHEST)
 		return ..()
-
 	owner = victim
-
+	owner_limb = target_limb
 	if(target_limb)
 		victim.visible_message(
 			span_warning("Деревянный болт впивается в [target_limb.declent_ru(ACCUSATIVE)], но не находит сердца."),
 			span_warning("Деревянный болт впивается в вас, но не находит сердца.")
 		)
+	return TRUE

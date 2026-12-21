@@ -99,6 +99,12 @@
 	if(length(disallowed_auspice_names))
 		lines += "Запрещённые покровительства: [english_list(disallowed_auspice_names)]"
 
+	var/list/breed_names = list()
+	for(var/breed in allowed_breeds)
+		breed_names += get_job_restriction_breed_name(breed)
+	if(length(breed_names))
+		lines += "Порода: [english_list(breed_names)]"
+
 	return lines
 
 /// Whether this job's playtime requirement is currently enforced by config.
@@ -135,3 +141,8 @@
 /proc/get_job_restriction_auspice_name(auspice_name)
 	var/datum/subsplat/werewolf/auspice/auspice = get_fera_auspice(auspice_name)
 	return auspice ? auspice.get_display_name() : auspice_name
+
+/// Human-readable breed name for job tooltips.
+/proc/get_job_restriction_breed_name(breed_name)
+	var/datum/subsplat/werewolf/breed_form/breed = get_fera_breed_form(breed_name)
+	return breed ? breed.get_display_name() : breed_name

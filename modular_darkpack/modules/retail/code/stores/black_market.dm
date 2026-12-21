@@ -13,7 +13,7 @@
 		new /datum/data/vending_product("Нож", /obj/item/knife/vamp, 85),
 		new /datum/data/vending_product("Выкидной нож", /obj/item/switchblade/vamp, 85),
 		new /datum/data/vending_product("Кастет", /obj/item/clothing/gloves/vampire/brassknuckles, 100),
-		new /datum/data/vending_product("Кол", /obj/item/vampire_stake, 100),
+		//	new /datum/data/vending_product("Кол", /obj/item/vampire_stake, 100),	// CORVAX EDIT REMOVAL
 		new /datum/data/vending_product("Спортивная сумка", /obj/item/storage/backpack/duffelbag,	100), // CRIMSON EDIT ADD - Adds Duffelbags to Black Market
 		new /datum/data/vending_product("Сумка с хирургическим набором", /obj/item/storage/backpack/duffelbag/sec/surgery, 100),
 		new /datum/data/vending_product("Наручники", /obj/item/restraints/handcuffs, 50),

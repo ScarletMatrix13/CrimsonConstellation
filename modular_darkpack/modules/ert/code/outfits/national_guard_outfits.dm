@@ -1,3 +1,6 @@
+/datum/outfit/job/vampire/ert/national_guard
+	no_wallet = TRUE
+
 /datum/outfit/job/vampire/ert/national_guard/sergeant
 	name = "National Guard Sergeant"
 	ears = /obj/item/radio/headset/darkpack/military
@@ -9,7 +12,7 @@
 	l_pocket = /obj/item/vamp/keys/police/federal
 	shoes = /obj/item/clothing/shoes/vampire/jackboots
 	suit = /obj/item/clothing/suit/vampire/vest/army	// CORVAX EDIT
-	head = /obj/item/clothing/head/beret/sec	// CORVAX EDIT
+	head = /obj/item/clothing/head/beret/swat	// CORVAX EDIT
 	id = /obj/item/card/lieutenant
 	suit_store = /obj/item/gun/ballistic/automatic/darkpack/autoshotgun	// CORVAX EDIT
 	backpack_contents = list(
@@ -32,7 +35,7 @@
 	shoes = /obj/item/clothing/shoes/vampire/jackboots
 	belt = /obj/item/defibrillator/compact/loaded
 	suit = /obj/item/clothing/suit/vampire/vest/army
-	head = /obj/item/clothing/head/beret/sec	// CORVAX EDIT
+	head = /obj/item/clothing/head/beret/swat	// CORVAX EDIT
 	id = /obj/item/card/first_aid
 	suit_store = /obj/item/gun/ballistic/automatic/darkpack/mp5	// CORVAX EDIT
 	backpack_contents = list(
@@ -101,7 +104,7 @@
 	shoes = /obj/item/clothing/shoes/vampire/jackboots
 	suit = /obj/item/clothing/suit/vampire/vest/army
 	mask = /obj/item/clothing/mask/gas/darkpack/military
-	head = /obj/item/clothing/head/beret/sec	// CORVAX EDIT
+	head = /obj/item/clothing/head/beret/swat	// CORVAX EDIT
 	id = /obj/item/card/swat
 	backpack_contents = list(
 		/obj/item/ammo_box/magazine/vamp762x51PSG1 = 4,	// CORVAX EDIT

@@ -1,54 +1,52 @@
-/obj/item/card/drivers_license
+/obj/item/identification/drivers_license
 	name = "driver's license"
 	desc = "Карточка, которая даёт владельцу право иметь автомобиль и управлять им. Заодно служит удостоверением личности."
-	icon = 'modular_darkpack/modules/government/icons/docs.dmi'
 	icon_state = "drivers"
-	worn_icon_state = ""
-	slot_flags = NONE
-	ONFLOOR_ICON_HELPER('modular_darkpack/modules/government/icons/docsonfloor.dmi')
-	/// Issuing state
-	var/issuing_state = "California"
-	/// Owner
-	var/owner = ""
-	/// If the ID is a counterfit.
-	var/fake = FALSE
-	/// If the NAME does not belong to the person.
-	var/fake_identity = FALSE
-	var/datum/storyteller_roll/investigation/examine_roll
 
-/obj/item/card/drivers_license/Initialize(mapload)
+	var/issuing_state = DEFAULT_STATE_NAME
+	var/organ_donor
+
+	var/additional_text = ""
+
+/obj/item/identification/drivers_license/link_human(mob/living/carbon/human/user)
 	. = ..()
-	var/mob/living/carbon/human/user = null
-	if(ishuman(loc)) // In pockets
-		user = loc
-	else if(ishuman(loc?.loc)) // In backpack
-		user = loc.loc
-	if(user)
-		link_human(user)
 
-/obj/item/card/drivers_license/proc/link_human(mob/living/carbon/human/user)
-	if(HAS_TRAIT(user, TRAIT_ILLEGAL_IDENTITY))
-		fake = TRUE
-		fake_identity = TRUE
-
-	if(fake_identity)
-		owner = user.generate_random_mob_name(TRUE)
+	if(fake)
+		organ_donor = user.dna.fake_organ_donor
 	else
-		owner = user.real_name
-	if(user.client?.prefs)
-		var/pref_country = user.client.prefs.read_preference(/datum/preference/choiced/country_of_origin)
-		if(pref_country == "United States")
-			var/pref_state = user.client.prefs.read_preference(/datum/preference/choiced/state_of_origin)
-			if(pref_state)
-				issuing_state = pref_state
+		organ_donor = user.dna.organ_donor
 
-/obj/item/card/drivers_license/examine(mob/user)
-	. = ..()
-	if(!examine_roll)
-		examine_roll = new()
-		examine_roll.reroll_cooldown = 1 SCENES
-	var/roll_result = examine_roll.st_roll(user, src)
-	if(owner)
-		. += span_notice("Права выданы на имя [owner]. Место выдачи: [ru_us_state_names()[issuing_state] || issuing_state].")
-		if(fake && (roll_result == ROLL_SUCCESS))
-			. += span_notice("Похоже на грубую подделку.")
+	if(user.dna.country_of_origin == "United States")
+		issuing_state = user.dna.state_of_origin
+
+/obj/item/identification/drivers_license/get_owner_information(mob/user)
+	var/id_examine = span_slightly_larger(separator_hr("Вы осматриваете [src]..."))
+	id_examine += "<div class='img_by_text_container'>"
+	id_examine += "[icon2html(get_owner_id_photo(), user, extra_classes = "hugeicon")]"
+	id_examine += "<div class='img_text'>"
+	var/organ_donor_text = organ_donor ? "ДА" : "НЕТ"
+	var/additional_blurb = additional_text ? " &bull; [additional_text]" : ""
+	id_examine += span_notice(jointext(list(
+		" &bull; Имя: [owner]",
+		" &bull; Год рождения: [dob]",
+		" &bull; Штат выдачи: [issuing_state]",
+		" &bull; Год выдачи: [issued_year]",
+		" &bull; Год окончания: [expiry_year]",
+		" &bull; Пол: [owner_gender]",
+		" &bull; Донор органов: [organ_donor_text]",
+		additional_blurb,
+	), "<br>"))
+	id_examine += "</div>" // container
+	id_examine += "</div>" // text
+
+	return boxed_message(id_examine)
+
+/obj/item/identification/drivers_license/state_issued_id
+	name = "state issued identification"
+	desc = "Удостоверение, выданное штатом " + DEFAULT_STATE_NAME + ", являющееся действительным документом, удостоверяющим личность. <b>НЕ даёт права управлять транспортным средством!</b>"
+	icon_state = "state_id"
+	additional_text = span_boldwarning("НЕ ДОПУЩЕН К УПРАВЛЕНИЮ ТРАНСПОРТНЫМИ СРЕДСТВАМИ")
+
+/obj/item/identification/drivers_license/international
+	name = "international driver's license"
+	desc = "Временное водительское удостоверение, выдаваемое иностранцам и действительное на время их пребывания в США."

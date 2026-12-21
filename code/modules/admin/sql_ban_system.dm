@@ -347,9 +347,8 @@
 			output += "</div></div>"
 			break_counter = 0
 
-		var/list/other_job_lists = list(
-			"Abstract" = list("Appearance", "Emote", "Deadchat", "OOC", "Urgent Adminhelp", BAN_LOOC), // DARKPACK EDIT ADD - LOOC
-			)
+		// CORVAX EDIT CHANGE - Discord Bans - the central_ban_roles topic reads the same lists. ORIGINAL: var/list/other_job_lists = list(...)
+		var/list/other_job_lists = ban_panel_other_job_lists()
 		for(var/department in other_job_lists)
 			output += "<div class='column'><label class='rolegroup [ckey(department)]'><input type='checkbox' name='[department]' class='hidden' onClick='header_click_all_checkboxes(this)'>[department]</label><div class='content'>"
 			break_counter = 0
@@ -362,50 +361,8 @@
 				"}
 				break_counter++
 			output += "</div></div>"
-		var/list/long_job_lists = list(
-			"Ghost and Other Roles" = list(
-				ROLE_PAI,
-				ROLE_BOT,
-				ROLE_BRAINWASHED,
-				ROLE_DEATHSQUAD,
-				ROLE_DRONE,
-				ROLE_LAVALAND,
-				ROLE_MIND_TRANSFER,
-				ROLE_POSIBRAIN,
-				ROLE_SENTIENCE,
-				ROLE_RECOVERED_CREW,
-			),
-			"Antagonist Positions" = list(
-				ROLE_ABDUCTOR,
-				ROLE_ALIEN,
-				ROLE_BLOB,
-				ROLE_BLOOD_WORM,
-				ROLE_BROTHER,
-				ROLE_CHANGELING,
-				ROLE_CULTIST,
-				ROLE_FUGITIVE,
-				ROLE_FUGITIVE_HUNTER,
-				ROLE_GLITCH,
-				ROLE_HERETIC,
-				ROLE_HIVE,
-				ROLE_MALF,
-				ROLE_NINJA,
-				ROLE_OPERATIVE,
-				ROLE_CLOWN_OPERATIVE,
-				ROLE_OVERTHROW,
-				ROLE_PARADOX_CLONE,
-				ROLE_REV,
-				ROLE_REVENANT,
-				ROLE_REV_HEAD,
-				ROLE_SPACE_DRAGON,
-				ROLE_SPIDER,
-				ROLE_SPY,
-				ROLE_SYNDICATE,
-				ROLE_TRAITOR,
-				ROLE_VOIDWALKER,
-				ROLE_WIZARD,
-			),
-		)
+		// CORVAX EDIT CHANGE - Discord Bans - the central_ban_roles topic reads the same lists. ORIGINAL: var/list/long_job_lists = list(...)
+		var/list/long_job_lists = ban_panel_long_job_lists()
 		for(var/department in long_job_lists)
 			output += "<div class='column'><label class='rolegroup long [ckey(department)]'><input type='checkbox' name='[department]' class='hidden' onClick='header_click_all_checkboxes(this)'>[department]</label><div class='content'>"
 			break_counter = 0
@@ -423,6 +380,59 @@
 	panel.set_content(output.Join())
 	panel.open()
 
+
+// CORVAX EDIT ADD START - Discord Bans
+/proc/ban_panel_other_job_lists()
+	return list(
+		"Abstract" = list("Appearance", "Emote", "Deadchat", "OOC", "Urgent Adminhelp", BAN_LOOC), // DARKPACK EDIT ADD - LOOC
+	)
+
+/proc/ban_panel_long_job_lists()
+	return list(
+		"Ghost and Other Roles" = list(
+			ROLE_PAI,
+			ROLE_BOT,
+			ROLE_BRAINWASHED,
+			ROLE_DEATHSQUAD,
+			ROLE_DRONE,
+			ROLE_LAVALAND,
+			ROLE_MIND_TRANSFER,
+			ROLE_POSIBRAIN,
+			ROLE_SENTIENCE,
+			ROLE_RECOVERED_CREW,
+		),
+		"Antagonist Positions" = list(
+			ROLE_ABDUCTOR,
+			ROLE_ALIEN,
+			ROLE_BLOB,
+			ROLE_BLOOD_WORM,
+			ROLE_BROTHER,
+			ROLE_CHANGELING,
+			ROLE_CULTIST,
+			ROLE_FUGITIVE,
+			ROLE_FUGITIVE_HUNTER,
+			ROLE_GLITCH,
+			ROLE_HERETIC,
+			ROLE_HIVE,
+			ROLE_MALF,
+			ROLE_NINJA,
+			ROLE_OPERATIVE,
+			ROLE_CLOWN_OPERATIVE,
+			ROLE_OVERTHROW,
+			ROLE_PARADOX_CLONE,
+			ROLE_REV,
+			ROLE_REVENANT,
+			ROLE_REV_HEAD,
+			ROLE_SPACE_DRAGON,
+			ROLE_SPIDER,
+			ROLE_SPY,
+			ROLE_SYNDICATE,
+			ROLE_TRAITOR,
+			ROLE_VOIDWALKER,
+			ROLE_WIZARD,
+		),
+	)
+// CORVAX EDIT ADD END - Discord Bans
 
 /datum/admins/proc/ban_parse_href(list/href_list)
 	if(!check_rights(R_BAN))

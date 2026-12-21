@@ -42,6 +42,7 @@
 #define CRAFT_COLLECT_REQUIREMENTS (1<<11)
 /// Crafting will reference the Crafter's Beastmaster List
 #define CRAFT_CHECK_MINION (1<<12) // DARKPACK EDIT ADD
+#define CRAFT_CHECK_TRUE_FAITH (1<<13)	// CORVAX EDIT ADD
 
 //Crafting blacklist behaviors
 /// By default, blacklist the result if it's not in reqs

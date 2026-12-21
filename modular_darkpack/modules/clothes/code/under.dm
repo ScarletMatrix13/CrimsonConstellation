@@ -481,55 +481,43 @@
 
 /obj/item/clothing/under/vampire/pentex_shortsleeve
 	name = "\improper " + MAIN_EVIL_COMPANY + " polo-shirt"
-	desc = "Форма сотрудника \"Эндрон Интернейшнл\". Вот эта - симпатичное поло!"
+	desc = "Форма сотрудника " + MAIN_EVIL_COMPANY + ". Вот эта - симпатичное поло!"
 	icon_state = "pentex_shortsleeve"
 	brand = "endron"
 
 /obj/item/clothing/under/vampire/pentex_longleeve
 	name = "\improper " + MAIN_EVIL_COMPANY + " shirt"
-	desc = "Форма сотрудника \"Эндрон Интернейшнл\". У этой есть рукава!"
+	desc = "Форма сотрудника " + MAIN_EVIL_COMPANY + ". У этой есть рукава!"
 	icon_state = "pentex_longsleeve"
 	brand = "endron"
 
 /obj/item/clothing/under/vampire/pentex_turtleneck
 	name = "\improper " + MAIN_EVIL_COMPANY + " turtleneck"
-	desc = "Форма сотрудника \"Эндрон Интернейшнл\". Вот эта - симпатичная водолазка!"
+	desc = "Форма сотрудника " + MAIN_EVIL_COMPANY + ". Вот эта - симпатичная водолазка!"
 	icon_state = "pentex_turtleneck"
 	brand = "endron"
 
 /obj/item/clothing/under/vampire/pentex_suit
 	name = "\improper " + MAIN_EVIL_COMPANY + " suit"
-	desc = "Приличный костюм с зелёной рубашкой. На нём бирка \"Эндрон Интернейшнл\"!"
+	desc = "Приличный костюм с зелёной рубашкой. На нём бирка " + MAIN_EVIL_COMPANY
 	icon_state = "pentex_suit"
 	brand = "endron"
 
 /obj/item/clothing/under/vampire/pentex_suitskirt
 	name = "\improper " + MAIN_EVIL_COMPANY + " suitskirt"
-	desc = "Приличный костюм с юбкой и зелёной рубашкой. На нём бирка \"Эндрон Интернейшнл\"!"
+	desc = "Приличный костюм с юбкой и зелёной рубашкой. На нём бирка " + MAIN_EVIL_COMPANY
 	icon_state = "pentex_suitskirt"
 	brand = "endron"
 
 /obj/item/clothing/under/vampire/pentex_executive_suit
 	name = "\improper " + MAIN_EVIL_COMPANY + " executive suit"
-	desc = "Белый дизайнерский костюм с зелёной рубашкой. На нём бирка \"Эндрон Интернейшнл\"!"
+	desc = "Белый дизайнерский костюм с зелёной рубашкой. На нём бирка " + MAIN_EVIL_COMPANY
 	icon_state = "pentex_executivesuit"
 	brand = "endron"
 
 /obj/item/clothing/under/vampire/pentex_executiveskirt
 	name = "\improper " + MAIN_EVIL_COMPANY + " executive suitskirt"
-	desc = "Белый дизайнерский костюм с юбкой и зелёной рубашкой. На нём бирка \"Эндрон Интернейшнл\"!"
-	icon_state = "pentex_executiveskirt"
-	brand = "endron"
-
-/obj/item/clothing/under/vampire/pentex_executive_suit
-	name = "Endron executive suit"
-	desc = "Белый дизайнерский костюм с зелёной рубашкой. На нём бирка \"Эндрон Интернейшнл\"!"
-	icon_state = "pentex_executivesuit"
-	brand = "endron"
-
-/obj/item/clothing/under/vampire/pentex_executiveskirt
-	name = "Endron executive suitskirt"
-	desc = "Белый дизайнерский костюм с юбкой и зелёной рубашкой. На нём бирка \"Эндрон Интернейшнл\"!"
+	desc = "Белый дизайнерский костюм с юбкой и зелёной рубашкой. На нём бирка " + MAIN_EVIL_COMPANY
 	icon_state = "pentex_executiveskirt"
 	brand = "endron"
 

@@ -89,7 +89,8 @@
 	desc = "Глубоко духовные кочевники. Безмолвные Странники уходили в глубины Умбры дальше и дольше любого другого племени."
 	gifts_provided = list(
 		// /datum/action/cooldown/power/gift/sense_wyrm, // DARKPACK TODO - (Selectable Gifts)
-		/datum/action/cooldown/power/gift/speed_of_thought,
+		// /datum/action/cooldown/power/gift/speed_of_thought, // DARKPACK TODO - (Selectable Gifts)
+		/datum/action/cooldown/power/gift/visions_of_duat,
 	)
 //	subsplat_keys = /obj/item/vamp/keys/nps //CRIMSON EDIT REMOVAL - Park Keys For Roles
 

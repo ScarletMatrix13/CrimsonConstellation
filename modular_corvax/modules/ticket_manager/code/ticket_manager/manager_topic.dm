@@ -28,6 +28,9 @@
 	if(isnull(needed_ticket))
 		return
 
+	if(!needed_ticket.has_user_access(user))
+		return
+
 	if(!can_send_message(user, needed_ticket))
 		return
 

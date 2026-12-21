@@ -76,6 +76,10 @@
 	if(is_thin_blood_character())
 		update_generation_discipline_side_effects(read_preference(/datum/preference/numeric/generation))
 
+	// CORVAX EDIT ADD START
+	admin_generation_floor = save_data?["admin_generation_floor"]
+	// CORVAX EDIT ADD END
+
 /// Returns the ids of every discipline this character will spawn with.
 /datum/preferences/proc/get_discipline_ids()
 	var/list/discipline_ids = list()
@@ -120,4 +124,6 @@
 	save_data["active_disciplines"] = active_disciplines
 	save_data["generation_disabled_disciplines"] = generation_disabled_disciplines
 	save_data["discipline_state_initialized"] = discipline_state_initialized
+	save_data["admin_generation_floor"] = admin_generation_floor
+
 	savefile.save()

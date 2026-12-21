@@ -41,10 +41,11 @@
 		mat_list[material_path] = fish.weight
 		fish.set_custom_materials(mat_list)
 	fish.persistence_load(data)
-	fish.name = data[PERSISTENCE_FISH_NAME]
+	// CORVAX EDIT ADD - SECURITY_FIXES: persistence stores the already display-encoded fish and catcher names.
+	fish.name = html_encode(html_decode(data[PERSISTENCE_FISH_NAME])) // CORVAX EDIT CHANGE - SECURITY_FIXES. ORIGINAL: fish.name = data[PERSISTENCE_FISH_NAME]
 	fish.set_status(FISH_DEAD, silent = TRUE)
 	fish.catch_date = data[PERSISTENCE_FISH_CATCH_DATE]
-	mount.add_fish(fish, from_persistence = TRUE, catcher = data[PERSISTENCE_FISH_CATCHER])
+	mount.add_fish(fish, from_persistence = TRUE, catcher = html_encode(html_decode(data[PERSISTENCE_FISH_CATCHER]))) // CORVAX EDIT CHANGE - SECURITY_FIXES. ORIGINAL: mount.add_fish(fish, from_persistence = TRUE, catcher = data[PERSISTENCE_FISH_CATCHER])
 
 /datum/controller/subsystem/persistence/proc/save_trophy_fish(obj/structure/fish_mount/mount)
 	var/obj/item/fish/fish = mount.mounted_fish

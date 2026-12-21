@@ -8,7 +8,7 @@
 		new /datum/data/vending_product("Наушники", /obj/item/clothing/ears/earmuffs, 50),
 		new /datum/data/vending_product("Бейсбольная бита", /obj/item/melee/baseball_bat/vamp),
 		new /datum/data/vending_product("Нож", /obj/item/knife/vamp, 100),
-		new /datum/data/vending_product("Кол", /obj/item/vampire_stake, 100),
+		//	new /datum/data/vending_product("Кол", /obj/item/vampire_stake, 100),	// CORVAX EDIT REMOVAL
 		new /datum/data/vending_product("Коса", /obj/item/scythe/vamp, 2000),
 		new /datum/data/vending_product("Лопата", /obj/item/shovel/vamp, 800),
 		new /datum/data/vending_product("Коробка лампочек", /obj/item/storage/box/lights/mixed, 80),
@@ -68,6 +68,25 @@
 		new /datum/data/vending_product("Баллончик краски", /obj/item/toy/crayon/spraycan, 25),
 		new /datum/data/vending_product("Трафарет для наклеек", /obj/item/airlock_painter/decal, 25),
 		new /datum/data/vending_product("Свинцовая труба", /obj/item/lead_pipe, 50),
+// CRIMSON EDIT ADD START
+		new /datum/data/vending_product("Термометр", /obj/item/thermometer, 20),
+		//	new /datum/data/vending_product("Газоанализатор", /obj/item/analyzer, 30),	// CORVAX EDIT REMOVAL
+		new /datum/data/vending_product("Светящаяся палочка", /obj/item/flashlight/glowstick, 10),
+		new /datum/data/vending_product("Красная светящаяся палочка", /obj/item/flashlight/glowstick/red, 10),
+		new /datum/data/vending_product("Синяя светящаяся палочка", /obj/item/flashlight/glowstick/blue, 10),
+		new /datum/data/vending_product("Голубая светящаяся палочка", /obj/item/flashlight/glowstick/cyan, 10),
+		new /datum/data/vending_product("Оранжевая светящаяся палочка", /obj/item/flashlight/glowstick/orange, 10),
+		new /datum/data/vending_product("Жёлтая светящаяся палочка", /obj/item/flashlight/glowstick/yellow, 10),
+		new /datum/data/vending_product("Розовая светящаяся палочка", /obj/item/flashlight/glowstick/pink, 10),
+		new /datum/data/vending_product("Ручной этикетировщик", /obj/item/hand_labeler, 20),
+		new /datum/data/vending_product("Канистра", /obj/item/reagent_containers/cup/jerrycan, 32),
+		new /datum/data/vending_product("Канистра с маслом", /obj/item/reagent_containers/cup/jerrycan/oil, 185),
+//cells
+		new /datum/data/vending_product("Батарейка AA", /obj/item/stock_parts/power_store/cell/crap, 3),
+		new /datum/data/vending_product("Энергоэлемент", /obj/item/stock_parts/power_store/cell, 10),
+		new /datum/data/vending_product("Улучшенный энергоэлемент", /obj/item/stock_parts/power_store/cell/upgraded, 30),
+		new /datum/data/vending_product("Улучшенный энергоэлемент+", /obj/item/stock_parts/power_store/cell, 45),
+// CRIMSON EDIT ADD END
 		new /datum/data/vending_product("Свинцовый элемент питания", /obj/item/stock_parts/power_store/cell/lead, 50),
 		new /datum/data/vending_product("Зеркало", /obj/item/wallframe/mirror, 100)
 	)

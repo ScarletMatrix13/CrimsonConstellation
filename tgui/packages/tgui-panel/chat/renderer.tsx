@@ -6,6 +6,7 @@
 
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
+import { filterTextNodes } from 'tgui/corvax/speechFilterDom'; // CORVAX EDIT ADD - Streamer Mode
 import { createLogger } from 'tgui/logging';
 import { Tooltip } from 'tgui-core/components';
 import { EventEmitter } from 'tgui-core/events';
@@ -27,6 +28,7 @@ import {
 } from './constants';
 import { canPageAcceptType, createMessage, isSameMessage } from './model';
 import { highlightNode, linkifyNode } from './replaceInTextNode';
+import { getChatSpeechFilter } from './speechFilter'; // CORVAX EDIT ADD - Streamer Mode
 
 const logger = createLogger('chatRenderer');
 
@@ -502,6 +504,12 @@ class ChatRenderer {
         } else {
           logger.error('Error: message is missing text payload', message);
         }
+        // CORVAX EDIT ADD START - Streamer Mode
+        const speechFilter = getChatSpeechFilter();
+        if (speechFilter) {
+          filterTextNodes(node, speechFilter);
+        }
+        // CORVAX EDIT ADD END
         // Get all nodes in this message that want to be rendered like jsx
         const nodes = node.querySelectorAll('[data-component]');
         for (let i = 0; i < nodes.length; i++) {

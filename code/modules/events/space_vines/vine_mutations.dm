@@ -210,7 +210,7 @@
 		return
 	if(air.temperature > T20C)
 		delta_temperature *= -1
-	air.temperature += delta_temperature
+	air.set_temperature(air.temperature + delta_temperature) // CORVAX EDIT CHANGE - SHARED_AIR. ORIGINAL: air.temperature += delta_temperature
 	vine.air_update_turf(FALSE, FALSE)
 
 /datum/spacevine_mutation/vine_eating

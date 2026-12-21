@@ -15,23 +15,17 @@
 	tgui_icon = FA_ICON_PAPERCLIP
 
 	alt_titles = list(
-		"Tower Employee",
+		JOB_TOWERWORK,
 		"Tower Cleaner",
 		"Tower Assistant",
-		"Tower Security Guard",
 		"Tower Personal Driver",
-		"Tower Personal Attendant"
+		"Tower Personal Attendant",
+		"Tower Secretary",
+		"Tower Receptionist",
 	)
 
 	maximal_generation = 9
 	maximum_immortal_age = 200
-	known_contacts = list(
-		JOB_PRINCE,
-		JOB_SHERIFF,
-		JOB_SENESCHAL,
-		JOB_HOUND,
-		JOB_TOWERWORK
-	)
 	allowed_splats = list(SPLAT_GHOUL, SPLAT_KINDRED)	//CORVAX EDIT V20
 	allowed_clans = list(VAMPIRE_CLAN_GARGOYLE, VAMPIRE_CLAN_GANGREL, VAMPIRE_CLAN_BRUJAH, VAMPIRE_CLAN_TREMERE, VAMPIRE_CLAN_VENTRUE, VAMPIRE_CLAN_NOSFERATU, VAMPIRE_CLAN_TOREADOR, VAMPIRE_CLAN_MALKAVIAN, VAMPIRE_CLAN_DOMINATE_MALKAVIAN) // CORVAX EDIT v20
 	description = "Вы работаете в Башне Миллениум и так или иначе обслуживаете её администрацию, а может, и вовсе состоите в личных слугах у кого-то из трёх первых лиц. К странностям, которые случается увидеть или услышать по ночам, вы давно привыкли: либо вы и так в курсе дела, либо отшучиваетесь и стараетесь о них не думать."
@@ -48,4 +42,4 @@
 	shoes = /obj/item/clothing/shoes/vampire
 	r_pocket = /obj/item/vamp/keys/camarilla/ghoul
 	l_pocket = /obj/item/smartphone/tower_employee
-	backpack_contents = list(/obj/item/card/credit=1)
+	backpack_contents = list(/obj/item/card/credit = 1)

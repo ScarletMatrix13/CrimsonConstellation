@@ -429,3 +429,5 @@ GLOBAL_LIST_INIT(department_names_ru, list(
 // Use it ONLY for display!!
 /proc/department_name_ru(en_name)
 	return GLOB.department_names_ru[en_name] || en_name
+
+#define SUPERVISOR_PYRAMID "Лордом Тремером"

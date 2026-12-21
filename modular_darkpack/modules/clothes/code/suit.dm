@@ -491,6 +491,11 @@
 	desc = "Наверное, испанская. Хорошо защищает."
 	icon_state = "medieval"
 
+/obj/item/clothing/suit/vampire/coat/paramedic
+	name = "paramedic raincoat"
+	desc = "Прочный дождевик со светоотражающими полосами для работы в сырую погоду"
+	icon_state = "paramediccoat"
+
 //Police + Army
 
 /obj/item/clothing/suit/vampire/coat/police
@@ -503,6 +508,22 @@
 	name = "police duty vest"
 	icon_state = "pdvest"
 	desc = "Лёгкий бронежилет с маркировкой SFPD для несения службы."
+/* CORVAX EDIT REMOVE - LETS POLICE WEAR THEIR GUNS
+	// CRIMSON EDIT ADD START - POLICE EQUIPMENT
+	allowed = list(
+		/obj/item/card/id,
+		/obj/item/flashlight,
+		/obj/item/melee/baton,
+		/obj/item/restraints/handcuffs,
+		/obj/item/gun/ballistic/shotgun/vampire,
+		/obj/item/gun/ballistic/automatic/darkpack/autoshotgun,
+		/obj/item/gun/ballistic/shotgun/spas12,
+		/obj/item/gun/ballistic/shotgun/vamp_remington,
+		/obj/item/gun/ballistic/automatic/darkpack/ar15
+
+	)
+	// CRIMSON EDIT ADD END - POLICE EQUIPMENT
+*/
 	custom_price = 50
 
 /obj/item/clothing/suit/vampire/vest/police/fbivest
@@ -699,13 +720,13 @@
 //Pentex Overwear
 /obj/item/clothing/suit/vampire/pentex_labcoat
 	name = "\improper " + MAIN_EVIL_COMPANY + " labcoat"
-	desc = "Белоснежный накрахмаленный халат. На груди вышит логотип \"Эндрон Интернейшнл\"!"
+	desc = "Белоснежный накрахмаленный халат. На груди вышит логотип " + MAIN_EVIL_COMPANY
 	icon_state = "pentex_closedlabcoat"
 	armor_type = /datum/armor/labcoat
 
 /obj/item/clothing/suit/vampire/pentex_labcoat_alt
 	name = "\improper " + MAIN_EVIL_COMPANY + " labcoat"
-	desc = "Белоснежный накрахмаленный халат с зелёной отделкой. На груди вышит логотип \"Эндрон Интернейшнл\"!"
+	desc = "Белоснежный накрахмаленный халат с зелёной отделкой. На груди вышит логотип " + MAIN_EVIL_COMPANY
 	icon_state = "pentex_labcoat_alt"
 	armor_type = /datum/armor/labcoat
 

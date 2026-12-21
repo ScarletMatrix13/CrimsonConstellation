@@ -3,6 +3,8 @@
 #define CITY_POLICE_DEPARTMENT CITY_NAME + " Police Department"
 #define CITY_POLICE_DEPARTMENT_RU "Полиция Сан-Франциско" // CORVAX EDIT ADD
 
+#define DEFAULT_STATE_NAME	"California"
+
 #define NEWSPAPER_COMPANY "Angel Times"
 #define PRIMARY_NIGHTCLUB_COMPANY "Dora"
 

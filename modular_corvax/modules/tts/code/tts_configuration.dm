@@ -21,3 +21,9 @@
 /datum/config_entry/string/tts_api_url_silero
 	default = ""
 	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_HIDDEN
+
+/datum/config_entry/number/tts_ffmpeg_workers
+	default = 2
+	min_val = 1
+	max_val = 8
+	protection = CONFIG_ENTRY_LOCKED

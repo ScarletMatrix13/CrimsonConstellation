@@ -1,6 +1,7 @@
 /datum/supply_pack/weapons
 	group = "Оружие"
 
+/* CORVAX EDIT REMOVAL
 /datum/supply_pack/weapons/weaponstake
 	name = "Оружие (колья)"
 	desc = "Три деревянных кола, готовых к делу."
@@ -11,6 +12,7 @@
 		/obj/item/vampire_stake
 	)
 	crate_name = "ящик с оружием"
+*/
 
 /datum/supply_pack/weapons/weaponknife
 	name = "Оружие (нож)"
@@ -200,6 +202,7 @@
 	contains = list(/obj/item/gun/ballistic/automatic/darkpack/ak74)
 	crate_name = "ящик с оружием"
 
+/* CORVAX EDIT REMOVAL
 /datum/supply_pack/weapons/weaponrifle
 	name = "Оружие (CAR-15)"
 	desc = "Штурмовая винтовка CAR-15."
@@ -227,6 +230,7 @@
 	cost = 4500
 	contains = list(/obj/item/gun/ballistic/automatic/darkpack/fal/automatic, /obj/item/ammo_box/magazine/darkpack762x51fal)
 	crate_name = "ящик с оружием"
+*/
 
 /datum/supply_pack/weapons/musket
 	name = "Оружие (старинный мушкет)"
@@ -495,7 +499,7 @@
 /datum/supply_pack/weapons/armorpolice
 	name = "Броня (полицейская)"
 	desc = "Полный комплект полицейской защиты."
-	cost = 2000 // CORVAX EDIT
+	cost = 2500 // CORVAX EDIT
 	contains = list(/obj/item/clothing/suit/vampire/vest,
 					/obj/item/clothing/head/vampire/helmet)
 	crate_name = "ящик с бронёй"
@@ -503,7 +507,7 @@
 /datum/supply_pack/weapons/armorarmy
 	name = "Броня (армейская)"
 	desc = "Полный комплект армейской защиты."
-	cost = 4000 // CORVAX EDIT
+	cost = 4200 // CORVAX EDIT
 	contains = list(/obj/item/clothing/suit/vampire/vest/army,
 					/obj/item/clothing/head/vampire/army)
 	crate_name = "ящик с бронёй"

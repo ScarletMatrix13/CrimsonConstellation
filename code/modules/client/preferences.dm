@@ -522,7 +522,7 @@ GLOBAL_LIST_EMPTY(preferences_datums)
 		all_quirks = list()
 		// CORVAX EDIT START
 		if(freebie_stat)
-			freebie_stat.set_points(initial(freebie_stat.points) - freebie_stat.freebie_cost_spent)
+			freebie_stat.reset_freebie_points()
 		// CORVAX EDIT END
 	if(LAZYLEN(feedback))
 		to_chat(parent, boxed_message(span_greentext(feedback.Join("\n"))))

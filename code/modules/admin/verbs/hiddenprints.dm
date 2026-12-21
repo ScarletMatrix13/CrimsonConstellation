@@ -16,11 +16,12 @@
 
 	hiddenprints = sort_list(hiddenprints, GLOBAL_PROC_REF(cmp_hiddenprint_lasttime_dsc))
 	for(var/record in hiddenprints)
-		interface += "<li>[record]</li><br>"
+		interface += "<li>[html_encode(record)]</li><br>" // CORVAX EDIT CHANGE - SECURITY_FIXES. ORIGINAL: interface += "<li>[record]</li><br>"
 
 	interface += "</ol>"
 
-	var/datum/browser/hiddenprint_view = new(usr, "view_hiddenprints_[REF(victim)]", "[victim]'s hiddenprints", 450, 760)
+	// CORVAX EDIT ADD - SECURITY_FIXES: only the item title uses the display-name contract; records are plain text.
+	var/datum/browser/hiddenprint_view = new(usr, "view_hiddenprints_[REF(victim)]", "[html_encode(html_decode("[victim]"))]'s hiddenprints", 450, 760) // CORVAX EDIT CHANGE - SECURITY_FIXES. ORIGINAL: title used [victim] without escaping
 	hiddenprint_view.set_content(interface)
 	hiddenprint_view.open()
 

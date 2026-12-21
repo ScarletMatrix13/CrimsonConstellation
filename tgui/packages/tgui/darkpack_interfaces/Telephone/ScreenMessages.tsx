@@ -551,6 +551,10 @@ export const ScreenMessages = (props: {
     if (contact) return contact.name;
     const published = published_numbers.find((p) => p.number === contactNumber);
     if (published) return published.name;
+    // CORVAX EDIT ADD START - BANK_SMS: service senders (the bank) are named by the server
+    const conversation = conversations.find((c) => c.number === contactNumber);
+    if (conversation?.contact_name) return conversation.contact_name;
+    // CORVAX EDIT ADD END
     return contactNumber;
   };
   // largely copy pasted from screencontacts.tsx

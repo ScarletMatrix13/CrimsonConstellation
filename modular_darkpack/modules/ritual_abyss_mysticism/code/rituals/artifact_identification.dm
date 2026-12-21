@@ -13,6 +13,6 @@
 		if(VA.identified)
 			to_chat(identifier, span_warning("Этот артефакт уже опознан."))
 			return
-		VA.identify()
+		VA.identify(identifier)
 		qdel(src)
 		return

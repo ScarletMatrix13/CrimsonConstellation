@@ -67,7 +67,8 @@
 
 	import_w = w
 	import_h = h
-	import_name = clean_text(pic.picture_name, PAINT_MAX_NAME) || "Фотография"
+	// Picture metadata is HTML-encoded; TGUI handles escaping when displaying text.
+	import_name = clean_text(html_decode(pic.picture_name || ""), PAINT_MAX_NAME) || "Фотография"
 	import_data = jointext(out, "")
 	import_id++
 	return TRUE
@@ -96,8 +97,8 @@
 			I.DrawBox("#[chunk]", col + 1, iy)
 
 	var/datum/picture/pic = new
-	pic.picture_name = export_name
-	pic.picture_desc = "Цифровой рисунок «[export_name]»."
+	pic.picture_name = html_encode(export_name)
+	pic.picture_desc = "Цифровой рисунок «[html_encode(export_name)]»."
 	pic.picture_image = I
 	pic.psize_x = export_w
 	pic.psize_y = export_h
@@ -129,7 +130,7 @@
 	for(var/obj/item/photo/P as anything in get_carried_photos(user))
 		data["photos"] += list(list(
 			"ref" = REF(P),
-			"name" = P.picture.picture_name || "photo",
+			"name" = html_decode(P.picture.picture_name || "") || "Фотография",
 		))
 
 	if(import_data)

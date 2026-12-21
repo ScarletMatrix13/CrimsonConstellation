@@ -43,7 +43,7 @@
 	var/client/player_client = GET_CLIENT(player)
 	if(!player_client)
 		return
-	var/splat_pref = player_client.prefs.read_preference(/datum/preference/choiced/splats)
+	var/splat_pref = player_client.prefs.read_slot_preference(player_client.prefs.get_job_character_slot(job.title), /datum/preference/choiced/splats) // CORVAX EDIT CHANGE - JOB_SLOTS. ORIGINAL: var/splat_pref = player_client.prefs.read_preference(/datum/preference/choiced/splats)
 	var/player_splat = splat_pref
 	if(ispath(splat_pref))
 		var/datum/splat/splat_prototype = GLOB.splat_prototypes[splat_pref]

@@ -75,6 +75,9 @@
 		return JOB_UNAVAILABLE_KINDRED_CLAN
 	return JOB_AVAILABLE
 
+/// Garou breeds allowed to take this job; any breed when unset
+/datum/job/var/list/allowed_breeds
+
 /datum/preferences/proc/get_garou_job_unavailability(datum/job/job, slot)
 	var/datum/subsplat/werewolf/auspice/auspice = get_fera_auspice(read_slot_preference(slot, /datum/preference/choiced/subsplat/fera_auspice/garou))
 	if(job.allowed_auspice && !(auspice.name in job.allowed_auspice))
@@ -87,6 +90,10 @@
 		return JOB_UNAVAILABLE_FERA_TRIBE
 	if(job.disallowed_tribes && (tribe.name in job.disallowed_tribes))
 		return JOB_UNAVAILABLE_FERA_TRIBE
+
+	var/datum/subsplat/werewolf/breed_form/breed = get_fera_breed_form(read_slot_preference(slot, /datum/preference/choiced/subsplat/fera_breed/garou))
+	if(job.allowed_breeds && !(breed.name in job.allowed_breeds))
+		return JOB_UNAVAILABLE_FERA_BREED
 	return JOB_AVAILABLE
 
 /// An assignment is refused unless the character in that slot may take the job.

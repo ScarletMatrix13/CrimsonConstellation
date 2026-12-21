@@ -1,8 +1,4 @@
-#define SHELLEO_ERRORLEVEL 1
-#define SHELLEO_STDOUT 2
-#define SHELLEO_STDERR 3
-
-/proc/apply_sound_effects(list/effects, filename_input, filename_output)
+/proc/sound_effects_command(list/effects, filename_input, filename_output)
 	if(!length(effects))
 		CRASH("Invalid sound effect chosen.")
 
@@ -16,23 +12,18 @@
 
 		ffmpeg_arguments |= effect.ffmpeg_arguments
 
-	var/taskset = CONFIG_GET(string/ffmpeg_cpuaffinity) ? "taskset -ac [CONFIG_GET(string/ffmpeg_cpuaffinity)]" : ""
-	var/filter_part = complex ? ffmpeg_arguments.Join() : {"-filter:a "[ffmpeg_arguments.Join(", ")]""}
+	var/cpu_affinity = CONFIG_GET(string/ffmpeg_cpuaffinity)
+	var/taskset = cpu_affinity ? "taskset -ac [shell_quote(cpu_affinity)] " : ""
+	var/filter_part = complex ? ffmpeg_arguments.Join() : "-filter:a [shell_quote(ffmpeg_arguments.Join(", "))]"
+	var/partial_output = shell_quote("[filename_output].part")
 
-	var/command = {"[taskset] ffmpeg -y -hide_banner -loglevel error -i [filename_input] [filter_part] [filename_output]"}
-	var/list/output = world.shelleo(command)
+	// Written aside and renamed, play_tts plays any output file that exists
+	return {"[taskset]ffmpeg -y -hide_banner -loglevel error -i [shell_quote(filename_input)] [filter_part] -f ogg [partial_output] || { code=$?; rm -f [partial_output]; exit $code; }
+mv -f [partial_output] [shell_quote(filename_output)]
+"}
 
-	var/errorlevel = output[SHELLEO_ERRORLEVEL]
-	var/stdout = output[SHELLEO_STDOUT]
-	var/stderr = output[SHELLEO_STDERR]
-	if(errorlevel)
-		var/effect_types = effects.Join("; ")
-		log_runtime("Error: apply_sound_effects([effect_types], [filename_input], [filename_output]) - See debug logs.")
-		logger.Log(LOG_CATEGORY_DEBUG, "apply_sound_effects([effect_types], [filename_input], [filename_output]) STDOUT: [stdout]")
-		logger.Log(LOG_CATEGORY_DEBUG, "apply_sound_effects([effect_types], [filename_input], [filename_output]) STDERR: [stderr]")
-		return FALSE
-
-	return TRUE
+/proc/shell_quote(text)
+	return "'[replacetext("[text]", "'", "'\\''")]'"
 
 /datum/tts_sound_effect
 	/// If set to TRUE, this effect will ignore all other filters.
@@ -49,7 +40,3 @@
 /datum/tts_sound_effect/megaphone
 	suffix = "_megaphone"
 	ffmpeg_arguments = "highpass=f=500, lowpass=f=4000, volume=volume=10, acrusher=1:1:45:0:log"
-
-#undef SHELLEO_ERRORLEVEL
-#undef SHELLEO_STDOUT
-#undef SHELLEO_STDERR

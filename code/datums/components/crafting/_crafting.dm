@@ -393,6 +393,12 @@
 			return ": у вас слишком много приспешников!"
 	// DARKPACK EDIT ADD END
 
+	// CORVAX EDIT START
+	if(considered_flags & CRAFT_CHECK_TRUE_FAITH)
+		if(!HAS_TRAIT(crafter, TRAIT_TRUE_FAITH))
+			return ": Мне нет нужды это делать."
+	// CORVAX EDIT END
+
 	if(recipe.placement_checks & STACK_CHECK_CARDINALS)
 		var/turf/nearby_turf
 		for(var/direction in GLOB.cardinals)

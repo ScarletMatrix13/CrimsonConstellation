@@ -226,7 +226,7 @@
 		new /obj/effect/temp_visual/inferno_warning(T)
 	owner.visible_message(span_warning("В воздухе пляшут искры, становится всё жарче... Что происходит?!"))
 
-	if(!do_after(owner, 2 SECONDS))  // CRIMSON EDIT CHANGE - Original (owner, 4 SECONDS)
+	if(!do_after(owner, 2 SECONDS, interaction_key = disc_interaction_key))  // CRIMSON EDIT CHANGE - Original: if(!do_after(owner, 4 SECONDS, interaction_key = disc_interaction_key))
 		to_chat(owner, span_warning("Вас прервали - огненная буря не состоялась!"))
 		for(var/turf/T in affected_turfs) // delete all inferno warnings if casting was interrupted
 			for(var/obj/effect/temp_visual/inferno_warning/W in T)

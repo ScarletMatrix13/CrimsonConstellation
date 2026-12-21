@@ -16,7 +16,7 @@
 	new /obj/item/melee/baton/vamp(src)
 
 /obj/item/card/swat
-	name = "Dogtags"
+	name = "dogtags"
 	desc = "Жетоны бойца элитного полицейского подразделения. На них выбито имя владельца - на случай, если он попадёт в плен или погибнет."
 	icon = 'modular_darkpack/modules/ert/icons/badges.dmi'
 	icon_state = "dogtags"
@@ -24,8 +24,10 @@
 	worn_icon = 'modular_darkpack/modules/jobs/icons/id_worn.dmi'
 	worn_icon_state = "police_badge"
 
+	shows_name = TRUE
+
 /obj/item/card/lieutenant
-	name = "Officer Badge"
+	name = "elite officer badge"
 	desc = "Блестящий значок офицера элитного полицейского подразделения. Сияет золотом власти."
 	icon = 'modular_darkpack/modules/ert/icons/badges.dmi'
 	icon_state = "leader"
@@ -33,14 +35,18 @@
 	worn_icon = 'modular_darkpack/modules/jobs/icons/id_worn.dmi'
 	worn_icon_state = "police_badge"
 
+	shows_name = TRUE
+
 /obj/item/card/first_aid
-	name = "First Aid Officer Card"
+	name = "first aid officer card"
 	desc = "Ламинированное удостоверение полевого медика. А вы знали, что намеренно стрелять по полевым медикам - военное преступление?"
 	icon = 'modular_darkpack/modules/ert/icons/badges.dmi'
 	icon_state = "first_aid"
 	ONFLOOR_ICON_HELPER('modular_darkpack/modules/ert/icons/badges_onfloor.dmi')
 	worn_icon = 'modular_darkpack/modules/jobs/icons/id_worn.dmi'
 	worn_icon_state = "grey_id"
+
+	shows_name = TRUE
 
 /obj/item/clothing/suit/vampire/darkpack_ert/swat_armor
 	name = "\improper SWAT vest"
@@ -52,7 +58,7 @@
 	body_parts_covered = CHEST|GROIN|LEGS|FEET|ARMS|HANDS
 	cold_protection = CHEST|GROIN|LEGS|FEET|ARMS|HANDS
 	heat_protection = CHEST|GROIN|LEGS|FEET|ARMS|HANDS
-	clothing_traits = list(TRAIT_BRAWLING_KNOCKDOWN_BLOCKED)
+	clothing_traits = list(TRAIT_BRAWLING_KNOCKDOWN_BLOCKED, TRAIT_VAMPBITE_BLOCKED)	// CORVAX EDIT +TRAIT_VAMPBITE_BLOCKED
 
 /obj/item/clothing/suit/vampire/darkpack_ert/swat_armor/fbi
 	name = "\improper FBI SWAT vest"

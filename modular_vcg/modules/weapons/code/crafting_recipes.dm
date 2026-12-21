@@ -38,3 +38,13 @@
 	category = CAT_WEAPON_RANGED
 	crafting_flags = CRAFT_SKIP_MATERIALS_PARITY
 
+// CORVAX edit START
+/datum/crafting_recipe/chem_grenade_casing
+	name = "Корпус гранаты"
+	result = /obj/item/grenade/chem_grenade
+	reqs = list(/obj/item/stack/sheet/iron = 1)
+	time = 2 SECONDS
+	category = CAT_CHEMISTRY
+	crafting_flags = CRAFT_SKIP_MATERIALS_PARITY
+	skill_dots_minimum = 3
+// CORVAX edit end

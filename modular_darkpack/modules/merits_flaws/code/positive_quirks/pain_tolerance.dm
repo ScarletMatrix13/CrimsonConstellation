@@ -22,7 +22,9 @@
 // from clanbook malk revised page 65
 /datum/quirk/darkpack/pain_tolerance/malk
 	name = "Deadened Nerves"
-	desc = "Your nervous system is missing a few connections. While you may miss some important warnings, your deadened nerves also protect you from pain."
+	desc = {"Your nervous system is missing a few connections. While you
+			may miss some important warnings, your deadened nerves also
+			protect you from pain."}
 	value = 4
 	allowed_splats = list(SPLAT_KINDRED)
 	included_clans = list(VAMPIRE_CLAN_MALKAVIAN)

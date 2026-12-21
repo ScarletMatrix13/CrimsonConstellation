@@ -3,14 +3,14 @@
 	desc = "Pstttthhh! Pass it under the table."
 	icon_state = "prisoner"
 	loot = list(
-		/obj/item/poster/random_contraband = 40,
+		//	/obj/item/poster/random_contraband = 40,	// CORVAX EDIT
 		/obj/item/food/grown/cannabis = 40,
-		/obj/item/clothing/mask/gas/syndicate = 30,
+		///	 obj/item/clothing/mask/gas/syndicate = 30,	// CORVAX EDIT
 		/obj/item/clothing/neck/necklace/dope = 30,
 		/obj/item/food/grown/cannabis/rainbow = 20,
 		/obj/item/reagent_containers/cup/glass/bottle/absinthe = 20,
-		/obj/item/toy/cards/deck/syndicate = 20,
-		/obj/item/clothing/under/syndicate/tacticool = 20,
+		//	/obj/item/toy/cards/deck/syndicate = 20,	// CORVAX EDIT
+		//	/obj/item/clothing/under/syndicate/tacticool = 20,	// CORVAX EDIT
 		/obj/item/food/grown/cannabis/white = 10,
 		/obj/item/storage/box/fireworks/dangerous = 10,
 		/obj/item/storage/pill_bottle/zoom = 10,
@@ -25,10 +25,10 @@
 		/obj/item/food/drug/moon_rock = 5,
 		/obj/item/storage/fancy/cigarettes/cigpack_syndicate = 10,
 		/obj/item/storage/fancy/cigarettes/cigpack_shadyjims = 10,
-		/obj/item/storage/box/donkpockets = 10,
-		/obj/effect/spawner/random/contraband/plus = 10,
+		//	/obj/item/storage/box/donkpockets = 10,	// CORVAX EDIT
+		//	/obj/effect/spawner/random/contraband/plus = 10,	// CORVAX EDIT
 		/obj/item/reagent_containers/applicator/pill/maintenance = 5,
-		/obj/item/survivalcapsule/fishing = 5,
+		//	/obj/item/survivalcapsule/fishing = 5,	// CORVAX EDIT
 	)
 
 

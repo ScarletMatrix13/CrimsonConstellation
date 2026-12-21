@@ -3,11 +3,21 @@
 	duration = INFINITY
 	status_type = STATUS_EFFECT_UNIQUE
 	alert_type = /atom/movable/screen/alert/status_effect/blood_bond
+	/// The Regnant of a Blood Bond, null unless Blood Bond made in round
+	var/regnant_name	// CORVAX EDIT ORIGINAL: var/mob/living/regnant_name
 
-/datum/status_effect/blood_bond/on_creation(mob/living/new_owner, mob/living/regnant)
+/datum/status_effect/blood_bond/on_creation(mob/living/new_owner, regnant)
 	. = ..()
 	if(.)
-		linked_alert.desc = "Вы связаны узами крови. Ваш сюзерен - [regnant.real_name]!"
+		var/display_name
+		if(istype(regnant, /mob/living))
+			var/mob/living/M = regnant
+			display_name = M.real_name
+			regnant_name = M
+		else
+			display_name = "[regnant]"
+			regnant_name = "[regnant]"
+		linked_alert.desc = "Вы связаны узами крови. Ваш сюзерен — [display_name]!"
 
 /atom/movable/screen/alert/status_effect/blood_bond
 	name = "Узы крови"

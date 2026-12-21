@@ -462,8 +462,7 @@ GLOBAL_LIST_INIT(paper_blanks, init_paper_blanks())
 	if(copies_made.len)
 		if(!(obj_flags & EMAGGED) && attempt_charge(src, user, (copies_made.len - 1) * usage_cost) & COMPONENT_OBJ_CANCEL_CHARGE)
 			visible_message(
-				span_warning("На экране [declent_ru(GENITIVE)] вспыхивает сообщение об ошибке."), \
-				span_warning("Не удалось списать средства со счёта. Копии уничтожены.") \
+				span_warning("На экране [declent_ru(GENITIVE)] вспыхивает сообщение об ошибке: : \"Не удалось списать средства со счёта. Копии уничтожены.\"") // DARKPACK EDIT CHANGE
 			)
 			QDEL_LIST(copies_made)
 	else

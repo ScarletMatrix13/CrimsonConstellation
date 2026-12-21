@@ -15,12 +15,6 @@
 
 	tgui_icon = FA_ICON_MONEY_BILL_1
 
-	known_contacts = list(
-		JOB_LA_FAMIGLIA,
-		JOB_CAPO,
-		JOB_LA_SQUADRA
-	)
-
 	description = "Родились вы в семье или вошли в неё через Становление, вы - Джованни. Некромант вы, финансист или всего лишь птенец, помните: пока вы стоите за семью, семья стоит за вас."
 	maximal_generation = 9
 	maximum_immortal_age = 200

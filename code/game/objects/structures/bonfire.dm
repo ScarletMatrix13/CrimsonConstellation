@@ -27,6 +27,7 @@
 	var/grill = FALSE
 	/// the looping sound effect that is played while burning
 	var/datum/looping_sound/burning/burning_loop
+	var/takeapart = TRUE	// CORVAX EDIT ADD
 
 /obj/structure/bonfire/Initialize(mapload)
 	. = ..()
@@ -93,6 +94,8 @@
 		return
 	if(burning)
 		to_chat(user, span_warning("Сначала потушите костёр, потом разбирайте поленья!"))
+		return
+	if(!takeapart)	// CORVAX EDIT ADD
 		return
 	if(!has_buckled_mobs() && do_after(user, 5 SECONDS, target = src))
 		for(var/obj/item/grown/log/bonfire_log in contents)
@@ -228,11 +231,13 @@
 	icon_state = "fire_barrel"
 	base_icon_state = "fire_barrel"
 	density = TRUE
+	takeapart = FALSE	// CORVAX EDIT ADD
 
 /obj/structure/bonfire/prelit/fire_barrel
 	icon_state = "fire_barrel_on_fire"
 	base_icon_state = "fire_barrel"
 	density = TRUE
+	takeapart = FALSE	// CORVAX EDIT ADD
 // DARKPACK EDIT ADD END
 
 #undef BONFIRE_FIRE_STACK_STRENGTH

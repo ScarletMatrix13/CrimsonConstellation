@@ -1,14 +1,14 @@
 /mob/living/proc/is_mortal_for_kiss()
-    if(get_kindred_splat(src))
-        return FALSE
+	if(get_kindred_splat(src))
+		return FALSE
 
-    if(get_garou_splat(src) || get_corax_splat(src))
-        return FALSE
+	if(get_garou_splat(src) || get_corax_splat(src))
+		return FALSE
 
-    if(get_full_splat() && !get_ghoul_splat(src))
-        return FALSE
+	if(get_full_splat() && !get_ghoul_splat(src))
+		return FALSE
 
-    return TRUE
+	return TRUE
 
 /mob/living/carbon/human/proc/drinksomeblood(mob/living/drunk_from, first_drink = FALSE)
 	COOLDOWN_START(src, drinkblood_use_cd, 3 SECONDS)

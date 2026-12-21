@@ -1,3 +1,9 @@
+// SpacemanDMM suite-1.11 does not know world.process yet
+#ifdef SPACEMAN_DMM
+#define TTS_DD_PROCESS_ID 0
+#else
+#define TTS_DD_PROCESS_ID world.process
+#endif
 #define TTS_REPLACEMENTS_FILE_PATH "modular_corvax/modules/tts/data/tts_replacements.json"
 #define TTS_ACRONYM_REPLACEMENTS "tts_acronym_replacements"
 #define TTS_JOB_REPLACEMENTS "tts_job_replacements"
@@ -6,12 +12,15 @@
 #define SHELLEO_STDERR 3
 
 #define FILE_CLEANUP_DELAY 30 SECONDS
+#define TTS_EFFECT_JOBS_ROOT "data/tts_effect_jobs/"
+#define TTS_EFFECT_WORKER_SCRIPT "modular_corvax/modules/tts/ffmpeg_worker.sh"
+#define TTS_EFFECT_JOB_TIMEOUT 10 SECONDS
 #define TTS_CLIENT_PLAYBACK_BASE_OFFSET 0.5 SECONDS
 #define TTS_CLIENT_PLAYBACK_MAX_PING_OFFSET 3 SECONDS
 
 SUBSYSTEM_DEF(tts_ru)
 	name = "Text-to-Speech RU"
-	wait = 0.5 SECONDS
+	wait = 0.2 SECONDS
 	runlevels = RUNLEVEL_LOBBY | RUNLEVELS_DEFAULT
 
 	/// All time tts uses
@@ -59,6 +68,10 @@ SUBSYSTEM_DEF(tts_ru)
 	VAR_PRIVATE/list/tts_queue = list()
 	/// Ffmpeg queue. Is an assoc list. Each entry is a filename mapped to the list of sound processing requests which require it.
 	VAR_PRIVATE/list/tts_effects_queue = list()
+	/// Sound effect jobs handed to the ffmpeg workers: `output filename` => `job`
+	VAR_PRIVATE/list/tts_effect_jobs = list()
+	VAR_PRIVATE/tts_effect_jobs_dir
+	VAR_PRIVATE/tts_effect_job_counter = 0
 	/// Lazy list of request that need to performed to TTS provider API
 	VAR_PRIVATE/list/tts_requests_queue
 
@@ -134,6 +147,7 @@ SUBSYSTEM_DEF(tts_ru)
 		return SS_INIT_NO_NEED
 
 	load_replacements()
+	INVOKE_ASYNC(src, PROC_REF(start_effect_workers))
 
 	return SS_INIT_SUCCESS
 
@@ -141,6 +155,10 @@ SUBSYSTEM_DEF(tts_ru)
 	if(last_network_fire + 1 SECONDS <= world.time)
 		fire_networking()
 	fire_sound_processing()
+
+/datum/controller/subsystem/tts_ru/Shutdown()
+	if(tts_effect_jobs_dir)
+		fdel(tts_effect_jobs_dir)
 
 /datum/controller/subsystem/tts_ru/Recover()
 	is_enabled = SStts_ru.is_enabled
@@ -150,6 +168,9 @@ SUBSYSTEM_DEF(tts_ru)
 	tts_reused = SStts_ru.tts_reused
 	tts_acronym_replacements = SStts_ru.tts_acronym_replacements
 	tts_job_replacements = SStts_ru.tts_job_replacements
+	tts_effect_jobs = SStts_ru.tts_effect_jobs
+	tts_effect_jobs_dir = SStts_ru.tts_effect_jobs_dir
+	tts_effect_job_counter = SStts_ru.tts_effect_job_counter
 
 /datum/controller/subsystem/tts_ru/proc/fire_networking()
 	last_network_fire = world.time
@@ -190,10 +211,12 @@ SUBSYSTEM_DEF(tts_ru)
 		sanitized_messages_cache_miss = 0
 
 /datum/controller/subsystem/tts_ru/proc/fire_sound_processing()
+	check_effect_jobs()
+
 	var/queue_position = 1
 	while(LAZYLEN(tts_effects_queue) >= queue_position)
 		var/filename = tts_effects_queue[queue_position++]
-		INVOKE_ASYNC(src, PROC_REF(process_filename_sound_effect_requests), filename)
+		start_effect_job(filename, tts_effects_queue[filename])
 
 		if(MC_TICK_CHECK)
 			break
@@ -201,17 +224,70 @@ SUBSYSTEM_DEF(tts_ru)
 	if(queue_position > 1)
 		tts_effects_queue.Cut(1, queue_position)
 
-/datum/controller/subsystem/tts_ru/proc/process_filename_sound_effect_requests(filename)
-	var/list/filename_requests = tts_effects_queue[filename]
-	var/datum/sound_effects_request/request = filename_requests[1]
+/datum/controller/subsystem/tts_ru/proc/check_effect_jobs()
+	var/list/settled = list()
+	for(var/filename in tts_effect_jobs)
+		var/datum/tts_effect_job/job = tts_effect_jobs[filename]
+		if(fexists("[job.path].result"))
+			finish_effect_job(job)
+		else if(world.time > job.started_at + TTS_EFFECT_JOB_TIMEOUT)
+			log_runtime("TTS: ffmpeg job for [filename] got no result in [TTS_EFFECT_JOB_TIMEOUT / 10] seconds, dropped")
+			fdel("[job.path].job")
+			fdel("[job.path].cmd")
+		else
+			continue
+		settled += filename
+	tts_effect_jobs -= settled
 
-	if(!apply_sound_effects(request.effects, request.original_filename, request.output_filename))
+/datum/controller/subsystem/tts_ru/proc/finish_effect_job(datum/tts_effect_job/job)
+	var/list/result_lines = splittext(trim(file2text("[job.path].result")), "\n")
+	fdel("[job.path].result")
+	var/exit_code = text2num(result_lines[length(result_lines)])
+	var/job_log = jointext(result_lines, "\n", 1, length(result_lines))
+
+	var/datum/sound_effects_request/request = job.requests[1]
+	if(exit_code != 0 || !fexists(job.output_filename))
+		var/effect_types = request.effects.Join("; ")
+		log_runtime("Error: TTS sound effects([effect_types], [request.original_filename], [job.output_filename]) - See debug logs.")
+		logger.Log(LOG_CATEGORY_DEBUG, "TTS sound effects([effect_types], [request.original_filename], [job.output_filename]) EXIT: [exit_code] STDERR: [job_log]")
 		return
-	if(!CONFIG_GET(flag/tts_cache_enabled))
-		addtimer(CALLBACK(src, PROC_REF(cleanup_tts_file), request.output_filename), FILE_CLEANUP_DELAY)
 
-	for(var/datum/sound_effects_request/adjacent_request as anything in filename_requests)
-		adjacent_request.cb.InvokeAsync()
+	if(!CONFIG_GET(flag/tts_cache_enabled))
+		addtimer(CALLBACK(src, PROC_REF(cleanup_tts_file), job.output_filename), FILE_CLEANUP_DELAY)
+
+	for(var/datum/sound_effects_request/waiting_request as anything in job.requests)
+		waiting_request.cb.InvokeAsync()
+
+/datum/controller/subsystem/tts_ru/proc/start_effect_job(filename, list/requests)
+	var/datum/sound_effects_request/request = requests[1]
+	var/datum/tts_effect_job/job = new("[tts_effect_jobs_dir][++tts_effect_job_counter]", filename, requests, world.time)
+	// .job goes last so a worker never runs a half-written .cmd; text2file because rustg_file_write fsyncs
+	text2file(sound_effects_command(request.effects, request.original_filename, filename), "[job.path].cmd")
+	text2file("", "[job.path].job")
+	tts_effect_jobs[filename] = job
+
+/datum/controller/subsystem/tts_ru/proc/start_effect_workers()
+	if(world.system_type != UNIX)
+		log_config("TTS sound effects need a Unix host, radio and megaphone voices play without them.")
+		return
+	if(!fexists(TTS_EFFECT_WORKER_SCRIPT))
+		log_runtime("TTS: [TTS_EFFECT_WORKER_SCRIPT] is missing, radio and megaphone voices play without effects.")
+		return
+
+	fdel(TTS_EFFECT_JOBS_ROOT)
+	var/jobs_dir = "[TTS_EFFECT_JOBS_ROOT][TTS_DD_PROCESS_ID]_[num2text(world.realtime, 12)]/"
+	text2file("[TTS_DD_PROCESS_ID]", "[jobs_dir]owner")
+
+	var/worker = "sh [shell_quote(TTS_EFFECT_WORKER_SCRIPT)] [shell_quote(jobs_dir)] [TTS_DD_PROCESS_ID] </dev/null >/dev/null 2>&1 &"
+	var/list/launches = list()
+	for(var/i in 1 to CONFIG_GET(number/tts_ffmpeg_workers))
+		launches += worker
+	var/list/output = world.shelleo(launches.Join(" "))
+	if(output[SHELLEO_ERRORLEVEL])
+		log_runtime("TTS: ffmpeg workers failed to start, radio and megaphone voices play without effects. STDERR: [output[SHELLEO_STDERR]]")
+		return
+
+	tts_effect_jobs_dir = jobs_dir
 
 /datum/controller/subsystem/tts_ru/proc/load_replacements()
 	if(!fexists(TTS_REPLACEMENTS_FILE_PATH))
@@ -436,12 +512,19 @@ SUBSYSTEM_DEF(tts_ru)
 	if(!length(effects) || fexists(filename2play))
 		output_tts(speaker, listeners, filename2play, is_local, preSFX, postSFX, channel_override)
 		return
+	if(!tts_effect_jobs_dir)
+		output_tts(speaker, listeners, "[pure_filename].ogg", is_local, preSFX, postSFX, channel_override)
+		return
 
 	var/datum/callback/output_tts_cb = CALLBACK(src, PROC_REF(output_tts), speaker, listeners, filename2play, is_local, preSFX, postSFX, channel_override)
 	queue_sound_effect_processing(pure_filename, effects, filename2play, output_tts_cb)
 
 /datum/controller/subsystem/tts_ru/proc/queue_sound_effect_processing(pure_filename, list/effects, processed_filename, datum/callback/output_tts_cb)
 	var/datum/sound_effects_request/request = new("[pure_filename].ogg", processed_filename, output_tts_cb, effects)
+	var/datum/tts_effect_job/running_job = tts_effect_jobs[processed_filename]
+	if(running_job)
+		running_job.requests += request
+		return
 	LAZYADD(tts_effects_queue[processed_filename], request)
 
 /datum/controller/subsystem/tts_ru/proc/output_tts(
@@ -628,6 +711,18 @@ SUBSYSTEM_DEF(tts_ru)
 	if(length(effects))
 		src.effects |= effects
 
+/datum/tts_effect_job
+	var/path
+	var/output_filename
+	var/list/requests
+	var/started_at
+
+/datum/tts_effect_job/New(path, output_filename, list/requests, started_at)
+	src.path = path
+	src.output_filename = output_filename
+	src.requests = requests
+	src.started_at = started_at
+
 #undef TTS_REPLACEMENTS_FILE_PATH
 #undef TTS_ACRONYM_REPLACEMENTS
 #undef TTS_JOB_REPLACEMENTS
@@ -636,5 +731,9 @@ SUBSYSTEM_DEF(tts_ru)
 #undef SHELLEO_STDERR
 
 #undef FILE_CLEANUP_DELAY
+#undef TTS_EFFECT_JOBS_ROOT
+#undef TTS_EFFECT_WORKER_SCRIPT
+#undef TTS_EFFECT_JOB_TIMEOUT
 #undef TTS_CLIENT_PLAYBACK_BASE_OFFSET
 #undef TTS_CLIENT_PLAYBACK_MAX_PING_OFFSET
+#undef TTS_DD_PROCESS_ID

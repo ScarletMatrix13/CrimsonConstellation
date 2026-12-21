@@ -13,6 +13,9 @@
 		new /datum/data/vending_product("Холст (45x27)", /obj/item/canvas/fortyfive_twentyseven, 45),
 		new /datum/data/vending_product("Лоток с бумагой", /obj/item/paper_bin, 20),
 		new /datum/data/vending_product("Палитра", /obj/item/paint_palette, 20),
+// CRIMSON GRID EDIT START
+		new /datum/data/vending_product("Ручной этикетировщик", /obj/item/hand_labeler, 20),
+// CRIMSON GRID EDIT END
 		new /datum/data/vending_product("Библия", /obj/item/book/bible, 20),
 		new /datum/data/vending_product("Коран", /obj/item/vampirebook/quran, 20),
 		new /datum/data/vending_product("Баллончик краски", /obj/item/toy/crayon/spraycan, 25),

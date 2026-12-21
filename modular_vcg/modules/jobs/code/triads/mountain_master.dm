@@ -14,12 +14,6 @@
 		/datum/job_department/triad,
 	)
 
-	known_contacts = list(
-		JOB_DEPUTY_MOUNTAIN_MASTER,
-		JOB_TRIAD_RED_POLE,
-		JOB_TRIAD_BLUE_LANTERNS,
-		JOB_DEALER
-	)
 	allowed_splats = list(SPLAT_NONE)
 	description = "Вы глава Триады, тайной преступной организации. На вас все её дела и верность подчинённых."
 	minimum_masquerade = 3

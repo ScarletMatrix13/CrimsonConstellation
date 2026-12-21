@@ -1,5 +1,3 @@
-/// When each person may next cash in a delivery, keyed by ckey
-GLOBAL_LIST_EMPTY(postal_payout_cooldowns)
 /// When each person may next take a letter, keyed by ckey
 GLOBAL_LIST_EMPTY(postal_letter_cooldowns)
 
@@ -23,6 +21,20 @@ GLOBAL_LIST_EMPTY(postal_letter_cooldowns)
 			return TRUE
 	return FALSE
 
+/// Hands the whole balance out in cash
+/obj/lettermachine/attack_hand_secondary(mob/user, list/modifiers)
+	. = ..()
+	if(. == SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN)
+		return
+	if(money <= 0)
+		say("На балансе пусто.")
+		return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
+	var/payout = money
+	money = 0
+	user.put_in_hands(new /obj/item/stack/dollar(loc, payout))
+	say("Деньги выданы.")
+	return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
+
 /obj/lettermachine/Initialize(mapload)
 	. = ..()
 	RegisterSignal(src, COMSIG_ATOM_EXAMINE, PROC_REF(examine_delivery_rules))
@@ -30,16 +42,13 @@ GLOBAL_LIST_EMPTY(postal_letter_cooldowns)
 /obj/lettermachine/proc/examine_delivery_rules(atom/source, mob/user, list/examine_list)
 	SIGNAL_HANDLER
 	examine_list += span_notice("Письмо отдают адресату из рук в руки. Он распишется, и квитанцию можно сдать сюда.")
+	examine_list += span_notice("[EXAMINE_HINT("ПКМ")] забирает внесённые деньги.")
 
-/// Pays `user` for the delivery `receipt` records. FALSE when it is not theirs or they were paid too recently
+/// Pays `user` for the delivery `receipt` records. FALSE when the receipt is not theirs
 /obj/lettermachine/proc/pay_delivery(mob/living/user, obj/item/mark/receipt)
 	if(receipt.courier_key != user.ckey)
 		say("Квитанция выписана на другого курьера.")
 		return FALSE
-	if(GLOB.postal_payout_cooldowns[user.ckey] > world.time)
-		say("Следующую доставку можно будет подтвердить чуть позже.")
-		return FALSE
-	GLOB.postal_payout_cooldowns[user.ckey] = world.time + POSTAL_DELIVERY_COOLDOWN
 	user.put_in_hands(new /obj/item/stack/dollar(loc, POSTAL_DELIVERY_REWARD))
 	return TRUE
 

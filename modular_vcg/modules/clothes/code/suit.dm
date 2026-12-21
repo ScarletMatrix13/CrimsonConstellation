@@ -18,6 +18,11 @@
 	desc = "Нарядный бомбер."
 	icon_state = "fur2"
 
+/obj/item/clothing/suit/vampire/toggled/bomber_jacket/black
+	name = "bomber jacket"
+	desc = "A fancy bomber jacket."
+	icon_state = "fur3"
+
 /obj/item/clothing/suit/vampire/toggled/plain_jacket
 	name = "plain brown jacket"
 	desc = "Простая коричневая куртка."
@@ -30,6 +35,11 @@
 	name = "plain black jacket"
 	desc = "Простая чёрная куртка."
 	icon_state = "plain2"
+
+/obj/item/clothing/suit/vampire/toggled/plain_jacket/tan
+	name = "plain tan jacket"
+	desc = "A plain tan jacket."
+	icon_state = "plain3"
 
 /obj/item/clothing/suit/vampire/toggled/military_jacket
 	name = "military jacket"
@@ -123,3 +133,48 @@ CORVAX EDIT END */
 	name = "NPS Chief Ranger duty vest"
 	icon_state = "fbivest"
 	desc = "Композитный пуленепробиваемый бронежилет с маркировкой рейнджеров NPS, обеспечивающий улучшенную защиту. На нём знаки различия главного рейнджера."
+
+// Police riot/tactical armor, inbetween of normal police vest and eod armor
+/obj/item/clothing/suit/armor/riot/police
+	name = "police tactical riot suit"
+	desc = "Тактический противоударный комплект, созданный для полиции: хорошо защищает от ударов ближнего боя и даже от нападений диких животных, но сильно сковывает движения."
+	icon = 'modular_vcg/modules/clothes/icons/clothing.dmi'
+	worn_icon = 'modular_vcg/modules/clothes/icons/worn.dmi'
+	icon_state = "riot"
+	ONFLOOR_ICON_HELPER('modular_vcg/modules/clothes/icons/clothing_onfloor.dmi')
+// CORVAX EDIT ADD START - LETS POLICE WEAR THEIR GUNS
+	allowed = list(
+		/obj/item/card/id,
+		/obj/item/detective_scanner,
+		/obj/item/flashlight,
+		/obj/item/gun/ballistic,
+		/obj/item/gun/energy,
+		/obj/item/lighter,
+		/obj/item/melee/baton,
+		/obj/item/restraints/handcuffs,
+		/obj/item/reagent_containers/spray/pepper,
+		/obj/item/storage/fancy/cigarettes,
+		/obj/item/taperecorder,
+		/obj/item/tank/internals/emergency_oxygen,
+		/obj/item/tank/internals/plasmaman,
+		/obj/item/storage/belt/holster/detective,
+		/obj/item/storage/belt/holster/nukie,
+		/obj/item/storage/belt/holster/energy,
+		/obj/item/gun/ballistic/shotgun/automatic/combat/compact,
+	)
+// CORVAX EDIT ADD END
+	flags_inv = HIDEJUMPSUIT
+	clothing_flags = THICKMATERIAL
+	slowdown = 0.25
+	w_class = WEIGHT_CLASS_BULKY
+	armor_type = /datum/armor/riot_suit
+
+/datum/armor/riot_suit
+	melee = 75
+	bullet = 50
+	laser = 10
+	energy = 10
+	bomb = 55
+	fire = 45
+	acid = 10
+	wound = 50

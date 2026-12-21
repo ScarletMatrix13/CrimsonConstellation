@@ -230,6 +230,10 @@
 		if(JOB_UNAVAILABLE_FERA_AUSPICE)
 			return "Покровительство вашего персонажа не подходит для игры за [job_title_ru(jobtitle)]."
 		// DARKPACK EDIT END
+		// CORVAX EDIT ADD START - GAROU_JOBS
+		if(JOB_UNAVAILABLE_FERA_BREED)
+			return "Порода вашего персонажа не подходит для игры за [job_title_ru(jobtitle)]."
+		// CORVAX EDIT ADD END
 		// CRIMSON EDIT ADD START
 		if(JOB_UNAVAILABLE_DONATOR)
 			return "Чтобы играть за [job_title_ru(jobtitle)], нужно быть донатером."

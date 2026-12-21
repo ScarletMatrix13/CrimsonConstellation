@@ -41,7 +41,7 @@
 /datum/discipline_power/serpentis/the_eyes_of_the_serpent/proc/immobilize_target(mob/living/target, duration = 5 SECONDS)
 	ADD_TRAIT(target, TRAIT_IMMOBILIZED, DISCIPLINE_TRAIT(type))
 	RegisterSignals(target, list(COMSIG_ATOM_ATTACKBY, COMSIG_MOB_ITEM_ATTACK, COMSIG_PROJECTILE_PREHIT), PROC_REF(on_target_attacked))
-	if(do_after(owner, duration, target))
+	if(do_after(owner, duration, target, interaction_key = disc_interaction_key))
 		release_target(target)
 		return TRUE
 	else
@@ -62,6 +62,8 @@
 
 /datum/discipline_power/serpentis/the_eyes_of_the_serpent/can_activate_untargeted(alert)
 	. = ..()
+	if (!.)
+		return .
 	if (owner?.is_eyes_covered())
 		if (alert)
 			to_chat(owner, span_warning("С закрытыми глазами [name] не применить!"))
@@ -105,6 +107,8 @@
 
 /datum/discipline_power/serpentis/the_tongue_of_the_asp/can_activate_untargeted(alert)
 	. = ..()
+	if (!.)
+		return .
 	if (owner?.is_mouth_covered())
 		if (alert)
 			to_chat(owner, span_warning("С закрытым ртом [name] не применить!"))
@@ -142,18 +146,21 @@
 
 /datum/discipline_power/serpentis/the_skin_of_the_adder/pre_activation_checks()
 	. = ..()
+	//this needs a sprite
+	choice = tgui_alert(owner, "Насколько заметной будет чешуя на вашем теле?", "Чешуя", list("Едва заметной", "Явной"))
+	if(isnull(choice))
+		return FALSE
 	owner.adjust_blood_pool(-1)
 
 /datum/discipline_power/serpentis/the_skin_of_the_adder/activate()
 	. = ..()
-	//this needs a sprite
-	choice = tgui_alert(owner, "Насколько заметной будет чешуя на вашем теле?", "Чешуя", list("Едва заметной", "Явной"))
-	if(choice == "Явной")
-		owner.st_add_stat_mod(STAT_INTIMIDATION, 2, "Serpentis") // 'reduce intimidation difficulties by two' placeholder
-		owner.st_add_stat_mod(STAT_STAMINA, 3, "Serpentis") // 'reduces all soak difficulty to 5' placeholder
-		ADD_TRAIT(owner, TRAIT_MASQUERADE_VIOLATING_FACE, DISCIPLINE_TRAIT(type))
-	else
-		owner.st_add_stat_mod(STAT_STAMINA, 2, "Serpentis") // permanently on with no downsides according to dav20. its staying at fort one bro
+	switch(choice)
+		if("Явной")
+			owner.st_add_stat_mod(STAT_INTIMIDATION, 2, "Serpentis") // 'reduce intimidation difficulties by two' placeholder
+			owner.st_add_stat_mod(STAT_STAMINA, 3, "Serpentis") // 'reduces all soak difficulty to 5' placeholder
+			ADD_TRAIT(owner, TRAIT_MASQUERADE_VIOLATING_FACE, DISCIPLINE_TRAIT(type))
+		if("Едва заметной")
+			owner.st_add_stat_mod(STAT_STAMINA, 2, "Serpentis") // permanently on with no downsides according to dav20. its staying at fort one bro
 	ADD_TRAIT(owner, TRAIT_SERPENTIS_SKIN, DISCIPLINE_TRAIT(type)) //ideally this would either be blatantly obvious or not so much depending on the choice. I guess masq violating face trait will work for obvious.
 	owner.st_add_stat_clamp(STAT_APPEARANCE, 0, "Serpentis")
 	/*
@@ -163,12 +170,13 @@
 
 /datum/discipline_power/serpentis/the_skin_of_the_adder/deactivate()
 	. = ..()
-	if(choice == "Явной")
-		owner.st_remove_stat_mod(STAT_INTIMIDATION, 2, "Serpentis")
-		owner.st_remove_stat_mod(STAT_STAMINA, 3, "Serpentis")
-		REMOVE_TRAIT(owner, TRAIT_MASQUERADE_VIOLATING_FACE, DISCIPLINE_TRAIT(type))
-	else
-		owner.st_remove_stat_mod(STAT_STAMINA, 2, "Serpentis")
+	switch(choice)
+		if("Явной")
+			owner.st_remove_stat_mod(STAT_INTIMIDATION, 2, "Serpentis")
+			owner.st_remove_stat_mod(STAT_STAMINA, 3, "Serpentis")
+			REMOVE_TRAIT(owner, TRAIT_MASQUERADE_VIOLATING_FACE, DISCIPLINE_TRAIT(type))
+		if("Едва заметной")
+			owner.st_remove_stat_mod(STAT_STAMINA, 2, "Serpentis")
 	REMOVE_TRAIT(owner, TRAIT_SERPENTIS_SKIN, DISCIPLINE_TRAIT(type))
 	owner.st_remove_stat_clamp(STAT_APPEARANCE, "Serpentis")
 
@@ -181,17 +189,20 @@
 	check_flags = DISC_CHECK_IMMOBILE | DISC_CHECK_CAPABLE | DISC_CHECK_LYING
 	vitae_cost = 1
 	violates_masquerade = TRUE
+	deactivcation_violates_masquerade = TRUE
 	cancelable = TRUE
 	toggled = TRUE
 	duration_length = 0
 	cooldown_length = 30 SECONDS
+	disc_interaction_key = DOAFTER_TRANSFORMATION
 	var/datum/action/cooldown/spell/shapeshift/cobra/cobra_form
 
 /datum/discipline_power/serpentis/the_form_of_the_cobra/pre_activation_checks()
 	. = ..()
-	if(do_after(owner, 4 SECONDS))
+	if(do_after(owner, 3 FAST_TURNS, timed_action_flags = IGNORE_USER_LOC_CHANGE|IGNORE_HELD_ITEM, interaction_key = disc_interaction_key))
 		return TRUE
 	else
+		to_chat(owner, span_warning("You are unable to transform!"))
 		return FALSE
 
 /datum/discipline_power/serpentis/the_form_of_the_cobra/activate()
@@ -207,11 +218,11 @@
 
 /datum/discipline_power/serpentis/the_form_of_the_cobra/deactivate()
 	UnregisterSignal(owner, COMSIG_LIVING_RETURNED_FROM_SHAPESHIFT)
-	. = ..()
 	cobra_form.Remove(owner)
 	QDEL_NULL(cobra_form)
-	owner.Stun(1.5 SECONDS)
-	owner.do_jitter_animation(3 SECONDS)
+	. = ..()
+	owner.Immobilize(1 FAST_TURNS)
+	owner.do_jitter_animation(1 FAST_TURNS)
 
 /datum/action/cooldown/spell/shapeshift/cobra
 	name = "Облик кобры"
@@ -225,8 +236,11 @@
 	cooldown_time = 5 SECONDS
 	revert_on_death = TRUE
 	die_with_shapeshifted_form = FALSE
-	possible_shapes = list(/mob/living/basic/cobra,
-	/mob/living/basic/cobra/typhon)
+	owner_has_control = FALSE
+	possible_shapes = list(
+		/mob/living/basic/cobra,
+		/mob/living/basic/cobra/typhon
+	)
 
 /mob/living/basic/cobra
 	name = "cobra form"
@@ -288,7 +302,7 @@
 
 	cooldown_length = 20 SECONDS
 
-	var/obj/item/urn/urn
+	var/obj/item/storage/urn/urn
 
 /datum/discipline_power/serpentis/the_heart_of_darkness/activate()
 	. = ..()
@@ -316,28 +330,42 @@
 		qdel(urn)
 		urn = null
 
-/obj/item/urn
+/obj/item/storage/urn
 	name = "organ urn"
 	desc = "В ней хранится кое-что из драгоценных органов..."
 	icon = 'modular_darkpack/modules/powers/icons/serpentis.dmi'
 	icon_state = "urn"
+	storage_type = /datum/storage/urn
 	var/mob/living/own
 
-/obj/item/urn/attackby(obj/item/I, mob/living/user, params)
+/obj/item/storage/urn/attackby(obj/item/I, mob/living/user, params)
 	. = ..()
 	qdel(src)
 
-/obj/item/urn/attack_self(mob/user)
+/obj/item/storage/urn/attack_self(mob/user)
 	. = ..()
+	balloon_alert(user, "ломает урну...")
+	if(!do_after(user, 3 SECONDS, src, timed_action_flags = IGNORE_USER_LOC_CHANGE|HIDE_INTERACTION))
+		return
 	qdel(src)
 
-/obj/item/urn/Destroy()
-	. = ..()
-	if(own && !QDELETED(own)) // CORVAX EDIT CHANGE - ORIGINAL: if(own)
+/obj/item/storage/urn/Destroy(force)
+	if(own && !QDELETED(own))	// CORVAX EDIT CHANGE - ORIGINAL: if(own)
 		own.death()
+	own = null
+	return ..()
 
-// CORVAX EDIT ADD
+// CORVAX EDIT START
 /datum/discipline_power/serpentis/the_heart_of_darkness/proc/on_urn_deleted(datum/source)
 	SIGNAL_HANDLER
 	urn = null
-// CORVAX EDIT ADD END
+// CORVAX EDIT END
+
+///The Urn storage datum, which can hold organs and nothing else.
+/datum/storage/urn
+	max_total_storage = 18
+	max_slots = 6
+
+/datum/storage/urn/New(atom/parent, max_slots, max_specific_storage, max_total_storage, rustle_sound, remove_rustle_sound)
+	. = ..()
+	set_holdable(/obj/item/organ)

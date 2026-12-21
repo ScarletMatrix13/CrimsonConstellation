@@ -16,6 +16,14 @@
 					SEND_SOUND(src, sound('modular_darkpack/modules/blood_drinking/sounds/need_blood.ogg', volume = 75))
 					to_chat(src, span_warning("Вы ещё не настолько отчаялись, чтобы пойти на <i>такое</i>."))
 					return
+
+			// CORVAX EDIT START
+			if(HAS_TRAIT(bit_living, TRAIT_VAMPBITE_BLOCKED))
+				SEND_SOUND(src, sound('modular_darkpack/modules/blood_drinking/sounds/need_blood.ogg', volume = 75))
+				to_chat(src, span_warning("Я не могу прокусить броню жертвы."))
+				return
+			// CORVAX EDIT END
+
 			// Allow for diablor?
 			if(!get_kindred_splat(bit_living) || !get_kindred_splat(src))
 				if(!CAN_HAVE_BLOOD(bit_living) || (bit_living.blood_volume <= 50) || (bit_living.bloodpool <= 0))

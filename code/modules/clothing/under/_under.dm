@@ -435,8 +435,10 @@
 				. += "Датчики жизненных показателей, похоже, включены."
 			if(SENSOR_COORDS)
 				. += "Датчики жизненных показателей и маячок слежения, похоже, включены."
+	/* // DARKPACK EDIT REMOVAL
 	else
 		. += span_tooltip("Вы всегда можете получить новые датчики из автолата", "Отсутствуют медицинские датчики.")
+	*/
 
 	if(LAZYLEN(attached_accessories))
 		var/list/accessories = list_accessories_with_icon(user)

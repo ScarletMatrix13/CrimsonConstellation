@@ -2,6 +2,7 @@ import { loadStyleSheet } from 'common/assets';
 import { EventBus } from 'tgui-core/eventbus';
 import { playMusic, stopMusic } from '../audio/handlers';
 import { chatMessage } from '../chat/handlers';
+import { handleSpeechFilter } from '../chat/speechFilterHandler'; // CORVAX EDIT ADD - Streamer Mode
 // CORVAX EDIT ADD START - Chat emotes
 import {
   handleEmotesAdd,
@@ -49,6 +50,7 @@ const listeners = {
   'audio/stopMusic': stopMusic,
   'chat/message': chatMessage,
   'player/set': playerSet,
+  'speechFilter/set': handleSpeechFilter, // CORVAX EDIT ADD - Streamer Mode
   'ping/reply': pingReply,
   'ping/soft': pingSoft,
   roundrestart,

@@ -37,6 +37,10 @@
 
 //whether or not the user can shop at this store.
 /obj/structure/retail/proc/can_shop(mob/user)
+	// CRIMSON EDIT ADDITION START - NO MESSAGE HERE OR ui_status WILL SPAM!!!!
+	if(refuses_police && is_police(user))
+		return FALSE
+	// CRIMSON EDIT ADDITION END
 	return TRUE
 
 /obj/structure/retail/can_interact(mob/user)
@@ -46,6 +50,10 @@
 
 /obj/structure/retail/attackby(obj/item/I, mob/user, params)
 	. = ..()
+	// CRIMSON EDIT ADDITION START - police lockout
+	if(refuses_police && refuse_police_customer(user, my_owner))
+		return
+	// CRIMSON EDIT ADDITION END
 	//CRIMSON GRID EDIT - PC
 	if(closed)
 		to_chat(user, span_alert("The shop is closed."))
@@ -190,6 +198,7 @@
 						to_chat(user, span_alert("Операция отклонена: недостаточно средств."))
 						return
 					//used_account.process_credit_fraud(user, product.price)
+					used_account.sms_purchase(product.price, product.name, src) // CORVAX EDIT ADD - BANK_SMS
 				else if(istype(held_item, /obj/item/stack/dollar))
 // CRIMSON EDIT START - Cash Purchase Update
 //					if(!held_item.use(product.price))

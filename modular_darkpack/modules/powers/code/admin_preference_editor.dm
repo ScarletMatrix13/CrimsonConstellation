@@ -278,8 +278,7 @@
 			target_prefs.value_cache[/datum/preference/numeric/generation] = new_gen
 			target_prefs.update_generation_discipline_side_effects(new_gen)
 			// CORVAX EDIT START
-			if(!isnull(target_prefs.admin_generation_floor))
-				target_prefs.admin_generation_floor = new_gen
+			target_prefs.admin_generation_floor = new_gen
 			target_prefs.clamp_immortal_age_to_generation(new_gen)
 			// CORVAX EDIT END
 			var/client/target_client = GLOB.directory[target_ckey]
@@ -303,6 +302,7 @@
 			new_floor = clamp(new_floor, LOWEST_GENERATION_LIMIT, HIGHEST_GENERATION_LIMIT)
 			target_prefs.admin_generation_floor = new_floor
 			target_prefs.clamp_immortal_age_to_generation(new_floor)
+			target_prefs.save_character()
 			message_admins("[key_name_admin(ui.user)] set generation floor [new_floor] for [ADMIN_LOOKUPFLW(target_ckey)] (this round only).")
 			log_admin("[key_name_admin(ui.user)] set generation floor [new_floor] for [ADMIN_LOOKUPFLW(target_ckey)] (this round only).")
 			return TRUE
@@ -311,6 +311,7 @@
 			if(!can_edit_generation)
 				return FALSE
 			target_prefs.admin_generation_floor = null
+			target_prefs.save_character()
 			message_admins("[key_name_admin(ui.user)] cleared generation floor for [ADMIN_LOOKUPFLW(target_ckey)].")
 			log_admin("[key_name_admin(ui.user)] cleared generation floor for [ADMIN_LOOKUPFLW(target_ckey)].")
 			return TRUE

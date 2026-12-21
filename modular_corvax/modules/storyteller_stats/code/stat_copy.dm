@@ -22,3 +22,6 @@
 	for(var/stat_path in stats)
 		var/datum/st_stat/stat = stats[stat_path]
 		.[stat_path] = stat.copy_stat()
+
+/datum/st_stat/proc/reset_freebie_points()
+	set_points(initial(points) - freebie_cost_spent)
