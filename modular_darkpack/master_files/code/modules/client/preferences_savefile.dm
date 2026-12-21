@@ -53,8 +53,15 @@
 
 	. = ..()
 
-/datum/preferences/load_character(slot)
-	. = ..()
+/datum/preferences/load_character(slot = default_slot)
+	// Generation is read by the parent, so restore this slot's admin limit first.
+	slot = sanitize_integer(slot, 1, max_save_slots, initial(default_slot))
+	var/previous_generation_floor = admin_generation_floor
+	var/list/loading_data = savefile.get_entry("character[slot]")
+	admin_generation_floor = loading_data?["admin_generation_floor"]
+	. = ..(slot)
+	if(default_slot != slot)
+		admin_generation_floor = previous_generation_floor
 	var/tree_key = "character[default_slot]"
 	var/list/save_data = savefile.get_entry(tree_key)
 
@@ -75,10 +82,6 @@
 		return
 	if(is_thin_blood_character())
 		update_generation_discipline_side_effects(read_preference(/datum/preference/numeric/generation))
-
-	// CORVAX EDIT ADD START
-	admin_generation_floor = save_data?["admin_generation_floor"]
-	// CORVAX EDIT ADD END
 
 /// Returns the ids of every discipline this character will spawn with.
 /datum/preferences/proc/get_discipline_ids()

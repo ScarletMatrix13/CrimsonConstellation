@@ -219,7 +219,7 @@ GLOBAL_LIST_INIT(vitae_spending_rate_by_gen, list(
 		return
 	var/client/player = GET_CLIENT(src)
 	var/datum/preferences/preferences = player?.prefs
-	var/trusted = preferences?.has_whitelist(WHITELIST_TRUSTED)
+	var/trusted = !!get_kindred_splat(src) && preferences?.has_whitelist(WHITELIST_TRUSTED)
 	var/max_level = trusted ? INFINITY : get_discipline_level_limit()
 	var/max_count = trusted ? INFINITY : get_discipline_count_limit()
 	var/active_count = 0

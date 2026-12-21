@@ -25,6 +25,7 @@ type DisciplineCardProps = {
   active: boolean;
   learned: boolean;
   generationDisabled: boolean;
+  canAdjustDisabled: boolean;
   lockedLevel: number;
   canActivate: boolean;
   canAdd: boolean;
@@ -44,6 +45,7 @@ function DisciplineCard(props: DisciplineCardProps) {
     active,
     learned,
     generationDisabled,
+    canAdjustDisabled,
     lockedLevel,
     canActivate,
     canAdd,
@@ -127,7 +129,7 @@ function DisciplineCard(props: DisciplineCardProps) {
               {!active && (
                 <Box inline color="orange" ml={0.5}>
                   {generationDisabled
-                    ? 'Отключена по поколению'
+                    ? 'Отключена из-за ограничений'
                     : learned
                       ? 'Изучена, неактивна'
                       : canAdd
@@ -143,12 +145,17 @@ function DisciplineCard(props: DisciplineCardProps) {
                 const position = i + 1;
                 const filled = position <= level;
                 const wouldIncrease = position > level;
-                const canAfford = trusted || pointsRemaining >= position - level;
+                const resetsToLesson =
+                  generationDisabled && lockedLevel > 0 && position === lockedLevel;
+                const canAfford =
+                  trusted || resetsToLesson || pointsRemaining >= position - level;
                 const clickable =
-                  !generationDisabled &&
-                  (active || !learned) &&
+                  (!generationDisabled || canAdjustDisabled) &&
+                  (active || !learned || generationDisabled) &&
                   position >= lockedLevel &&
-                  (position !== lockedLevel || level > lockedLevel) &&
+                  (position !== lockedLevel ||
+                    level > lockedLevel ||
+                    generationDisabled) &&
                   canAdd &&
                   (filled || canAfford);
                 return (
@@ -202,7 +209,9 @@ function DisciplinesInner(props: DisciplinesInnerProps) {
   const isGhoul = data.character_preferences.misc.splats === 'splat_ghoul';
   const isThinBlood = !isGhoul && !!data.generation_info?.thin_blood;
   const pointsSpent = data.discipline_points_spent ?? 0;
-  const trusted = !!data.is_trusted;
+  const trusted =
+    data.character_preferences.misc.splats === 'splat_kindred' &&
+    !!data.is_trusted;
   const generationCap = data.generation_discipline_cap ?? 5;
   const countCap = data.generation_discipline_count_cap ?? 5;
   const knownCount = data.known_discipline_count ?? 0;
@@ -335,7 +344,7 @@ function DisciplinesInner(props: DisciplinesInnerProps) {
               trusted ||
               path in learnedDisciplines ||
               generationDisabled ||
-              clanDisciplines.has(path) ||
+              (!isGhoul && clanDisciplines.has(path)) ||
               knownCount < countCap;
             const active = activeDisciplines.has(path);
             const knownLevel = Math.max(startupLevel, learnedLevel);
@@ -357,6 +366,7 @@ function DisciplinesInner(props: DisciplinesInnerProps) {
                 active={active}
                 learned={learnedLevel > 0}
                 generationDisabled={generationDisabled}
+                canAdjustDisabled={learnedLevel <= cappedDiscipline.max_level}
                 lockedLevel={lockedLevel}
                 canActivate={
                   knownLevel > 0 &&

@@ -44,6 +44,7 @@ type Data = {
   selected_slot: number;
   not_found: boolean;
   is_trusted: boolean;
+  discipline_unlimited: BooleanLike;
   character_slots: { slot: number; name: string }[];
   discipline_levels: Record<string, number>;
   learned_disciplines: Record<string, number>;
@@ -477,6 +478,7 @@ export function AdminPreferenceEditor() {
   const connected = connected_ckeys || [];
   const invalidSet = new Set(invalid_ckeys || []);
   const trustedSet = new Set(trusted_ckeys || []);
+  const disciplineUnlimited = !!data.discipline_unlimited;
 
   const handleDotClick = (
     path: string,
@@ -711,9 +713,9 @@ export function AdminPreferenceEditor() {
                 {generation_info && (
                   <Section title={generation_info.title}>
                     <Box color="label">
-                      Discipline level cap: {is_trusted ? 'intrinsic' : generation_info.discipline_cap},
+                      Discipline level cap: {disciplineUnlimited ? 'intrinsic' : generation_info.discipline_cap},
                       learned Discipline cap:{' '}
-                      {is_trusted ? '∞' : generation_info.discipline_count_cap}
+                      {disciplineUnlimited ? '∞' : generation_info.discipline_count_cap}
                       {generation_info.blood_pool != null &&
                         `, blood pool: ${generation_info.blood_pool}`}
                       .
@@ -772,14 +774,14 @@ export function AdminPreferenceEditor() {
                               bold
                               ml={0.5}
                               color={
-                                !is_trusted && discipline_validation.total >
+                                !disciplineUnlimited && discipline_validation.total >
                                 (generation_info?.discipline_count_cap ?? 5)
                                   ? 'red'
                                   : 'white'
                               }
                             >
                               {discipline_validation.total} /{' '}
-                              {is_trusted ? '∞' : (generation_info?.discipline_count_cap ?? 5)}
+                              {disciplineUnlimited ? '∞' : (generation_info?.discipline_count_cap ?? 5)}
                             </Box>
                           </Stack.Item>
                           <Stack.Item ml={2}>
@@ -791,7 +793,7 @@ export function AdminPreferenceEditor() {
                               bold
                               ml={0.5}
                               color={
-                                !is_trusted && discipline_validation.additional_rare > 2
+                                !disciplineUnlimited && discipline_validation.additional_rare > 2
                                   ? 'red'
                                   : 'white'
                               }
@@ -800,7 +802,7 @@ export function AdminPreferenceEditor() {
                             </Box>
                           </Stack.Item>
                           <Stack.Item ml={2}>
-                            {is_trusted ? (
+                            {disciplineUnlimited ? (
                               <Box inline color="green">
                                 <Icon name="shield-halved" mr={0.5} />
                                 Trusted
@@ -809,7 +811,7 @@ export function AdminPreferenceEditor() {
                               <>
                                 <Box inline color="label">
                                   <Icon name="shield" mr={0.5} />
-                                  Untrusted
+                                  {is_trusted ? 'Trusted · normal limits' : 'Untrusted'}
                                 </Box>
                                 <Box inline ml={1}>
                                   {discipline_validation.valid ? (
@@ -865,7 +867,16 @@ export function AdminPreferenceEditor() {
                             <DisciplineCard
                               key={path}
                               path={path}
-                              discipline={discipline}
+                              discipline={{
+                                ...discipline,
+                                max_level: disciplineUnlimited
+                                  ? discipline.max_level
+                                  : Math.min(
+                                      discipline.max_level,
+                                      generation_info?.discipline_cap ??
+                                        discipline.max_level,
+                                    ),
+                              }}
                               level={level}
                               isOwned={isOwned}
                               isClanDiscipline={clanSet.has(path)}
