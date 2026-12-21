@@ -41,10 +41,18 @@
 		new /datum/data/vending_product("Баночка мультивера", /obj/item/storage/pill_bottle/multiver, 150),
 		new /datum/data/vending_product("Автоинъектор адреналина", /obj/item/reagent_containers/hypospray/medipen, 100),
 		new /datum/data/vending_product("Стоматологические щипцы", /obj/item/wirecutters/pliers, 300),
+		new /datum/data/vending_product("Термометр", /obj/item/thermometer, 20),
+		// new /datum/data/vending_product("маленькая мензурка", /obj/item/reagent_containers/cup/beaker, 50),	// CORVAX EDIT REMOVAL
+		// new /datum/data/vending_product("большая мензурка", /obj/item/reagent_containers/cup/beaker/large, 100),	// CORVAX EDIT REMOVAL
+		// new /datum/data/vending_product("огромная мензурка", /obj/item/reagent_containers/cup/beaker/plastic, 150),	// CORVAX EDIT REMOVAL
+		new /datum/data/vending_product("пипетка", /obj/item/reagent_containers/dropper, 20),
 // CRIMSON EDIT ADD END - Shop Inventories Additions
 // CRIMSON EDIT ADD START - Magadon Drugs
-		new /datum/data/vending_product("magafinil pill bottle", /obj/item/storage/pill_bottle/magafinil, 200),
-		new /datum/data/vending_product("magaloft pill bottle", /obj/item/storage/pill_bottle/magaloft, 250),
-		new /datum/data/vending_product("magaversidin pill bottle", /obj/item/storage/pill_bottle/magaversidin, 300),
+		new /datum/data/vending_product("Баночка магафинила", /obj/item/storage/pill_bottle/magafinil, 200),
+		new /datum/data/vending_product("Баночка магалофта", /obj/item/storage/pill_bottle/magaloft, 250),
+		new /datum/data/vending_product("Баночка магаверзидина", /obj/item/storage/pill_bottle/magaversidin, 300),
+		new /datum/data/vending_product("Баночка магадыха", /obj/item/tank/internals/emergency_oxygen/wyrm_combatstims, 3000),
+		new /datum/data/vending_product("Баночка магадыха+", /obj/item/clothing/mask/gas/darkpack/tactical, 800),//
+
 // CRIMSON EDIT ADD END - Magadon Drugs
 	)

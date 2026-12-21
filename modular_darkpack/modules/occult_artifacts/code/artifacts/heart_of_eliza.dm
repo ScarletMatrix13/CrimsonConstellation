@@ -3,6 +3,7 @@
 	true_desc = "Усиливает удары в ближнем бою."
 	icon_state = "h_eliza"
 	research_value = 30
+	rank = 2
 
 /obj/item/occult_artifact/vampire/heart_of_eliza/grant_powers()
 	. = ..()

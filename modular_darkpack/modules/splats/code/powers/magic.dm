@@ -22,6 +22,7 @@
 	magic_info.magic_strength = magic_strength
 	magic_info.magic_type = magic_type
 	magic_info.magic_subtype = magic_subtype
+	QDEL_IN(src, 3 SCENES) // CORVAX EDIT ADD - SENDMAPS_LOAD, the traces never expired and piled up in view for the whole round
 
 /obj/effect/abstract/magic_after_effect/get_magic_sources()
 	. = ..()

@@ -1,6 +1,6 @@
 /datum/job/vampire/branch_lead
 	title = JOB_PENTEX_LEAD
-	description = "Вы нынешний глава филиала \"Эндрон Интернейшнл\" в Сан-Франциско. Ваша задача - наращивать производство и держать своих клоунов в узде."
+	description = "Вы нынешний глава филиала " + MAIN_EVIL_COMPANY + " в Сан-Франциско. Ваша задача - наращивать производство и держать своих клоунов в узде."
 	auto_deadmin_role_flags = DEADMIN_POSITION_HEAD
 	faction = FACTION_PENTEX
 	total_positions = 1
@@ -22,6 +22,7 @@
 	outfit = /datum/outfit/job/vampire/branch_lead
 
 	alt_titles = list(
+		JOB_PENTEX_LEAD,
 		"Endron Branch Lead",
 		"Endron Branch Director",
 		"Endron Regional Director",
@@ -36,15 +37,6 @@
 	)
 
 	tgui_icon = FA_ICON_VIRUS
-
-	known_contacts = list(
-		JOB_PENTEX_EXEC,
-		JOB_PENTEX_AFFAIRS,
-		JOB_PENTEX_SEC_CHIEF,
-		JOB_PENTEX_EMPLOYEE,
-		JOB_PENTEX_SEC
-	)
-
 	paycheck = PAYCHECK_COMMAND
 	paycheck_department = ACCOUNT_SEC
 

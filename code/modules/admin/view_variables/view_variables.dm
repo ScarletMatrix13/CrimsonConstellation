@@ -66,7 +66,8 @@ ADMIN_VERB_ONLY_CONTEXT_MENU(debug_variables, R_NONE, "View Variables", /datum)
 		src << browse_rsc(sprite, "vv[hash].png")
 		sprite_text = no_icon ? "\[NO ICON\]" : "<img src='vv[hash].png'></td><td>"
 
-	title = "[thing] ([REF(thing)]) = [type]"
+	// CORVAX EDIT ADD - SECURITY_FIXES: displayed atom names already contain entities.
+	title = "[html_encode(html_decode("[thing]"))] ([REF(thing)]) = [type]" // CORVAX EDIT CHANGE - SECURITY_FIXES. ORIGINAL: title = "[thing] ([REF(thing)]) = [type]"
 	var/formatted_type = replacetext("[type]", "/", "<wbr>/")
 
 	var/list/header = islist ? (isalist ? list("<b>/alist</b>") : list("<b>/list</b>")) : thing.vv_get_header()

@@ -3,7 +3,7 @@
 	desc = {"Третий глаз помогает вам исцелять и защищать.
 ● Биение жизни: Восприятие + Эмпатия (сложность 7)
 ●● Обезболивающее касание: Воля (сложность 8, если цель против)
-●●● Корпоре сано: без проверки
+●●● Корпоре Cано: без проверки
 ●●●● Око пастыря: без проверки
 ●●●●● Менс сана: Интеллект + Эмпатия (сложность 8)"}
 	id = DISCIPLINE_OBEAH
@@ -302,7 +302,7 @@
 	if(!carbon_target)
 		return
 	var/obj/item/organ/brain/target_brain = carbon_target.get_organ_by_type(/obj/item/organ/brain)
-	var/list/gotten_traumas = target_brain.traumas
+	var/list/gotten_traumas = target_brain.traumas.Copy() // CORVAX EDIT CHANGE - the string must not land in the brain list
 	if(carbon_target.has_quirk(/datum/quirk/darkpack/derangement))
 		gotten_traumas += "Психическое расстройство"
 	var/chosen_derangement = tgui_input_list(owner, "Выберите, какую травму исцелить", "Травмы", gotten_traumas)

@@ -126,6 +126,11 @@
 		to_chat(owner, span_warning("Зверь в [target.declent_ru(PREPOSITIONAL)] не подчиняется Доминированию — цель в Ярости."))
 		return FALSE
 
+	// CRIMSON EDIT ADDITION START - PRINCE DIPLOMACY
+	if(owner.mind?.assigned_role == JOB_PRINCE || owner.mind?.assigned_role == JOB_PRIMOGEN_VENTRUE)
+		theirpower -= 2
+	// CRIMSON EDIT ADDITION END - PRINCE DIPLOMACY
+
 	if(HAS_TRAIT(target, TRAIT_IRON_WILL))
 		theirpower += 3
 
@@ -141,9 +146,6 @@
 
 	if(HAS_TRAIT(owner, TRAIT_ENCHANTING_VOICE))
 		theirpower -= 2
-
-	if(HAS_TRAIT(target, TRAIT_TRUE_FAITH))	// CORVAX EDIT
-		theirpower += 15
 
 	if(!get_kindred_splat(target)) // Is our target mortal?
 		if(HAS_TRAIT(owner, TRAIT_GRAVE_SMELL)) // Are we stinky?
@@ -187,6 +189,10 @@
 		to_chat(owner, span_warning("Подчинить [target.declent_ru(ACCUSATIVE)] не удаётся: этого зверя не укротить!"))
 		return FALSE
 
+	if(HAS_TRAIT(target, TRAIT_TRUE_FAITH))	// CORVAX EDIT ADD
+		to_chat(owner, span_warning("Подчинить [target.declent_ru(ACCUSATIVE)] не удаётся!"))
+		return FALSE
+
 	if(numerical == TRUE)
 		return mypower
 
@@ -199,7 +205,7 @@
 	target.dominate_feedback("Взгляд сковал вас!") // CORVAX EDIT
 	ADD_TRAIT(target, TRAIT_PACIFISM, "dominate") // CRIMSON EDIT ADD - DOM PACIFY
 	RegisterSignals(target, list(COMSIG_ATOM_ATTACKBY, COMSIG_MOB_ITEM_ATTACK, COMSIG_PROJECTILE_PREHIT), PROC_REF(on_target_attacked))
-	if(do_after(owner, duration, target))
+	if(do_after(owner, duration, target, interaction_key = disc_interaction_key))
 		release_target(target)
 		return TRUE
 	else

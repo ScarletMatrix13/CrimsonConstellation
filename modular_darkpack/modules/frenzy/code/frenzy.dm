@@ -17,7 +17,8 @@
 		src.balloon_alert(src, "беги!")
 		apply_status_effect(/datum/status_effect/frenzy/flee, target)
 	else
-		to_chat(src, span_bolddanger(get_kindred_splat(src) ? "БЕЗУМИЕ." : "БЕШЕНСТВО."))
+		var/frenzy_word = get_kindred_splat(src) ? "БЕЗУМИЕ." : "БЕШЕНСТВО."
+		to_chat(src, span_bolddanger(frenzy_word))
 		src.balloon_alert(src, get_kindred_splat(src) ? "безумие!" : "бешенство!")
 		if(get_kindred_splat(src))
 			apply_status_effect(/datum/status_effect/frenzy/vampire_hunger, target)
@@ -46,6 +47,11 @@
 	roll_output_type = ROLL_FLAG_ROLLER|ROLL_FLAG_TARGET
 	numerical = TRUE
 
+/datum/storyteller_roll/frenzy/using_difficulty(mob/living/roller, atom/target)
+	. = ..()
+	if(HAS_TRAIT(roller, TRAIT_FRENZY_RESISTANT))
+		. -= 1
+
 /datum/storyteller_roll/frenzy/rotschreck
 	bumper_text = "Ротшрек"
 	applicable_stats = list(STAT_COURAGE)
@@ -65,6 +71,8 @@
 	// V20 p.51
 	if(HAS_TRAIT(roller, TRAIT_DIFFICULT_FRENZY))
 		. += 2
+	if(get_shifter_splat(roller))	//Abominations have difficulty resisting frenzy
+		. += 1
 	if(HAS_TRAIT(roller, TRAIT_UNCONTROLLABLE))
 		. = 10
 

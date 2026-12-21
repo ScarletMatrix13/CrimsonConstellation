@@ -36,7 +36,7 @@
 	return data
 
 /datum/preference/choiced/country_of_origin/apply_to_human(mob/living/carbon/human/target, value, datum/preferences/preferences)
-	target.country_of_origin = value
+	target.dna.country_of_origin = value
 	var/static/list/country_language_map
 	if(!country_language_map)
 		country_language_map = list(
@@ -154,8 +154,9 @@
 	if(!languages)
 		return
 	for(var/language_type in languages)
-		if(!target.has_language(language_type))
-			target.grant_language(language_type, SPOKEN_LANGUAGE|UNDERSTOOD_LANGUAGE, source = "province_of_origin")
+		if(target.has_language(language_type, SPOKEN_LANGUAGE|UNDERSTOOD_LANGUAGE))
+			continue
+		target.grant_language(language_type, SPOKEN_LANGUAGE|UNDERSTOOD_LANGUAGE, source = "country_of_origin")
 
 /datum/preference/choiced/state_of_origin
 	category = PREFERENCE_CATEGORY_NON_CONTEXTUAL
@@ -189,7 +190,7 @@
 	return data
 
 /datum/preference/choiced/state_of_origin/apply_to_human(mob/living/carbon/human/target, value, datum/preferences/preferences)
-	target.country_of_origin = "United States, [value]"
+	target.dna.state_of_origin = value
 
 /datum/preference/choiced/state_of_origin/is_accessible(datum/preferences/preferences)
 	. = ..()
@@ -222,7 +223,9 @@
 	return "Ontario"
 
 /datum/preference/choiced/province_of_origin/apply_to_human(mob/living/carbon/human/target, value, datum/preferences/preferences)
-	target.country_of_origin = "Canada, [value]"
+	if(!is_accessible(preferences))
+		return
+	target.dna.country_of_origin = "[value], Canada"
 	var/static/list/province_language_map
 	if(!province_language_map)
 		province_language_map = list(
@@ -267,7 +270,9 @@
 	return "England"
 
 /datum/preference/choiced/nation_of_origin/apply_to_human(mob/living/carbon/human/target, value, datum/preferences/preferences)
-	target.country_of_origin = "United Kingdom, [value]"
+	if(!is_accessible(preferences))
+		return
+	target.dna.country_of_origin = "[value], United Kingdom"
 	var/static/list/nation_language_map
 	if(!nation_language_map)
 		nation_language_map = list(

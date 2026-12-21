@@ -105,12 +105,15 @@
 		// if we're a tall picture, swap our focus to height to stay in frame
 		width_height = "height"
 	user << browse_rsc(picture.picture_image, "tmp_photo.png")
-	user << browse("<html><head><meta http-equiv='Content-Type' content='text/html; charset=UTF-8'><title>[name]</title></head>" \
+	// CORVAX EDIT CHANGE START - SECURITY_FIXES: escape the title and caption; use the actual window id on close.
+	// Names and captions are encoded by their text-input and picture-metadata producers.
+	user << browse("<html><head><meta http-equiv='Content-Type' content='text/html; charset=UTF-8'><title>[html_encode(html_decode(name))]</title></head>" \
 		+ "<body style='overflow:hidden;margin:0;text-align:center'>" \
 		+ "<img src='tmp_photo.png' [width_height]='480' style='image-rendering:pixelated' />" \
-		+ "[scribble ? "<br>Written on the back:<br><i>[scribble]</i>" : ""]"\
+		+ "[scribble ? "<br>Written on the back:<br><i>[html_encode(html_decode(scribble))]</i>" : ""]"\
 		+ "</body></html>", "window=photo_showing;size=[scribble ? "480x580" : "480x480"]")
-	onclose(user, "[name]")
+	onclose(user, "photo_showing")
+	// CORVAX EDIT CHANGE END
 
 GAME_VERB_SRC(/obj/item/photo, rename, usr, "Rename photo", null)
 

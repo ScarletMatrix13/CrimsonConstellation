@@ -39,7 +39,8 @@
 		new /datum/data/vending_product("Лист картона", /obj/item/stack/sheet/cardboard, 10),
 		new /datum/data/vending_product("Железные прутья", /obj/item/stack/rods/ten, 30),
 		new /datum/data/vending_product("Моток кабеля", /obj/item/stack/cable_coil/thirty, 30),
-		new /datum/data/vending_product("Сбалансированная городская рация", /obj/item/radio, 25),
+		new /datum/data/vending_product("Городская рация", /obj/item/radio, 25),
+		// new /datum/data/vending_product("sledgehammer", /obj/item/sledgehammer/vamp),
 // CRIMSON EDIT ADD END - Shop Inventories Additions
 		new /datum/data/vending_product("package wrap", /obj/item/stack/package_wrap, 10),
 		new /datum/data/vending_product("pillow", /obj/item/pillow, 10),

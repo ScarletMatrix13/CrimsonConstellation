@@ -13,5 +13,6 @@
 		new /datum/data/vending_product("Блокфлейта", /obj/item/instrument/recorder),
 		new /datum/data/vending_product("Глокеншпиль", /obj/item/instrument/glockenspiel),
 		new /datum/data/vending_product("Бумбокс", /obj/item/boombox),
-		new /datum/data/vending_product("Коробка музыкальных кассет", /obj/item/storage/box/music_tapes, 50)
+		new /datum/data/vending_product("Коробка музыкальных кассет", /obj/item/storage/box/music_tapes, 50),
+		new /datum/data/vending_product("Наушники", /obj/item/instrument/piano_synth/headphones)
 	)

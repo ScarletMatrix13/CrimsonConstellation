@@ -195,19 +195,19 @@
 		to_chat(owner, span_warning("Чёрный метаморфоз уже начался!"))
 		return FALSE
 
-	var/timer = 2 TURNS
-	if(owner.get_generation() <= 9)
-		timer = 1 TURNS
-		to_chat(owner, span_warning("Тело стремительно сливается с тенями..."))
-	else
+	if(owner.get_generation() >= 10)
+		activating = TRUE
 		to_chat(owner, span_warning("Тело начинает сливаться с тенями..."))
+		if(do_after(owner, 2 TURNS, timed_action_flags = (IGNORE_USER_LOC_CHANGE | IGNORE_TARGET_LOC_CHANGE | IGNORE_HELD_ITEM), interaction_key = disc_interaction_key))
+			return TRUE
+	else if(owner.get_generation() <= 9)
+		activating = TRUE
+		to_chat(owner, span_warning("Тело стремительно сливается с тенями..."))
+		if(do_after(owner, 1 TURNS, timed_action_flags = (IGNORE_USER_LOC_CHANGE | IGNORE_TARGET_LOC_CHANGE | IGNORE_HELD_ITEM), interaction_key = disc_interaction_key))
+			return TRUE
 
-	activating = TRUE
-	if(!do_after(owner, timer, timed_action_flags = (IGNORE_USER_LOC_CHANGE | IGNORE_TARGET_LOC_CHANGE | IGNORE_HELD_ITEM)))
-		activating = FALSE
-		return FALSE
-
-	return TRUE
+	activating = FALSE
+	return FALSE
 
 /datum/discipline_power/obtenebration/black_metamorphosis/activate()
 	. = ..()
@@ -262,17 +262,17 @@
 	if(owner.get_generation() >= 10)
 		activating = TRUE
 		to_chat(owner, span_warning("Тело медленно расплывается чернильным пятном тени..."))
-		if(do_after(owner, 3 TURNS, timed_action_flags = (IGNORE_USER_LOC_CHANGE | IGNORE_TARGET_LOC_CHANGE | IGNORE_HELD_ITEM)))
+		if(do_after(owner, 3 TURNS, timed_action_flags = (IGNORE_USER_LOC_CHANGE | IGNORE_TARGET_LOC_CHANGE | IGNORE_HELD_ITEM), interaction_key = disc_interaction_key))
 			return TRUE
 	else if(owner.get_generation() == 9)
 		activating = TRUE
 		to_chat(owner, span_warning("Тело расплывается чернильным пятном тени..."))
-		if(do_after(owner, 2 TURNS, timed_action_flags = (IGNORE_USER_LOC_CHANGE | IGNORE_TARGET_LOC_CHANGE | IGNORE_HELD_ITEM)))
+		if(do_after(owner, 2 TURNS, timed_action_flags = (IGNORE_USER_LOC_CHANGE | IGNORE_TARGET_LOC_CHANGE | IGNORE_HELD_ITEM), interaction_key = disc_interaction_key))
 			return TRUE
 	else if(owner.get_generation() <= 8)
 		activating = TRUE
 		to_chat(owner, span_warning("Тело стремительно расплывается чернильным пятном тени..."))
-		if(do_after(owner, 1 TURNS, timed_action_flags = (IGNORE_USER_LOC_CHANGE | IGNORE_TARGET_LOC_CHANGE | IGNORE_HELD_ITEM)))
+		if(do_after(owner, 1 TURNS, timed_action_flags = (IGNORE_USER_LOC_CHANGE | IGNORE_TARGET_LOC_CHANGE | IGNORE_HELD_ITEM), interaction_key = disc_interaction_key))
 			return TRUE
 
 /datum/discipline_power/obtenebration/tenebrous_form/activate()

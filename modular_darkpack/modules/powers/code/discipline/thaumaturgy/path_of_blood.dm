@@ -213,6 +213,7 @@
 	grouped_powers = list()
 
 /datum/discipline_power/thaumaturgy/blood_of_potency/can_activate_untargeted(alert = FALSE)
+
 	. = ..()
 	if(!.)
 		return FALSE
@@ -224,7 +225,6 @@
 		if(alert)
 			to_chat(owner, span_warning("Сделать вашу кровь ещё могущественнее невозможно!"))
 		return FALSE
-	return TRUE
 
 /datum/discipline_power/thaumaturgy/blood_of_potency/activate()
 	if(..())

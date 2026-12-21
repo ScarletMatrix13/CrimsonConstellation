@@ -34,3 +34,8 @@
 		STAT_ATHLETICS = 4,
 		STAT_MEDICINE = 5,
 	)
+
+/obj/item/radio/headset/darkpack/police/autolink/Initialize(mapload)
+	. = ..()
+	set_frequency(FREQ_POLICE)
+	radio_id = rand(1, 999)

@@ -5,7 +5,7 @@
 	human.gender = human.dna.species.sexes ? pick(MALE, FEMALE, PLURAL, NEUTER) : PLURAL
 	human.physique = human.gender
 	human.real_name = human.generate_random_mob_name()
-	human.name = human.get_visible_name()
+	human.update_visible_name() // CORVAX EDIT CHANGE - ORIGINAL: human.name = human.get_visible_name()
 	human.set_hairstyle(random_hairstyle(human.gender), update = FALSE)
 	human.set_facial_hairstyle(random_facial_hairstyle(human.gender), update = FALSE)
 	human.set_haircolor("#[random_color()]", update = FALSE)
@@ -30,7 +30,7 @@
 	human.gender = human.dna.species.sexes ? pick(MALE, FEMALE) : PLURAL
 	human.physique = human.gender
 	human.real_name = human.generate_random_mob_name()
-	human.name = human.get_visible_name()
+	human.update_visible_name() // CORVAX EDIT CHANGE - ORIGINAL: human.name = human.get_visible_name()
 	human.voice = SStts.random_tts_voice(human.gender)
 	human.set_eye_color(random_eye_color())
 	human.skin_tone = pick(GLOB.skin_tones)

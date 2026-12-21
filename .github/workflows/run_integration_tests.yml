@@ -54,6 +54,7 @@ jobs:
             tools/ci/run_server.sh
             modular_darkpack
             modular_vcg
+            modular_corvax
 
       - name: Configure BYOND version
         uses: ./.github/actions/configure_byond_version

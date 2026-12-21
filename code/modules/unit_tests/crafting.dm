@@ -14,6 +14,7 @@
 
 /datum/unit_test/crafting/Run()
 	crafter = allocate(__IMPLIED_TYPE__)
+	ADD_TRAIT(crafter, TRAIT_TRUE_FAITH, TRAIT_SOURCE_UNIT_TESTS) // CORVAX EDIT ADD - True Faith recipes
 
 	clear_trash()
 

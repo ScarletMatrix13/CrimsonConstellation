@@ -10,9 +10,10 @@
 	if(!activated)
 		activated = TRUE
 		alpha = 28
-		if(last_activator && last_activator.faction)	// CORVAX EDIT ADD
+		var/list/activator_faction = last_activator?.get_faction() // CORVAX EDIT ADD
+		if(activator_faction)	// CORVAX EDIT ADD
 			activator_bonus = last_activator.thaum_damage_plus
-			faction = last_activator.faction.Copy()
+			faction = activator_faction.Copy() // CORVAX EDIT CHANGE - ORIGINAL: faction = last_activator.faction.Copy()
 			faction -= FACTION_NEUTRAL
 		AddElement(/datum/element/connect_loc, list(COMSIG_ATOM_ENTERED = PROC_REF(on_crossed)))
 
@@ -21,7 +22,7 @@
 
 	if(isliving(arrived) && activated)
 		var/mob/living/L = arrived
-		if(length(L.faction & faction))
+		if(length(L.get_faction() & faction)) // CORVAX EDIT CHANGE - ORIGINAL: if(length(L.faction & faction))
 			return
 		L.adjust_fire_loss(50 + activator_bonus)
 		log_combat(last_activator, arrived, "'s ward rune was triggered by")

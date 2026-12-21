@@ -148,6 +148,7 @@
 	remove_from_ticket_writers(sender, needed_ticket, FALSE)
 	needed_ticket.messages += list(list(
 		"sender" = sender.key,
+		"public_sender" = ticket_public_key(sender.key),
 		"message" = emoji_parse(message),
 		"time" = TICKET_TIMESTAMP(),
 	))
@@ -305,7 +306,7 @@
 			player,
 			fieldset_block(
 				title,\
-				"[TICKET_REPLY_LINK(id, admin.key)]\n\n\
+				"[TICKET_REPLY_LINK(id, ticket_public_key(admin.key))]\n\n\
 				[span_class(text_span_class, message)]\n\n\
 				[span_class(text_span_class, "Нажмите на ник, чтобы ответить. Либо [TICKET_OPEN_LINK(id, "откройте чат")].")]",\
 				"boxed_message [needed_ticket.get_boxed_message_class()]"\

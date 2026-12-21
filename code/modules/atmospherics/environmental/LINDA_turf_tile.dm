@@ -58,7 +58,7 @@
 
 /turf/open/Initialize(mapload)
 	if(!blocks_air)
-		air = create_gas_mixture()
+		air = get_shared_air() // CORVAX EDIT CHANGE - SHARED_AIR. ORIGINAL: air = create_gas_mixture()
 		if(planetary_atmos)
 			if(!SSair.planetary[initial_gas_mix])
 				var/datum/gas_mixture/immutable/planetary/mix = new
@@ -91,12 +91,20 @@
 /turf/open/assume_air(datum/gas_mixture/giver) //use this for machines to adjust air
 	if(!giver)
 		return FALSE
+	// CORVAX EDIT ADD START - SHARED_AIR
+	if(IS_SHARED_AIR(air))
+		return TRUE
+	// CORVAX EDIT ADD END
 	air.merge(giver)
 	update_visuals()
 	air_update_turf(FALSE, FALSE)
 	return TRUE
 
 /turf/open/remove_air(amount)
+	// CORVAX EDIT ADD START - SHARED_AIR
+	if(IS_SHARED_AIR(air))
+		return air.remove(amount)
+	// CORVAX EDIT ADD END
 	var/datum/gas_mixture/ours = return_air()
 	var/datum/gas_mixture/removed = ours.remove(amount)
 	update_visuals()
@@ -251,6 +259,11 @@
 	SSair.remove_from_active(src)
 
 /turf/open/process_cell(fire_count)
+	// CORVAX EDIT ADD START - SHARED_AIR
+	if(IS_SHARED_AIR(air))
+		SSair.remove_from_active(src)
+		return
+	// CORVAX EDIT ADD END
 	if(archived_cycle < fire_count) //archive self if not already done
 		LINDA_CYCLE_ARCHIVE(src)
 

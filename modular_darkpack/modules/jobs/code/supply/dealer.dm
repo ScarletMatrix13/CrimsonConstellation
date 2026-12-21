@@ -17,19 +17,6 @@
 
 	exp_requirements = EXP_REQ_MINOR
 	exp_required_type_department = EXP_TYPE_WAREHOUSE
-
-	known_contacts = list(
-		JOB_PRINCE,
-		JOB_SENESCHAL,
-		JOB_SHERIFF,
-		JOB_BARON,
-		JOB_SUPPLY_TECH,
-		JOB_HARPY,
-		JOB_EMISSARY,
-		JOB_HOS_COORDINATOR, // Crimson Grid Addition: Helios Overnight Services
-		JOB_HOS_EXECUTIVE, // Crimson Grid Addition: Helios Overnight Services
-		JOB_CITY_MAILMAN, // Crimson Grid Addition - Mail Office
-	)
 	allowed_splats = list(SPLAT_KINDRED, SPLAT_GHOUL, SPLAT_GAROU, SPLAT_NONE)
 	description = "Вы снабжаете товаром, законным и не очень, тех, у кого по ночам хватает дел. Вы сами себе хозяин, но знаете, что на вас точат зуб. Пора пристегнуться..."
 	minimum_masquerade = 0

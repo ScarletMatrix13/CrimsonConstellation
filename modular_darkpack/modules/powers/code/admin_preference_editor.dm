@@ -27,6 +27,7 @@
 	data["selected_slot"] = selected_slot
 	data["not_found"] = not_found
 	data["is_trusted"] = target_prefs?.has_whitelist(WHITELIST_TRUSTED) || FALSE
+	data["discipline_unlimited"] = FALSE
 	data["character_slots"] = list()
 	data["discipline_levels"] = list()
 	data["learned_disciplines"] = list()
@@ -94,6 +95,7 @@
 			data["headshot"] = is_safe_image_url(headshot) ? headshot : null // CORVAX EDIT ADD - SAFE_IMAGE_URLS
 
 			var/splat_path = target_prefs.read_preference(/datum/preference/choiced/splats)
+			data["discipline_unlimited"] = target_prefs.has_unlimited_disciplines(splat_path)
 			if(ispath(splat_path, /datum/splat))
 				var/datum/splat/splat_proto = GLOB.splat_prototypes[splat_path]
 				data["splat_name"] = splat_proto?.name
@@ -125,7 +127,7 @@
 			data["discipline_validation"] = validate_discipline_sheet(
 				validation_levels,
 				clan_discs,
-				target_prefs.has_whitelist(WHITELIST_TRUSTED),
+				target_prefs.has_unlimited_disciplines(splat_path),
 				FALSE,
 				is_ghoul ? 3 : get_max_discipline_count(gen_value)
 			)
@@ -189,16 +191,18 @@
 	if(!intrinsic || new_level > intrinsic)
 		return FALSE
 	if(new_level)
-		if(!has_whitelist(WHITELIST_TRUSTED))
+		if(!has_unlimited_disciplines(splat))
 			var/is_ghoul = ispath(splat, /datum/splat/vampire/ghoul)
 			var/generation = read_preference(/datum/preference/numeric/generation)
 			if(new_level > (is_ghoul ? 1 : get_max_discipline_level(generation)) || !has_discipline_slot(disc_path, is_ghoul ? 3 : get_max_discipline_count(generation)))
 				return FALSE
+		clear_trusted_discipline_archive(disc_path)
 		// Mark admin-granted Disciplines as stored knowledge at every generation,
 		// without replacing any level the character has actually learned.
 		if(isnull(learned_disciplines[disc_path]))
 			learned_disciplines[disc_path] = 0
 	else
+		clear_trusted_discipline_archive(disc_path)
 		learned_disciplines -= disc_path
 	if(new_level)
 		discipline_levels[disc_path] = new_level
@@ -278,8 +282,7 @@
 			target_prefs.value_cache[/datum/preference/numeric/generation] = new_gen
 			target_prefs.update_generation_discipline_side_effects(new_gen)
 			// CORVAX EDIT START
-			if(!isnull(target_prefs.admin_generation_floor))
-				target_prefs.admin_generation_floor = new_gen
+			target_prefs.admin_generation_floor = new_gen
 			target_prefs.clamp_immortal_age_to_generation(new_gen)
 			// CORVAX EDIT END
 			var/client/target_client = GLOB.directory[target_ckey]
@@ -303,6 +306,7 @@
 			new_floor = clamp(new_floor, LOWEST_GENERATION_LIMIT, HIGHEST_GENERATION_LIMIT)
 			target_prefs.admin_generation_floor = new_floor
 			target_prefs.clamp_immortal_age_to_generation(new_floor)
+			target_prefs.save_character()
 			message_admins("[key_name_admin(ui.user)] set generation floor [new_floor] for [ADMIN_LOOKUPFLW(target_ckey)] (this round only).")
 			log_admin("[key_name_admin(ui.user)] set generation floor [new_floor] for [ADMIN_LOOKUPFLW(target_ckey)] (this round only).")
 			return TRUE
@@ -311,6 +315,7 @@
 			if(!can_edit_generation)
 				return FALSE
 			target_prefs.admin_generation_floor = null
+			target_prefs.save_character()
 			message_admins("[key_name_admin(ui.user)] cleared generation floor for [ADMIN_LOOKUPFLW(target_ckey)].")
 			log_admin("[key_name_admin(ui.user)] cleared generation floor for [ADMIN_LOOKUPFLW(target_ckey)].")
 			return TRUE

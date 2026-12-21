@@ -30,3 +30,18 @@
 		SSmasquerade.log_surveillance(message, is_breach ? hearing_args[HEARING_SPEAKER] : null, \
 			notice = "Вы сболтнули лишнего. Свидетельство о нарушении хранится на аппарате прослушки.")
 		// CORVAX EDIT CHANGE END
+
+/obj/item/radio/vampire/talk_into_impl(atom/movable/talking_movable, message, channel, list/spans, datum/language/language, list/message_mods)
+	. = ..()
+	var/obj/item/smartphone/phone_loc = loc
+	if(!istype(phone_loc))
+		return
+	if(!phone_loc.violation_observer)
+		return
+	// CORVAX EDIT CHANGE START - MASQUERADE_BREACHES. ORIGINAL: SSmasquerade.log_phone_message("[talking_movable.name]: [message]", phone_loc) / var/is_breach = MASQUERADE_FILTER_CHECK(LOWER_TEXT(message)) / if(is_breach) SEND_SIGNAL(phone_loc, COMSIG_SEEN_MASQUERADE_VIOLATION, talking_movable)
+	var/is_breach = SSmasquerade.is_breaching_phrase(message)
+	SSmasquerade.log_surveillance("[talking_movable.name]: [message]", is_breach ? talking_movable : null, \
+		notice = "Вы сболтнули лишнего. Свидетельство о нарушении хранится на аппарате прослушки.")
+	// CORVAX EDIT CHANGE END
+
+// CORVAX EDIT REMOVE - MASQUERADE_BREACHES: the filter macro is gone, #undef MASQUERADE_FILTER_CHECK

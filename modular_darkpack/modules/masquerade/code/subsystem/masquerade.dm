@@ -6,11 +6,6 @@
 #define BREACH_WORD_CHARS "a-zа-я0-9_"
 // BYOND fails with "regexp too big" on one regex for the whole list
 #define BREACH_REGEX_MAX_LENGTH 1500
-// CORVAX EDIT START
-#ifndef COMSIG_MASQUERADE_LEVEL_DECREASED
-#define COMSIG_MASQUERADE_LEVEL_DECREASED "masquerade_level_decreased"
-#endif
-// CORVAX EDIT END
 
 SUBSYSTEM_DEF(masquerade)
 	name = "Masquerade"

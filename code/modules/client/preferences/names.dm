@@ -192,7 +192,7 @@
 	return pick(GLOB.hacker_aliases)
 
 /datum/preference/name/hacker_alias/is_valid(value)
-	return !isnull(reject_bad_name(value, allow_numbers = TRUE, cap_after_symbols = FALSE))
+	return istext(value) && !isnull(reject_bad_name(value, allow_numbers = TRUE, cap_after_symbols = FALSE))
 
 /datum/preference/name/hacker_alias/deserialize(input, datum/preferences/preferences)
 	return reject_bad_name(input, allow_numbers = TRUE, cap_after_symbols = FALSE)

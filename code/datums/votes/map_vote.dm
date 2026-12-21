@@ -3,8 +3,8 @@
 	display_name = "Карта" // CORVAX EDIT ADD
 	default_message = "Выберите карту следующего раунда!"
 	count_method = VOTE_COUNT_METHOD_SINGLE
-	winner_method = VOTE_WINNER_METHOD_NONE
-	display_statistics = FALSE
+	winner_method = VOTE_WINNER_METHOD_SIMPLE // CRIMSON EDIT CHANGE - Original: winner_method = VOTE_WINNER_METHOD_NONE
+	display_statistics = TRUE // CRIMSON EDIT CHANGE - Original: display_statistics = FALSE
 
 /datum/vote/map_vote/New()
 	. = ..()
@@ -55,6 +55,8 @@
 
 	return VOTE_AVAILABLE
 
+// CRIMSON EDIT REMOVAL START
+/*
 /datum/vote/map_vote/get_result_text(list/all_winners, real_winner, list/non_voters)
 	return null
 
@@ -75,6 +77,8 @@
 			choices[voting_for] += 1
 
 	return ..()
+*/
+// CRIMSON EDIT REMOVAL END
 
 /datum/vote/map_vote/finalize_vote(winning_option)
-	SSmap_vote.finalize_map_vote(src)
+	SSmap_vote.finalize_map_vote(src, winning_option) // CRIMSON EDIT CHANGE - Original: SSmap_vote.finalize_map_vote(src)

@@ -8,7 +8,7 @@
 	data["packs"] = list()
 	for(var/pack_id in SSshuttle.supply_packs)
 		var/datum/supply_pack/P = SSshuttle.supply_packs[pack_id]
-		if(P.order_flags & (ORDER_INVISIBLE | ORDER_EMAG_ONLY))
+		if(P.order_flags & (ORDER_INVISIBLE | ORDER_EMAG_ONLY | ORDER_SPECIAL))	// CORVAX EDIT +ORDER_SPECIAL
 			continue
 		data["packs"] += list(list(
 			"id" = pack_id,

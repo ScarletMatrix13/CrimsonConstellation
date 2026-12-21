@@ -1,0 +1,31 @@
+$include plexora.txt
+#include dbconfig.txt
+
+# Occasoinally log the output of memory debug to this rounds profiler folder.
+#AUTO_MEMORY_STATS
+
+## For easy embedding links for restricted feature notices.
+#PATREON_LINK https://www.patreon.com/dukeook
+#TWITCH_LINK https://www.twitch.tv/thedukeofook
+
+## Silero text-to-speech. Nothing is voiced unless TTS_ENABLED is uncommented
+#TTS_ENABLED
+## Silero API endpoint and token
+#TTS_API_URL_SILERO https://tts.example.com/tts
+#TTS_TOKEN_SILERO mytoken
+## Keep generated audio in data/tts_cache instead of deleting it after playback
+#TTS_CACHE_ENABLED
+## Voice the city NPCs too. Every NPC line becomes an API request, mind the load
+#TTS_NPC_ENABLED
+## CPU cores for ffmpeg sound effects (radio, megaphone), passed to taskset
+#FFMPEG_CPUAFFINITY 0-1
+## How many ffmpeg processes may run those effects at once
+#TTS_FFMPEG_WORKERS 2
+
+## SS Central (the sscentral Red cog) for Discord links
+#SS_CENTRAL_URL http://127.0.0.1:8440
+#SS_CENTRAL_TOKEN mytoken
+## Address players open to log in with Discord, falls back to SS_CENTRAL_URL
+#SS_CENTRAL_PUBLIC_URL https://example.com/central
+## Ready, join and observe stay closed until the player links Discord, admins are exempt
+#FORCE_DISCORD_VERIFICATION

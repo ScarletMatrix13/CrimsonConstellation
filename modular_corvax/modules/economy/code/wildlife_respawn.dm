@@ -31,7 +31,8 @@ SUBSYSTEM_DEF(wildlife)
 /datum/controller/subsystem/wildlife/fire(resumed)
 	for(var/animal_type in target_counts)
 		var/alive = 0
-		for(var/datum/weakref/ref as anything in LAZYCOPY(tracked[animal_type]))
+		var/list/refs = tracked[animal_type]
+		for(var/datum/weakref/ref as anything in LAZYCOPY(refs))
 			var/mob/living/animal = ref.resolve()
 			if(QDELETED(animal) || animal.stat == DEAD)
 				tracked[animal_type] -= ref

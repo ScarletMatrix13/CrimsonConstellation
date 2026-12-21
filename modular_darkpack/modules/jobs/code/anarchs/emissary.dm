@@ -14,18 +14,6 @@
 	)
 
 	tgui_icon = FA_ICON_WINE_GLASS_ALT
-
-	known_contacts = list(
-		JOB_BARON,
-		JOB_BRUISER,
-		JOB_SWEEPER,
-		JOB_TAPSTER,
-		JOB_PRINCE,
-		JOB_SHERIFF,
-		JOB_SENESCHAL,
-		JOB_HARPY,
-		JOB_DEALER
-	)
 	allowed_clans = list(VAMPIRE_CLAN_BRUJAH, VAMPIRE_CLAN_GANGREL, VAMPIRE_CLAN_CAITIFF, VAMPIRE_CLAN_NOSFERATU, VAMPIRE_CLAN_TOREADOR, VAMPIRE_CLAN_VENTRUE, VAMPIRE_CLAN_MALKAVIAN, VAMPIRE_CLAN_TREMERE, VAMPIRE_CLAN_DAUGHTERS_OF_CACOPHONY, VAMPIRE_CLAN_GARGOYLE, VAMPIRE_CLAN_SETITE, VAMPIRE_CLAN_BANU_HAQIM, VAMPIRE_CLAN_BANU_HAQIM_VIZIER) // CORVAX EDIT v20
 	allowed_splats = list(SPLAT_KINDRED)
 	description = "Вы говорите от имени анархов. Заключайте сделки и храните мир словом, а не силой. Впрочем, если слова не помогут, дойдёт и до неё."
@@ -40,6 +28,6 @@
 	uniform = /obj/item/clothing/under/vampire/bouncer
 	suit = /obj/item/clothing/suit/vampire/jacket
 	shoes = /obj/item/clothing/shoes/vampire/jackboots
-	r_pocket = /obj/item/vamp/keys/anarch
+	r_pocket = /obj/item/storage/wallet/darkpack
 	l_pocket = /obj/item/smartphone/emissary
-	backpack_contents = list(/obj/item/vamp/keys/hack=1, /obj/item/card/credit/rich=1)
+	wallet_contents = list(/obj/item/vamp/keys/anarch, /obj/item/vamp/keys/hack=1, /obj/item/card/credit/rich=1)

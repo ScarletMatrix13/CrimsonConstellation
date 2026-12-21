@@ -18,14 +18,6 @@
 
 	tgui_icon = FA_ICON_CROW
 
-	known_contacts = list(
-		JOB_HOS_GARRISON,
-		JOB_DEALER,
-		JOB_HOS_EXECUTIVE,
-		JOB_GAROU_COUNCIL,
-		JOB_HOS_COORDINATOR,
-	)
-
 	allowed_splats = list(SPLAT_CORAX)
 	description = "Вы — ведущий КАРдинатор «Ночной службы Гелиос». Ваша задача — организовывать всю логистику в компании, следя за тем, чтобы всё было обработано и рассортировано. Ничто не должно ускользнуть от вашего взгляда, и прежде всего — Гнездо, расположенное на крыше «Ночной службы Гелиос»: его безопасность и секретность держатся на вашей совести."
 	minimum_masquerade = 3

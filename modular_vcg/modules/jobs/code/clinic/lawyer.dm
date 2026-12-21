@@ -8,9 +8,11 @@
 	outfit = /datum/outfit/job/vampire/clinic_lawyer
 	job_flags = CITY_JOB_FLAGS
 
+	maximal_generation = 8
+	allowed_splats = list(SPLAT_KINDRED, SPLAT_GHOUL, SPLAT_NONE, SPLAT_KINFOLK)
 	exp_required_type_department = EXP_TYPE_CLINIC
 	exp_requirements = EXP_REQ_HEAD
-	desensitized_base = DESENSITIZED_THRESHOLD // CRIMSON EDIT ADDITION - JOB MOOD
+	desensitized_base = DESENSITIZED_THRESHOLD
 	display_order = JOB_DISPLAY_ORDER_CLINIC_LAWYER
 	departments_list = list(
 		/datum/job_department/clinic,
@@ -31,7 +33,7 @@
 		JOB_PRIMOGEN_MALKAVIAN,
 	)
 
-	description = "Следите за тем, чтобы клиника оставалась на плаву в юридическом и финансовом плане. Занимайтесь делами о халатности, влияйте на директора, чтобы он благоволил вам."
+	description = "Следите за тем, чтобы клиника и психиатрия оставались на плаву в юридическом и финансовом плане. Занимайтесь делами о халатности, влияйте на директора клиники, чтобы он благоволил вам и директору психиатрии."
 	allowed_splats = null
 
 	job_tone = "objection"

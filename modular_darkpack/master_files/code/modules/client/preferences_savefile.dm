@@ -53,8 +53,15 @@
 
 	. = ..()
 
-/datum/preferences/load_character(slot)
-	. = ..()
+/datum/preferences/load_character(slot = default_slot)
+	// Generation is read by the parent, so restore this slot's admin limit first.
+	slot = sanitize_integer(slot, 1, max_save_slots, initial(default_slot))
+	var/previous_generation_floor = admin_generation_floor
+	var/list/loading_data = savefile.get_entry("character[slot]")
+	admin_generation_floor = loading_data?["admin_generation_floor"]
+	. = ..(slot)
+	if(default_slot != slot)
+		admin_generation_floor = previous_generation_floor
 	var/tree_key = "character[default_slot]"
 	var/list/save_data = savefile.get_entry(tree_key)
 
@@ -120,4 +127,6 @@
 	save_data["active_disciplines"] = active_disciplines
 	save_data["generation_disabled_disciplines"] = generation_disabled_disciplines
 	save_data["discipline_state_initialized"] = discipline_state_initialized
+	save_data["admin_generation_floor"] = admin_generation_floor
+
 	savefile.save()

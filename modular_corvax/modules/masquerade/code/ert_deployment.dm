@@ -1,7 +1,3 @@
-#ifndef COMSIG_MASQUERADE_LEVEL_DECREASED
-#define COMSIG_MASQUERADE_LEVEL_DECREASED "masquerade_level_decreased"
-#endif
-
 SUBSYSTEM_DEF(ert_deployment)
 	name = "ERT Deployment"
 	ss_flags = SS_NO_FIRE
@@ -57,7 +53,7 @@ SUBSYSTEM_DEF(ert_deployment)
 
 /datum/controller/subsystem/ert_deployment/proc/get_tier_for_level(level)
 	for(var/tier_id in ert_tiers)
-		if(tier_id in deployed_tiers || tier_id in failed_tiers)
+		if((tier_id in deployed_tiers) || (tier_id in failed_tiers))
 			continue
 		var/list/tier = ert_tiers[tier_id]
 		if(level >= tier["min_level"] && level <= tier["max_level"])

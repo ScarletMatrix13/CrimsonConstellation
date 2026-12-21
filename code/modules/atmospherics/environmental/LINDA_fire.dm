@@ -24,6 +24,10 @@
 	if(exposed_temperature < TCMB)
 		exposed_temperature = TCMB
 		CRASH("[src].hotspot_expose() called with exposed_temperature < [TCMB]")
+	// CORVAX EDIT ADD START - SHARED_AIR
+	if(IS_SHARED_AIR(air))
+		return
+	// CORVAX EDIT ADD END
 	//If the air doesn't exist we just return false
 	var/cached_moles = air?.moles
 	if(!cached_moles)

@@ -187,11 +187,17 @@ ADMIN_VERB(ru_names_review_panel, R_ADMIN, "Ru Names Review", "Shows player-sugg
 	. = ..()
 	qdel(src)
 
+/client
+	COOLDOWN_DECLARE(ru_name_suggestion)
+
 /datum/ru_name_suggest_panel/proc/send_suggestion(list/entries)
+	if(!usr?.client || !COOLDOWN_FINISHED(usr.client, ru_name_suggestion))
+		return
 	var/list/declents = list(NOMINATIVE, GENITIVE, DATIVE, ACCUSATIVE, INSTRUMENTAL, PREPOSITIONAL)
 	if(length(entries) != length(declents))
 		to_chat(usr, span_warning("Ошибка! Пожалуйста, заполните все строки перед отправкой."))
 		return
+	COOLDOWN_START(usr.client, ru_name_suggestion, 10 SECONDS)
 	for(var/declent in declents)
 		var/sanitized_input = trim(copytext_char(sanitize(entries[declents.Find(declent)]), 1, MAX_MESSAGE_LEN))
 		ru_name_data["suggested_list"]["[declent]"] = sanitized_input

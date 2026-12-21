@@ -152,6 +152,7 @@
 				total_stored_cash += inserted_cash
 				inserted_cash = 0
 				SEND_SIGNAL(src, COMSIG_ATM_DEPOSIT, deposited) //CRIMSON GRID EDIT - PC
+				logged_account.sms_deposit(deposited, src) // CORVAX EDIT ADD - BANK_SMS
 				return TRUE
 			else
 				to_chat(usr, span_notice("В купюроприёмнике пусто, вносить нечего."))
@@ -177,6 +178,7 @@
 	//CRIMSON GRID EDIT - PC
 	if(amount_drawn)
 		SEND_SIGNAL(src, COMSIG_ATM_WITHDRAW, amount_drawn)
+		logged_account.sms_withdrawal(amount_drawn, src) // CORVAX EDIT ADD - BANK_SMS
 	//CRIMSON GRID EDIT END - PC
 
 /obj/machinery/atm/proc/dump_cash()

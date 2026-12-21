@@ -25,15 +25,17 @@
 	crate_name = null
 	crate_type = /obj/structure/closet/crate/deforest
 
+/* CORVAX EDIT REMOVAL
 /datum/supply_pack/medical/coroner_crate
 	name = "Набор аутопсии"
 	desc = "Содержит сканер для вскрытия."
 	cost = CARGO_CRATE_VALUE * 2.5
 	contains = list(
 		/obj/item/autopsy_scanner = 1,
-		// /obj/item/storage/medkit/coroner = 1, // CORVAX EDIT
+		/obj/item/storage/medkit/coroner = 1,
 	)
 	crate_name = "набор аутопсии"
+*/
 
 /datum/supply_pack/medical/chemical
 	name = "Стартовый набор химика"
@@ -230,6 +232,7 @@
 	crate_name = "organ growing kit"
 */
 
+/* CORVAX EDIT REMOVAL
 /datum/supply_pack/medical/chiral_inversing_buffer
 	name = "Chiral Inversing Buffer Crate"
 	desc = "A crate containing a rare sample of an inversing buffer. \
@@ -238,7 +241,6 @@
 	contains = list(/obj/item/reagent_containers/cup/bottle/inversing_buffer)
 	crate_name = "chiral inversing buffer crate"
 
-/* CORVAX EDIT REMOVAL
 /datum/supply_pack/medical/handheld_crew_monitor
 	name = "Handheld Crew Monitor Crate"
 	desc = "A crate containing three handheld crew monitors"

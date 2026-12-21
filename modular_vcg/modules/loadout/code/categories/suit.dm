@@ -6,6 +6,10 @@
 	name = "Бомбер (коричневый)"
 	item_path = /obj/item/clothing/suit/vampire/toggled/bomber_jacket/inverted
 
+/datum/loadout_item/suit/bomber_jacket_black
+	name = "Bomber Jacket (black)"
+	item_path = /obj/item/clothing/suit/vampire/toggled/bomber_jacket/black
+
 /datum/loadout_item/suit/plain_jacket
 	name = "Простая куртка"
 	item_path = /obj/item/clothing/suit/vampire/toggled/plain_jacket
@@ -13,6 +17,10 @@
 /datum/loadout_item/suit/plain_jacket_black
 	name = "Простая куртка (чёрная)"
 	item_path = /obj/item/clothing/suit/vampire/toggled/plain_jacket/black
+
+/datum/loadout_item/suit/plain_jacket_tan
+	name = "Plain Jacket (Tan)"
+	item_path = /obj/item/clothing/suit/vampire/toggled/plain_jacket/tan
 
 /datum/loadout_item/suit/military_jacket
 	name = "Военная куртка"
@@ -41,3 +49,7 @@
 /datum/loadout_item/suit/jacket/racingjacket/redwhite
 	name = "Гоночная куртка (красно-белая)"
 	item_path = /obj/item/clothing/suit/vampire/racing_jacket/redwhite
+
+/datum/loadout_item/suit/trenchcoat/whitecoat
+	name = "Trenchcoat (White)"
+	item_path = /obj/item/clothing/suit/vampire/trench/malkav

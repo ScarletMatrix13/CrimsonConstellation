@@ -148,9 +148,9 @@
 		if(A.density && !istype(A, /obj/structure/lamppost))
 			return location
 		*/
-		if(locate(/obj/effect/landmark/npcwall) in location)
+		if(GLOB.npc_wall_turfs[location]) // CORVAX EDIT CHANGE - SENDMAPS_LOAD, NPC landmarks leave only their turf. ORIGINAL: if(locate(/obj/effect/landmark/npcwall) in location)
 			return get_step_towards(location, get_turf(src))
-		if((locate(/obj/effect/landmark/npcbeacon) in location) && prob(50))
+		if(GLOB.npc_beacon_turfs[location] && prob(50)) // CORVAX EDIT CHANGE - SENDMAPS_LOAD. ORIGINAL: if((locate(/obj/effect/landmark/npcbeacon) in location) && prob(50))
 			stopturf = 1
 			return get_step(location, direction)
 	return location
@@ -161,8 +161,7 @@
 		for(var/obj/effect/landmark/npcactivity/N in GLOB.npc_activities)
 			if(get_dist(src, N) < 64)
 				var/turf/T = get_step(N, turn(get_dir(src, N), 180))
-				var/obj/effect/landmark/npcability/A = locate() in T
-				if(A)
+				if(T && GLOB.npc_ability_turfs[T]) // CORVAX EDIT CHANGE - SENDMAPS_LOAD. ORIGINAL: var/obj/effect/landmark/npcability/A = locate() in T / if(A)
 					if(N.x > x-3 && N.x < x+3)
 						possible_list += N
 					if(N.y > y-3 && N.y < y+3)

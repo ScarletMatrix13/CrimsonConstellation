@@ -1,4 +1,4 @@
-## Umbra falls
+## Umbra falls and void
 
 Module ID: UMBRA
 
@@ -11,6 +11,8 @@ Module ID: UMBRA
 
 Mobs already dead or in torpor are skipped. Cars are anchored, so they get the fall check with anchoring allowed and fall only where a pedestrian would.
 
+An Umbra tile that stays dense (no minespot and no `density = 0` from the map) is void filler: about 96 thousand tiles on San Fangcisco. It gets no lighting object (`space_lit` is set after the parent `Initialize`, so no starlight overlay either), blocks air, skips atmos init and shares one immutable planetary mixture. Walkable Umbra keeps all of it.
+
 ### TG Proc/File Changes:
 
 - N/A
@@ -18,6 +20,7 @@ Mobs already dead or in torpor are skipped. Cars are anchored, so they get the f
 ### Modular Overrides:
 
 - `code/umbra.dm`: `/turf/open/umbra/zPassIn`, `zPassOut`, `Enter`, `Entered`, `initialize_occupant`, `zFall`
+- `code/void.dm`: `/turf/open/umbra/Initialize`
 
 ### Defines:
 

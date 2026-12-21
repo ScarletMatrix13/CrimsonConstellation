@@ -64,7 +64,7 @@
 	text = replacetext(text, "‘", "'")
 	text = replacetext(text, "`", "'")
 	text = space_regex.Replace(text, " ")
-	return lowertext(text)
+	return LOWER_TEXT(text)
 
 /obj/item/blood_hunt/proc/start_hunt(mob/user, mob/target, reason)
 	to_chat(user, span_warning("Вы вносите имя \"[target.real_name]\" в список Кровавой Охоты."))

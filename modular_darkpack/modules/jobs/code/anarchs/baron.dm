@@ -17,18 +17,6 @@
 
 	exp_requirements = EXP_REQ_HEAD
 	exp_required_type_department = EXP_TYPE_ANARCH
-
-	known_contacts = list(
-		JOB_BRUISER,
-		JOB_EMISSARY,
-		JOB_SWEEPER,
-		JOB_TAPSTER,
-		JOB_PRINCE,
-		JOB_SHERIFF,
-		JOB_SENESCHAL,
-		JOB_HARPY,
-		JOB_DEALER
-	)
 	allowed_clans = list(VAMPIRE_CLAN_BRUJAH, VAMPIRE_CLAN_GANGREL, VAMPIRE_CLAN_CAITIFF, VAMPIRE_CLAN_NOSFERATU, VAMPIRE_CLAN_TOREADOR, VAMPIRE_CLAN_VENTRUE, VAMPIRE_CLAN_MALKAVIAN, VAMPIRE_CLAN_TREMERE, VAMPIRE_CLAN_DAUGHTERS_OF_CACOPHONY, VAMPIRE_CLAN_GARGOYLE, VAMPIRE_CLAN_SETITE, VAMPIRE_CLAN_BANU_HAQIM, VAMPIRE_CLAN_BANU_HAQIM_VIZIER) // CORVAX EDIT v20
 	allowed_splats = list(SPLAT_KINDRED)
 	description = "Вы ведёте за собой анархов города - крыло Камарильи, которое выше всего ставит свободу и право каждого быть собой. Традиции вам не по душе, но Маскарад вы всё же чтите."
@@ -46,5 +34,6 @@
 	shoes = /obj/item/clothing/shoes/vampire
 	gloves = /obj/item/clothing/gloves/vampire/work
 	l_pocket = /obj/item/smartphone/baron
-	r_pocket = /obj/item/vamp/keys/baron
-	backpack_contents = list(/obj/item/phone_book=1, /obj/item/card/credit=1, /obj/item/clothing/gloves/vampire/brassknuckles/spiked=1)
+	r_pocket = /obj/item/storage/wallet/darkpack
+	backpack_contents = list(/obj/item/phone_book=1, /obj/item/clothing/gloves/vampire/brassknuckles/spiked=1)
+	wallet_contents = list(/obj/item/vamp/keys/baron, /obj/item/card/credit = 1)

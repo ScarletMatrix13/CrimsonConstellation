@@ -1,5 +1,4 @@
 /mob/living/carbon/human/update_visible_name()
-	SIGNAL_HANDLER
 	. = ..()
 	name = ru_proper_name(name)
 

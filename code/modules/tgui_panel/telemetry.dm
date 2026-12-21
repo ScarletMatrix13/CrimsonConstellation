@@ -85,8 +85,14 @@
 		var/list/row = telemetry_connections[i]
 
 		// Check for a malformed history object
-		if (!row || row.len < 3 || (!row["ckey"] || !row["address"] || !row["computer_id"]))
+		if (!islist(row) || row.len < 3 || (!row["ckey"] || !row["address"] || !row["computer_id"])) // CORVAX EDIT CHANGE - SECURITY_FIXES. ORIGINAL: if (!row || row.len < 3 || (!row["ckey"] || !row["address"] || !row["computer_id"]))
 			return
+		// CORVAX EDIT ADD START - SECURITY_FIXES
+		var/static/regex/telemetry_address_format = regex(@"^[0-9a-fA-F.:]{1,45}$")
+		var/static/regex/telemetry_computer_id_format = regex(@"^[0-9]{1,20}$")
+		if (!istext(row["ckey"]) || !telemetry_address_format.Find("[row["address"]]") || !telemetry_computer_id_format.Find("[row["computer_id"]]"))
+			return
+		// CORVAX EDIT ADD END
 
 		if (!isnull(GLOB.round_id))
 			query_data += list(list(
@@ -106,7 +112,7 @@
 
 	// This fucker has a history of playing on a banned account.
 	if(found)
-		var/msg = "[key_name(client)] has a banned account in connection history! (Matched: [found["ckey"]], [found["address"]], [found["computer_id"]])"
+		var/msg = "[key_name(client)] has a banned account in connection history! (Matched: [html_encode(found["ckey"])], [html_encode(found["address"])], [html_encode(found["computer_id"])])" // CORVAX EDIT CHANGE - SECURITY_FIXES. ORIGINAL: var/msg = "[key_name(client)] has a banned account in connection history! (Matched: [found["ckey"]], [found["address"]], [found["computer_id"]])"
 		message_admins(msg)
 		send2tgs_adminless_only("Banned-user", msg)
 		log_admin_private(msg)

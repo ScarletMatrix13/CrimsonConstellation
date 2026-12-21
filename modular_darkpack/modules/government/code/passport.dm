@@ -1,6 +1,6 @@
 /datum/loadout_item/pocket_items/passport
 	name = "Удостоверение личности"
-	item_path = /obj/item/passport
+	item_path = /obj/item/identification/passport
 
 /datum/loadout_item/pocket_items/passport/insert_path_into_outfit(datum/outfit/outfit, mob/living/carbon/human/equipper, visuals_only = FALSE)
 	if(visuals_only)
@@ -8,79 +8,45 @@
 	var/country = equipper?.client?.prefs?.read_preference(/datum/preference/choiced/country_of_origin)
 	//USA Country of Origin gets drivers license, not passport
 	if(country == "United States")
-		LAZYADD(outfit.backpack_contents, /obj/item/card/drivers_license)
+		LAZYADD(outfit.backpack_contents, /obj/item/identification/drivers_license)
 	else
 		return ..()
 
-/obj/item/passport
+/obj/item/identification/passport
 	name = "passport"
 	desc = "Книжечка с чьей-то фотографией и личными данными. Не потеряйте!"
-	icon = 'modular_darkpack/modules/government/icons/docs.dmi'
-	worn_icon = 'modular_darkpack/modules/clothes/icons/worn.dmi'
-	worn_icon_state = "nothing" // CORVAX EDIT CHANGE - worn.dmi has no passport sprite, fell back to the "!" placeholder. ORIGINAL: worn_icon = 'modular_darkpack/modules/clothes/icons/worn.dmi'
+	base_icon_state = "passport"
 	icon_state = "passport1"
-	w_class = WEIGHT_CLASS_SMALL
-	slot_flags = ITEM_SLOT_ID
-	ONFLOOR_ICON_HELPER('modular_darkpack/modules/government/icons/docsonfloor.dmi')
 
-	var/closed = TRUE
-	/// String of who the owner of the passport.
-	var/owner = ""
 	/// Country of origin for the passport holder
 	var/country_of_origin = "United States"
-	/// If the ID is a counterfit.
-	var/fake = FALSE
-	/// If the NAME does not belong to the person.
-	var/fake_identity = FALSE
-	var/datum/storyteller_roll/investigation/examine_roll
 
-/obj/item/passport/Initialize(mapload)
+/obj/item/identification/passport/link_human(mob/living/carbon/human/user)
 	. = ..()
-	var/mob/living/carbon/human/user = null
-	if(ishuman(loc)) // In pockets
-		user = loc
-	else if(ishuman(loc?.loc)) // In backpack
-		user = loc
-	if(user)
-		// Init and equiping via loadout are both too soon to be able to catch the illegal identity quirk
-		link_human(user)
 
-/obj/item/passport/proc/link_human(mob/living/carbon/human/user)
-	if(HAS_TRAIT(user, TRAIT_ILLEGAL_IDENTITY))
-		fake = TRUE
-		fake_identity = TRUE
+	country_of_origin = user.dna.country_of_origin
+	if(country_of_origin == "United States")
+		country_of_origin = "[user.dna.state_of_origin], United States"
+	icon_state = pick("[base_icon_state]1", base_icon_state)
 
-	if(fake_identity)
-		owner = user.generate_random_mob_name(TRUE)
-	else
-		owner = user.real_name
-
-	country_of_origin = user.country_of_origin
-
-/obj/item/passport/examine(mob/user)
+/obj/item/identification/passport/examine(mob/user)
 	. = ..()
-	if(!examine_roll)
-		examine_roll = new()
-		examine_roll.reroll_cooldown = 1 SCENES
-	var/roll_result = examine_roll.st_roll(user, src)
-	if(!closed && owner)
-		. += span_notice("Паспорт выдан на имя [owner]. Место рождения: [origin_display()].")
-		if(fake && (roll_result == ROLL_SUCCESS))
-			. += span_notice("Похоже на грубую подделку.")
+	flick("[base_icon_state]0", src)
 
-/obj/item/passport/proc/origin_display()
-	var/list/parts = splittext(country_of_origin, ", ")
-	if(length(parts) == 2)
-		return "[ru_us_state_names()[parts[1]] || parts[1]], [ru_country_names()[parts[2]] || parts[2]]"
-	return ru_country_names()[country_of_origin] || country_of_origin
+/obj/item/identification/passport/get_owner_information(mob/user)
+	var/id_examine = span_slightly_larger(separator_hr("Вы осматриваете [src]...</em>"))
+	id_examine += "<div class='img_by_text_container'>"
+	id_examine += "[icon2html(get_owner_id_photo(), user, extra_classes = "hugeicon")]"
+	id_examine += "<div class='img_text'>"
+	id_examine += span_notice(jointext(list(
+		" &bull; Имя: [owner]",
+		" &bull; Год рождения: [dob]",
+		" &bull; Страна выдачи: [country_of_origin]",
+		" &bull; Год выдачи: [issued_year]",
+		" &bull; Год окончания: [expiry_year]",
+		" &bull; Пол: [owner_gender]",
+	), "<br>"))
+	id_examine += "</div>" // container
+	id_examine += "</div>" // text
 
-/obj/item/passport/attack_self(mob/user)
-	. = ..()
-	if(closed)
-		closed = FALSE
-		icon_state = "passport0"
-		to_chat(user, span_notice("Вы открываете [declent_ru(ACCUSATIVE)]."))
-	else
-		closed = TRUE
-		icon_state = "passport1"
-		to_chat(user, span_notice("Вы закрываете [declent_ru(ACCUSATIVE)]."))
+	return boxed_message(id_examine)

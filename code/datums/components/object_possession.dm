@@ -95,7 +95,7 @@
 		poltergeist.name = stashed_name
 		if(ishuman(poltergeist))
 			var/mob/living/carbon/human/human_user = poltergeist
-			human_user.name = human_user.get_visible_name()
+			human_user.update_visible_name() // CORVAX EDIT CHANGE - ORIGINAL: human_user.name = human_user.get_visible_name()
 
 	poltergeist.forceMove(get_turf(possessed))
 	poltergeist.reset_perspective()

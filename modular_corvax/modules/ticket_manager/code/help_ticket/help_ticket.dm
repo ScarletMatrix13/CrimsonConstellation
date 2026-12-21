@@ -70,6 +70,7 @@
 		message = GLOB.ticket_manager.escape_staff_markup(admin, message)
 	messages = list(list(
 		"sender" = admin ? admin.key : initiator_key,
+		"public_sender" = admin ? ticket_public_key(admin.key) : initiator_key,
 		"message" = emoji_parse(message),
 		"time" = opened_at,
 	))
@@ -187,13 +188,39 @@
 	data["openedTime"] = opened_at
 	data["closedTime"] = closed_at
 	data["linkedAdmin"] = !!linked_admin || external_replies_left > 0
-	data["writers"] = writers
-	data["messages"] = messages
-	data["userHasStaffAccess"] = has_staff_access(user.client)
+	var/viewer_is_staff = has_staff_access(user.client)
+	data["writers"] = viewer_is_staff ? writers : get_player_visible_writers()
+	data["messages"] = check_rights_for(user.client, R_ADMIN) ? messages : get_player_visible_messages(viewer_is_staff)
+	data["userHasStaffAccess"] = viewer_is_staff
 	data["isLinkedToCurrentAdmin"] = linked_admin?.client == user.client
 	if(check_rights_for(user.client, R_ADMIN))
 		data["character"] = get_character_summary()
 	return data
+
+/// Key of a ticket participant as players see it: a stealthed admin goes by the fake key
+/proc/ticket_public_key(key)
+	var/datum/admins/holder = GLOB.admin_datums[ckey(key)]
+	return holder?.fakekey || key
+
+/// Messages for a viewer without staff access: no staff log entries, no real keys of stealthed admins
+/datum/help_ticket/proc/get_player_visible_messages(show_staff_keys = FALSE)
+	var/list/visible = list()
+	for(var/list/entry as anything in messages)
+		if(entry["sender"] == TICKET_LOG_SENDER_ADMIN_TICKET_LOG)
+			continue
+		var/public_sender = show_staff_keys ? entry["sender"] : (entry["public_sender"] || ticket_public_key(entry["sender"]))
+		if(public_sender != entry["sender"])
+			entry = entry.Copy()
+			entry["sender"] = public_sender
+		visible += list(entry)
+	return visible
+
+/// Typing indicator names for a viewer without staff access
+/datum/help_ticket/proc/get_player_visible_writers()
+	var/list/visible = list()
+	for(var/writer_key in writers)
+		visible += ticket_public_key(writer_key)
+	return visible
 
 /// What the initiator is currently playing, for the admin view. Null while they have no living body.
 /datum/help_ticket/proc/get_character_summary()
@@ -349,7 +376,7 @@
 			"[get_boxed_message_class()]",\
 			span_class(\
 				get_text_span_class(), \
-				("[linked_admin.key] отказался от вашего тикета. Ожидайте другого администратора. Если никто не ответит на ваш тикет, он автоматически закроется через [autoclose_delay / (1 SECONDS)] секунд.") \
+				("[ticket_public_key(linked_admin.key)] отказался от вашего тикета. Ожидайте другого администратора. Если никто не ответит на ваш тикет, он автоматически закроется через [autoclose_delay / (1 SECONDS)] секунд.") \
 			) \
 		)
 

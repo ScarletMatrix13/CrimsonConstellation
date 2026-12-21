@@ -92,7 +92,8 @@ Notes:
 	return TRUE
 
 /datum/tooltip/proc/set_title(list/contents)
-	var/title = contents[TOOLTIP_TITLE]
+	// CORVAX EDIT ADD - SECURITY_FIXES: get_tip_name returns the item's display-encoded name.
+	var/title = html_encode(html_decode(contents[TOOLTIP_TITLE])) // CORVAX EDIT CHANGE - SECURITY_FIXES. ORIGINAL: var/title = contents[TOOLTIP_TITLE]
 	var/content = contents[TOOLTIP_DESCRIPTION]
 
 	if (title && content)

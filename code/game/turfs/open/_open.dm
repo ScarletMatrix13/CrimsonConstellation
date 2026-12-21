@@ -534,7 +534,7 @@
 	. = air.temperature
 
 /turf/open/TakeTemperature(temp)
-	air.temperature += temp
+	air.set_temperature(air.temperature + temp) // CORVAX EDIT CHANGE - SHARED_AIR. ORIGINAL: air.temperature += temp
 	air_update_turf(FALSE, FALSE)
 
 /turf/open/proc/freeze_turf()

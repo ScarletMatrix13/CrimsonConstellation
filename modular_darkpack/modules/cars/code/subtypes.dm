@@ -130,6 +130,35 @@
 	icon_state = "ambulance"
 	access = LOCKACCESS_CLINIC
 	car_storage_type = /datum/storage/car/van
+	//CORVAX ADDITION - AMBULANCE IMPROVEMENT
+	beep_sound = 'modular_darkpack/modules/deprecated/sounds/kryakalka.ogg'
+	light_system = OVERLAY_LIGHT
+	light_range = 6
+	light_power = 6
+	var/primary_light_color = "#ffee00"
+	var/secondary_light_color = "#ff4800"
+	var/next_color_primary = FALSE
+	COOLDOWN_DECLARE(last_color_change)
+
+/obj/darkpack_car/track/ambulance/Initialize(mapload)
+	. = ..()
+	set_light_color(primary_light_color)
+	if(!secondary_light_color)
+		secondary_light_color = primary_light_color
+
+/obj/darkpack_car/track/ambulance/process(seconds_per_tick)
+	if(!light_on || (primary_light_color == secondary_light_color))
+		return ..()
+	if(!COOLDOWN_FINISHED(src, last_color_change))
+		return ..()
+	COOLDOWN_START(src, last_color_change, 1 SECONDS)
+	if(next_color_primary)
+		set_light_color(primary_light_color)
+	else
+		set_light_color(secondary_light_color)
+	next_color_primary = !next_color_primary
+	return ..()
+	//END OF CORVAX ADDITION - AMBULANCE IMPROVEMENT
 
 /obj/darkpack_car/endroncar
 	icon_state = "endron"

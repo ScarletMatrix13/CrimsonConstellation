@@ -72,7 +72,10 @@
 		return ..()
 
 	if(length(blood_donors) >= 2)
-		var/choice = tgui_alert(target_mob, "Хотите принять участие в обряде Братания? Он свяжет вас с остальными участниками и разорвёт все прежние узы... (Ваш персонаж перейдёт в секту Шабаш!)", "Обряд Братания", list("Да", "Нет"), 10 SECONDS)
+		var/ritual_prompt = "Хотите принять участие в обряде Братания? Он свяжет вас с остальными участниками и разорвёт все прежние узы... (Ваш персонаж перейдёт в секту Шабаш!)"
+		if(HAS_TRAIT(target_mob, TRAIT_UNBONDABLE) || HAS_TRAIT(target_mob, TRAIT_TRUE_FAITH) || HAS_TRAIT(target_mob, TRAIT_MERIT_UNTAMABLE))
+			ritual_prompt = "Хотите принять участие в обряде Братания? Вы можете пройти обряд для виду, но кровь не свяжет вас. (Ваш персонаж останется в своей секте.)"
+		var/choice = tgui_alert(target_mob, ritual_prompt, "Обряд Братания", list("Да", "Нет"), 10 SECONDS)
 		if(choice != "Да")
 			to_chat(target_mob, span_cult("Вы решаете не участвовать в обряде Братания."))
 			return ITEM_INTERACT_BLOCKING
@@ -80,16 +83,28 @@
 	if(length(blood_donors) > 0 && (reagents.has_reagent(/datum/reagent/blood/vitae) || reagents.has_reagent(/datum/reagent/blood)))
 		for(var/mob/living/carbon/human/donor in blood_donors)
 			if(target_mob != donor)
-				to_chat(target_mob, span_warning("Кровь <b>[donor.declent_ru(GENITIVE)]</b> смешивается с вашей, и вы чувствуете, как между вами возникает странная связь!"))
-				to_chat(donor, span_notice("Вы чувствуете: <b>[target_mob.declent_ru(NOMINATIVE)]</b> пьёт вашу кровь, и теперь вы связаны."))
-				target_mob.visible_message(span_notice("Глаза [target_mob.declent_ru(GENITIVE)] на миг вспыхивают: узы с [donor.declent_ru(INSTRUMENTAL)] скреплены."), span_notice("Ваши глаза вспыхивают: узы крови скреплены."))
-				playsound(target_mob, 'sound/effects/magic/smoke.ogg', 20, TRUE)
+				if(HAS_TRAIT(target_mob, TRAIT_UNBONDABLE) || HAS_TRAIT(target_mob, TRAIT_TRUE_FAITH) || HAS_TRAIT(target_mob, TRAIT_MERIT_UNTAMABLE))
+					// CORVAX EDIT START
+					to_chat(target_mob, span_warning("Кровь <b>[donor.declent_ru(GENITIVE)]</b> смешивается с вашей, но вы не чувствуете никакой связи."))
+					to_chat(donor, span_notice("<b>[target_mob.declent_ru(NOMINATIVE)]</b> пьёт вашу кровь, но между вами ничего не возникает."))
+					// CORVAX EDIT END
+				else
+					to_chat(target_mob, span_warning("Кровь <b>[donor.declent_ru(GENITIVE)]</b> смешивается с вашей, и вы чувствуете, как между вами возникает странная связь!"))
+					to_chat(donor, span_notice("Вы чувствуете: <b>[target_mob.declent_ru(NOMINATIVE)]</b> пьёт вашу кровь, и теперь вы связаны."))
+					target_mob.visible_message(span_notice("Глаза [target_mob.declent_ru(GENITIVE)] на миг вспыхивают: узы с [donor.declent_ru(INSTRUMENTAL)] скреплены."), span_notice("Ваши глаза вспыхивают: узы крови скреплены."))
+					playsound(target_mob, 'sound/effects/magic/smoke.ogg', 20, TRUE)
 
 	if(length(blood_donors) > 1)
 		if(!is_sabbatist(target_mob.mind?.assigned_role))
-			to_chat(target_mob, span_cult("Вы проходите обряд Братания и вступаете в Шабаш. Прежние узы крови тают..."))
-			target_mob.mind.set_assigned_role(SSjob.get_job_type(/datum/job/vampire/sabbatpack))
-			target_mob.mind.add_antag_datum(/datum/antagonist/sabbatist)
+			if(HAS_TRAIT(target_mob, TRAIT_UNBONDABLE) || HAS_TRAIT(target_mob, TRAIT_TRUE_FAITH) || HAS_TRAIT(target_mob, TRAIT_MERIT_UNTAMABLE))
+				// CORVAX EDIT START
+				to_chat(target_mob, span_cult("Вы проходите обряд Братания, но кровь не связывает вас. Вы остаётесь тем, кем были."))
+				to_chat(target_mob, span_warning("Узы крови не могут удержать вас — Шабаш не получает над вами власти."))
+				// CORVAX EDIT END
+			else
+				to_chat(target_mob, span_cult("Вы проходите обряд Братания и вступаете в Шабаш. Прежние узы крови тают..."))
+				target_mob.mind.set_assigned_role(SSjob.get_job_type(/datum/job/vampire/sabbatpack))
+				target_mob.mind.add_antag_datum(/datum/antagonist/sabbatist)
 
 	return ..()
 

@@ -1,4 +1,21 @@
 
+/obj/item/card
+	var/shows_name = FALSE
+	/// Set this to a string to only have the last name of identity show up.
+	var/title_if_lastname_only = ""
+	/// Uses alt_title passed from job preferences. title_if_lastname_only takes priority over this.
+	var/use_alt_title = FALSE
+
+/obj/item/card/proc/link_to_human(mob/living/carbon/human/linked, alt_title)
+	if(!shows_name)
+		return
+	var/listed_name = HAS_TRAIT(linked, TRAIT_ILLEGAL_IDENTITY) ? "[linked.dna.fake_name_identity]" : "[linked.real_name]"
+	if(title_if_lastname_only)
+		listed_name = "[title_if_lastname_only] [last_name(listed_name)]"
+	else if(use_alt_title)
+		listed_name = "[alt_title] [last_name(listed_name)]"
+	name = "\improper [initial(name)] - ([listed_name])"
+
 /obj/item/card/prince
 	name = "leader badge"
 	desc = "Царь горы!"
@@ -15,6 +32,9 @@
 	ONFLOOR_ICON_HELPER('modular_darkpack/modules/jobs/icons/id_onfloors.dmi')
 	worn_icon = 'modular_darkpack/modules/jobs/icons/id_worn.dmi'
 
+	shows_name = TRUE
+	title_if_lastname_only = "Глава Безопасности"
+
 /obj/item/card/camarilla
 	name = "security badge"
 	desc = "Знак чести и преданности делу."
@@ -24,7 +44,7 @@
 	worn_icon = 'modular_darkpack/modules/jobs/icons/id_worn.dmi'
 
 /obj/item/card/clerk
-	name = "clerk badge"
+	name = "clerk lanyard"
 	desc = "Подтверждает, что владелец знает толк в бюрократии."
 	icon = 'modular_darkpack/modules/jobs/icons/id_items.dmi'
 	icon_state = "red_id"
@@ -33,17 +53,22 @@
 	worn_icon_state = "red_id"
 
 /obj/item/card/clerk/harpy
-	name = "public relations manager badge"
+	name = "public relations manager lanyard"
 	desc = "Удостоверяет, что владелец отвечает за связи с общественностью в \"Трансамерике\"."
 
+	shows_name = TRUE
+
 /obj/item/card/tower_employee
-	name = "Millenium Tower Employee ID"
+	name = "Millennium Tower employee ID"
 	desc = "Пропуск сотрудника Башни Миллениум. Может, по нему дают бесплатные пончики."
 	icon = 'modular_darkpack/modules/jobs/icons/id_items.dmi'
 	icon_state = "green_id"
 	ONFLOOR_ICON_HELPER('modular_darkpack/modules/jobs/icons/id_onfloors.dmi')
 	worn_icon = 'modular_darkpack/modules/jobs/icons/id_worn.dmi'
 	worn_icon_state = "green_id"
+
+	shows_name = TRUE
+	use_alt_title = TRUE
 
 /obj/item/card/bruiser
 	name = "bruiser badge"
@@ -92,24 +117,32 @@
 	worn_icon_state = "bruiser_badge"
 
 /obj/item/card/clinic
-	name = "medical badge"
+	name = "medical lanyard"
 	desc = "Подтверждает медицинскую квалификацию."
 	icon = 'modular_darkpack/modules/jobs/icons/id_items.dmi'
 	icon_state = "green_id"
 	ONFLOOR_ICON_HELPER('modular_darkpack/modules/jobs/icons/id_onfloors.dmi')
 	worn_icon = 'modular_darkpack/modules/jobs/icons/id_worn.dmi'
 
+	shows_name = TRUE
+	use_alt_title = TRUE
+
 /obj/item/card/clinic/director
-	name = "clinic director's badge"
+	name = "clinic director's lanyard"
 	desc = "Подтверждает не только медицинскую квалификацию, но и власть над клиникой."
 
+	title_if_lastname_only = "Директор"
+
 /obj/item/card/archive
-	name = "scholar badge"
-	desc = "Знак любви к культуре."
+	name = "scholar lanyard"
+	desc = "Знак любви к культуреture."
 	icon = 'modular_darkpack/modules/jobs/icons/id_items.dmi'
 	icon_state = "grey_id"
 	ONFLOOR_ICON_HELPER('modular_darkpack/modules/jobs/icons/id_onfloors.dmi')
 	worn_icon = 'modular_darkpack/modules/jobs/icons/id_worn.dmi'
+
+	shows_name = TRUE
+	title_if_lastname_only = "Библиотекарь"
 
 /obj/item/card/regent
 	name = "erudite scholar badge"
@@ -120,8 +153,11 @@
 	ONFLOOR_ICONSTATE_HELPER("grey_id")
 	worn_icon = 'modular_darkpack/modules/jobs/icons/id_worn.dmi'
 
+	shows_name = TRUE
+	title_if_lastname_only = "Директор Библиотеки"
+
 /obj/item/card/cleaning
-	name = "janitor badge"
+	name = "janitor ID card"
 	desc = "Удостоверяет, что владелец работает уборщиком."
 	icon = 'modular_darkpack/modules/jobs/icons/id_items.dmi'
 	icon_state = "blue_card"
@@ -129,30 +165,38 @@
 	worn_icon = 'modular_darkpack/modules/jobs/icons/id_worn.dmi'
 	worn_icon_state = "blue_card"
 
+	shows_name = TRUE
+
 /obj/item/card/graveyard
-	name = "keeper badge"
+	name = "keeper ID card"
 	desc = "Удостоверяет, что владелец работает на кладбище."
 	icon = 'modular_darkpack/modules/jobs/icons/id_items.dmi'
 	icon_state = "blue_card"
 	ONFLOOR_ICON_HELPER('modular_darkpack/modules/jobs/icons/id_onfloors.dmi')
 	worn_icon = 'modular_darkpack/modules/jobs/icons/id_worn.dmi'
 
+	shows_name = TRUE
+
 /obj/item/card/dealer
-	name = "business badge"
+	name = "business ID card"
 	desc = "Знак делового человека."
 	icon = 'modular_darkpack/modules/jobs/icons/id_items.dmi'
 	icon_state = "red_card"
 	ONFLOOR_ICON_HELPER('modular_darkpack/modules/jobs/icons/id_onfloors.dmi')
 	worn_icon = 'modular_darkpack/modules/jobs/icons/id_worn.dmi'
 
+	shows_name = TRUE
+
 /obj/item/card/supplytech
-	name = "technician badge"
+	name = "technician nametag"
 	desc = "Удостоверяет, что владелец работает на складе."
 	icon = 'modular_darkpack/modules/jobs/icons/id_items.dmi'
 	icon_state = "supply_badge"
 	ONFLOOR_ICON_HELPER('modular_darkpack/modules/jobs/icons/id_onfloors.dmi')
 	worn_icon = 'modular_darkpack/modules/jobs/icons/id_worn.dmi'
 	worn_icon_state = "head_sec_badge"
+
+	shows_name = TRUE
 
 /obj/item/card/hunter
 	name = "cross"
@@ -219,8 +263,29 @@
 	worn_icon = 'modular_darkpack/modules/jobs/icons/id_worn.dmi'
 	worn_icon_state = "police_badge"
 
-/obj/item/card/government
-	name = "emergency dispatcher badge"
+	shows_name = TRUE
+	title_if_lastname_only = "Офицер"
+
+/obj/item/card/police/sergeant
+	name = "police sergeant badge"
+	desc = "Золотая звезда с тонкой гравировкой, залитой десятикаратным золотом. Такие носят капитаны Департамента полиции Сан-Франциско."
+
+	title_if_lastname_only = "Сержант"
+
+/obj/item/card/police/captain
+	name = "police captain badge"
+	desc = "Золотая звезда с тонкой гравировкой, залитой десятикаратным золотом. Такие носят капитаны Департамента полиции Сан-Франциско."
+
+	title_if_lastname_only = "Капитан"
+
+/obj/item/card/police/fbi
+	name = "FBI special agent badge"
+	desc = "Довольно вычурный значок из полированного металла под золото. На нём выгравировано: \"Federal Bureau of Investigation\"."
+
+	title_if_lastname_only = "Федеральный Агент"
+
+/obj/item/card/dispatcher
+	name = "emergency dispatcher ID card"
 	desc = "При поддержке правительства."
 	icon = 'modular_darkpack/modules/jobs/icons/id_items.dmi'
 	icon_state = "red_id"
@@ -228,17 +293,8 @@
 	worn_icon = 'modular_darkpack/modules/jobs/icons/id_worn.dmi'
 	worn_icon_state = "red_id"
 
-/obj/item/card/police/sergeant
-	name = "police sergeant badge"
-	desc = "Серебряная звезда с тонкой гравировкой. Такие носят сержанты Департамента полиции Сан-Франциско."
-
-/obj/item/card/police/captain
-	name = "police captain badge"
-	desc = "Золотая звезда с тонкой гравировкой, залитой десятикаратным золотом. Такие носят капитаны Департамента полиции Сан-Франциско."
-
-/obj/item/card/police/fbi
-	name = "fbi special agent badge"
-	desc = "Довольно вычурный значок из полированного металла под золото. На нём выгравировано: \"Federal Bureau of Investigation\"."
+	shows_name = TRUE
+	title_if_lastname_only = "Диспетчер"
 
 // CULTISTS
 /obj/item/card/bahari
@@ -316,7 +372,7 @@
 	worn_icon_state = "ruby_badge"
 
 /obj/item/card/park_ranger
-	name = "Park Ranger badge"
+	name = "park ranger lanyard"
 	desc = "Только вы можете предотвратить лесные пожары."
 	icon = 'modular_darkpack/modules/jobs/icons/id_items.dmi'
 	icon_state = "grey_id"
@@ -324,24 +380,35 @@
 	worn_icon = 'modular_darkpack/modules/jobs/icons/id_worn.dmi'
 	worn_icon_state = "grey_id"
 
+	shows_name = TRUE
+	title_if_lastname_only = "Рейнджер"
+
 /obj/item/card/park_ranger/oversight
-	name = "NPS Oversight Committee badge"
+	name = "NPS Oversight Committee lanyard"
 	desc = "Вы провели в лесу достаточно времени, чтобы знать: ничто там вас не пугает. Кроме одного. Начальства."
 
+	title_if_lastname_only = "NPS Advisor"
+
 /obj/item/card/park_ranger/leader
-	name = "Lead Park Ranger badge"
+	name = "lead park ranger lanyard"
 	desc = "Это ваши леса и ваша земля. Берегите их."
 
+	title_if_lastname_only = "Lead Ranger"
+
 /obj/item/card/park_ranger/guide
-	name = "Park Guide badge"
+	name = "park guide lanyard"
 	desc = "Запомните: лютых волков не бывает. По крайней мере, так вы говорите людям."
 
+	title_if_lastname_only = "Guide"
+
 /obj/item/card/park_ranger/biologist
-	name = "NPS Biologist badge"
+	name = "NPS Biologist lanyard"
 	desc = "Любите природу? Отлично, теперь её у вас на попечении целая уйма."
 
+	title_if_lastname_only = "Park Biologist"
+
 /obj/item/card/pentex
-	name = "\improper " + MAIN_EVIL_COMPANY + " employee badge"
+	name = MAIN_EVIL_COMPANY + " employee lanyard"
 	desc = "Поздравляем, наёмный раб."
 	icon = 'modular_darkpack/modules/jobs/icons/id_items.dmi'
 	icon_state = "green_id"
@@ -349,22 +416,35 @@
 	worn_icon = 'modular_darkpack/modules/jobs/icons/id_worn.dmi'
 	worn_icon_state = "green_id"
 
+	shows_name = TRUE
+	use_alt_title = TRUE
+
 /obj/item/card/pentex/branch_lead
-	name = "\improper " + MAIN_EVIL_COMPANY + " Branch Lead badge"
+	name = MAIN_EVIL_COMPANY + " branch lead lanyard"
 	desc = "Разве я так уж плох?"
 
+	shows_name = FALSE
+
 /obj/item/card/pentex/executive
-	name = "\improper " + MAIN_EVIL_COMPANY + " Executive card"
+	name = MAIN_EVIL_COMPANY + " executive lanyard"
 	desc = "Клиенты всё раскупают."
 
+	shows_name = FALSE
+
 /obj/item/card/pentex/affairs
-	name = "\improper " + MAIN_EVIL_COMPANY + " Internal Affairs card"
+	name = "\improper " + MAIN_EVIL_COMPANY + " internal affairs lanyard"
 	desc = "А юристы всё отрицают."
 
+	use_alt_title = FALSE
+
 /obj/item/card/pentex/secchief
-	name = "\improper " + MAIN_EVIL_COMPANY + " Chief of Security badge"
-	desc = "Что не всплыло, то не преступление. Вот бы ещё \"Эндрон Интернейшнл\" раскошелилась вам хоть на один танк."
+	name = "\improper " + MAIN_EVIL_COMPANY + " chief of security lanyard"
+	desc = "Что не всплыло, то не преступление. Вот бы ещё " + MAIN_EVIL_COMPANY + " раскошелилась вам хоть на один танк."
+
+	title_if_lastname_only = MAIN_EVIL_COMPANY + " Глава Охраны"
 
 /obj/item/card/pentex/sec
-	name = "\improper " + MAIN_EVIL_COMPANY + " Security Agent badge"
+	name = "\improper " + MAIN_EVIL_COMPANY + " security agent lanyard"
 	desc = "Корпоративная служба безопасности: на ступень выше охранника из торгового центра. А платят больше, чем настоящему копу."
+
+	shows_name = FALSE

@@ -22,7 +22,8 @@
 		{
 			"Up": 1,
 			"Down": -1,
-			"Baseturf": "/turf/open/misc/dirt"
+			"Baseturf": "/turf/open/misc/dirt",
+			"No Parallax": true
 		},
 		{
 			"Up": 1,
@@ -32,7 +33,8 @@
 		{
 			"Up": 1,
 			"Down": -1,
-			"Baseturf": "/turf/open/openspace"
+			"Baseturf": "/turf/open/openspace",
+			"No Parallax": true
 		},
 		{
 			"Down": -1,

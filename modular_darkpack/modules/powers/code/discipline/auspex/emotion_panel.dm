@@ -5,8 +5,7 @@ GAME_VERB_DESC(/mob, emotion_panel, "Эмоции персонажа", "Изме
 		return FALSE
 
 	// This really shouldnt be using aura here. it needs to be detached and made unrelenient on aura/auspex. - Fallcon
-	var/list/emotion_labels = aura_emotion_labels()
-	var/new_emotion = emotion_labels[tgui_input_list(src, "Что вы сейчас чувствуете?", "Чувства", emotion_labels)]
+	var/new_emotion = tgui_input_list(src, "Что сейчас чувствует персонаж?", "Чувства персонажа", GLOB.aura_list_to_color)
 	if(isnull(new_emotion))
 		return FALSE
 	set_emotion(new_emotion)

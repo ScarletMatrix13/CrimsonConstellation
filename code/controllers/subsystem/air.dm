@@ -499,6 +499,10 @@ SUBSYSTEM_DEF(air)
 
 ///Adds a turf to active processing, handles duplicates. Call this with blockchanges == TRUE if you want to nuke the assoc excited group
 /datum/controller/subsystem/air/proc/add_to_active(turf/open/activate, blockchanges = FALSE)
+	// CORVAX EDIT ADD START - SHARED_AIR
+	if(istype(activate) && IS_SHARED_AIR(activate.air))
+		return
+	// CORVAX EDIT ADD END
 	if(istype(activate) && activate.air)
 		activate.significant_share_ticker = 0
 		if(blockchanges && activate.excited_group) //This is used almost exclusivly for shuttles, so the excited group doesn't stay behind
@@ -553,7 +557,11 @@ SUBSYSTEM_DEF(air)
 		// This way we can make setting up adjacent turfs O(n) rather then O(n^2)
 		setup.Initalize_Atmos(time)
 		// We assert that we'll only get open turfs here
-		difference_check += setup
+		// CORVAX EDIT CHANGE START - SHARED_AIR. ORIGINAL: difference_check += setup
+		var/turf/open/open_setup = setup
+		if(!isopenturf(setup) || !IS_SHARED_AIR(open_setup.air))
+			difference_check += setup
+		// CORVAX EDIT CHANGE END
 		if(CHECK_TICK)
 			time--
 

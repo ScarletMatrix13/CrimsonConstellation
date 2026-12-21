@@ -14,12 +14,6 @@
 		/datum/job_department/triad,
 	)
 
-	known_contacts = list(
-		JOB_MOUNTAIN_MASTER,
-		JOB_DEPUTY_MOUNTAIN_MASTER,
-		JOB_TRIAD_RED_POLE,
-		JOB_TRIAD_BLUE_LANTERNS
-	)
 	allowed_splats = list(SPLAT_NONE)
 	description = "Вы верный человек Триады: помогаете в её делах и следите за порядком."
 	minimum_masquerade = 0

@@ -92,6 +92,12 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 		priority["[discipline]"] = 2
 	return priority
 
+/// Trusted removes Discipline limits only for Kindred, never for Ghouls.
+/datum/preferences/proc/has_unlimited_disciplines(splat = null)
+	if(isnull(splat))
+		splat = read_preference(/datum/preference/choiced/splats)
+	return ispath(splat, /datum/splat/vampire/kindred) && has_whitelist(WHITELIST_TRUSTED)
+
 // warns a player if they have no discipline dots assigned before joining
 // returns TRUE if they want to proceed, FALSE if they want to go back and fix their disciplines
 /mob/dead/new_player/proc/check_discipline_warning()
@@ -102,7 +108,7 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 		return TRUE
 
 	var/generation = client.prefs.read_preference(/datum/preference/numeric/generation)
-	if(ispath(splat, /datum/splat/vampire/kindred))
+	if(ispath(splat, /datum/splat/vampire/kindred) || ispath(splat, /datum/splat/vampire/ghoul))
 		client.prefs.reconcile_disciplines_for_generation(generation)
 	var/discipline_count = length(client.prefs.active_disciplines)
 	var/has_any_discipline = discipline_count > 0
@@ -115,8 +121,9 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 	else if(ispath(splat, /datum/splat/vampire/ghoul))
 		discipline_points_budget = get_ghoul_discipline_budget(discipline_count)["points"]
 
-	// we are assuming that diablerists gain discipline points or disciplines, and ghouls may potentially have these set higher than they can normally achieve.
-	if(discipline_points_spent > discipline_points_budget && !client.prefs.read_preference(/datum/preference/toggle/diablerist) && !ispath(splat, /datum/splat/vampire/ghoul))
+	// Trusted Kindred have no point budget; Ghouls still use their normal budget.
+	var/bypasses_budget = client.prefs.has_unlimited_disciplines(splat) || (ispath(splat, /datum/splat/vampire/kindred) && client.prefs.read_preference(/datum/preference/toggle/diablerist))
+	if(!bypasses_budget && discipline_points_spent > discipline_points_budget)
 		tgui_alert(src, "На Дисциплины потрачено пунктов: [discipline_points_spent], а вашему персонажу доступно только [discipline_points_budget]! Исправьте настройки персонажа, прежде чем входить в игру.", "Перерасход пунктов Дисциплин", list("OK"))
 		return FALSE
 
@@ -130,7 +137,7 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 	// CORVAX EDIT CHANGE END
 	return TRUE
 
-// Discipline weights. Generation always limits total count; trusted players only bypass rarity weights.
+// Discipline weights. Trusted Kindred bypass count and rarity limits.
 // no greater than 2 non-clan rare disciplines
 // 1 rare in addition to non-clan means you get max 1 common additional on top of that
 // no rare additionals means you get a max of 2 common additionals
@@ -151,7 +158,7 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 			if(text2path(disc_path) in GLOB.rare_discipline_types)
 				additional_rare++
 
-	if(total > maximum_disciplines)
+	if(!is_trusted && total > maximum_disciplines)
 		violations += "Дисциплин слишком много: [total] при пределе в [maximum_disciplines]."
 	if(!is_trusted)
 		if(!allow_rare_lesson && additional_rare > 2)
@@ -192,8 +199,9 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 		if(!discipline_levels[disc_key])
 			discipline_levels[disc_key] = 1
 
-	var/is_trusted = human.client?.prefs?.has_whitelist(WHITELIST_TRUSTED) || FALSE
-	var/maximum_disciplines = human.get_discipline_count_limit()
+	var/client/student_client = GET_CLIENT(human)
+	var/is_trusted = !!get_kindred_splat(human) && student_client?.prefs?.has_whitelist(WHITELIST_TRUSTED)
+	var/maximum_disciplines = is_trusted ? INFINITY : human.get_discipline_count_limit()
 	var/datum/subsplat/vampire_clan/clan = human.get_clan()
 	var/character_slot = human.mind?.original_character_slot_index || human.client?.prefs?.default_slot || human.ckey
 	var/list/stored_priority
@@ -204,7 +212,7 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 	for(var/disc_type in storage_clan_disciplines)
 		clan_disciplines += "[disc_type]"
 
-	// Keep the total cap and normal rarity rules. A native clan Discipline can be taught by Kindred.
+	// A native clan Discipline can be taught by Kindred.
 	var/allow_rare_lesson = (discipline_type_to_add in GLOB.rare_discipline_types) && is_native_discipline_lesson(teacher, human, discipline_type_to_add)
 	return validate_discipline_sheet(discipline_levels, clan_disciplines, is_trusted, allow_rare_lesson, maximum_disciplines)
 
@@ -232,6 +240,7 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 	if(!. || old_value == read_preference(preference.type))
 		return .
 
+	clear_trusted_discipline_archive()
 	discipline_levels = list()
 	learned_disciplines = list()
 	active_disciplines = list()
@@ -247,7 +256,7 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 	if(preferences.current_window != PREFERENCE_TAB_CHARACTER_PREFERENCES)
 		return list()
 	var/splat = preferences.read_preference(/datum/preference/choiced/splats)
-	if(ispath(splat, /datum/splat/vampire) && (!CONFIG_GET(flag/use_exp_tracking) || (EXP_TYPE_KINDRED in preferences.exp)))
+	if(ispath(splat, /datum/splat/vampire) && (preferences.has_unlimited_disciplines(splat) || !ispath(splat, /datum/splat/vampire/kindred) || !CONFIG_GET(flag/use_exp_tracking) || (EXP_TYPE_KINDRED in preferences.exp)))
 		var/saved_generation = preferences.read_preference(/datum/preference/numeric/generation)
 		preferences.reconcile_disciplines_for_generation(saved_generation)
 
@@ -270,7 +279,7 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 	var/datum/subsplat/vampire_clan/clan_datum = clan_value ? get_vampire_clan(clan_value) : null
 	if(clan_datum)
 		data["clan_name"] = clan_datum.ru_name || clan_datum.name
-	var/max_discipline_count = is_ghoul ? 3 : get_max_discipline_count(generation)
+	var/max_discipline_count = preferences.has_unlimited_disciplines(splat) ? INFINITY : (is_ghoul ? 3 : get_max_discipline_count(generation))
 	var/list/storage_clan_disciplines = get_storage_clan_disciplines(clan_datum, max_discipline_count, preferences.get_clan_discipline_selection_key(), preferences.get_clan_discipline_stored_priority())
 	for(var/disc_type in storage_clan_disciplines)
 		data["clan_disciplines"] += "[disc_type]"
@@ -464,8 +473,9 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 	var/is_ghoul = ispath(splat, /datum/splat/vampire/ghoul)
 	if(!is_ghoul && !ispath(splat, /datum/splat/vampire/kindred))
 		return FALSE
+	var/unlimited = preferences.has_unlimited_disciplines(splat)
 	var/generation = preferences.read_preference(/datum/preference/numeric/generation)
-	var/max_disciplines = is_ghoul ? 3 : get_max_discipline_count(generation)
+	var/max_disciplines = unlimited ? INFINITY : (is_ghoul ? 3 : get_max_discipline_count(generation))
 	var/clan_value = preferences.read_preference(/datum/preference/choiced/subsplat/vampire_clan)
 	if(preferences.is_thin_blood_character())
 		clan_value = /datum/subsplat/vampire_clan/caitiff
@@ -480,7 +490,7 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 			return FALSE
 		if(new_level <= base_level)
 			new_level = 0 // Refund only the extra dots. The learned level remains active.
-	var/max_level = is_ghoul ? 1 : get_max_discipline_level(generation)
+	var/max_level = is_ghoul ? 1 : (unlimited ? discipline_cap : get_max_discipline_level(generation))
 	if(new_level > max_level || (new_level && preferences.learned_disciplines[discipline] > max_level))
 		to_chat(user, span_warning("Максимальный уровень этой Дисциплины для персонажа: [max_level]."))
 		return FALSE
@@ -494,13 +504,14 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 	var/current_total = preferences.get_spent_discipline_points()
 	var/new_total = current_total - old_cost + new_cost
 
-	if(new_cost > old_cost && new_total > point_budget) // Allow refunds even when over budget.
+	if(!unlimited && new_cost > old_cost && new_total > point_budget) // Allow refunds even when over budget.
 		return FALSE
 
 	if(new_level > 0 && !preferences.has_discipline_slot(discipline, max_disciplines))
 		to_chat(user, span_warning("Этот персонаж может владеть не более чем [max_disciplines] Дисциплинами."))
 		return FALSE
 
+	preferences.clear_trusted_discipline_archive(discipline)
 	preferences.discipline_levels[discipline] = new_level
 	preferences.discipline_state_initialized = TRUE
 	if(new_level > 0)
@@ -530,6 +541,7 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 		return FALSE
 
 	if(!active)
+		preferences.clear_trusted_discipline_archive(discipline)
 		var/taught_level = preferences.learned_disciplines[discipline]
 		if(taught_level && (preferences.is_thin_blood_character() || taught_level >= level))
 			preferences.discipline_levels -= discipline
@@ -544,10 +556,12 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 		return TRUE
 	if(preferences.is_thin_blood_character() && !(discipline in preferences.learned_disciplines))
 		return FALSE
-	var/is_ghoul = ispath(preferences.read_preference(/datum/preference/choiced/splats), /datum/splat/vampire/ghoul)
+	var/splat = preferences.read_preference(/datum/preference/choiced/splats)
+	var/is_ghoul = ispath(splat, /datum/splat/vampire/ghoul)
+	var/unlimited = preferences.has_unlimited_disciplines(splat)
 	var/generation = preferences.read_preference(/datum/preference/numeric/generation)
-	var/max_level = is_ghoul ? 1 : get_max_discipline_level(generation)
-	var/max_count = is_ghoul ? 3 : get_max_discipline_count(generation)
+	var/max_level = unlimited ? INFINITY : (is_ghoul ? 1 : get_max_discipline_level(generation))
+	var/max_count = unlimited ? INFINITY : (is_ghoul ? 3 : get_max_discipline_count(generation))
 	if(level > max_level || level > get_selectable_discipline_level(text2path(discipline)))
 		to_chat(user, span_warning("Эта Дисциплина уровня [level] превышает потолок поколения: [max_level]."))
 		return FALSE
@@ -555,7 +569,7 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 		to_chat(user, span_warning("Активно может быть не более [max_count] Дисциплин."))
 		return FALSE
 	var/startup_level = preferences.discipline_point_cost(discipline, preferences.discipline_levels[discipline] || 0)
-	if(startup_level > 0)
+	if(!unlimited && startup_level > 0)
 		var/spent_points = preferences.get_spent_discipline_points()
 		var/list/budget_info = is_ghoul ? get_ghoul_discipline_budget(length(preferences.active_disciplines) + 1) : get_discipline_point_budget(preferences.read_preference(/datum/preference/numeric/immortal_age))
 		if(spent_points + startup_level > budget_info["points"])
@@ -619,9 +633,13 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 		if(!known[discipline_key])
 			known[discipline_key] = 1
 
+	// Available clan choices are not stored knowledge for a Ghoul until selected.
+	if(is_ghoul)
+		return known
+
 	// Only the clan Disciplines fitting this character's storage can occupy slots.
 	var/datum/subsplat/vampire_clan/clan = get_vampire_clan(clan_value)
-	var/max_count = is_ghoul ? 3 : get_max_discipline_count(generation)
+	var/max_count = (is_kindred && has_unlimited_disciplines(splat_value)) ? INFINITY : (is_ghoul ? 3 : get_max_discipline_count(generation))
 	var/list/storage_clan_disciplines = get_storage_clan_disciplines(clan, max_count, get_clan_discipline_selection_key(slot), get_clan_discipline_stored_priority(slot))
 	for(var/discipline_type in storage_clan_disciplines)
 		var/discipline_key = "[discipline_type]"
@@ -633,16 +651,94 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 	return length(get_known_discipline_levels())
 
 /datum/preferences/proc/has_discipline_slot(discipline, max_count)
+	if(has_unlimited_disciplines())
+		return TRUE
 	var/list/stored = get_known_discipline_levels()
 	return (discipline in stored) || length(stored) < max_count
 
+/// Keep knowledge displaced by Trusted revocation in this character slot.
+/datum/preferences/proc/archive_trusted_discipline(discipline)
+	var/tree_key = "character[default_slot]"
+	var/list/saved = savefile.get_entry(tree_key)
+	if(!islist(saved))
+		saved = list()
+		savefile.set_entry(tree_key, saved)
+	var/clan_key = "[read_preference(/datum/preference/choiced/subsplat/vampire_clan)]"
+	var/list/archive = saved["trusted_discipline_archive"]
+	if(!islist(archive) || saved["trusted_discipline_archive_clan"] != clan_key)
+		archive = list()
+		saved["trusted_discipline_archive"] = archive
+		saved["trusted_discipline_archive_clan"] = clan_key
+	archive[discipline] = list(
+		"level" = discipline_levels[discipline],
+		"learned" = learned_disciplines[discipline],
+		"active" = (discipline in active_disciplines),
+		"disabled" = (discipline in generation_disabled_disciplines),
+	)
+
+/datum/preferences/proc/clear_trusted_discipline_archive(discipline = null)
+	var/list/saved = savefile.get_entry("character[default_slot]")
+	if(!islist(saved))
+		return
+	var/list/archive = saved["trusted_discipline_archive"]
+	if(discipline && islist(archive))
+		archive -= discipline
+		if(length(archive))
+			return
+	saved -= "trusted_discipline_archive"
+	saved -= "trusted_discipline_archive_clan"
+
+/// Restore archived knowledge only if its character still has the same clan.
+/datum/preferences/proc/restore_trusted_discipline_archive(generation)
+	var/list/saved = savefile.get_entry("character[default_slot]")
+	var/list/archive = saved?["trusted_discipline_archive"]
+	if(!islist(archive))
+		return FALSE
+	if(saved["trusted_discipline_archive_clan"] != "[read_preference(/datum/preference/choiced/subsplat/vampire_clan)]")
+		clear_trusted_discipline_archive()
+		return TRUE
+	var/changed = FALSE
+	for(var/discipline in archive.Copy())
+		var/list/entry = archive[discipline]
+		if(!islist(entry))
+			archive -= discipline
+			changed = TRUE
+			continue
+		var/intrinsic = istext(discipline) ? get_selectable_discipline_level(text2path(discipline)) : 0
+		if(!intrinsic || (!isnull(entry["level"]) && !isnum(entry["level"])) || (!isnull(entry["learned"]) && !isnum(entry["learned"])))
+			continue
+		// Thin-bloods may only keep taught or administrator-unlocked Disciplines.
+		if(generation >= 15 && isnull(entry["learned"]))
+			continue
+		if(!isnull(entry["level"]))
+			discipline_levels[discipline] = max(discipline_levels[discipline] || 0, clamp(entry["level"], 0, intrinsic))
+		if(!isnull(entry["learned"]))
+			learned_disciplines[discipline] = max(learned_disciplines[discipline] || 0, clamp(entry["learned"], 0, intrinsic))
+		if(entry["active"])
+			active_disciplines[discipline] = TRUE
+			generation_disabled_disciplines -= discipline
+		else if(entry["disabled"] && !(discipline in active_disciplines))
+			generation_disabled_disciplines[discipline] = TRUE
+		archive -= discipline
+		changed = TRUE
+	if(!length(archive))
+		clear_trusted_discipline_archive()
+	return changed
+
 /// Trim excess knowledge and disable levels that cannot currently be used.
-/datum/preferences/proc/reconcile_disciplines_for_generation(generation)
+/datum/preferences/proc/reconcile_disciplines_for_generation(generation, restore_budget = FALSE)
 	var/splat = read_preference(/datum/preference/choiced/splats)
 	var/is_ghoul = ispath(splat, /datum/splat/vampire/ghoul)
 	var/is_kindred = ispath(splat, /datum/splat/vampire/kindred)
-	var/max_level = is_ghoul ? 1 : get_max_discipline_level(generation)
-	var/max_count = is_ghoul ? 3 : get_max_discipline_count(generation)
+	var/unlimited = has_unlimited_disciplines(splat)
+	var/archive_changed = unlimited && restore_trusted_discipline_archive(generation)
+	var/max_level = unlimited ? INFINITY : (is_ghoul ? 1 : get_max_discipline_level(generation))
+	var/max_count = unlimited ? INFINITY : (is_ghoul ? 3 : get_max_discipline_count(generation))
+	if(restore_budget && is_kindred)
+		for(var/discipline in discipline_levels)
+			if(discipline_levels[discipline] > max_level)
+				archive_trusted_discipline(discipline)
+				archive_changed = TRUE
 	var/clan_value = read_preference(/datum/preference/choiced/subsplat/vampire_clan)
 	if(is_kindred && generation >= 15)
 		clan_value = /datum/subsplat/vampire_clan/caitiff
@@ -673,6 +769,8 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 		for(var/discipline in removal_candidates)
 			if(excess_disciplines <= 0)
 				break
+			if(restore_budget && is_kindred)
+				archive_trusted_discipline(discipline)
 			known_disciplines -= discipline
 			discipline_levels -= discipline
 			learned_disciplines -= discipline
@@ -698,16 +796,37 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 			active_disciplines -= active_paths[index]
 			generation_disabled_disciplines[active_paths[index]] = TRUE
 
+	var/bypasses_budget = unlimited || (is_kindred && read_preference(/datum/preference/toggle/diablerist))
+	var/point_budget = INFINITY
+	if(!bypasses_budget && (restore_budget || length(generation_disabled_disciplines)))
+		var/list/budget_info = is_ghoul ? get_ghoul_discipline_budget() : get_discipline_point_budget(read_preference(/datum/preference/numeric/immortal_age))
+		point_budget = budget_info["points"]
+	var/budget_changed = FALSE
+	if(restore_budget && !bypasses_budget)
+		// Keep the saved dots, but suspend active allocations until the normal budget fits.
+		for(var/index = length(active_paths); index > 0 && get_spent_discipline_points() > point_budget; index--)
+			var/discipline = active_paths[index]
+			if(!(discipline in active_disciplines) || !discipline_point_cost(discipline, discipline_levels[discipline] || 0))
+				continue
+			active_disciplines -= discipline
+			generation_disabled_disciplines[discipline] = TRUE
+			budget_changed = TRUE
+
+	var/restored_disciplines = FALSE
 	for(var/discipline in generation_disabled_disciplines.Copy())
 		var/known_level = get_known_discipline_level(discipline)
 		if(known_level <= 0)
 			continue
 		if(known_level > max_level || length(active_disciplines) >= max_count)
 			continue
+		var/starting_cost = discipline_point_cost(discipline, discipline_levels[discipline] || 0)
+		if(!bypasses_budget && get_spent_discipline_points() + starting_cost > point_budget)
+			continue
 		active_disciplines[discipline] = TRUE
 		generation_disabled_disciplines -= discipline
+		restored_disciplines = TRUE
 
-	if(storage_changed)
+	if(storage_changed || budget_changed || restored_disciplines || archive_changed)
 		save_character()
 
 	return active_disciplines
@@ -718,6 +837,7 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 	if(!isnewplayer(user) && ("[user.client.prefs.default_slot]" in user.persistent_client.joined_as_slots))
 		to_chat(user, span_warning("Нельзя менять точки Дисциплин у персонажа, который уже играл в этом раунде."))
 		return FALSE
+	preferences.clear_trusted_discipline_archive()
 	preferences.discipline_levels = list()
 	preferences.learned_disciplines = list()
 	preferences.active_disciplines = list()
@@ -756,8 +876,9 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 	if(!has_any && !discipline_state_initialized)
 		var/datum/subsplat/vampire_clan/clan = character.get_clan()
 		if(clan)
-			var/list/storage_clan_disciplines = get_storage_clan_disciplines(clan, character.get_discipline_count_limit(), get_clan_discipline_selection_key(), get_clan_discipline_stored_priority())
-			var/default_count = min(3, character.get_discipline_count_limit(), length(storage_clan_disciplines))
+			var/count_limit = has_unlimited_disciplines() ? INFINITY : character.get_discipline_count_limit()
+			var/list/storage_clan_disciplines = get_storage_clan_disciplines(clan, count_limit, get_clan_discipline_selection_key(), get_clan_discipline_stored_priority())
+			var/default_count = min(3, count_limit, length(storage_clan_disciplines))
 			var/assigned_count = 0
 			for(var/disc_type in storage_clan_disciplines)
 				if(assigned_count >= default_count)

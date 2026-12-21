@@ -382,7 +382,13 @@
 			var/edit_log = query_get_message_edits.item[1]
 			if(!QDELETED(usr))
 				var/datum/browser/browser = new(usr, "Note edits", "Note edits")
-				browser.set_content(jointext(edit_log, ""))
+				// CORVAX EDIT CHANGE START - SECURITY_FIXES. ORIGINAL: browser.set_content(jointext(edit_log, ""))
+				// Stored edits mix raw note text with the <br> and <hr> separators added on save
+				var/safe_edit_log = html_encode(jointext(edit_log, ""))
+				safe_edit_log = replacetext(safe_edit_log, "&lt;br&gt;", "<br>")
+				safe_edit_log = replacetext(safe_edit_log, "&lt;hr&gt;", "<hr>")
+				browser.set_content(safe_edit_log)
+				// CORVAX EDIT CHANGE END
 				browser.open()
 		qdel(query_get_message_edits)
 

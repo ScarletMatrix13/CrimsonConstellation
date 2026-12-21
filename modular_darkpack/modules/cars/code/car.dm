@@ -304,6 +304,12 @@
 // CRIMSON EDIT ADDITION END
 
 /obj/darkpack_car/click_alt(mob/user)
+	// CORVAX EDIT START
+	var/obj/item/held_item = user.get_active_held_item()
+	if(istype(held_item, /obj/item/vamp/keys) && !istype(held_item, /obj/item/vamp/keys/hack) && try_keys_trunk(user, held_item))
+		return CLICK_ACTION_SUCCESS
+	// CORVAX EDIT END
+
 	var/list/radial_menu_options = list(
 		"Открыть багажник" = icon('modular_darkpack/modules/cars/icons/car_actions.dmi', "baggage"),
 	)
@@ -430,6 +436,21 @@
 				playsound(src, 'modular_darkpack/modules/cars/sounds/open.ogg', 50, TRUE)
 				locked = !locked
 				return TRUE
+
+// CORVAX EDIT START
+/obj/darkpack_car/proc/try_keys_trunk(mob/living/user, obj/item/vamp/keys/key_used)
+	if(key_used.accesslocks)
+		for(var/i in key_used.accesslocks)
+			if(i == access)
+				var/datum/storage/trunk_datum = atom_storage
+				var/was_locked = trunk_datum.locked
+				trunk_datum.set_locked(was_locked ? STORAGE_NOT_LOCKED : STORAGE_FULLY_LOCKED)
+				to_chat(user, span_notice("Вы [was_locked ? "отпираете" : "запираете"] багажник [declent_ru(GENITIVE)]."))
+				playsound(src, 'modular_darkpack/master_files/sounds/effects/door/door.ogg', 50, TRUE)
+				if(was_locked)
+					trunk_datum.open_storage(user)
+				return TRUE
+// CORVAX EDIT END
 
 /obj/darkpack_car/attackby(obj/item/I, mob/living/user, params)
 	. = ..()

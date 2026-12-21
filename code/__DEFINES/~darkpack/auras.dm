@@ -1,35 +1,39 @@
 // Base color auras
-#define AURA_AFRAID COLOR_ORANGE // Orange
-#define AURA_AGGRESSIVE COLOR_PURPLE // Purple
-#define AURA_ANGRY COLOR_RED // Red
-#define AURA_BITTER COLOR_BROWN // Brown
-#define AURA_CALM COLOR_CARP_LIGHT_BLUE // Light Blue
-#define AURA_COMPASSIONATE COLOR_PINK // Pink
-#define AURA_CONSERVATIVE LIGHT_COLOR_LAVENDER // Lavender
-#define AURA_DEPRESSED COLOR_GRAY // Gray
-#define AURA_DESIROUS COLOR_DARK_RED // Deep Red
-#define AURA_DISTRUSTFUL LIGHT_COLOR_GREEN // Light Green
-#define AURA_ENVIOUS COLOR_CARP_DARK_GREEN // Dark Green
-#define AURA_EXCITED COLOR_VIOLET // Violet
-#define AURA_GENEROUS COLOR_LIGHT_PINK // Rose
-#define AURA_HAPPY COLOR_VIVID_RED // Vermillion
-#define AURA_HATEFUL COLOR_BLACK // Black
-#define AURA_IDEALISTIC COLOR_YELLOW // Yellow
-#define AURA_INNOCENT COLOR_OFF_WHITE // White
-#define AURA_LOVESTRUCK COLOR_BLUE // Blue
-#define AURA_OBSESSED COLOR_GREEN // Green
-#define AURA_SAD COLOR_SILVER // Silver
-#define AURA_SPIRITUAL COLOR_GOLD // Gold
-#define AURA_SUSPICIOUS COLOR_STRONG_BLUE // Dark Blue
-#define AURA_CONFIDENCE COLOR_VIVID_YELLOW // Primarly for the Shadow Lords gift "Aura of Confidence"
-#define AURA_INFERNO COLOR_VERY_DARK_LIME_GREEN // CRIMSON GRID ADD: DARK THAUMATURGY
+#define AURA_AFRAID "Afraid"
+#define AURA_AGGRESSIVE "Aggressive"
+#define AURA_ANGRY "Angry"
+#define AURA_BITTER "Bitter"
+#define AURA_CALM "Calm"
+#define AURA_COMPASSIONATE "Compassionate"
+#define AURA_CONSERVATIVE "Conservative"
+#define AURA_DEPRESSED "Depressed"
+#define AURA_DESIROUS "Desirous"
+#define AURA_DISTRUSTFUL "Distrustful"
+#define AURA_ENVIOUS "Envious"
+#define AURA_EXCITED "Excited"
+#define AURA_GENEROUS "Generous"
+#define AURA_HAPPY "Happy"
+#define AURA_HATEFUL "Hateful"
+#define AURA_IDEALISTIC "Idealistic"
+#define AURA_INNOCENT "Innocent"
+#define AURA_LOVESTRUCK "Lovestruck"
+#define AURA_OBSESSED "Obsessed"
+#define AURA_SAD "Sad"
+#define AURA_SPIRITUAL "Spiritual"
+#define AURA_SUSPICIOUS "Suspicious"
+#define AURA_CONFIDENCE "Confidence"
+#define AURA_ANXIOUS "Anxious"
+#define AURA_CONFUSED "Confused"
+#define AURA_DAYDREAMING "Daydreaming"
+#define AURA_PSYCHOTIC "Psychotic"
+#define AURA_INFERNO "Corruption" // CRIMSON GRID ADD: DARK THAUMATURGY
 
 // Modifier auras.
-#define AURA_ANXIOUS "Anxious" // Auras appear scrambled like static or white noise
 
-#define AURA_CONFUSED "Confused" // Mottled, shifting colors -- Intermittent pauses in animation
-#define AURA_DAYDREAMING "Daydreaming" // Sharp flickering colors -- Slow animation
-#define AURA_PSYCHOTIC "Psychotic" // Hypnotic, swirling colors -- Fast animation
+// Auras appear scrambled like static or white noise
+// Mottled, shifting colors -- Intermittent pauses in animation
+// Sharp flickering colors -- Slow animation
+// Hypnotic, swirling colors -- Fast animation
 
 // Untoggleable auras. Left in here as reminders of what is used by outside variables.
 #define AURA_DIABLERIST (FALSE) // Black veins in aura
@@ -41,64 +45,64 @@
 #define AURA_GHOST (FALSE) // Weak, intermittent aura
 #define AURA_FAERIE (FALSE) // Rainbow highlights in aura -- Not implemented. Changelings.
 
-GLOBAL_LIST_INIT(aura_list, sort_list(list(
-	"Afraid" = AURA_AFRAID,
-	"Aggressive" = AURA_AGGRESSIVE,
-	"Angry" = AURA_ANGRY,
-	"Bitter" = AURA_BITTER,
-	"Calm" = AURA_CALM,
-	"Compassionate" = AURA_COMPASSIONATE,
-	"Conservative" = AURA_CONSERVATIVE,
-	"Depressed" = AURA_DEPRESSED,
-	"Desirous" = AURA_DESIROUS,
-	"Distrustful" = AURA_DISTRUSTFUL,
-	"Envious" = AURA_ENVIOUS,
-	"Excited" = AURA_EXCITED,
-	"Generous" = AURA_GENEROUS,
-	"Happy" = AURA_HAPPY,
-	"Hateful" = AURA_HATEFUL,
-	"Idealistic" = AURA_IDEALISTIC,
-	"Innocent" = AURA_INNOCENT,
-	"Lovestruck" = AURA_LOVESTRUCK,
-	"Obsessed" = AURA_OBSESSED,
-	"Sad" = AURA_SAD,
-	"Spiritual" = AURA_SPIRITUAL,
-	"Suspicious" = AURA_SUSPICIOUS,
-	"Anxious" = AURA_ANXIOUS,
-	"Confused" = AURA_CONFUSED,
-	"Daydreaming" = AURA_DAYDREAMING,
-	"Psychotic" = AURA_PSYCHOTIC,
-	"Confidence" = AURA_CONFIDENCE,
-	"Corruption" = AURA_INFERNO, // CRIMSON GRID ADD: DARK THAUMATURGY
+GLOBAL_LIST_INIT(aura_list_to_color, sort_list(list(
+	AURA_AFRAID = COLOR_ORANGE,
+	AURA_AGGRESSIVE = COLOR_PURPLE,
+	AURA_ANGRY = COLOR_RED,
+	AURA_BITTER = COLOR_BROWN,
+	AURA_CALM = COLOR_CARP_LIGHT_BLUE,
+	AURA_COMPASSIONATE = COLOR_PINK,
+	AURA_CONSERVATIVE = LIGHT_COLOR_LAVENDER,
+	AURA_DEPRESSED = COLOR_GRAY,
+	AURA_DESIROUS = COLOR_DARK_RED,
+	AURA_DISTRUSTFUL = LIGHT_COLOR_GREEN,
+	AURA_ENVIOUS = COLOR_CARP_DARK_GREEN,
+	AURA_EXCITED = COLOR_VIOLET,
+	AURA_GENEROUS = COLOR_LIGHT_PINK,
+	AURA_HAPPY = COLOR_VIVID_RED,
+	AURA_HATEFUL = COLOR_BLACK,
+	AURA_IDEALISTIC = COLOR_YELLOW,
+	AURA_INNOCENT = COLOR_OFF_WHITE,
+	AURA_LOVESTRUCK = COLOR_BLUE,
+	AURA_OBSESSED = COLOR_GREEN,
+	AURA_SAD = COLOR_SILVER,
+	AURA_SPIRITUAL = COLOR_GOLD,
+	AURA_SUSPICIOUS = COLOR_STRONG_BLUE,
+	AURA_CONFIDENCE = COLOR_VIVID_YELLOW,
+	AURA_ANXIOUS = "Anxious",
+	AURA_CONFUSED = "Confused",
+	AURA_DAYDREAMING = "Daydreaming",
+	AURA_PSYCHOTIC = "Psychotic",
+	AURA_INFERNO = COLOR_VERY_DARK_LIME_GREEN, // CRIMSON GRID ADD: DARK THAUMATURGY
 )))
 
 GLOBAL_LIST_INIT(emotion_to_quality, sort_list(list(
-	"Afraid" = "страх",
-	"Aggressive" = "агрессия",
-	"Angry" = "гнев",
-	"Bitter" = "горечь",
-	"Calm" = "спокойствие",
-	"Compassionate" = "сострадание",
-	"Conservative" = "консерватизм",
-	"Depressed" = "уныние",
-	"Desirous" = "желание",
-	"Distrustful" = "недоверие",
-	"Envious" = "зависть",
-	"Excited" = "возбуждение",
-	"Generous" = "щедрость",
-	"Happy" = "счастье",
-	"Hateful" = "ненависть",
-	"Idealistic" = "идеализм",
-	"Innocent" = "невинность",
-	"Lovestruck" = "любовь",
-	"Obsessed" = "одержимость",
-	"Sad" = "печаль",
-	"Spiritual" = "одухотворённость",
-	"Suspicious" = "подозрительность",
-	"Anxious" = "тревога",
-	"Confused" = "замешательство",
-	"Daydreaming" = "рассеянность",
-	"Psychotic" = "психоз",
-	"Confidence" = "уверенность",
-	"Corruption" = "порочность", // CRIMSON GRID ADD: DARK THAUMATURGY
+	AURA_AFRAID = "страх",
+	AURA_AGGRESSIVE = "агрессия",
+	AURA_ANGRY = "гнев",
+	AURA_BITTER = "горечь",
+	AURA_CALM = "спокойствие",
+	AURA_COMPASSIONATE = "сострадание",
+	AURA_CONSERVATIVE = "консерватизм",
+	AURA_DEPRESSED = "уныние",
+	AURA_DESIROUS = "желание",
+	AURA_DISTRUSTFUL = "недоверие",
+	AURA_ENVIOUS = "зависть",
+	AURA_EXCITED = "возбуждение",
+	AURA_GENEROUS = "щедрость",
+	AURA_HAPPY = "счастье",
+	AURA_HATEFUL = "ненависть",
+	AURA_IDEALISTIC = "идеализм",
+	AURA_INNOCENT = "невинность",
+	AURA_LOVESTRUCK = "любовь",
+	AURA_OBSESSED = "одержимость",
+	AURA_SAD = "печаль",
+	AURA_SPIRITUAL = "одухотворённость",
+	AURA_SUSPICIOUS = "подозрительность",
+	AURA_CONFIDENCE = "уверенность",
+	AURA_ANXIOUS = "тревога",
+	AURA_CONFUSED = "замешательство",
+	AURA_DAYDREAMING = "рассеянность",
+	AURA_PSYCHOTIC = "психоз",
+	AURA_INFERNO = "тление", // CRIMSON GRID ADD: DARK THAUMATURGY
 )))

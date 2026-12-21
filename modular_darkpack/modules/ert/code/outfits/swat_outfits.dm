@@ -1,6 +1,6 @@
 /datum/outfit/job/vampire/swat_rifleman
 	name = "Swat Rifleman"
-	ears = /obj/item/radio/headset/darkpack/police
+	ears = /obj/item/radio/headset/darkpack/police/autolink	// CORVAX EDIT
 	uniform = /obj/item/clothing/under/vampire/police/utility
 	gloves = /obj/item/clothing/gloves/fingerless
 	l_pocket = /obj/item/vamp/keys/police/secure	// CORVXA EDIT
@@ -22,7 +22,7 @@
 
 /datum/outfit/job/vampire/swat_lieutenant
 	name = "Swat Lieutenant"
-	ears = /obj/item/radio/headset/darkpack/police
+	ears = /obj/item/radio/headset/darkpack/police/autolink	// CORVAX EDIT
 	glasses = /obj/item/clothing/glasses/vampire/sun
 	uniform = /obj/item/clothing/under/vampire/police/turtleneck
 	gloves = /obj/item/clothing/gloves/fingerless
@@ -45,7 +45,7 @@
 
 /datum/outfit/job/vampire/swat_medic
 	name = "Swat Field Medic"
-	ears = /obj/item/radio/headset/darkpack/police
+	ears = /obj/item/radio/headset/darkpack/police/autolink	// CORVAX EDIT
 	glasses = /obj/item/clothing/glasses/vampire/perception
 	uniform = /obj/item/clothing/under/vampire/police/utility
 	gloves = /obj/item/clothing/gloves/vampire/latex
@@ -67,7 +67,7 @@
 
 /datum/outfit/job/vampire/swat_negotiator
 	name = "SWAT Negotiations Expert"
-	ears = /obj/item/radio/headset/darkpack/police
+	ears = /obj/item/radio/headset/darkpack/police/autolink	// CORVAX EDIT
 	uniform = /obj/item/clothing/under/vampire/suit
 	l_pocket = /obj/item/vamp/keys/police
 	shoes = /obj/item/clothing/shoes/vampire

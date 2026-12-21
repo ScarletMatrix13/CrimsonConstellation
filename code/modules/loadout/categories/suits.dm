@@ -48,3 +48,4 @@
 /datum/loadout_item/suit/hoodie_zipup
 	name = "Zipup"
 	item_path = /obj/item/clothing/suit/hooded/wintercoat/zipup
+

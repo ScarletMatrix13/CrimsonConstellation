@@ -22,7 +22,7 @@
 	. += span_notice("Треков на диске — [length(tracks)].")
 	for(var/i in 1 to length(tracks))
 		var/datum/media_track/T = tracks[i]
-		. += span_notice("  [i]. [T.title] — [T.artist] ([round(T.duration / 10)] с)")
+		. += span_notice("  [i]. [html_encode(T.title)] — [html_encode(T.artist)] ([round(T.duration / 10)] с)")
 
 /// Adds a track. Returns FALSE if the disc is full or the arguments are invalid.
 /obj/item/pc_cd/proc/burn_track(url, title, artist, genre, duration)
@@ -33,14 +33,7 @@
 
 	var/datum/media_track/new_track = new /datum/media_track(url, title, duration, artist, genre)
 	tracks += new_track
-
-	// Nice name / desc once the first track is burned
-	if(length(tracks) == 1)
-		name = "CD: [title]"
-		desc = "Диск с записью «[title]», исполнитель — [artist]."
-	else
-		name = "CD «[tracks[1].title]» и ещё [length(tracks) - 1]"
-		desc = "Диск с несколькими записями. Треков — [length(tracks)]."
+	update_labels()
 
 	return TRUE
 
@@ -51,11 +44,11 @@
 			desc = initial(desc)
 		if(1)
 			var/datum/media_track/T = tracks[1]
-			name = "CD: [T.title]"
-			desc = "Диск с записью «[T.title]», исполнитель — [T.artist]."
+			name = "CD: [html_encode(T.title)]"
+			desc = "Диск с записью «[html_encode(T.title)]», исполнитель — [html_encode(T.artist)]."
 		else
 			var/datum/media_track/T = tracks[1]
-			name = "CD «[T.title]» и ещё [length(tracks) - 1]"
+			name = "CD «[html_encode(T.title)]» и ещё [length(tracks) - 1]"
 			desc = "Диск с несколькими записями. Треков — [length(tracks)]."
 
 /// Removes the track at the given 1-based index. Returns FALSE if out of range.

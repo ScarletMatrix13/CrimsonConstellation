@@ -3,6 +3,7 @@
 	true_desc = "Снижает получаемые повреждения."
 	icon_state = "k_alamut"
 	research_value = 30
+	rank = 2
 	var/damage_modifier = 1.2
 
 /obj/item/occult_artifact/vampire/key_of_alamut/grant_powers()

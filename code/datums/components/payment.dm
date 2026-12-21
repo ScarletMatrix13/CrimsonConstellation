@@ -155,7 +155,7 @@
 		return FALSE
 
 	// I really want to put a pin check here but you cant sleep in signals...
-	if(!credit_card.registered_account.check_pin_async())
+	if(!credit_card.registered_account.check_pin_async(user, total_cost, credit_card))
 		return FALSE
 
 	/*
@@ -181,6 +181,7 @@
 	credit_card.registered_account.bank_card_talk("С вашего счёта списано [total_cost] [MONEY_NAME_AUTOPURAL(total_cost)].")
 	playsound(src, 'sound/effects/cashregister.ogg', 20, TRUE)
 	SSeconomy.add_audit_entry(credit_card.registered_account, total_cost, parent)
+	credit_card.registered_account.sms_purchase(total_cost, null, parent) // CORVAX EDIT ADD - BANK_SMS
 	return TRUE
 // DARKPACK EDIT CHANGE END - ECONOMY
 

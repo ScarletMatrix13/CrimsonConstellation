@@ -1,10 +1,13 @@
-/// Nothing bought in a shop may sell for more than it cost, contents included (a sabre in its sheath)
+/// Nothing bought for cash in a shop may sell for more than it cost, contents included (a sabre in its sheath)
 /datum/unit_test/sale_below_shop_price
 
 /datum/unit_test/sale_below_shop_price/Run()
 	var/list/lowest_price = list()
 	var/list/sold_where = list()
 	for(var/shop_type in valid_subtypesof(/obj/structure/retail))
+		// The Tremere and Baali archives sell for research points and favor, not cash
+		if(ispath(shop_type, /obj/structure/retail/occult))
+			continue
 		var/obj/structure/retail/shop = allocate(shop_type)
 		for(var/datum/data/vending_product/product as anything in shop.products_list)
 			var/path = product.product_path

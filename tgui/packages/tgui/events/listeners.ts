@@ -1,5 +1,6 @@
 import { loadStyleSheet } from 'common/assets';
 import { EventBus } from 'tgui-core/eventbus';
+import { setWindowSpeechFilter } from '../corvax/speechFilterDom'; // CORVAX EDIT ADD - Streamer Mode
 import { handleLoadAssets } from './handlers/assets';
 import {
   acknowledgePayloadChunk,
@@ -24,6 +25,7 @@ const listeners = {
   // Chunking
   oversizePayloadResponse,
   acknowledgePayloadChunk,
+  'speechFilter/set': setWindowSpeechFilter, // CORVAX EDIT ADD - Streamer Mode
 } as const;
 
 export const bus = new EventBus(listeners);

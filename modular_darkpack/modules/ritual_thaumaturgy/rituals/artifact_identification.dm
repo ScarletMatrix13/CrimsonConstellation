@@ -12,7 +12,7 @@
 		if(VA.identified)
 			to_chat(identifier, span_warning("Этот артефакт уже опознан."))
 			return
-		VA.identify()
+		VA.identify(identifier)
 		identifier.research_points += VA.research_value
 		qdel(src)
 		return

@@ -296,7 +296,7 @@
 	if(chilly.air)
 		var/datum/gas_mixture/air = chilly.air
 		if(!distcheck || get_dist(location, chilly) < blast) // Otherwise we'll get silliness like people using Nanofrost to kill people through walls with cold air
-			air.temperature = temperature
+			air.set_temperature(temperature) // CORVAX EDIT CHANGE - SHARED_AIR. ORIGINAL: air.temperature = temperature
 
 		if(air.moles[/datum/gas/plasma])
 			var/mole_count = air.moles[/datum/gas/plasma]

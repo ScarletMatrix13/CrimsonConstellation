@@ -18,7 +18,7 @@ GLOBAL_PROTECT(poll_options)
 		var/datum/poll_question/poll = p
 		if((poll.admin_only && !client.holder) || poll.future_poll)
 			continue
-		output += "<tr bgcolor='#e2e2e2'><td><a href='byond://?src=[rs];viewpoll=[REF(poll)]'><b>[poll.question]</b></a></td></tr>"
+		output += "<tr bgcolor='#e2e2e2'><td><a href='byond://?src=[rs];viewpoll=[REF(poll)]'><b>[html_encode(poll.question)]</b></a></td></tr>" // CORVAX EDIT CHANGE - SECURITY_FIXES. ORIGINAL: poll.question was interpolated as HTML
 	output += "</table>"
 	src << browse(HTML_SKELETON(jointext(output, "")),"window=playerpolllist;size=500x300")
 
@@ -62,9 +62,9 @@ GLOBAL_PROTECT(poll_options)
 	if(query_option_get_voted.NextRow())
 		voted_option_id = text2num(query_option_get_voted.item[1])
 	qdel(query_option_get_voted)
-	var/list/output = list("<div align='center'><B>Player poll</B><hr><b>Question: [poll.question]</b><br>")
+	var/list/output = list("<div align='center'><B>Player poll</B><hr><b>Question: [html_encode(poll.question)]</b><br>") // CORVAX EDIT CHANGE - SECURITY_FIXES
 	if(poll.subtitle)
-		output += "[poll.subtitle]<br>"
+		output += "[html_encode(poll.subtitle)]<br>" // CORVAX EDIT CHANGE - SECURITY_FIXES
 	output += "<font size='2'>Poll runs from <b>[poll.start_datetime]</b> until <b>[poll.end_datetime]</b></font><br>"
 	if(poll.allow_revoting)
 		output += "<font size='2'>Revoting is enabled.</font>"
@@ -81,7 +81,7 @@ GLOBAL_PROTECT(poll_options)
 			output += " disabled"
 		if(voted_option_id == option.option_id)
 			output += " selected"
-		output += ">[option.text]</label><br>"
+		output += ">[html_encode(option.text)]</label><br>" // CORVAX EDIT CHANGE - SECURITY_FIXES
 	output += "</td></tr></table>"
 	if(!voted_option_id || poll.allow_revoting)
 		output += "<p><input type='submit' value='Vote'></form>"
@@ -106,9 +106,9 @@ GLOBAL_PROTECT(poll_options)
 	if(query_text_get_replytext.NextRow())
 		reply_text = html_encode(query_text_get_replytext.item[1]) // CORVAX EDIT CHANGE - CHAT_XSS. ORIGINAL: reply_text = query_text_get_replytext.item[1]
 	qdel(query_text_get_replytext)
-	var/list/output = list("<div align='center'><B>Player poll</B><hr><b>Question: [poll.question]</b><br>")
+	var/list/output = list("<div align='center'><B>Player poll</B><hr><b>Question: [html_encode(poll.question)]</b><br>") // CORVAX EDIT CHANGE - SECURITY_FIXES
 	if(poll.subtitle)
-		output += "[poll.subtitle]<br>"
+		output += "[html_encode(poll.subtitle)]<br>" // CORVAX EDIT CHANGE - SECURITY_FIXES
 	output += "<font size='2'>Feedback gathering runs from <b>[poll.start_datetime]</b> until <b>[poll.end_datetime]</b></font><br>"
 	if(poll.allow_revoting)
 		output += "<font size='2'>Revoting is enabled.</font>"
@@ -143,9 +143,9 @@ GLOBAL_PROTECT(poll_options)
 	while(query_rating_get_votes.NextRow())
 		voted_ratings += list("[query_rating_get_votes.item[1]]" = query_rating_get_votes.item[2])
 	qdel(query_rating_get_votes)
-	var/list/output = list("<div align='center'><B>Player poll</B><hr><b>Question: [poll.question]</b><br>")
+	var/list/output = list("<div align='center'><B>Player poll</B><hr><b>Question: [html_encode(poll.question)]</b><br>") // CORVAX EDIT CHANGE - SECURITY_FIXES
 	if(poll.subtitle)
-		output += "[poll.subtitle]<br>"
+		output += "[html_encode(poll.subtitle)]<br>" // CORVAX EDIT CHANGE - SECURITY_FIXES
 	output += "<font size='2'>Poll runs from <b>[poll.start_datetime]</b> until <b>[poll.end_datetime]</b></font><br>"
 	if(poll.allow_revoting)
 		output += "<font size='2'>Revoting is enabled.</font>"
@@ -158,7 +158,7 @@ GLOBAL_PROTECT(poll_options)
 		var/datum/poll_option/option = o
 		var/mid_val = round((option.max_val + option.min_val) / 2)
 		var/selected_rating = text2num(voted_ratings["[option.option_id]"])
-		output += "<label><br>[option.text]: <select name='[REF(option)]'"
+		output += "<label><br>[html_encode(option.text)]: <select name='[REF(option)]'" // CORVAX EDIT CHANGE - SECURITY_FIXES
 		if(length(voted_ratings) && !poll.allow_revoting)
 			output += " disabled"
 		output += ">"
@@ -168,11 +168,11 @@ GLOBAL_PROTECT(poll_options)
 				output += " selected"
 			output += ">[rating]"
 			if(option.desc_min && rating == option.min_val)
-				output += " ([option.desc_min])"
+				output += " ([html_encode(option.desc_min)])" // CORVAX EDIT CHANGE - SECURITY_FIXES
 			else if(option.desc_mid && rating == mid_val)
-				output += " ([option.desc_mid])"
+				output += " ([html_encode(option.desc_mid)])" // CORVAX EDIT CHANGE - SECURITY_FIXES
 			else if(option.desc_max && rating == option.max_val)
-				output += " ([option.desc_max])"
+				output += " ([html_encode(option.desc_max)])" // CORVAX EDIT CHANGE - SECURITY_FIXES
 			output += "</option>"
 		output += "</select></label>"
 	if(!length(voted_ratings) || poll.allow_revoting)
@@ -198,9 +198,9 @@ GLOBAL_PROTECT(poll_options)
 	while(query_multi_get_votes.NextRow())
 		voted_for += text2num(query_multi_get_votes.item[1])
 	qdel(query_multi_get_votes)
-	var/list/output = list("<div align='center'><B>Player poll</B><hr><b>Question: [poll.question]</b><br>")
+	var/list/output = list("<div align='center'><B>Player poll</B><hr><b>Question: [html_encode(poll.question)]</b><br>") // CORVAX EDIT CHANGE - SECURITY_FIXES
 	if(poll.subtitle)
-		output += "[poll.subtitle]<br>"
+		output += "[html_encode(poll.subtitle)]<br>" // CORVAX EDIT CHANGE - SECURITY_FIXES
 	output += "You can select up to [poll.options_allowed] options. If you select more, the first [poll.options_allowed] will be saved.<br><font size='2'>Poll runs from <b>[poll.start_datetime]</b> until <b>[poll.end_datetime]</b></font><br>"
 	if(poll.allow_revoting)
 		output += "<font size='2'>Revoting is enabled.</font>"
@@ -217,7 +217,7 @@ GLOBAL_PROTECT(poll_options)
 			output += " disabled"
 		if(option.option_id in voted_for)
 			output += " checked"
-		output += ">[option.text]</label><br>"
+		output += ">[html_encode(option.text)]</label><br>" // CORVAX EDIT CHANGE - SECURITY_FIXES
 	output += "</td></tr></table>"
 	if(!length(voted_for) || poll.allow_revoting)
 		output += "<p><input type='submit' value='Vote'></form>"
@@ -287,9 +287,9 @@ GLOBAL_PROTECT(poll_options)
 	</script>
 	</head>
 	<body>
-	<div align='center'><B>Player poll</B><hr><b>Question: [poll.question]</b><br>"})
+	<div align='center'><B>Player poll</B><hr><b>Question: [html_encode(poll.question)]</b><br> <!-- CORVAX EDIT CHANGE - SECURITY_FIXES -->"})
 	if(poll.subtitle)
-		output += "[poll.subtitle]<br>"
+		output += "[html_encode(poll.subtitle)]<br>" // CORVAX EDIT CHANGE - SECURITY_FIXES
 	output += "<font size='2'>Poll runs from <b>[poll.start_datetime]</b> until <b>[poll.end_datetime]</b></font><br>"
 	if(poll.allow_revoting)
 		output += "<font size='2'>Revoting is enabled.</font>"
@@ -303,7 +303,7 @@ GLOBAL_PROTECT(poll_options)
 	output += "<div id='ballot' class='center'><b><center>Most Preferred</center></b><ol id='sortable' class='rankings' style='padding:0px'>"
 	for(var/o in prepared_options)
 		var/datum/poll_option/option = o
-		output += "<li optionref='[REF(option)]' class='ranking'><span class='grippy'></span> [option.text]</li>\n"
+		output += "<li optionref='[REF(option)]' class='ranking'><span class='grippy'></span> [html_encode(option.text)]</li>\n" // CORVAX EDIT CHANGE - SECURITY_FIXES
 	output += "</ol><b><center>Least Preferred</center></b><br>"
 	if(!length(voted_for) || poll.allow_revoting)
 		output += "<p><input type='submit' value='Vote'></form>"

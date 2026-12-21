@@ -1,6 +1,21 @@
 /datum/unit_test/atmos_pressure_tanks
 	abstract_type = /datum/unit_test/atmos_pressure_tanks
 
+// CORVAX EDIT ADD START - SHARED_AIR
+// Shared turf air drops released gas, so the room gets its own air to count it
+/datum/unit_test/atmos_pressure_tanks/New()
+	. = ..()
+	for(var/turf/open/floor in block(run_loc_floor_bottom_left, run_loc_floor_top_right))
+		if(IS_SHARED_AIR(floor.air))
+			floor.air = floor.create_gas_mixture()
+
+/datum/unit_test/atmos_pressure_tanks/Destroy()
+	for(var/turf/open/floor in block(run_loc_floor_bottom_left, run_loc_floor_top_right))
+		if(floor.air)
+			floor.air = floor.get_shared_air()
+	return ..()
+// CORVAX EDIT ADD END
+
 /// Returns the test room turf offset from the bottom left corner
 /datum/unit_test/atmos_pressure_tanks/proc/room_turf(dx, dy)
 	return locate(run_loc_floor_bottom_left.x + dx, run_loc_floor_bottom_left.y + dy, run_loc_floor_bottom_left.z)

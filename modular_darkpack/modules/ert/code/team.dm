@@ -20,7 +20,7 @@
 	roles = list(/datum/antagonist/ert/darkpack/national_guard/medic, /datum/antagonist/ert/darkpack/national_guard/rifleman, /datum/antagonist/ert/darkpack/national_guard/explosives)
 	rename_team = "Взвод Национальной гвардии"
 	mission = "Стабилизируйте обстановку в районе. Введите комендантский час. Разгоните беспорядки. Обеспечьте безопасность и немедленно восстановите порядок - любыми средствами."
-	polldesc = "отряд экстренного реагирования Национальной гвардии"
+	polldesc = "отряд Национальной гвардии"
 
 /datum/ert/darkpack/pentex
 	leader_role = /datum/antagonist/ert/darkpack/pentex/leader

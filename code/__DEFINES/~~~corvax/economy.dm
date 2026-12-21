@@ -13,13 +13,13 @@
 /// Demand below this makes the appraisal say the item sells worse than usual
 #define SALE_DEMAND_REDUCED 0.9
 
-// Postal is tuned to about 3000 an hour of steady work
+// Postal pays at most about 6000 an hour: one letter per POSTAL_LETTER_COOLDOWN
 /// Cash a letter machine pays for a delivered letter
 #define POSTAL_DELIVERY_REWARD 300
-/// How often one person may cash in a delivery; caps letters at the target hourly pay
-#define POSTAL_DELIVERY_COOLDOWN (5 MINUTES)
 /// How often one person may take a letter, so picking through letters for a near addressee does not pay
 #define POSTAL_LETTER_COOLDOWN (3 MINUTES)
 
 /// Share of every slot machine prize paid out: at full prizes a spin returned about twice its price, at 0.4 the house keeps about 15%
 #define SLOT_PRIZE_MULT 0.4
+
+#define COMSIG_PHONE_CONTACTS_INITIALIZED "phone_contacts_initialized"

@@ -71,10 +71,15 @@
 	RegisterSignal(user, COMSIG_QDELETING, PROC_REF(forget_activator), override = TRUE) // CORVAX EDIT ADD
 	channeling = TRUE
 
-	// Begin the curse ritual
 	to_chat(user, span_warning("Вы направляете тёмную энергию сквозь [hearts.len] [declension_ru(hearts.len, "сердце", "сердца", "сердец")]..."))
+	if(!do_after(user, hearts.len * 5)) // 0.5 seconds per heart
+		channeling = FALSE
+		channeler = null
+		curse_target = null
+		return
+
+	// Begin the curse ritual
 	channel_curse(hearts)
-	do_after(hearts.len * 5)
 
 /obj/ritual_rune/thaumaturgy/curse/proc/channel_curse(list/hearts)
 	if(!channeling || !channeler || !curse_target)

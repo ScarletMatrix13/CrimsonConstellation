@@ -70,7 +70,6 @@
 		return
 
 	//prevent forceful emoting and whatnot
-	new_say = trim(copytext_char(sanitize(new_say), 1, MAX_MESSAGE_LEN))
 	if(!owner.try_speak(new_say))
 		return
 
@@ -81,15 +80,16 @@
 	var/obj/dummy = new /obj/effect/the_missing_voice(get_turf(target)) // snowflake code but it's more robust than engineering some evil to_chat mechanism
 	if(!(dummy in view(world.view, owner)))
 		to_chat(owner, span_warning("Нужно видеть место, откуда должен звучать ваш голос."))
+		qdel(dummy)
 		return
 
-	dummy.name = "\proper голос ([owner.get_generic_name(FALSE, TRUE)])" // CORVAX EDIT CHANGE - ORIGINAL: dummy.name = "голос ([owner.get_generic_name(FALSE, TRUE)])"
+	dummy.name = "\proper голос ([owner.get_generic_name(TRUE, TRUE)])"
 	// CORVAX EDIT ADD START - TTS
 	var/datum/tts_seed/owner_tts_seed = owner.get_tts_seed()
 	if(owner_tts_seed)
 		dummy.AddComponent(/datum/component/tts_component, owner_tts_seed)
 	// CORVAX EDIT ADD END
-	dummy.say(message = new_say, forced = "melpominee 1")
+	dummy.say(message = new_say, forced = "melpominee 1", message_mods = list(MODE_MAGIC_VOICE_OWNER = WEAKREF(owner)))
 	QDEL_IN(dummy, 2 TURNS)
 
 /**
@@ -101,8 +101,8 @@
  * and therefore suffers a +1 difficulty to any rolls accompanying her utterance. For instance, the vampire could
  * project her voice to an enemy in an attempt to intimidate him, but would suffer a +1 to the difficulty of the Charisma + Intimidation roll.
  *
- * The Daughter selects a mob from their guestbook and sends a message to them, provided she succedes a Wits + Performance roll. The next N messages
- * do not require a roll and do not expend blood
+ * The Daughter selects a mob from their guestbook and sends a message to them, provided she succedes a Wits + Performance roll.
+ * Only a failed roll costs blood.
  *
  */
 /datum/storyteller_roll/phantom_speaker
@@ -122,54 +122,63 @@
 	check_flags = DISC_CHECK_CONSCIOUS | DISC_CHECK_SPEAK
 
 	cooldown_length = 5 SECONDS
-	// the guys we last talked to
+	/// CORVAX EDIT ADD - free speakers discount: per-listener free uses of phantom speaker
 	var/list/free_speakers
 
 /datum/discipline_power/melpominee/phantom_speaker/activate()
 	. = ..()
-	if(!owner.mind.guestbook.known_names) // Who do we know
-		to_chat(owner, span_warning("Похоже, сейчас среди ваших знакомых нет никого, с кем можно заговорить...")) // You have no friends.
-		return
-	// Guys we add to the input below
 	var/list/targets = list()
-
+	var/list/repeat_names = list()
 	for(var/mob/living/character in GLOB.player_list)
-		if(character == owner) // Skip ourselves
+		if(character == owner || !character.client)
 			continue
-		if(owner.mind.guestbook.known_names[character.real_name] && character.client) // Everyone we know who has a client
-			targets += character
+		var/given_name = LAZYACCESS(owner.mind.guestbook.known_names, character.real_name)
+		if(given_name)
+			targets[avoid_assoc_duplicate_keys(given_name, repeat_names)] = WEAKREF(character)
 
-	var/list/mob/living/listener_list = list()
-	var/mob/living/listener
-
-	if(!HAS_TRAIT_FROM(owner, TRAIT_VIRTUOSA, type))
-		listener = tgui_input_list(owner, "До кого вы хотите донести свой голос?", "Незримый собеседник", targets)
-		if(!listener)
-			return
-		listener_list[WEAKREF(listener)] = 0
-	else // We can talk to mulitple people (Melpominee 5)
-		listener_list = tgui_input_checkboxes(owner, "До кого вы хотите донести свой голос?", "Незримый собеседник", targets)
-
-	if(!length(listener_list)) // We didn't pick anyone
+	if(!length(targets))
+		to_chat(owner, span_warning("Похоже, вы сейчас никого не знаете, кому могли бы сказать...")) // You have no friends.
+		refund_blood()
 		return
 
-	var/input_message = tgui_input_text(owner, "Что вы хотите сказать?", title = "Незримый собеседник")
+	var/list/chosen_names
+	if(HAS_TRAIT(owner, TRAIT_VIRTUOSA)) // We can talk to mulitple people (Melpominee 5)
+		chosen_names = tgui_input_checkboxes(owner, "До кого вы хотите донести свой голос?", "Незримый собеседник", assoc_to_keys(targets))
+	else
+		var/chosen_name = tgui_input_list(owner, "До кого вы хотите донести свой голос?", "Незримый собеседник", assoc_to_keys(targets))
+		if(chosen_name)
+			chosen_names = list(chosen_name)
+
+	var/list/datum/weakref/listener_refs = list()
+	var/list/listener_names = list()
+	for(var/chosen_name in chosen_names)
+		var/datum/weakref/listener_ref = targets[chosen_name]
+		if(listener_ref)
+			listener_refs += listener_ref
+			listener_names += chosen_name
+
+	if(!length(listener_refs)) // We didn't pick anyone
+		refund_blood()
+		return
+
+	var/input_message = tgui_input_text(owner, "Что вы хотите им сказать?", title = "Незримый собеседник", max_length = MAX_MESSAGE_LEN, encode = FALSE)
 	if (!input_message)
+		refund_blood()
 		return
 
 	//sanitisation!
 	input_message = trim(copytext_char(sanitize(input_message), 1, MAX_MESSAGE_LEN))
 	if(!owner.try_speak(input_message))
+		refund_blood()
 		return
 
 	if(findtext(input_message, "*"))
-		to_chat(owner, span_danger("Сила \"[name]\" не передаёт эмоуты!"))
+		to_chat(owner, span_danger("Сила \"[name]\" не передаёт эмоции!"))
+		refund_blood()
 		return
 
 	var/language = owner.get_selected_language()
-	var/message = owner.compose_message(owner, language, input_message)
-	// Composed message of all the people in listener_list
-	var/those_who_hear = "[english_list(listener_list)]."
+	var/those_who_hear = "[english_list(listener_names)]."
 
 	var/datum/storyteller_roll/phantom_speaker/roll_datum = new()
 	if(HAS_TRAIT(owner, TRAIT_ENCHANTING_VOICE))
@@ -180,28 +189,38 @@
 		to_chat(owner, span_notice("Ваш голос не достиг слушателей: [those_who_hear]."))
 		return
 
-	var/freebie = FALSE	// CORVAX EDIT
+	// CORVAX EDIT START - free speakers discount
+	var/freebie = FALSE
 	if(!isnull(free_speakers))
-		for(var/mob/living/guy in listener_list)
-			if(guy in free_speakers && free_speakers[guy] > 0)
+		for(var/datum/weakref/listener_ref as anything in listener_refs)
+			var/mob/living/guy = listener_ref.resolve()
+			if(guy && (guy in free_speakers) && free_speakers[guy] > 0)
 				free_speakers[guy]--
 				freebie = TRUE
 				break
 
-	if(!freebie)	// CORVAX EDIT
+	if(!freebie)
 		owner.adjust_blood_pool(-1)
 
-	if(isnull(free_speakers))	// CORVAX EDIT
+	if(isnull(free_speakers))
 		free_speakers = list()
-	for(var/mob/living/guy in listener_list)
-		if(!(guy in free_speakers))	// CORVAX EDIT
+	for(var/datum/weakref/listener_ref as anything in listener_refs)
+		var/mob/living/guy = listener_ref.resolve()
+		if(guy && !(guy in free_speakers))
 			free_speakers[guy] = roll_result
+	// CORVAX EDIT END
 
-	for(var/mob/living/final_listeners in listener_list)
+	for(var/datum/weakref/listener_ref as anything in listener_refs)
+		var/mob/living/final_listeners = listener_ref.resolve()
+		if(!final_listeners)
+			continue
 		to_chat(final_listeners, span_boldannounce("<i>В вашей голове звучит голос...</i>"))
-		final_listeners.Hear(owner, language, span_purple(message), message_mods = list(MODE_SING, MODE_TTS_MESSAGE_OVERRIDE = input_message))	// CORVAX EDIT
+		final_listeners.Hear(owner, language, span_purple(input_message), message_mods = list(MODE_SING = TRUE, MODE_MAGIC_VOICE_OWNER = WEAKREF(owner), MODE_TTS_MESSAGE_OVERRIDE = input_message), message_range = INFINITY)
 
 	to_chat(owner, span_notice("Ваш голос достиг слушателей: [those_who_hear]."))
+
+/datum/discipline_power/melpominee/phantom_speaker/proc/refund_blood()
+	owner.adjust_blood_pool(vitae_cost)
 
 /**
  * ••• Madrigal - p453-454
@@ -223,28 +242,40 @@
 	cooldown_length = 1 SCENES
 	duration_length = 1 SCENES
 	var/list/audience = list()
+	var/chosen_emotion
+
+/datum/discipline_power/melpominee/madrigal/pre_activation_checks(atom/target)
+	. = ..()
+	chosen_emotion = tgui_input_list(owner, "What emotion do you wish to incite?", "Madrigal", GLOB.emotion_to_quality)
+	if(!chosen_emotion)
+		owner.adjust_blood_pool(vitae_cost)
+		return FALSE
+
+/datum/storyteller_roll/madrigal
+	bumper_text = "madrigal protection"
+	applicable_stats = list(STAT_WITS, STAT_AWARENESS)
+	roll_output_type = ROLL_FLAG_ROLLER|ROLL_FLAG_TARGET
+	numerical = TRUE
 
 /datum/discipline_power/melpominee/madrigal/activate()
 	. = ..()
 	var/our_difficulty = 7
 	if(HAS_TRAIT(owner, TRAIT_ENCHANTING_VOICE))
 		our_difficulty -= 2
-	var/our_power = SSroll.storyteller_roll_datum(owner, difficulty = our_difficulty, applic_stats = list(STAT_CHARISMA, STAT_PERFORMANCE), numerical = TRUE)	// CORVAX EDIT
-	var/list/emotion_labels = aura_emotion_labels()
-	var/emotion = emotion_labels[tgui_input_list(owner, "Какое чувство вы хотите пробудить?", "Мадригал", emotion_labels)]
+	var/our_power = SSroll.storyteller_roll_datum(owner, difficulty = our_difficulty, applic_stats = list(STAT_WITS, STAT_PERFORMANCE), numerical = TRUE)
 
 	for(var/mob/living/carbon/member in ohearers(7, owner))
 		audience += member
 		var/their_difficulty = 7
 		if(HAS_TRAIT(member, TRAIT_COLDLY_LOGICAL))
 			their_difficulty -= 1
-		var/their_power = SSroll.storyteller_roll_datum(member, difficulty = their_difficulty, applic_stats = list(STAT_WITS, STAT_ALERTNESS), numerical = TRUE)	// CORVAX EDIT
+		var/their_power = SSroll.storyteller_roll_datum(member, owner, difficulty = their_difficulty, roll_datum = /datum/storyteller_roll/madrigal)
 		if(our_power > their_power)
-			set_emotion(member, emotion)
+			set_emotion(member, chosen_emotion)
 
 /datum/discipline_power/melpominee/madrigal/proc/set_emotion(mob/living/target, emotion)
 	target.set_emotion(emotion)
-	ADD_TRAIT(target, TRAIT_FORCED_EMOTION, type)
+	ADD_TRAIT(target, TRAIT_FORCED_EMOTION, REF(src))
 
 	to_chat(target, span_purple("Вас переполняет одно чувство: [GLOB.emotion_to_quality[emotion]]."))
 	var/datum/status_effect/forced_emotion/emoji = target.apply_status_effect(/datum/status_effect/forced_emotion)
@@ -253,12 +284,11 @@
 /datum/discipline_power/melpominee/madrigal/deactivate()
 	. = ..()
 	for(var/mob/living/carbon/member in audience)
-		if(HAS_TRAIT_FROM(member, TRAIT_FORCED_EMOTION, type))
+		if(HAS_TRAIT_FROM(member, TRAIT_FORCED_EMOTION, REF(src)))
 			to_chat(member, span_nicegreen("Чувство, которое вас переполняло, отступает: [GLOB.emotion_to_quality[member.current_emotion]]."))
-			REMOVE_TRAIT(member, TRAIT_FORCED_EMOTION, type)
+			REMOVE_TRAIT(member, TRAIT_FORCED_EMOTION, REF(src))
 		else if(HAS_TRAIT(member, TRAIT_FORCED_EMOTION))
-			to_chat(member, span_nicegreen("Навязанное чувство слабеет: [GLOB.emotion_to_quality[member.current_emotion]]."))
-			REMOVE_TRAIT(member, TRAIT_FORCED_EMOTION, type)
+			to_chat(member, span_nicegreen("Навязанное чувство [GLOB.emotion_to_quality[member.current_emotion]] слабеет."))
 
 	audience = list()
 
@@ -302,14 +332,18 @@
 	var/list/cumulative_list = list()
 	var/list/cumulative_our_power = list()
 	var/turns_left = 4
+	var/list/datum/weakref/permanently_deranged = list() // crimson edit add? plz upstream!
 
-/datum/discipline_power/melpominee/sirens_beckoning/can_activate(atom/target)
+
+/datum/discipline_power/melpominee/sirens_beckoning/can_activate_untargeted(alert)
+	. = ..()
+	if (!.)
+		return .
+
 	if(HAS_TRAIT(owner, TRAIT_VIRTUOSA))
 		target_type = NONE
 	else
 		target_type = TARGET_LIVING
-
-	. = ..()
 
 /datum/discipline_power/melpominee/sirens_beckoning/activate(mob/living/target) // TODO: sliding difficulty for willpower
 	. = ..()
@@ -321,9 +355,11 @@
 
 	if(!HAS_TRAIT(owner, TRAIT_VIRTUOSA))
 		if(!target)
+			deactivate(target, TRUE)
 			return
 	else
 		if(!length(ohearers(owner, 7)))
+			deactivate(target, TRUE)
 			return
 
 	run_effect(target)
@@ -345,7 +381,7 @@
 		var/our_difficulty = listener.st_get_stat(STAT_PERMANENT_WILLPOWER)	// CORVAX EDIT
 		if(HAS_TRAIT(owner, TRAIT_ENCHANTING_VOICE))
 			our_difficulty -= 2
-		var/our_power = SSroll.storyteller_roll_datum(owner, target, /datum/storyteller_roll/sirens_beckoning, 0, difficulty = our_difficulty)	// CORVAX EDIT
+		var/our_power = SSroll.storyteller_roll_datum(owner, listener, /datum/storyteller_roll/sirens_beckoning, 0,  difficulty = our_difficulty)
 		cumulative_our_power[listener] += our_power
 
 		var/their_difficulty = owner.st_get_stat(STAT_APPEARANCE) + owner.st_get_stat(STAT_PERFORMANCE)
@@ -361,7 +397,10 @@
 			cumulative_our_power[listener] = null
 			cumulative_list[listener] = null
 
-	if(do_after(owner, 1 TURNS, timed_action_flags = IGNORE_HELD_ITEM | IGNORE_INCAPACITATED | IGNORE_SLOWDOWNS) && channeling && length(listener_list))
+	if(do_after(owner, 1 TURNS, timed_action_flags = IGNORE_HELD_ITEM | IGNORE_INCAPACITATED | IGNORE_SLOWDOWNS, interaction_key = disc_interaction_key) \
+		&& channeling \
+		&& length(listener_list) \
+	)
 		run_effect(target)
 	else
 		deactivate(target, TRUE)
@@ -377,14 +416,19 @@
 	var/mutable_appearance/song_overlay = mutable_appearance('modular_darkpack/modules/deprecated/icons/icons.dmi', "song", -POWERS_LAYER)
 	listener.overlays_standing[POWERS_LAYER] = song_overlay
 	listener.apply_overlay(POWERS_LAYER)
+	var/datum/weakref/listener_ref = WEAKREF(listener)
 	if(cumulative_our_power[listener] >= 20)
 		listener.add_quirk(/datum/quirk/darkpack/derangement)
+		permanently_deranged |= listener_ref
 
 	if(cumulative_list[listener] <= cumulative_our_power[listener]-6)
 		if(listener.add_quirk(/datum/quirk/darkpack/derangement))
-			addtimer(CALLBACK(src, PROC_REF(remove_derangement), listener), 1 SCENES)
+			addtimer(CALLBACK(src, PROC_REF(remove_derangement), listener_ref), 1 SCENES)
 
-/datum/discipline_power/melpominee/sirens_beckoning/proc/remove_derangement(mob/living/carbon/listener)
+/datum/discipline_power/melpominee/sirens_beckoning/proc/remove_derangement(datum/weakref/listener_ref)
+	var/mob/living/carbon/listener = listener_ref.resolve()
+	if(!listener || (listener_ref in permanently_deranged))
+		return
 	listener.remove_quirk(/datum/quirk/darkpack/derangement)
 
 /datum/discipline_power/melpominee/sirens_beckoning/deactivate(mob/living/carbon/target)
@@ -427,10 +471,16 @@
 /datum/discipline_power/melpominee/virtuosa/activate()
 	. = ..()
 	ADD_TRAIT(owner, TRAIT_VIRTUOSA, type)
+	var/datum/discipline_power/sirens_beckoning = discipline.get_power(/datum/discipline_power/melpominee/sirens_beckoning)
+	if(sirens_beckoning)
+		sirens_beckoning.target_type = NONE
 
 /datum/discipline_power/melpominee/virtuosa/deactivate(atom/target, direct)
 	. = ..()
 	REMOVE_TRAIT(owner, TRAIT_VIRTUOSA, type)
+	var/datum/discipline_power/sirens_beckoning = discipline.get_power(/datum/discipline_power/melpominee/sirens_beckoning)
+	if(sirens_beckoning)
+		sirens_beckoning.target_type = initial(sirens_beckoning.target_type)
 
 /**
  * ••••• • Shattering Crescendo - p454
@@ -439,7 +489,7 @@
  * this power make reference to the fact that even mortal singers can shatter glass at the right frequency, others note that volume and
  * intensity don’t seem to matter when a Daughter employs Shattering Crescendo. The Siren can sing a soothing lullaby and still kill a target.
  *
- * The Siren selects a target and deals a high amount of damage in brute and to the target's ears.
+ * The Siren deals a high amount of damage in brute and to the ears of everyone in view.
  *
  */
 /datum/discipline_power/melpominee/death_of_the_drum
@@ -448,11 +498,9 @@
 
 	level = 6
 	check_flags = DISC_CHECK_CONSCIOUS | DISC_CHECK_CAPABLE | DISC_CHECK_IMMOBILE | DISC_CHECK_SPEAK
-	target_type = TARGET_MOB
 
 	effect_sound = null // Sound handled by activate
 
-	range = 7
 	duration_length = 1 TURNS
 	cooldown_length = 3 TURNS
 

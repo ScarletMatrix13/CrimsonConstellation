@@ -124,6 +124,7 @@
 	// Remove spans in the message from things like the recorder
 	var/static/regex/span_check = new(@"<\/?span[^>]*>", "gi")
 	text = replacetext(text, span_check, "")
+	text = speech_filter_view_text(owned_by, text) // CORVAX EDIT ADD - Streamer Mode
 
 	// Clip message
 	var/maxlen = owned_by.prefs.read_preference(/datum/preference/numeric/max_chat_length)

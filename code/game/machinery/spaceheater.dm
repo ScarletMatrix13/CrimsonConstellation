@@ -172,7 +172,7 @@
 
 	for(var/turf/open/turf in turfs)
 		var/datum/gas_mixture/turf_gasmix = turf.return_air()
-		turf_gasmix.temperature += delta_energy / turf_gasmix.heat_capacity()
+		turf_gasmix.set_temperature(turf_gasmix.temperature + delta_energy / turf_gasmix.heat_capacity()) // CORVAX EDIT CHANGE - SHARED_AIR. ORIGINAL: turf_gasmix.temperature += delta_energy / turf_gasmix.heat_capacity()
 		air_update_turf(FALSE, FALSE)
 	cell.use((required_energy * length(turfs)) / efficiency, force = TRUE)
 

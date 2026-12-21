@@ -214,7 +214,7 @@
 	var/target_ref = params["target_ref"]
 	var/amount = text2num(params["amount"])
 
-	if(!target_ref || !amount || amount <= 0)
+	if(!target_ref || !isnum(amount) || !IS_FINITE(amount) || amount <= 0) // CORVAX EDIT CHANGE - SECURITY_FIXES. ORIGINAL: if(!target_ref || !amount || amount <= 0)
 		to_chat(sender, span_alert("Ошибка: неверные параметры перевода!"))
 		return FALSE
 
@@ -223,6 +223,10 @@
 		return FALSE
 
 	var/mob/living/carbon/human/target = locate(target_ref)
+	// CORVAX EDIT ADD START - SECURITY_FIXES
+	if(!ishuman(target) || !(target in GLOB.human_list) || !is_type_in_list(target.mind?.assigned_role, list(/datum/job/vampire/archivist, /datum/job/vampire/gargoyle, /datum/job/vampire/regent)))
+		return FALSE
+	// CORVAX EDIT ADD END
 
 	sender.research_points -= amount
 	target.research_points += amount
@@ -246,11 +250,15 @@
 	var/target_ref = params["target_ref"]
 	var/amount = text2num(params["amount"])
 
-	if(!target_ref || !amount || amount <= 0)
+	if(!target_ref || !isnum(amount) || !IS_FINITE(amount) || amount <= 0) // CORVAX EDIT CHANGE - SECURITY_FIXES. ORIGINAL: if(!target_ref || !amount || amount <= 0)
 		to_chat(regent, span_alert("Ошибка: неверные параметры изъятия!"))
 		return FALSE
 
 	var/mob/living/carbon/human/target = locate(target_ref)
+	// CORVAX EDIT ADD START - SECURITY_FIXES
+	if(!ishuman(target) || !(target in GLOB.human_list) || !is_type_in_list(target.mind?.assigned_role, list(/datum/job/vampire/archivist, /datum/job/vampire/gargoyle, /datum/job/vampire/regent)))
+		return FALSE
+	// CORVAX EDIT ADD END
 
 	var/actual_amount = min(amount, target.research_points)
 
