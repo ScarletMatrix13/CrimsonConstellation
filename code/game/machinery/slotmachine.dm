@@ -5,14 +5,14 @@
 |   Tgui spin by stylemistake   |
 \*******************************/
 
-#define SPIN_PRICE 5
+#define SPIN_PRICE 50
 #define WINNING_NOTHING 0
 #define WINNING_FREESPIN 1
 #define WINNING_SMALL 2
 #define WINNING_BIG 3
 #define WINNING_JACKPOT 4
-#define PRIZE_SMALL 400
-#define PRIZE_BIG 1000
+#define PRIZE_SMALL 1000
+#define PRIZE_BIG 5000
 #define PRIZE_JACKPOT 10000
 #define SPIN_TIME 4 SECONDS
 #define REEL_DEACTIVATE_DELAY 0.4 SECONDS
@@ -444,13 +444,13 @@
 
 	else if(linelength == 5)
 		winning = WINNING_BIG
-		say("Большой выигрыш! Вы выиграли 1000 [MONEY_NAME]!")
+		say("Большой выигрыш! Вы выиграли 5000 [MONEY_NAME]!")
 		give_money(PRIZE_BIG)
 		user.add_mood_event(SLOTS_MOOD_CATEGORY, /datum/mood_event/slots/win/big)
 
 	else if(linelength == 4)
 		winning = WINNING_SMALL
-		say("Выигрыш! Вы выиграли 400 [MONEY_NAME]!")
+		say("Выигрыш! Вы выиграли 1000 [MONEY_NAME]!")
 		give_money(PRIZE_SMALL)
 		user.add_mood_event(SLOTS_MOOD_CATEGORY, /datum/mood_event/slots/win)
 

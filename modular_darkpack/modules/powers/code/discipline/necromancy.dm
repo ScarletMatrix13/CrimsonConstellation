@@ -200,6 +200,10 @@
 			to_chat(owner, span_warning("You stopped before fully absorbing the [target]'s soul."))
 			return FALSE
 
+		if(!isliving(target) || target.stat != DEAD)
+			to_chat(owner, span_warning("Жертва больше не мертва."))
+			return FALSE
+
 		var/mob/living/dusted = target
 		owner.visible_message(span_warning("[capitalize(owner.declent_ru(NOMINATIVE))] делает жест в сторону [target.declent_ru(GENITIVE)]."))
 		dusted.visible_message(span_danger("Тело [target.declent_ru(GENITIVE)] прямо на глазах рассыпается в прах!"))

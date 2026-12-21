@@ -45,9 +45,9 @@
 
 /obj/structure/retail/occult/New()
 	. = ..()
-	//each item starts with 2 in stock
+	//each item starts with 3 in stock
 	for(var/datum/data/vending_product/prize in products_list)
-		prize.amount = 2
+		prize.amount = 3
 		prize.max_amount = 10
 
 // are they antitribu?
@@ -324,7 +324,7 @@
 
 		var/mob/living/carbon/human/human_user = user
 
-		var/research_reward = 5 // base reward modified by spellbook
+		var/research_reward = 25 // base reward modified by spellbook
 		human_user.research_points += research_reward
 
 		increment_stock(spellbook.type)
