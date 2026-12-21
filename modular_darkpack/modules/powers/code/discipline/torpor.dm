@@ -125,8 +125,7 @@
 	. = ..()
 	if (!.)
 		return .
-	if (!revive_ready)
-		return FALSE
+	return TRUE
 
 /datum/discipline_power/torpor/proc/can_enter_torpor(mob/living/user)
 	if(HAS_TRAIT_FROM(user, TRAIT_DEATHCOMA, CHANGELING_TRAIT))

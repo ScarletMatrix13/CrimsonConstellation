@@ -1,10 +1,11 @@
 SUBSYSTEM_DEF(occult_research)
 	name = "Occult Research"
 	ss_flags = SS_BACKGROUND|SS_NO_INIT
-	wait = 60 SECONDS // How often to process research points
-	var/base_research_rate = 1.5 // Base points per tick | CRIMSON EDIT CHANGE - Original: var/base_research_rate = 0.5 // Base points per tick
-	var/necromancy_bonus = 1.5 // | CRIMSON EDIT CHANGE - var/necromancy_bonus = 0.5
-	var/obtenebration_bonus = 1.5 // | CRIMSON EDIT CHANGE - Original: var/obtenebration_bonus = 0.5
+	wait = 30 SECONDS // How often to process research points
+	var/base_research_rate = 2.5 // Original: var/base_research_rate = 0.5
+	var/necromancy_bonus = 2.5 // Original: var/necromancy_bonus = 0.5
+	var/obtenebration_bonus = 2.5 // Original: var/obtenebration_bonus = 0.5
+	var/daimonion_bonus = 2.5 // Crimson Constellation EDIT CHANGE
 	var/list/collected_blood //lazylist since i've noticed people haven't been using this feature so much
 	COOLDOWN_DECLARE(research_notification_cooldown)
 
@@ -82,17 +83,17 @@ GAME_VERB_PROC_DESC(/mob/living/carbon/human, check_research_points, "Check Rese
 			research_award = (GHOUL_GENERATION - generation) * 5
 			research_message = "Кровь раскрывает вам новое: [splat_name], клан \"[clan]\"! Вы получаете очки исследований: [research_award]."
 		if(SPLAT_GAROU)
-			research_award = 30
+			research_award = 50
 			research_message = "Вы получаете очки исследований: [research_award]."
 		if(SPLAT_CORAX)
-			research_award = 30
+			research_award = 50
 			research_message = "Вы получаете очки исследований: [research_award]."
 		if(SPLAT_GHOUL)
-			research_award = 5
+			research_award = 10
 			research_message = "Вы получаете очки исследований: [research_award]."
 		/*
 		if(SPLAT_KUEI_JIN)
-			research_award = 15
+			research_award = 30
 			research_message = "You gain [research_award] research points."
 		*/
 

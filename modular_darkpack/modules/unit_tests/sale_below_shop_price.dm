@@ -1,4 +1,4 @@
-/// Nothing bought for cash in a shop may sell for more than it cost, contents included (a sabre in its sheath)
+/// Ordinary shop sales may not guarantee a profit, while rare exceptional rolls may exceed cost
 /datum/unit_test/sale_below_shop_price
 
 /datum/unit_test/sale_below_shop_price/Run()
@@ -29,6 +29,6 @@
 		for(var/obj/item/part in bought.get_all_contents())
 			var/datum/component/selling/selling_comp = part.GetComponent(/datum/component/selling)
 			if(selling_comp?.can_sell())
-				best_payout += selling_comp.cost * SALE_MULT_MAX * sale_units(part)
+				best_payout += selling_comp.cost * sale_multiplier(4) * sale_units(part)
 		if(best_payout > lowest_price[path])
 			TEST_FAIL("[path] costs [lowest_price[path]] at [sold_where[path]] but sells for up to [best_payout]")

@@ -1,3 +1,3 @@
 /obj/item/organ/vocal_cords/Initialize(mapload)
 	. = ..()
-	AddComponent(/datum/component/selling/organ, 200, "organ", TRUE, -1, 0)
+	AddComponent(/datum/component/selling/organ, 150, "organ", TRUE, -1, 0)

@@ -5,8 +5,8 @@
 #define SALE_MULT_PER_SUCCESS 0.15
 /// Lowest share of the cost paid, failures and botches included
 #define SALE_MULT_MIN 0.25
-/// Highest share of the cost paid, so nothing sells above its cost
-#define SALE_MULT_MAX 1
+/// Highest share of the cost paid; exceptional rolls may exceed cost
+#define SALE_MULT_MAX 1.25
 
 /// Demand below this makes the appraisal and the pawnbroker say the market is full
 #define SALE_DEMAND_LOW 0.5
@@ -19,7 +19,7 @@
 /// How often one person may take a letter, so picking through letters for a near addressee does not pay
 #define POSTAL_LETTER_COOLDOWN (3 MINUTES)
 
-/// Share of every slot machine prize paid out: at full prizes a spin returned about twice its price, at 0.4 the house keeps about 15%
-#define SLOT_PRIZE_MULT 0.4
+/// Share of every slot machine prize paid out
+#define SLOT_PRIZE_MULT 0.8
 
 #define COMSIG_PHONE_CONTACTS_INITIALIZED "phone_contacts_initialized"

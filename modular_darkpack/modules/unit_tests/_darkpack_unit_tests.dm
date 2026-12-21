@@ -48,6 +48,7 @@
 #include "snow_cover.dm"
 #include "umbra_void.dm"
 #include "unallocated_transfer_points.dm"
+#include "vampire_generation_empty_slot.dm"
 #include "vitae_feeding.dm"
 #include "xp_desktop.dm"
 // END_INCLUDE

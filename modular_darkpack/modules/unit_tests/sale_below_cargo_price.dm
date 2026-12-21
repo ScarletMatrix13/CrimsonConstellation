@@ -1,4 +1,4 @@
-/// No cargo crate may sell for more than it cost to order, everything inside counted at the best price
+/// Cargo is not guaranteed to sell for more than its ordering cost
 /datum/unit_test/sale_below_cargo_price
 
 /datum/unit_test/sale_below_cargo_price/Run()
@@ -17,7 +17,7 @@
 				continue
 			var/datum/component/selling/selling_comp = thing.GetComponent(/datum/component/selling)
 			if(selling_comp?.can_sell())
-				best_payout += selling_comp.cost * SALE_MULT_MAX * sale_units(thing)
+				best_payout += selling_comp.cost * sale_multiplier(4) * sale_units(thing)
 		if(best_payout > pack.get_cost())
 			TEST_FAIL("[pack.type] costs [pack.get_cost()] but its contents sell for up to [best_payout]")
 		for(var/atom/movable/thing as anything in crate.get_all_contents())
