@@ -171,7 +171,10 @@
 
 /datum/st_stat/proc/set_points(amount)
 	SHOULD_NOT_OVERRIDE(TRUE)
-	points = max(amount, 0)
+	if(istype(src, /datum/st_stat/freebie))
+		points = amount
+	else
+		points = max(amount, 0)
 	return TRUE
 
 /datum/st_stat/proc/increase_points(amount)

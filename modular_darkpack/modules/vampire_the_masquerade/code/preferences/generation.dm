@@ -110,6 +110,7 @@
 	. = ..()
 	preferences?.clamp_immortal_age_to_generation(value)
 	preferences?.update_generation_discipline_side_effects(value)
+	preferences?.reconcile_freebie_points(null, value)
 
 /datum/preferences/proc/is_thin_blood_character()
 	return ispath(read_preference(/datum/preference/choiced/splats), /datum/splat/vampire/kindred) && read_preference(/datum/preference/numeric/generation) >= 15
@@ -160,3 +161,43 @@
 		return
 	value_cache[age_preference.type] = max_age
 	recently_updated_keys |= age_preference.type
+
+/**
+ * Reconcile the freebie pool with the character's current immortal-age budget.
+ * This applies only the difference between the current and previous budgets,
+ * so repeated writes cannot repeatedly grant or remove the same points.
+ */
+/datum/preferences/proc/reconcile_freebie_points(immortal_age = null, generation = null, refresh = FALSE)
+	if(!length(preference_storyteller_stats))
+		return
+
+	var/datum/st_stat/freebie/freebie_stat = preference_storyteller_stats[STAT_FREEBIE_POINTS]
+	if(!freebie_stat)
+		return
+
+	var/is_kindred = ispath(read_preference(/datum/preference/choiced/splats), /datum/splat/vampire/kindred)
+	if(!isnum(immortal_age))
+		immortal_age = read_preference(/datum/preference/numeric/immortal_age)
+	if(!isnum(generation))
+		generation = read_preference(/datum/preference/numeric/generation)
+
+	var/target_budget = is_kindred ? get_freebie_point_budget(immortal_age, generation) : 15
+	if(!isnum(target_budget))
+		target_budget = 15
+
+	var/quirk_balance = 0
+	for(var/quirk_name in all_quirks)
+		var/datum/quirk/quirk_type = SSquirks.quirks[quirk_name]
+		if(!isnull(quirk_type))
+			quirk_balance -= initial(quirk_type.value)
+
+	if(refresh || isnull(freebie_point_budget_cached))
+		freebie_stat.set_points(target_budget - freebie_stat.freebie_cost_spent + quirk_balance)
+	else if(target_budget == INFINITY)
+		freebie_stat.set_points(INFINITY)
+	else if(freebie_point_budget_cached == INFINITY)
+		freebie_stat.set_points(target_budget - freebie_stat.freebie_cost_spent + quirk_balance)
+	else
+		freebie_stat.set_points(freebie_stat.get_points() + (target_budget - freebie_point_budget_cached))
+
+	freebie_point_budget_cached = target_budget

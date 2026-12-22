@@ -202,6 +202,11 @@
 		return null
 
 	var/base_points = 15
+	if(ispath(preferences.read_preference(/datum/preference/choiced/splats), /datum/splat/vampire/kindred))
+		base_points = get_freebie_point_budget(
+			preferences.read_preference(/datum/preference/numeric/immortal_age),
+			preferences.read_preference(/datum/preference/numeric/generation),
+		)
 	var/spent_on_stats = freebie_stat.freebie_cost_spent
 	var/quirk_balance = get_quirk_balance()
 

@@ -3,8 +3,8 @@
 	description = "Вы агент службы безопасности филиала \"Эндрон Интернейшнл\" в Сан-Франциско. По указаниям начальника службы вы не пускаете на территорию комплекса любопытных, задерживаете нарушителей контракта и помогаете устранять угрозы имуществу корпорации."
 	auto_deadmin_role_flags = DEADMIN_POSITION_HEAD
 	faction = FACTION_PENTEX
-	total_positions = 2
-	spawn_positions = 2
+	total_positions = 4
+	spawn_positions = 4
 	supervisors = "советом директоров, главой филиала и начальником службы безопасности"
 	req_admin_notify = 1
 	minimal_player_age = 25

@@ -1,8 +1,8 @@
 /datum/job/vampire/gargoyle
 	title = JOB_CHANTRY_GARGOYLE
 	faction = FACTION_TREMERE // CORVAX EDIT : FACTION_CAMARILLA>FACTION_TREMERE
-	total_positions = 5
-	spawn_positions = 5
+	total_positions = 2
+	spawn_positions = 2
 	supervisors = SUPERVISOR_REGENT
 	config_tag = "CHANTRY_GARGOYLE"
 	outfit = /datum/outfit/job/vampire/gargoyle

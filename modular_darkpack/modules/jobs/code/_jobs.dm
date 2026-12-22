@@ -309,7 +309,7 @@
 
 
 // age	  Neonate 50-149,  	Ancilla 150-499, 	 Elder 500-2999,	Methuselah 3000-5999,	Patriarch 6000-9999,	Children of Cain 10000-12000, 	Cain 12000+.
-// gen	  Neonate 13-12,	Ancilla 11-10,		 Elder 8-6,			Methuselah 5-4,			Patriarch 3,			Children of Cain 2,			  	Cain 1.
+// gen	  Neonate 13-12,	Ancilla 11-9,		 Elder 8-6,			Methuselah 5-4,			Patriarch 3,			Children of Cain 2,			  	Cain 1.
 #define V20_JOB_TIER_ELDER "elder"
 #define V20_JOB_TIER_ANCILLA "ancilla"
 #define V20_JOB_TIER_NEONATE "neonate"

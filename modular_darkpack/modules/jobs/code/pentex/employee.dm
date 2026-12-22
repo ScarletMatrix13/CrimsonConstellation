@@ -3,8 +3,8 @@
 	description = "Вы рядовой сотрудник филиала \"Эндрон Интернейшнл\" в Сан-Франциско. Начальство у вас со странностями. В ночную смену слушайтесь службу безопасности и руководителей и постарайтесь не попадаться под горячую руку главе филиала и отделу внутренних расследований."
 	auto_deadmin_role_flags = DEADMIN_POSITION_HEAD
 	faction = FACTION_PENTEX
-	total_positions = 3
-	spawn_positions = 3
+	total_positions = 5
+	spawn_positions = 5
 	supervisors = "советом директоров и главой филиала"
 	req_admin_notify = 1
 	minimal_player_age = 25

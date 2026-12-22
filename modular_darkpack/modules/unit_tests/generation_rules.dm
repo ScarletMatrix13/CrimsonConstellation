@@ -33,15 +33,50 @@
 	for(var/list/bracket as anything in age_brackets)
 		for(var/age in list(bracket[1], bracket[2]))
 			TEST_ASSERT_EQUAL(get_discipline_point_budget(age)["points"], bracket[3], "Discipline budget at age [age]")
+	var/list/freebie_age_brackets = list(
+		list(0, 10, 15), list(11, 25, 17), list(26, 49, 20), list(50, 99, 22),
+		list(100, 149, 25), list(150, 199, 30), list(200, 299, 35), list(300, 499, 40),
+		list(500, 999, 50), list(1000, 1999, 75), list(2000, 2999, 100),
+		list(3000, 4999, 150), list(5000, 5999, 225), list(6000, 11999, 350),
+	)
+	for(var/list/bracket as anything in freebie_age_brackets)
+		for(var/age in list(bracket[1], bracket[2]))
+			TEST_ASSERT_EQUAL(get_freebie_point_budget(age), bracket[3], "Freebie budget at age [age]")
+	TEST_ASSERT_EQUAL(get_freebie_point_budget(12000), INFINITY, "Second-generation freebie budget")
+	TEST_ASSERT_EQUAL(get_freebie_point_budget(500, 2), INFINITY, "Second-generation freebie budget overrides age")
+	TEST_ASSERT_EQUAL(get_freebie_point_budget(500, 1), INFINITY, "First-generation freebie budget overrides age")
+	var/datum/preferences/freebie_prefs = new(new /datum/client_interface)
+	freebie_prefs.preference_storyteller_stats = create_new_stat_prefs(freebie_prefs.preference_storyteller_stats)
+	freebie_prefs.value_cache[/datum/preference/choiced/splats] = /datum/splat/vampire/kindred
+	freebie_prefs.value_cache[/datum/preference/numeric/generation] = 15
+	freebie_prefs.value_cache[/datum/preference/numeric/immortal_age] = 25
+	freebie_prefs.freebie_point_budget_cached = 15
+	freebie_prefs.reconcile_freebie_points(25, 15)
+	var/datum/st_stat/freebie/freebie_stat = freebie_prefs.preference_storyteller_stats[STAT_FREEBIE_POINTS]
+	TEST_ASSERT_EQUAL(freebie_stat.get_points(), 17, "Raising immortal age adjusts freebie points once")
+	freebie_prefs.reconcile_freebie_points(25, 15)
+	TEST_ASSERT_EQUAL(freebie_stat.get_points(), 17, "Repeated reconciliation does not grant points twice")
+	freebie_prefs.reconcile_freebie_points(10, 15)
+	TEST_ASSERT_EQUAL(freebie_stat.get_points(), 15, "Lowering immortal age removes only the granted age points")
+	freebie_prefs.reconcile_freebie_points(10, 15)
+	TEST_ASSERT_EQUAL(freebie_stat.get_points(), 15, "Repeated lowering does not remove points twice")
+	freebie_stat.set_points(1)
+	freebie_prefs.freebie_point_budget_cached = 17
+	freebie_prefs.reconcile_freebie_points(10, 15)
+	TEST_ASSERT_EQUAL(freebie_stat.get_points(), -1, "A low budget can leave freebie points negative")
+	freebie_prefs.reconcile_freebie_points(500, 1)
+	TEST_ASSERT_EQUAL(freebie_stat.get_points(), INFINITY, "First generation grants an infinite freebie budget")
+	freebie_prefs.reconcile_freebie_points(10, 15)
+	TEST_ASSERT_EQUAL(freebie_stat.get_points(), 15, "Leaving the infinite budget restores the finite age budget")
 	TEST_ASSERT_EQUAL(get_discipline_point_budget(10)["tier"], "Птенец", "Immortal age tier")
-	TEST_ASSERT_EQUAL(get_discipline_point_budget(25)["tier"], "Слабокровный", "Immortal age tier")
-	TEST_ASSERT_EQUAL(get_discipline_point_budget(49)["tier"], "Неонат", "Immortal age tier")
+	TEST_ASSERT_EQUAL(get_discipline_point_budget(49)["tier"], "Слабокровный", "Immortal age tier")
+	TEST_ASSERT_EQUAL(get_discipline_point_budget(149)["tier"], "Неонат", "Immortal age tier")
 	TEST_ASSERT_EQUAL(get_discipline_point_budget(499)["tier"], "Анцилла", "Immortal age tier")
 	TEST_ASSERT_EQUAL(get_discipline_point_budget(2999)["tier"], "Старейшина", "Immortal age tier")
-	TEST_ASSERT_EQUAL(get_discipline_point_budget(4999)["tier"], "Мафусаил", "Immortal age tier")
-	TEST_ASSERT_EQUAL(get_discipline_point_budget(5999)["tier"], "Патриарх", "Immortal age tier")
-	TEST_ASSERT_EQUAL(get_discipline_point_budget(9999)["tier"], "Дети Каина", "Immortal age tier")
-	TEST_ASSERT_EQUAL(get_discipline_point_budget(12000)["tier"], "Каин", "Caine tier is age based")
+	TEST_ASSERT_EQUAL(get_discipline_point_budget(5999)["tier"], "Мафусаил", "Immortal age tier")
+	TEST_ASSERT_EQUAL(get_discipline_point_budget(9999)["tier"], "Патриарх", "Immortal age tier")
+	TEST_ASSERT_EQUAL(get_discipline_point_budget(12000)["tier"], "Дети Каина", "Immortal age tier")
+	TEST_ASSERT_EQUAL(get_discipline_point_budget(15000)["tier"], "Каин", "Caine tier is age based")
 	TEST_ASSERT_EQUAL(get_usable_blood_per_use(16), 4, "16th generation usable blood")
 	TEST_ASSERT_EQUAL(get_usable_blood_per_use(15), 6, "15th generation usable blood")
 	TEST_ASSERT_EQUAL(get_max_bloodpool(16), 10, "Thin-Blood pool")

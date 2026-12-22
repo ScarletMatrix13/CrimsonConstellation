@@ -1,8 +1,8 @@
 /datum/job/vampire/archivist
 	title = JOB_CHANTRY_ARCHIVIST
 	faction = FACTION_TREMERE // CORVAX EDIT : FACTION_CAMARILLA>FACTION_TREMERE
-	total_positions = 4
-	spawn_positions = 4
+	total_positions = 5
+	spawn_positions = 5
 	supervisors = SUPERVISOR_REGENT
 	config_tag = "CHANTRY_ARCHIVIST"
 	outfit = /datum/outfit/job/vampire/archivist

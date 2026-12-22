@@ -1,8 +1,8 @@
 /datum/job/vampire/supply
 	title = "Supply Technician"
 	faction = FACTION_CITY
-	total_positions = 8
-	spawn_positions = 8
+	total_positions = 3
+	spawn_positions = 3
 	supervisors = "Дельцом"
 	config_tag = "SUPPLY"
 	job_flags = CITY_JOB_FLAGS

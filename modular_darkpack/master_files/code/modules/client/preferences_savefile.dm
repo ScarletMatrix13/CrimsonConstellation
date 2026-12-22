@@ -3,6 +3,7 @@
 	var/list/guestbook_names = list()
 
 	var/list/preference_storyteller_stats = list()
+	var/freebie_point_budget_cached = 15
 	// Associative list of disciplines and their current level. like: list("/datum/discipline/animalism" = 2)
 	var/list/discipline_levels = list()
 	/// Stored disciplines and their taught levels. An admin unlock has zero taught dots.
@@ -79,9 +80,11 @@
 	if(saved?["restore_discipline_limits"])
 		restore_discipline_limits()
 	if(ispath(read_preference(/datum/preference/choiced/splats), /datum/splat/vampire/kindred) && CONFIG_GET(flag/use_exp_tracking) && !(EXP_TYPE_KINDRED in exp))
+		reconcile_freebie_points(refresh = TRUE)
 		return
 	if(is_thin_blood_character())
 		update_generation_discipline_side_effects(read_preference(/datum/preference/numeric/generation))
+	reconcile_freebie_points(refresh = TRUE)
 
 /// Returns the ids of every discipline this character will spawn with.
 /datum/preferences/proc/get_discipline_ids()

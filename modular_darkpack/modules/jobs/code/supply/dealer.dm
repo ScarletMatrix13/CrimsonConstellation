@@ -1,8 +1,8 @@
 /datum/job/vampire/dealer
 	title = "Dealer"
 	faction = FACTION_CITY
-	total_positions = 2
-	spawn_positions = 2
+	total_positions = 1
+	spawn_positions = 1
 	supervisors = "собой и больше ни перед кем"
 	config_tag = "DEALER"
 	job_flags = CITY_JOB_FLAGS
