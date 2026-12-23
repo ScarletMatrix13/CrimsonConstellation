@@ -1,6 +1,6 @@
 /datum/discipline/path/inferno
 	name = "Огни Преисподней"
-	desc = "Путь Демониона, дающий власть над огнём. Нарушает Маскарад."
+	desc = "Путь Демонизма, дающий власть над огнём. Нарушает Маскарад."
 	icon = 'modular_vcg/modules/paths/icons/paths.dmi'
 	icon_state = "inferno"
 	power_type = /datum/discipline_power/daimonion/path/inferno
