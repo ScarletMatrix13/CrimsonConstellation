@@ -401,6 +401,11 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 		active_disciplines = list()
 		generation_disabled_disciplines = list()
 		discipline_state_initialized = FALSE
+		all_quirks = list()
+		job_preferences = list()
+		randomise = get_default_randomization()
+		preference_storyteller_stats = list()
+		freebie_point_budget_cached = 15
 		return FALSE
 
 	var/data_validity_integer = check_savedata_version(save_data)
@@ -544,6 +549,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	// DARKPACK EDIT ADD START- STORYTELLER_STATS
 	if(!length(preference_storyteller_stats))
 		preference_storyteller_stats = create_new_stat_prefs(preference_storyteller_stats)
+		reconcile_freebie_points(refresh = TRUE)
 	var/list/stats_list = preference_storyteller_stats
 	var/list/new_stats_list = list()
 	for(var/stat_typepath in stats_list)
@@ -564,7 +570,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	if (!load_character(new_slot))
 		tainted_character_profiles = TRUE
 		randomise_appearance_prefs()
-		all_quirks = list()
 		recently_updated_keys |= /datum/preference/name/real_name
 		save_character()
 

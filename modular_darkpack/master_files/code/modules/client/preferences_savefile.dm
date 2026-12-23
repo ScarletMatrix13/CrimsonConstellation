@@ -71,6 +71,8 @@
 	guestbook_names = save_data?["guestbook_names"]
 	guestbook_names = SANITIZE_LIST(guestbook_names)
 	alt_job_titles = save_data?["alt_job_titles"] // ALTERNATIVE_JOB_TITLES
+	if(!.)
+		return FALSE
 	// discipline_levels is loaded in the parent proc, since validate_quirks() there depends on it.
 	// Login loads the character before role_time. The provisional generation must not erase the saved clan or dots.
 	apply_loaded_generation()

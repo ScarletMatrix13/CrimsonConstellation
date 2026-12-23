@@ -142,21 +142,14 @@
 		discipline_state_initialized = TRUE
 	reconcile_disciplines_for_generation(generation)
 
-/datum/preferences
-	var/clamping_immortal_age = FALSE
-
 /datum/preferences/proc/clamp_immortal_age_to_generation(generation = null)
-	if(clamping_immortal_age)
-		return
 	var/datum/preference/numeric/immortal_age/age_preference = GLOB.preference_entries[/datum/preference/numeric/immortal_age]
 	if(!istype(age_preference))
 		return
 	if(!isnum(generation))
 		generation = read_preference(/datum/preference/numeric/generation)
 	var/max_age = min(age_preference.maximum, get_max_immortal_age_for_generation(isnum(generation) ? generation : HIGHEST_GENERATION_LIMIT))
-	clamping_immortal_age = TRUE
-	var/current_age = read_preference(age_preference.type)
-	clamping_immortal_age = FALSE
+	var/current_age = get_stored_preference(src, age_preference.type)
 	if(!isnum(current_age) || current_age <= max_age)
 		return
 	value_cache[age_preference.type] = max_age
@@ -175,15 +168,15 @@
 	if(!freebie_stat)
 		return
 
-	var/is_kindred = ispath(read_preference(/datum/preference/choiced/splats), /datum/splat/vampire/kindred)
-	if(!isnum(immortal_age))
-		immortal_age = read_preference(/datum/preference/numeric/immortal_age)
-	if(!isnum(generation))
-		generation = read_preference(/datum/preference/numeric/generation)
-
-	var/target_budget = is_kindred ? get_freebie_point_budget(immortal_age, generation) : 15
-	if(!isnum(target_budget))
-		target_budget = 15
+	var/target_budget = 15
+	if(ispath(read_preference(/datum/preference/choiced/splats), /datum/splat/vampire/kindred))
+		if(!isnum(immortal_age))
+			immortal_age = get_stored_preference(src, /datum/preference/numeric/immortal_age)
+		if(!isnum(generation))
+			generation = get_stored_preference(src, /datum/preference/numeric/generation)
+		if(!isnum(immortal_age) || !isnum(generation))
+			return
+		target_budget = get_freebie_point_budget(immortal_age, generation)
 
 	var/quirk_balance = 0
 	for(var/quirk_name in all_quirks)
