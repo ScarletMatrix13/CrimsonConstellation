@@ -27,6 +27,7 @@
 // BEGIN_INCLUDE
 #include "apply_all_clans.dm"
 #include "apply_all_splats.dm"
+#include "daimonion.dm"
 #include "discipline_preferences.dm"
 #include "discipline_teaching.dm"
 #include "generation_rules.dm"

@@ -25,8 +25,8 @@
 	numerical = TRUE
 
 /datum/discipline_power/daimonion/path/inferno/activate(atom/target)
-	. = ..()
 	success_count = SSroll.storyteller_roll_datum(owner, target, /datum/storyteller_roll/fires_of_inferno, difficulty = (level + 3))
+	. = ..()
 	if(success_count < 0)
 		owner.visible_message(span_notice("[owner] вспыхивает!"), \
 			span_notice("Вы вспыхиваете!"))
@@ -49,24 +49,34 @@
 
 /datum/discipline_power/daimonion/path/inferno/lighter
 	name = "Зажигалка"
-	desc = "Воплотите инферно — станьте невосприимчивы к Ротшреку."
+	desc = "Воплотите инферно — станьте невосприимчивы к Ротшреку на 15 минут и ещё на минуту за каждый успех."
 
 	level = 1
 	range = 1
 	target_type = TARGET_SELF
-	duration_length = 3 TURNS
+
+/datum/discipline_power/daimonion/path/inferno/lighter/do_duration(atom/target)
+	duration_length = success_count > 0 ? (15 + success_count) MINUTES : 0
+	return ..()
 
 /datum/discipline_power/daimonion/path/inferno/lighter/activate(mob/living/target)
 	if(..())
 		return
 	to_chat(owner, span_notice("Вы становитесь воплощением инферно!"))
-	to_chat(owner, span_notice("Вы больше не боитесь огня."))
+	to_chat(owner, span_notice("Вы больше не боитесь огня. Иммунитет к Ротшреку действует [DisplayTimeText(get_duration())]."))
 	ADD_TRAIT(owner, ROTSCHRECK_IMMUNITY, FIRES_OF_INFERNO_TRAIT)
 
 /datum/discipline_power/daimonion/path/inferno/lighter/deactivate(atom/target, direct)
 	. = ..()
+	if(success_count <= 0)
+		return
 	to_chat(owner, span_notice("Ваш страх перед огнём возвращается."))
 	REMOVE_TRAIT(owner, ROTSCHRECK_IMMUNITY, FIRES_OF_INFERNO_TRAIT)
+
+/datum/discipline_power/daimonion/path/inferno/lighter/Destroy(force)
+	if(owner && active && success_count > 0)
+		REMOVE_TRAIT(owner, ROTSCHRECK_IMMUNITY, FIRES_OF_INFERNO_TRAIT)
+	return ..()
 
 /datum/discipline_power/daimonion/path/inferno/stovetop
 	name = "Конфорка"
@@ -74,7 +84,7 @@
 
 	level = 2
 	range = 2
-	target_type = TARGET_MOB
+	target_type = TARGET_LIVING
 
 /datum/discipline_power/daimonion/path/inferno/stovetop/activate(mob/living/target)
 	if(..())
@@ -84,6 +94,7 @@
 	target.Knockdown(0.1 SECONDS)
 	target.apply_damage(5 * success_count, BURN)
 	target.adjust_fire_stacks(1, overwrite_color = COLOR_VERY_DARK_LIME_GREEN)
+	target.ignite_mob()
 	owner.visible_message(span_warning("[owner] мечет адское пламя в [target.declent_ru(ACCUSATIVE)]!"), \
 			span_notice("Вы мечете адское пламя в [target.declent_ru(ACCUSATIVE)]!"))
 
@@ -93,7 +104,7 @@
 
 	level = 3
 	range = 7
-	target_type = TARGET_MOB
+	target_type = TARGET_LIVING
 
 /datum/discipline_power/daimonion/path/inferno/blowtorch/activate(mob/living/target)
 	if(..())
@@ -158,18 +169,12 @@
 	new /obj/effect/abstract/turf_fire/infernal(center, 20, COLOR_VERY_DARK_LIME_GREEN)
 	do_inferno_effect(center, base_damage, fire_stacks_amount, ignite_chance)
 
-	// ghost flame 1x1
-	for(var/turf/selected_turf in orange(1, center))
-		new /obj/effect/temp_visual/inferno_warning/infernal(selected_turf)
-
-	// 3x3 fire
-	addtimer(CALLBACK(src, PROC_REF(spread_fire), center, 1, base_damage, fire_stacks_amount, ignite_chance), 2 SECONDS)
-
-	// ghost flame 5x5
-	addtimer(CALLBACK(src, PROC_REF(create_ghost_fire), center, 2), 2 SECONDS)
-
-	// 5x5 fire
-	addtimer(CALLBACK(src, PROC_REF(spread_fire), center, 2, base_damage, fire_stacks_amount, ignite_chance), 4 SECONDS)
+	create_ghost_fire(center, 1)
+	for(var/radius in 1 to 3)
+		var/delay = radius * 2 SECONDS
+		addtimer(CALLBACK(src, PROC_REF(spread_fire), center, radius, base_damage, fire_stacks_amount, ignite_chance), delay)
+		if(radius < 3)
+			addtimer(CALLBACK(src, PROC_REF(create_ghost_fire), center, radius + 1), delay)
 
 	playsound(center, effect_sound, 100, TRUE)
 	owner.visible_message(span_danger("[owner] обрушивает всепожирающее пекло!"))
@@ -184,6 +189,8 @@
 
 /datum/discipline_power/daimonion/path/inferno/conflagration/proc/spread_fire(turf/selected_turf, dist, base_damage, fire_stacks_amount, ignite_chance)
 	for(var/turf/open/open_turf in orange(dist, selected_turf))
+		if(get_dist(open_turf, selected_turf) != dist)
+			continue
 		for(var/obj/effect/temp_visual/inferno_warning/infernal/inferno_fire in open_turf)
 			qdel(inferno_fire)
 		if(!open_turf.turf_fire)
@@ -202,5 +209,5 @@
 
 /datum/discipline_power/daimonion/path/inferno/conflagration/proc/create_ghost_fire(turf/selected_turf, dist)
 	for(var/turf/open/open_turf in orange(dist, selected_turf))
-		if(!open_turf.turf_fire)
+		if(get_dist(open_turf, selected_turf) == dist && !open_turf.turf_fire)
 			new /obj/effect/temp_visual/inferno_warning/infernal(open_turf)

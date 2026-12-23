@@ -15,6 +15,10 @@
 
 /datum/beam/blowtorch/Start()
 	. = ..()
+	if(isliving(target) && target != origin)
+		var/mob/living/victim = target
+		victim.adjust_fire_stacks(3, overwrite_color = COLOR_VERY_DARK_LIME_GREEN)
+		victim.ignite_mob()
 	START_PROCESSING(SSfastprocess, src)
 
 /datum/beam/blowtorch/Destroy()
@@ -26,7 +30,7 @@
 	react_on_init = TRUE
 
 /datum/beam/blowtorch/process(seconds_per_tick)
-	if(isliving(target))
+	if(isliving(target) && target != origin)
 		var/mob/living/living_target = target
 		living_target.apply_damage(10*seconds_per_tick, BURN)
 

@@ -1,12 +1,13 @@
 /datum/discipline/daimonion
 	name = "Демонион"
 	desc = {"Черпайте силу у демонов и у самой преисподней. Исподволь управляйте людьми, а когда придётся, призывайте пламя и защищайте себя.
-● Запах греха: Восприятие + Эмпатия против Самоконтроля цели + 4
-●● Низменный страх: Смекалка + Запугивание против Смелости цели + 4
+● Запах греха: Восприятие + Эмпатия против Самоконтроля цели (сложность 4)
+●● Низменный страх: Смекалка + Запугивание против Смелости цели (сложность 4)
 ●●● Всесожжение: без проверки
-●●●● Психомахия: наименьшая добродетель цели
-●●●●● Проклятие: Интеллект + Оккультизм против Воли цели"}
+●●●● Психоматия: отбрасывает цель на 2–3 клетки и опрокидывает на 5 секунд. После "Запаха греха" цель бросает наименьшую Добродетель (сложность 6)
+●●●●● Осуждение: Интеллект + Оккультизм против Воли цели"}
 	id = DISCIPLINE_DAIMONION
+	action_type = /datum/action/discipline/daimonion
 	icon_state = "daimonion"
 	clan_restricted = TRUE
 	power_type = /datum/discipline_power/daimonion
@@ -51,6 +52,7 @@
 
 	cancelable = TRUE
 	var/successes
+	var/list/sensed_targets = list()
 
 /datum/storyteller_roll/sense_the_sin
 	bumper_text = "запах греха"
@@ -74,6 +76,9 @@
 
 /datum/discipline_power/daimonion/sense_the_sin/activate(mob/living/carbon/human/target)
 	. = ..()
+	if(!.)
+		return FALSE
+	sensed_targets |= WEAKREF(target)
 	if(HAS_TRAIT(target, TRAIT_TRUE_FAITH))	// CORVAX EDIT
 		to_chat(owner, span_phobia("Аура цели обладает ослепительным, обжигающим сиянием. Перед вами непроницаемая стена веры."))
 		owner.emote("scream")
@@ -239,177 +244,355 @@
 	// CRIMSON GRID ADD END: DARK THAUMATURGY
 
 //CONFLAGRATION
+#define DAIMONION_FLAME_LIMIT 5
+#define DAIMONION_FLAME_LIFETIME (10 SECONDS)
+#define DAIMONION_FLAME_DAMAGE_PER_SECOND 2
+#define DAIMONION_FLAME_MULTIPLIER(points) (1 + ((points) - 1) * 0.5)
+
+/datum/action/discipline/daimonion
+	var/list/pending_choices
+
+/datum/action/discipline/daimonion/begin_targeting()
+	var/datum/discipline_power/daimonion/conflagration/fire = discipline.current_power
+	if(!istype(fire))
+		return ..()
+	if(!owner?.client || targeting || pending_choices || !fire.can_activate_untargeted(TRUE))
+		return
+	var/list/choices = fire.blood_choices()
+	if(!length(choices))
+		to_chat(owner, span_warning("Не хватает крови или места для пламени."))
+		return
+	pending_choices = choices
+	var/choice = tgui_input_list(owner, fire.center ? "Сколько крови добавить?" : "Сколько крови вложить?", fire.name, choices)
+	if(QDELETED(src) || pending_choices != choices)
+		return
+	pending_choices = null
+	if(!choice || QDELETED(fire) || discipline?.current_power != fire || !owner?.client || !fire.can_activate_untargeted(TRUE))
+		return
+	if(!(choice in fire.blood_choices()))
+		to_chat(owner, span_warning("Выбранная сила пламени больше недоступна."))
+		return
+	fire.selected_cost = choice
+	return ..()
+
+/datum/action/discipline/daimonion/end_targeting()
+	pending_choices = null
+	var/datum/discipline_power/daimonion/conflagration/fire = discipline?.current_power
+	if(istype(fire))
+		fire.selected_cost = null
+	return ..()
+
 /datum/discipline_power/daimonion/conflagration
 	name = "Всесожжение"
-	desc = "Призовите разрушительную сущность Запределья."
-
+	desc = "Метните сгусток чёрно-зелёного пламени. Он вспыхнет при попадании в цель или препятствие. Каждый пункт крови усиливает огонь и добавляет до одной клетки пламени. Пока огонь не погас, его можно подпитать."
 	level = 3
 	check_flags = DISC_CHECK_CONSCIOUS | DISC_CHECK_CAPABLE | DISC_CHECK_IMMOBILE
-	target_type = TARGET_LIVING | TARGET_TURF | TARGET_OBJ // CRIMSON GRID ADD: DARK THAUMATURGY
+	target_type = TARGET_LIVING | TARGET_TURF | TARGET_OBJ
 	range = 7
-	cooldown_length = 30 SECONDS // CRIMSON GRID ADD: DARK THAUMATURGY 2
+	cooldown_length = 30 SECONDS
+	cooldown_override = TRUE
+	duration_override = TRUE
+	multi_activate = TRUE
 	activate_sound = 'modular_darkpack/modules/powers/sounds/daimonion_fireball.ogg'
 	aggravating = TRUE
 	hostile = TRUE
 	violates_masquerade = TRUE
-	vitae_cost = 1	// CORVAX EDIT
+	vitae_cost = 0
+	var/selected_cost
+	var/strength = 0
+	var/turf/open/center
+	var/list/flames = list()
+	var/obj/projectile/daimonion_fireball/in_flight
 
-/obj/projectile/flames/baali
-	color = "#1c1f1d"
-	damage = 40 //CRIMSON GRID ADD: DARK THAUMATURGY
-	damage_type = BURN // CRIMSON GRID ADD END: DARK THAUMATURGY
-	// CRIMSON GRID ADD: DARK THAUMATURGY 2
-	ignite_chance = 100
-	fire_turf_chance = 100
-	ignite_color = COLOR_VERY_DARK_LIME_GREEN
-	fire_turf_type = /obj/effect/abstract/turf_fire/infernal
-	hit_prone_targets = TRUE
-	// CRIMSON GRID ADD END: DARK THAUMATURGY 2
+/datum/discipline_power/daimonion/conflagration/Destroy(force)
+	QDEL_NULL(in_flight)
+	QDEL_LIST(flames)
+	center = null
+	return ..()
 
-// CRIMSON GRID ADD: DAIMOINON -> DAIMONION
+/datum/discipline_power/daimonion/conflagration/proc/available_tiles(turf/open/origin, limit)
+	var/list/tiles = list()
+	if(!istype(origin))
+		return tiles
+	var/list/frontier = list(origin)
+	var/list/visited = list(origin)
+	for(var/depth in 0 to 2)
+		var/list/next_frontier = list()
+		for(var/turf/open/tile as anything in frontier)
+			if(isgroundlessturf(tile) || tile.is_blocked_turf(exclude_mobs = TRUE))
+				continue
+			if(!tile.turf_fire)
+				tiles += tile
+				if(length(tiles) >= limit)
+					return tiles
+			if(depth == 2)
+				continue
+			for(var/direction in GLOB.cardinals)
+				var/turf/open/neighbor = get_step(tile, direction)
+				if(!istype(neighbor) || (neighbor in visited) || !(neighbor in tile.atmos_adjacent_turfs) || !tile.Adjacent(neighbor))
+					continue
+				visited += neighbor
+				next_frontier += neighbor
+		frontier = next_frontier
+	return tiles
+
+/datum/discipline_power/daimonion/conflagration/proc/blood_choices()
+	var/max_cost = min(DAIMONION_FLAME_LIMIT - strength, owner.get_spendable_blood_pool())
+	var/list/choices = list()
+	for(var/cost in 1 to max_cost)
+		choices += cost
+	return choices
+
+/datum/discipline_power/daimonion/conflagration/can_activate(atom/target, alert = FALSE)
+	var/turf/caster_turf = get_turf(owner)
+	var/turf/open/selected = get_turf(target)
+	if(!caster_turf || !selected || caster_turf.z != selected.z || !..())
+		return FALSE
+	if(center && (!istype(selected) || !(selected.turf_fire in flames)))
+		if(alert)
+			to_chat(owner, span_warning("Подпитать можно только уже призванное пламя."))
+		return FALSE
+	return TRUE
+
+/datum/discipline_power/daimonion/conflagration/can_activate_untargeted(alert = FALSE)
+	return ..() && !in_flight
+
 /datum/discipline_power/daimonion/conflagration/activate(atom/target)
-// CRIMSON GRID ADD END: DAIMOINON -> DAIMONION
-	. = ..()
+	var/cost = selected_cost
+	selected_cost = null
 	var/turf/start = get_turf(owner)
-	var/obj/projectile/flames/baali/created_fireball = new(start)
-	created_fireball.firer = owner
-	var/angle = get_angle(owner, target)
-	created_fireball.fire(angle, target)
+	var/turf/destination = get_turf(target)
+	if(in_flight || !start || !destination || !(cost in blood_choices()))
+		return FALSE
+	. = ..()
+	if(!.)
+		return FALSE
+	owner.adjust_blood_pool(-cost)
+	in_flight = new(start)
+	in_flight.spell = src
+	in_flight.cost = cost
+	in_flight.firer = owner
+	in_flight.original = destination
+	in_flight.fire(get_angle(start, destination), start == destination ? destination : null)
+
+/datum/discipline_power/daimonion/conflagration/proc/ignite_at(turf/origin, cost)
+	var/list/tiles = available_tiles(origin, cost)
+	if(!length(tiles) && !length(flames))
+		do_cooldown(TRUE)
+		return
+	if(!center)
+		center = tiles[1]
+	strength += cost
+	for(var/turf/open/tile as anything in tiles)
+		var/obj/effect/abstract/turf_fire/infernal/daimonion/flame = new(tile, 30, COLOR_VERY_DARK_LIME_GREEN)
+		flames += flame
+		for(var/mob/living/victim in flame.loc)
+			victim.adjust_fire_stacks(3, overwrite_color = flame.hex_color)
+			victim.ignite_mob()
+	for(var/obj/effect/abstract/turf_fire/infernal/daimonion/flame as anything in flames)
+		if(!QDELETED(flame))
+			flame.damage_per_second = DAIMONION_FLAME_DAMAGE_PER_SECOND * DAIMONION_FLAME_MULTIPLIER(strength)
+	addtimer(CALLBACK(src, PROC_REF(extinguish_flames)), DAIMONION_FLAME_LIFETIME, TIMER_UNIQUE | TIMER_OVERRIDE | TIMER_DELETE_ME)
+	if(strength == DAIMONION_FLAME_LIMIT)
+		do_cooldown(TRUE)
+	owner.update_action_buttons()
+
+/datum/discipline_power/daimonion/conflagration/proc/extinguish_flames()
+	QDEL_LIST(flames)
+	selected_cost = null
+	center = null
+	strength = 0
+	if(!in_flight && !get_cooldown())
+		do_cooldown(TRUE)
+	owner?.update_action_buttons()
+
+/obj/projectile/daimonion_fireball
+	name = "сгусток адского пламени"
+	icon = 'icons/obj/weapons/guns/projectiles.dmi'
+	icon_state = "fireball"
+	color = COLOR_VERY_DARK_LIME_GREEN
+	light_system = OVERLAY_LIGHT
+	light_range = 2
+	light_color = COLOR_VERY_DARK_LIME_GREEN
+	pass_flags = NONE
+	can_hit_turfs = TRUE
+	damage = 0
+	range = 10
+	speed = 0.8
+	var/datum/discipline_power/daimonion/conflagration/spell
+	var/cost
+
+/obj/projectile/daimonion_fireball/impact(atom/target)
+	if(deletion_queued || QDELETED(spell))
+		return
+	deletion_queued = PROJECTILE_IMPACT_DELETE
+	var/turf/landing = get_turf(src)
+	if(isliving(target) && landing.Adjacent(target))
+		landing = get_turf(target)
+	spell.in_flight = null
+	spell.ignite_at(landing, cost)
+	spell = null
+
+/obj/projectile/daimonion_fireball/on_range()
+	deletion_queued = NONE
+	impact(loc)
+	return ..()
+
+/obj/projectile/daimonion_fireball/Destroy()
+	if(!QDELETED(spell) && spell.in_flight == src)
+		spell.in_flight = null
+		if(!spell.center)
+			spell.do_cooldown(TRUE)
+	spell = null
+	return ..()
+
+/obj/effect/abstract/turf_fire/infernal/daimonion
+	var/damage_per_second = DAIMONION_FLAME_DAMAGE_PER_SECOND
+
+/obj/effect/abstract/turf_fire/infernal/daimonion/process(seconds_per_tick)
+	fire_power = max(fire_power, 30)
+	. = ..()
+	if(QDELETED(src))
+		return
+	for(var/mob/living/victim in loc)
+		victim.apply_damage(damage_per_second * seconds_per_tick, BURN, spread_damage = TRUE)
+
+#undef DAIMONION_FLAME_LIMIT
+#undef DAIMONION_FLAME_LIFETIME
+#undef DAIMONION_FLAME_DAMAGE_PER_SECOND
+#undef DAIMONION_FLAME_MULTIPLIER
 
 //PSYCHOMANIA
 /datum/discipline_power/daimonion/psychomania
-	name = "Психомахия"
-	desc = "Воплотите наяву самый большой страх цели."
-
+	name = "Психоматия"
+	desc = "Опрокиньте цель. Но если цель уже находится под влиянием вашего \"Запаха греха\", воплотите её кошмар. У цели выбирается её низшая Добродетель. При провале ужас может перейти в Безумие. Кошмар может нарушить Маскарад."
 	level = 4
-	check_flags = DISC_CHECK_CONSCIOUS | DISC_CHECK_CAPABLE
-	target_type = TARGET_LIVING
+	target_type = TARGET_HUMAN | TARGET_LIVING
 	range = 7
-	cooldown_length = 30 SECONDS // CRIMSON GRID ADD: DARK THAUMATURGY
-	vitae_cost = 1	// CORVAX EDIT
-
-	violates_masquerade = FALSE
-
-	var/datum/storyteller_roll/psychomania/psychomania_roll
+	cooldown_length = 30 SECONDS
+	vitae_cost = 1
 
 /datum/storyteller_roll/psychomania
-	bumper_text = "психомания"
-	roll_output_type = ROLL_FLAG_ROLLER
+	bumper_text = "психоматия"
+	roll_output_type = ROLL_FLAG_ROLLER | ROLL_FLAG_TARGET
+	difficulty = 6
 
-/datum/discipline_power/daimonion/psychomania/pre_activation_checks(mob/living/target)
-	if(!psychomania_roll)
-		psychomania_roll = new()
-
-	// CRIMSON GRID ADD: DARK THAUMATURGY
-	var/list/humanity_virtues = list(STAT_CONSCIENCE, STAT_SELF_CONTROL, STAT_COURAGE)
-	var/list/enlightenment_virtues = list(STAT_CONVICTION, STAT_INSTINCT, STAT_COURAGE)
-	var/list/current_virtues = target.is_enlightenment() ? enlightenment_virtues : humanity_virtues
-	// CRIMSON GRID ADD END: DARK THAUMATURGY
-
-	//forces the subject's player to roll her lowest Virtue
-	var/datum/st_stat/virtue/lowest_virtue
-	for(var/virtue_type in current_virtues) // CRIMSON GRID ADD: DARK THAUMATURGY
-		var/datum/st_stat/virtue/target_stat = target.storyteller_stats[virtue_type]
-		if(!lowest_virtue || target_stat.get_score() < lowest_virtue.get_score())
-			lowest_virtue = target_stat
-
-	if(HAS_TRAIT(target, TRAIT_TRUE_FAITH))	// CORVAX EDIT
-		theirpower += 10
-
-	psychomania_roll.difficulty = theirpower	// CORVAX EDIT
-
-	psychomania_roll.applicable_stats = list(lowest_virtue)
-	var/roll = psychomania_roll.st_roll(target, owner)
-
-	if(roll != ROLL_SUCCESS)
-		to_chat(owner, span_cult("[capitalize(target.declent_ru(ACCUSATIVE))] ждут великие муки."))
-		return TRUE
-
-	to_chat(owner, span_warning("Душа [target.declent_ru(GENITIVE)] слишком чиста, и страхи не обретают плоть!"))
-	return FALSE
+/datum/storyteller_roll/psychomania/using_stats(mob/living/roller)
+	var/list/virtues = roller.is_enlightenment() ? list(STAT_CONVICTION, STAT_INSTINCT, STAT_COURAGE) : list(STAT_CONSCIENCE, STAT_SELF_CONTROL, STAT_COURAGE)
+	var/lowest_virtue
+	var/lowest_score = INFINITY
+	for(var/virtue in virtues)
+		var/score = roller.st_get_stat(virtue)
+		if(isnum(score) && score < lowest_score)
+			lowest_virtue = virtue
+			lowest_score = score
+	return list(lowest_virtue || STAT_COURAGE)
 
 /datum/discipline_power/daimonion/psychomania/activate(mob/living/target)
 	. = ..()
+	if(!.)
+		return FALSE
+	var/datum/discipline_power/daimonion/sense_the_sin/sense = discipline.get_power(/datum/discipline_power/daimonion/sense_the_sin)
+	if(!(WEAKREF(target) in sense?.sensed_targets))
+		to_chat(target, span_cult("Внезапный ужас подкашивает вам ноги!"))
+		target.Knockdown(5 SECONDS)
+		target.Immobilize(5 SECONDS)
+		if(isturf(target.loc) && !target.buckled && !target.anchored)
+			var/distance = rand(2, 3)
+			var/direction = get_dir(get_turf(owner), target) || owner.dir
+			target.safe_throw_at(get_ranged_target_turf(target, direction, distance), distance, 1, spin = FALSE, gentle = TRUE)
+		return TRUE
+	var/result = SSroll.storyteller_roll_datum(target, owner, /datum/storyteller_roll/psychomania)
+	resolve_roll(target, result)
 
-	var/datum/splat/werewolf/shifter/garou_splat = get_shifter_splat(target)
-	if(garou_splat)
-		garou_splat.tribe.psychomania_effect(target, owner)
+/datum/discipline_power/daimonion/psychomania/proc/resolve_roll(mob/living/target, result)
+	if(result == ROLL_SUCCESS)
+		to_chat(owner, span_notice("Цель совладала со своим страхом."))
+		to_chat(target, span_notice("Вы узнаёте свой кошмар и отгоняете его."))
 		return
-
-	var/datum/splat/vampire/kindred/kindred_splat = get_kindred_splat(target)
-	if(kindred_splat)
-		kindred_splat.clan.psychomania_effect(target, owner)
+	if(result == ROLL_BOTCH)
+		to_chat(owner, span_cult("Кошмар вырвался на волю. Цель теряет контроль над собой!"))
+		target.apply_status_effect(/datum/status_effect/psychomania, owner)
+	else if(result == ROLL_FAILURE)
+		to_chat(owner, span_cult("Страх цели обрёл плоть."))
+	else
 		return
+	if(prob(25))
+		SEND_SIGNAL(owner, COMSIG_MASQUERADE_VIOLATION, "внушает сверхъестественный ужас")
+	var/datum/splat/werewolf/shifter/shifter = get_shifter_splat(target)
+	var/datum/splat/vampire/kindred/kindred = get_kindred_splat(target)
+	if(shifter?.tribe)
+		shifter.tribe.psychomania_effect(target, owner)
+	else if(kindred?.clan)
+		kindred.clan.psychomania_effect(target, owner)
+	else
+		to_chat(target, span_cult("Вы узнаёте этот силуэт. Он пришёл за вами."))
+		new /obj/effect/client_image_holder/baali_demon(get_turf(target), list(target))
 
-	to_chat(target, span_cult("ЧТО-ТО ПРИБЛИЖАЕТСЯ! ЧТО ЭТО?!!"))
-	var/obj/effect/client_image_holder/baali_demon/demon = new(get_turf(target), list(target))
-	RegisterSignal(demon, COMSIG_BAALI_DEMON_REACHED_TARGET, PROC_REF(on_demon_contact))
-	return
-
-/datum/discipline_power/daimonion/psychomania/proc/on_demon_contact(obj/effect/client_image_holder/baali_demon/source, mob/living/victim)
-	SIGNAL_HANDLER
-	source.on_contact(victim)
-	step_away(victim, get_turf(source))
-
-//CONDEMNATION
 /datum/discipline_power/daimonion/condemnation
-	name = "Проклятие"
-	desc = "Обреките душу на страдания."
-
+	name = "Осуждение"
+	desc = "Навсегда наложите на цель одно из доступных вашему поколению осуждений. При успехе расходуется текущая кровь"
 	level = 5
 	check_flags = DISC_CHECK_CONSCIOUS | DISC_CHECK_CAPABLE | DISC_CHECK_IMMOBILE
 	target_type = TARGET_LIVING
 	range = 7
 	violates_masquerade = TRUE
 	vitae_cost = 0
-	var/datum/storyteller_roll/condemnation/condemnation_roll
-	var/list/available_curses
 	frenzy_usable = FALSE
+	cooldown_length = 90 SECONDS
+	multi_activate = TRUE
+	var/datum/status_effect/condemnation/chosen_curse
 
 /datum/storyteller_roll/condemnation
-	bumper_text = "проклятие"
+	bumper_text = "осуждение"
 	applicable_stats = list(STAT_INTELLIGENCE, STAT_OCCULT)
 	roll_output_type = ROLL_FLAG_ROLLER
 
-/datum/discipline_power/daimonion/condemnation/activate(mob/living/target)
-	. = ..()
-
+/datum/discipline_power/daimonion/condemnation/can_activate(mob/living/target, alert = FALSE)
+	if(!..())
+		return FALSE
 	if(target.has_status_effect(/datum/status_effect/condemnation))
-		to_chat(owner, span_warning("Цель уже проклята!"))
+		if(alert)
+			to_chat(owner, span_warning("На цель уже наложено Осуждение!"))
+		return FALSE
+	return TRUE
+
+/datum/discipline_power/daimonion/condemnation/pre_activation_checks(mob/living/target)
+	var/list/choices = list()
+	var/generation = owner.get_generation()
+	for(var/datum/status_effect/condemnation/curse as anything in subtypesof(/datum/status_effect/condemnation))
+		if(!isnum(generation) || generation > curse::genrequired || owner.get_spendable_blood_pool() < curse::bloodcost)
+			continue
+		choices["[curse::name] — [curse::effect_description]"] = curse
+	if(!length(choices))
+		to_chat(owner, span_warning("Ваше поколение или запас крови не позволяют наложить Осуждение."))
+		return FALSE
+	var/choice = tgui_input_list(owner, "Какое наказание постигнет цель?", name, choices)
+	if(!choice || QDELETED(src) || QDELETED(owner) || QDELETED(target) || !can_activate(target, TRUE))
+		return FALSE
+	var/datum/status_effect/condemnation/selected = choices[choice]
+	generation = owner.get_generation()
+	if(!selected || !isnum(generation) || generation > selected::genrequired || owner.get_spendable_blood_pool() < selected::bloodcost)
+		to_chat(owner, span_warning("Это наказание больше недоступно."))
+		return FALSE
+	chosen_curse = selected
+	return TRUE
+
+/datum/discipline_power/daimonion/condemnation/activate(mob/living/target)
+	var/datum/status_effect/condemnation/curse = chosen_curse
+	chosen_curse = null
+	if(!curse || target.has_status_effect(/datum/status_effect/condemnation))
+		return FALSE
+	. = ..()
+	if(!.)
+		return FALSE
+	var/difficulty = target.st_get_stat(STAT_TEMPORARY_WILLPOWER)
+	if(HAS_TRAIT(target, TRAIT_TRUE_FAITH))
+		difficulty += 10
+	if(SSroll.storyteller_roll_datum(owner, target, /datum/storyteller_roll/condemnation, difficulty = difficulty) != ROLL_SUCCESS)
+		to_chat(owner, span_warning("Воля цели устояла перед Осуждением."))
 		return
-
-	var/datum/splat/vampire/kindred/kindred_splat = get_kindred_splat(owner)
-	if(!available_curses)
-		for(var/curse_type in subtypesof(/datum/status_effect/condemnation))
-			var/datum/status_effect/condemnation/curse = curse_type
-			if(kindred_splat.generation <= curse.genrequired)
-				LAZYSET(available_curses, curse.name, curse_type)
-
-	var/chosen_curse_name = tgui_input_list(owner, "Какое проклятие падёт на обречённого?", "Выбор проклятия", available_curses)
-	if(!chosen_curse_name)
-		return
-
-	var/datum/status_effect/condemnation/chosen_curse_datum = available_curses[chosen_curse_name]
-
-	if(!condemnation_roll)
-		condemnation_roll = new()
-
-	var/theirpower = target.st_get_stat(STAT_TEMPORARY_WILLPOWER)	// CORVAX EDIT
-	if(HAS_TRAIT(target, TRAIT_TRUE_FAITH))	// CORVAX EDIT
-		theirpower += 10
-
-	condemnation_roll.difficulty = theirpower
-	var/roll = condemnation_roll.st_roll(owner, target)
-	if(roll != ROLL_SUCCESS)
-		to_chat(owner, span_warning("Пробиться в чужой разум не удалось, и проклятие не коснулось цели."))
-		//not sure if target should get a to_chat?
-		return
-
-	target.apply_status_effect(chosen_curse_datum)
-	if(owner.maxbloodpool > 0)
-		owner.maxbloodpool -= chosen_curse_datum.bloodcost
-		owner.bloodpool = clamp(owner.bloodpool, 0, owner.maxbloodpool)
-	else
-		owner.adjust_blood_pool(-chosen_curse_datum.bloodcost)
-
-
+	if(target.apply_status_effect(curse))
+		owner.adjust_blood_pool(-curse::bloodcost)
+		owner.update_action_buttons()
+		to_chat(owner, span_cult("Осуждение наложено: [curse::name]."))
