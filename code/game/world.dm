@@ -429,15 +429,6 @@ GLOBAL_VAR_INIT(last_maptick_time, 0)
 		*/
 		// DARKPACK EDIT ADD START
 
-		var/list/splats = get_selectable_splats()
-		var/static/splat_name
-		if(!splat_name && length(splats))
-			var/splat_id = pick(splats)
-			var/splats_type = GLOB.splat_list[splat_id]
-			var/datum/splat/splat = GLOB.splat_prototypes[splats_type]
-			splat_name = hub_safe_text(splat?.name, null) // CORVAX EDIT CHANGE - ORIGINAL: splat_name = splat?.get_display_name()
-		if(splat_name)
-			features += "Splat: [splat_name]"
 		// DARKPACK EDIT ADD END
 
 	if (CONFIG_GET(flag/station_name_in_hub_entry))
@@ -451,7 +442,7 @@ GLOBAL_VAR_INIT(last_maptick_time, 0)
 		features += "hosted by <b>[hostedby]</b>"
 
 	if(length(features))
-		new_status += "[jointext(features, ", ")]" // DARKPACK EDIT CHANGE
+		new_status += "[new_status ? " | " : ""][jointext(features, ", ")]" // DARKPACK EDIT CHANGE
 
 	if(!SSticker || SSticker?.current_state == GAME_STATE_STARTUP)
 		new_status += "<br><b>STARTUP</b>"
@@ -467,7 +458,7 @@ GLOBAL_VAR_INIT(last_maptick_time, 0)
 		else if(SSticker.current_state == GAME_STATE_FINISHED)
 			new_status += "<br><b>RESTART</b>"
 	if(SSmapping.current_map)
-		new_status += "<br>Map: <b>[SSmapping.current_map.map_path == CUSTOM_MAP_PATH ? "No Man's Land" : SSmapping.current_map.map_name]</b>" // CORVAX EDIT CHANGE - ORIGINAL: SSmapping.current_map.get_display_name()
+		new_status += "<br>Map: <b>[hub_safe_text(station_name(), "[CITY_NAME] [CURRENT_STATION_YEAR]")]</b>" // CRIMSON EDIT: show configured station/city name in hub status instead of technical map id
 	if(SSmap_vote.next_map_config)
 		new_status += "[SSmapping.current_map ? " | " : "<br>"]Next: <b>[SSmap_vote.next_map_config.map_path == CUSTOM_MAP_PATH ? "No Man's Land" : SSmap_vote.next_map_config.get_display_name()]</b>"
 

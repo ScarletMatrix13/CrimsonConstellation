@@ -147,6 +147,7 @@ SUBSYSTEM_DEF(ticker)
 			// CRIMSON EDIT ADDITION END
 
 			current_state = GAME_STATE_PREGAME
+			world.update_status()
 			SEND_SIGNAL(src, COMSIG_TICKER_ENTER_PREGAME)
 			fire()
 			// CRIMSON EDIT ADD START - lobby_notices
@@ -179,6 +180,7 @@ SUBSYSTEM_DEF(ticker)
 			if(timeLeft <= 0)
 				SEND_SIGNAL(src, COMSIG_TICKER_ENTER_SETTING_UP)
 				current_state = GAME_STATE_SETTING_UP
+				world.update_status()
 				Master.SetRunLevel(RUNLEVEL_SETUP)
 				if(start_immediately)
 					fire()
@@ -187,6 +189,7 @@ SUBSYSTEM_DEF(ticker)
 			if(!setup())
 				//setup failed
 				current_state = GAME_STATE_STARTUP
+				world.update_status()
 				timeLeft = null
 				Master.SetRunLevel(RUNLEVEL_LOBBY)
 				SEND_SIGNAL(src, COMSIG_TICKER_ERROR_SETTING_UP)
@@ -196,6 +199,7 @@ SUBSYSTEM_DEF(ticker)
 
 			if(!roundend_check_paused && (check_finished() || force_ending))
 				current_state = GAME_STATE_FINISHED
+				world.update_status()
 				GLOB.canon_event = FALSE // We generally consider all events in postgame to be non-canon due to most servers having EORG // DARKPACK EDIT ADD
 				toggle_ooc(TRUE) // Turn it on
 				toggle_dooc(TRUE)
@@ -306,6 +310,7 @@ SUBSYSTEM_DEF(ticker)
 	SEND_SOUND(world, sound(SSstation.announcer.get_rand_welcome_sound()))
 
 	current_state = GAME_STATE_PLAYING
+	world.update_status()
 	Master.SetRunLevel(RUNLEVEL_GAME)
 
 	if(length(GLOB.holidays))
