@@ -5,7 +5,7 @@
 | Ресурс                  | Ссылка                                   |
 | ----------------------- | -----------------------------------------|
 | Официальный Источник Кода                      | https://github.com/DarkPack13/SecondCity |
-| Discord Crimson Constellation | https://discord.gg/UXQ6jr7rsT      |
+| Discord Crimson Constellation | https://discord.gg/RUGqUKQua8      |
 | С чего начать разработку | https://hackmd.io/@tgstation/HJ8OdjNBc#tgstation-Development-Guide |
 
 Русскоязычный проект, основанный на оригинальных наработках DarkPack13 и связанных с ним форков. Новое направление развития, объединяющее существующие решения и собственные разработки.
