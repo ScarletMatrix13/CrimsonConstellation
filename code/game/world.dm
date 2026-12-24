@@ -437,7 +437,7 @@ GLOBAL_VAR_INIT(last_maptick_time, 0)
 			var/datum/splat/splat = GLOB.splat_prototypes[splats_type]
 			splat_name = hub_safe_text(splat?.name, null) // CORVAX EDIT CHANGE - ORIGINAL: splat_name = splat?.get_display_name()
 		if(splat_name)
-			features += "try: [splat_name]"
+			features += "Splat: [splat_name]"
 		// DARKPACK EDIT ADD END
 
 	if (CONFIG_GET(flag/station_name_in_hub_entry))
@@ -457,7 +457,7 @@ GLOBAL_VAR_INIT(last_maptick_time, 0)
 		new_status += "<br><b>STARTUP</b>"
 	else if(SSticker)
 		if(SSticker.current_state == GAME_STATE_PREGAME && SSticker.GetTimeLeft() > 0)
-			new_status += "<br>Starting: <b>[DisplayTimeText(SSticker.GetTimeLeft())]</b>" // CRIMSON EDIT - ORIGINAL: new_status += "<br>Starting: <b>[round((SSticker.GetTimeLeft())/10)]</b>"
+			new_status += "<br>Starting: <b>[round((SSticker.GetTimeLeft())/10)]s</b>" // CRIMSON EDIT - ORIGINAL: new_status += "<br>Starting: <b>[round((SSticker.GetTimeLeft())/10)]</b>"
 		else if(SSticker.current_state == GAME_STATE_SETTING_UP)
 			new_status += "<br>Starting <b>NOW</b>"
 		else if(SSticker.IsRoundInProgress())
