@@ -687,7 +687,9 @@ SUBSYSTEM_DEF(job)
 			var/mob/dead/new_player/player = i
 			if(!(player.ready == PLAYER_READY_TO_PLAY && player.mind && is_unassigned_job(player.mind.assigned_role)))
 				continue //This player is not ready
-			if(is_banned_from(player.ckey, job.title) || QDELETED(player))
+			if(QDELETED(player) || !player.ckey)
+				continue
+			if(is_banned_from(player.ckey, job.title))
 				banned++
 				continue
 			if(!job.player_old_enough(player.client))

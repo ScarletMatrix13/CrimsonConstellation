@@ -516,12 +516,12 @@ SUBSYSTEM_DEF(ticker)
 	var/list/spare_id_candidates = list()
 	var/mob/dead/new_player/picked_spare_id_candidate
 
-	// Find a suitable player to hold captaincy.
 	for(var/mob/dead/new_player/new_player_mob as anything in GLOB.new_player_list)
-		if(is_banned_from(new_player_mob.ckey, list(JOB_CAPTAIN)))
+		if(QDELETED(new_player_mob) || !new_player_mob.ckey)
 			CHECK_TICK
 			continue
-		if(!ishuman(new_player_mob.new_character))
+		if(is_banned_from(new_player_mob.ckey, list(JOB_CAPTAIN)))
+			CHECK_TICK
 			continue
 		var/mob/living/carbon/human/new_player_human = new_player_mob.new_character
 		if(!new_player_human.mind || is_unassigned_job(new_player_human.mind.assigned_role))
