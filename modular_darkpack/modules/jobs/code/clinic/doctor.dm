@@ -18,7 +18,7 @@
 	description = "Помогайте Сородичам во всём, что касается медицины. Продавайте кровь. Следите, чтобы коллеги-люди ни о чём не догадывались."
 	maximal_generation = 9
 	maximum_immortal_age = 200
-	allowed_splats = list(SPLAT_KINDRED, SPLAT_GHOUL, SPLAT_KINFOLK, SPLAT_NONE)
+	allowed_splats = list(SPLAT_KINDRED, SPLAT_GHOUL, SPLAT_GAROU, SPLAT_KINFOLK, SPLAT_NONE)
 	allowed_clans = list(VAMPIRE_CLAN_HEALER_SALUBRI, VAMPIRE_CLAN_MALKAVIAN, VAMPIRE_CLAN_CAITIFF)
 	known_contacts = list("Clinic Director")
 
