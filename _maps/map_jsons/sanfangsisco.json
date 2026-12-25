@@ -1,7 +1,7 @@
 {
 	"version": 1,
-	"map_name": "San Fangcisco",
-	"map_name_ru": "Сан-Фангциско",
+	"map_name": "San Francisco",
+	"map_name_ru": "Сан-Франциско",
 	"map_path": "map_files/Vampire/san_fangsisco",
 	"map_file": "sanfangsisco.dmm",
 	"space_ruin_levels": 0,
