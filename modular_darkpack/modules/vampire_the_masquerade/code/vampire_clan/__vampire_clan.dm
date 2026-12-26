@@ -82,14 +82,15 @@
 	losing_mob.remove_faction(id)
 
 /datum/subsplat/vampire_clan/apply_after_setup(mob/living/carbon/human/source)
-	. = ..()
-
 	// if they spawn with the masquerade violating face trait, give them the things to cover up so they aren't stuck in the sewer.
 	if (HAS_TRAIT(source, TRAIT_MASQUERADE_VIOLATING_FACE) || HAS_TRAIT(source, TRAIT_MASQUERADE_VIOLATING_EYES))
 		if (length(GLOB.masquerade_latejoin))
 			var/turf/join_spot = pick(GLOB.masquerade_latejoin)
 			if(join_spot)
 				source.forceMove(join_spot)
+
+	// Distribute keys at the final spawn location.
+	. = ..()
 
 	if(HAS_TRAIT(source, TRAIT_MASQUERADE_VIOLATING_FACE) && !(source.obscured_slots & HIDEFACE))
 		var/obj/item/clothing/mask/vampire/venetian_mask/fancy/new_mask = new(source.loc)

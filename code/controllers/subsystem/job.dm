@@ -603,8 +603,10 @@ SUBSYSTEM_DEF(job)
 /datum/controller/subsystem/job/proc/equip_rank(mob/living/equipping, datum/job/job, client/player_client)
 	// DARKPACK EDIT ADD START - ALTERNATIVE_JOB_TITLES
 	// The alt job title, if user picked one, or the default
-	var/alt_title = player_client?.prefs.alt_job_titles?[job.title] || job.title
-	var/knows_masquerade = player_client.prefs.read_preference(/datum/preference/toggle/masquerade_knower)
+	// A player can disconnect between character creation and roundstart equipment.
+	var/datum/preferences/prefs = player_client?.prefs
+	var/alt_title = prefs?.alt_job_titles?[job.title] || job.title
+	var/knows_masquerade = prefs?.read_preference(/datum/preference/toggle/masquerade_knower)
 	if(knows_masquerade)
 		GLOB.human_knowers |= equipping
 	// DARKPACK EDIT ADD END
