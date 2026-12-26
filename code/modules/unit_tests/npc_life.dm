@@ -247,3 +247,30 @@
 	TEST_ASSERT_EQUAL(probe.actionspeed_modification?[ACTIONSPEED_ID_SANITY], low, "Falling sanity missed its penalty")
 	mood.set_sanity(SANITY_GREAT)
 	TEST_ASSERT_EQUAL(probe.actionspeed_modification?[ACTIONSPEED_ID_SANITY], high, "Sanity recovery did not restore speed")
+
+/// The wardrobe replenishes these for every crowd. Traits belong to each
+/// item, and other contributors must survive a change of food flags.
+/datum/unit_test/npc_wardrobe_traits/Run()
+	var/obj/item/organ/heart/first = allocate(/obj/item/organ/heart)
+	var/obj/item/organ/heart/second = allocate(/obj/item/organ/heart)
+	TEST_ASSERT(HAS_TRAIT_FROM_ONLY(first, TRAIT_VALID_DNA_INFUSION, /datum/component/edible), "Initial GORE trait missing or duplicated")
+	ADD_TRAIT(first, TRAIT_VALID_DNA_INFUSION, TRAIT_SOURCE_UNIT_TESTS)
+	first.AddComponentFrom(TRAIT_SOURCE_UNIT_TESTS, /datum/component/edible, foodtypes = GORE)
+	first.AddComponentFrom(SOURCE_EDIBLE_INNATE, /datum/component/edible, foodtypes = MEAT)
+	TEST_ASSERT(HAS_TRAIT_FROM(first, TRAIT_VALID_DNA_INFUSION, /datum/component/edible), "Second GORE source was lost")
+	first.RemoveComponentSource(TRAIT_SOURCE_UNIT_TESTS, /datum/component/edible)
+	TEST_ASSERT(HAS_TRAIT_FROM_ONLY(first, TRAIT_VALID_DNA_INFUSION, TRAIT_SOURCE_UNIT_TESTS), "Last GORE removal affected an unrelated trait source")
+	first.AddComponentFrom(SOURCE_EDIBLE_INNATE, /datum/component/edible, foodtypes = GORE)
+	var/datum/component/edible/food = first.GetComponent(/datum/component/edible)
+	TEST_ASSERT(HAS_TRAIT_FROM(first, TRAIT_VALID_DNA_INFUSION, /datum/component/edible), "Re-adding GORE did not restore infusion")
+	qdel(food)
+	TEST_ASSERT(HAS_TRAIT_FROM_ONLY(first, TRAIT_VALID_DNA_INFUSION, TRAIT_SOURCE_UNIT_TESTS), "Detached edible component still grants infusion")
+	TEST_ASSERT(HAS_TRAIT_FROM_ONLY(second, TRAIT_VALID_DNA_INFUSION, /datum/component/edible), "A different heart lost its trait")
+
+	var/obj/item/storage/backpack/satchel/pack = allocate(/obj/item/storage/backpack/satchel)
+	var/storage_type = pack.atom_storage.type
+	TEST_ASSERT(HAS_TRAIT_FROM_ONLY(pack, TRAIT_COMBAT_MODE_SKIP_INTERACTION, storage_type), "Satchel lost combat-mode protection")
+	ADD_TRAIT(pack, TRAIT_COMBAT_MODE_SKIP_INTERACTION, TRAIT_SOURCE_UNIT_TESTS)
+	pack.create_storage(7, WEIGHT_CLASS_NORMAL, 21, storage_type = storage_type)
+	REMOVE_TRAIT(pack, TRAIT_COMBAT_MODE_SKIP_INTERACTION, TRAIT_SOURCE_UNIT_TESTS)
+	TEST_ASSERT(HAS_TRAIT_FROM_ONLY(pack, TRAIT_COMBAT_MODE_SKIP_INTERACTION, storage_type), "Storage replacement leaked or removed the source")

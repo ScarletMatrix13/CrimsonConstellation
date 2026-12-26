@@ -235,7 +235,9 @@
 	ASSERT(isnull(parent))
 
 	parent = new_parent
-	ADD_TRAIT(parent, TRAIT_COMBAT_MODE_SKIP_INTERACTION, REF(src))
+	// This is an attribute of storage on the parent. Replacing the same
+	// storage type should not generate another permanent source on it.
+	ADD_TRAIT(parent, TRAIT_COMBAT_MODE_SKIP_INTERACTION, type)
 	// a few of theses should probably be on the real_location rather than the parent
 	RegisterSignals(parent, list(COMSIG_ATOM_ATTACK_PAW, COMSIG_ATOM_ATTACK_HAND), PROC_REF(on_attack))
 	RegisterSignal(parent, COMSIG_MOUSEDROP_ONTO, PROC_REF(on_mousedrop_onto))
