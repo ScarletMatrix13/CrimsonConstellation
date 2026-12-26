@@ -262,7 +262,7 @@ SUBSYSTEM_DEF(street_rumors)
 		RegisterSignal(talker, COMSIG_MOVABLE_MOVED, PROC_REF(check_talk_distance))
 		RegisterSignal(talker, COMSIG_QDELETING, PROC_REF(release_from_talk))
 		RegisterSignal(src, COMSIG_MOVABLE_MOVED, PROC_REF(check_talk_distance))
-	GLOB.move_manager.stop_looping(src)
+	stop_npc_movement()
 	staying = TRUE
 	face_atom(talker)
 	addtimer(CALLBACK(src, PROC_REF(release_from_talk)), STREET_TALK_DURATION, TIMER_UNIQUE | TIMER_OVERRIDE)
@@ -281,6 +281,7 @@ SUBSYSTEM_DEF(street_rumors)
 	UnregisterSignal(src, COMSIG_MOVABLE_MOVED)
 	street_talker = null
 	staying = FALSE
+	SShumannpcpool.wake(src)
 
 // Grabbing or provoking the informant ends the conversation and its normal behaviour takes over
 /mob/living/carbon/human/npc/grabbedby(mob/living/carbon/user, supress_message = FALSE)

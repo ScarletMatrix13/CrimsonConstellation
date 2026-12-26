@@ -14,7 +14,14 @@ SUBSYSTEM_DEF(humannpcpool)
 		/datum/controller/subsystem/atoms,
 	)
 
+	/// One membership per living NPC. Each ordinary pass consumes detached
+	/// buckets, so a signal can safely remove, add or reschedule another NPC.
+	var/list/ready = list()
 	var/list/currentrun = list()
+	var/list/pending_batches = list()
+	var/list/deferred = list()
+	/// A previously safe cell could now contain a visible fire.
+	var/fire_dirty = FALSE
 
 /datum/controller/subsystem/humannpcpool/Initialize()
 	try_repopulate()
@@ -26,25 +33,87 @@ SUBSYSTEM_DEF(humannpcpool)
 	msg = "NPCS:[length(activelist)] Living: [length(living_list)]"
 	return ..()
 
+/mob/living/carbon/human/npc
+	/// Index in a shared batch. Leave a hole on cancellation instead of shifting the crowd.
+	var/list/decision_batch
+	var/decision_slot
+
+/mob/living/carbon/human/npc/proc/cancel_decision()
+	if(decision_batch)
+		decision_batch[decision_slot] = null
+		decision_batch = null
+		decision_slot = null
+
+/datum/controller/subsystem/humannpcpool/proc/wake(mob/living/carbon/human/npc/npc)
+	if(npc.stat == DEAD || QDELETED(npc) || npc.decision_batch == ready || npc.decision_batch == currentrun)
+		return
+	npc.cancel_decision()
+	ready += npc
+	npc.decision_batch = ready
+	npc.decision_slot = length(ready)
+
+/// A running patrol already executes on SSmovement. Revisit at the next
+/// observation check, or earlier on an interruption, changed speed, grab or fire.
+/datum/controller/subsystem/humannpcpool/proc/reschedule(mob/living/carbon/human/npc/npc)
+	if(QDELETED(npc) || npc.stat == DEAD || npc.decision_batch)
+		return
+	var/due = min(npc.dormancy_check_cooldown, world.time + 2 SECONDS)
+	var/list/destination = ready
+	if(due > world.time + wait && !npc.danger_source && !npc.pulledby && !npc.fleeing_from)
+		var/defer = FALSE
+		if(npc.dormant)
+			if(!npc.staying && !npc.walktarget)
+				due = min(due, npc.choose_path_cooldown)
+			defer = due > world.time + wait
+		else if(!npc.spawned_weapon && npc.walktarget && (!length(SSturf_fire.processing) || !npc.fire_may_be_near()))
+			var/datum/move_loop/has_target/dist_bound/move_to/npc/patrol = npc.move_packet?.running_loop
+			defer = istype(patrol) && patrol.target == npc.walktarget && patrol.delay == max(npc.cached_multiplicative_slowdown, world.tick_lag)
+		if(defer)
+			var/key = num2text(due, 16)
+			destination = deferred[key]
+			if(!destination)
+				destination = list()
+				deferred[key] = destination
+	destination += npc
+	npc.decision_batch = destination
+	npc.decision_slot = length(destination)
+
 /datum/controller/subsystem/humannpcpool/fire(resumed = FALSE)
 	if(!resumed)
-		src.currentrun = GLOB.npc_list.Copy()
+		currentrun = ready
+		ready = list()
+		var/flush_walkers = fire_dirty
+		fire_dirty = FALSE
+		for(var/key in deferred)
+			if(flush_walkers || text2num(key) <= world.time)
+				pending_batches += list(deferred[key])
+				deferred -= key
 
-		// if there's less than the amount of NPCs we want, spawn a new one.
 		if(length(GLOB.npc_spawn_points) && length(GLOB.alive_npc_list) < SSmapping.current_map.max_npcs)
 			spawn_random_npc()
 
-	//cache for sanic speed (lists are references anyways)
-	var/list/currentrun = src.currentrun
-	while(length(currentrun))
-		var/mob/living/carbon/human/npc/NPC = currentrun[length(currentrun)]
+	while(length(currentrun) || length(pending_batches))
+		if(!length(currentrun))
+			currentrun = pending_batches[length(pending_batches)]
+			--pending_batches.len
+			continue
+		var/mob/living/carbon/human/npc/npc = currentrun[length(currentrun)]
 		--currentrun.len
-		// CORVAX EDIT CHANGE START - ORIGINAL: NPC?.handle_automated_movement()
-		if(NPC && NPC.stat != DEAD)
-			NPC.handle_automated_movement()
-		// CORVAX EDIT CHANGE END
+		if(npc)
+			npc.decision_batch = null
+			npc.decision_slot = null
+			if(npc.stat != DEAD && !QDELETED(npc))
+				if(!npc.dormant || npc.danger_source || npc.pulledby || COOLDOWN_FINISHED(npc, dormancy_check_cooldown) \
+					|| (!npc.staying && !npc.walktarget && COOLDOWN_FINISHED(npc, choose_path_cooldown)))
+					npc.handle_automated_movement()
+				reschedule(npc)
 		if(MC_TICK_CHECK)
 			return
+
+/datum/controller/subsystem/humannpcpool/Recover()
+	for(var/mob/living/carbon/human/npc/npc as anything in GLOB.alive_npc_list)
+		npc.cancel_decision()
+		wake(npc)
 
 /datum/controller/subsystem/humannpcpool/proc/spawn_random_npc()
 	var/atom/chosen_spawn_point = pick(GLOB.npc_spawn_points)
@@ -65,3 +134,134 @@ SUBSYSTEM_DEF(humannpcpool)
 	while (length(GLOB.alive_npc_list) < SSmapping.current_map.max_npcs)
 		spawn_random_npc()
 #endif
+
+/// Escape loops use independent movement buckets. A paused SSmovement can
+/// be seconds behind dense patrol traffic even while the world runs at 20 TPS.
+/// A positive slot is a victim, a negative slot is a bystander.
+MOVEMENT_SUBSYSTEM_DEF(npcreactions)
+	name = "NPC Reactions"
+#ifndef UNIT_TESTS
+	ss_flags = SS_NO_INIT | SS_TICKER
+#else
+	ss_flags = SS_NO_INIT | SS_NO_FIRE
+#endif
+	priority = FIRE_PRIORITY_MOBS
+	wait = 1
+	can_fire = FALSE
+	var/list/victims = list()
+	var/list/witnesses = list()
+	var/list/current_victims
+	var/list/current_witnesses
+	var/victim_head = 1
+	var/witness_head = 1
+	/// Limit each kind of intake to one finite batch per tick, including resumes.
+	var/last_victim_intake = -1
+	var/last_witness_intake = -1
+
+/mob/living/carbon/human/npc
+	var/reaction_slot = 0
+	var/list/reaction_batch
+
+/datum/controller/subsystem/movement/npcreactions/proc/cancel(mob/living/carbon/human/npc/npc)
+	if(!npc.reaction_slot)
+		return
+	npc.reaction_batch[abs(npc.reaction_slot)] = null
+	npc.reaction_batch = null
+	npc.reaction_slot = 0
+
+/datum/controller/subsystem/movement/npcreactions/proc/request(mob/living/carbon/human/npc/npc, direct)
+	if(npc.reaction_slot)
+		if(!direct || npc.reaction_slot > 0)
+			return
+		cancel(npc)
+	var/list/queue = direct ? victims : witnesses
+	queue += npc
+	npc.reaction_batch = queue
+	npc.reaction_slot = direct ? length(queue) : -length(queue)
+	if(direct)
+		// Boost only pending victims. The MC snapshots this when enqueuing,
+		// so it never changes the budget of a slice already in progress.
+		priority = FIRE_PRIORITY_TIMED_ACTIONS
+	can_fire = TRUE
+
+/datum/controller/subsystem/movement/npcreactions/fire(resumed)
+	if(!resumed)
+		canonical_time = world.time
+	// Reserve time for repeat steps only if they are actually due. A timer
+	// just created by first_step() is not a reason to idle half a tick slice.
+	var/repeats_due = length(sorted_buckets) && sorted_buckets[1][MOVEMENT_BUCKET_TIME] <= canonical_time
+	var/intake_limit = (TICK_USAGE + Master.current_ticklimit) * 0.5
+	while(TRUE)
+		// A paused batch can finish partway through a new tick. Take that
+		// tick's waiting victims immediately, at most once per queue.
+		if(victim_head > length(current_victims))
+			current_victims = null
+			if(last_victim_intake != world.time && length(victims))
+				last_victim_intake = world.time
+				current_victims = victims
+				victims = list()
+				victim_head = 1
+		var/mob/living/carbon/human/npc/npc
+		var/direct = !!current_victims
+		if(direct)
+			npc = current_victims[victim_head]
+			current_victims[victim_head++] = null
+		else
+			if(witness_head > length(current_witnesses))
+				current_witnesses = null
+				if(last_witness_intake == world.time || !length(witnesses))
+					break
+				last_witness_intake = world.time
+				current_witnesses = witnesses
+				witnesses = list()
+				witness_head = 1
+			npc = current_witnesses[witness_head]
+			current_witnesses[witness_head++] = null
+		if(npc)
+			npc.reaction_batch = null
+			npc.reaction_slot = 0
+			var/mob/living/target = npc.danger_source
+			if(!QDELETED(target) && !npc.has_weapon && !npc.aggressive && isturf(npc.loc) && npc.can_npc_move(attempt_resist = FALSE))
+				var/datum/move_loop/new_escape = npc.start_fleeing(target)
+				if(direct && !QDELETED(new_escape) && npc.next_flee_step <= world.time)
+					first_step(new_escape)
+		if(direct && victim_head > length(current_victims) && !length(victims))
+			priority = initial(priority)
+		if(MC_TICK_CHECK)
+			return
+		if(repeats_due && TICK_USAGE >= intake_limit)
+			break
+	if(victim_head > length(current_victims))
+		current_victims = null
+	if(witness_head > length(current_witnesses))
+		current_witnesses = null
+	..()
+	can_fire = length(current_victims) || length(current_witnesses) || length(victims) || length(witnesses) || length(sorted_buckets)
+
+/// Run a brand new victim's first step inside the MC budget, after attack
+/// resolution, before repeat steps. process() keeps all movement signals,
+/// collision behaviour and glide. A suspended or replaced loop must not run.
+/datum/controller/subsystem/movement/npcreactions/proc/first_step(datum/move_loop/escape)
+	if(!(escape.status & MOVELOOP_STATUS_QUEUED))
+		return
+	dequeue_loop(escape)
+	escape.process()
+	if(QDELETED(escape) || !(escape.status & MOVELOOP_STATUS_RUNNING) || (escape.status & (MOVELOOP_STATUS_PAUSED | MOVELOOP_STATUS_QUEUED)))
+		return
+	escape.timer = world.time + escape.delay
+	queue_loop(escape)
+
+/// A suspended loop can be resumed later by the movement manager.
+/datum/controller/subsystem/movement/npcreactions/queue_loop(datum/move_loop/loop)
+	can_fire = TRUE
+	return ..()
+
+/datum/controller/subsystem/movement/npcreactions/Recover()
+	..()
+	can_fire = !!length(sorted_buckets)
+	for(var/mob/living/carbon/human/npc/npc as anything in GLOB.alive_npc_list)
+		var/slot = npc.reaction_slot
+		if(slot)
+			npc.reaction_batch = null
+			npc.reaction_slot = 0
+			request(npc, slot > 0)

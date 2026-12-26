@@ -42,7 +42,11 @@
 	COOLDOWN_DECLARE(choose_path_cooldown)
 	var/hostile = FALSE
 	var/aggressive = FALSE
+	/// Dialogue throttle. Blocking speech must never prevent combat memory from refreshing.
 	var/last_antagonised = 0
+	var/last_threat_time = 0
+	var/flee_distance = 10
+	var/next_flee_step = 0
 	var/mob/living/danger_source
 	var/mob/living/fleeing_from // CRIMSON EDIT ADDITION - drug dealing
 	var/mob/living/last_attacker
@@ -74,8 +78,6 @@
 	var/spawned_backup_weapon = FALSE
 
 	var/staying = FALSE
-
-	var/lifespan = 0	//How many cycles. He'll be deleted if over than a ten thousand
 	var/old_movement = FALSE
 
 	var/list/spotted_bodies = list()
@@ -101,7 +103,11 @@
 	. = ..()
 
 	GLOB.npc_list += src
-	GLOB.alive_npc_list += src
+	if(stat != DEAD)
+		GLOB.alive_npc_list += src
+		SShumannpcpool.wake(src)
+	RegisterSignal(src, COMSIG_MOB_MOVESPEED_UPDATED, PROC_REF(on_patrol_speed_change))
+	RegisterSignals(src, list(COMSIG_MOB_LOGIN, COMSIG_MOB_MIND_TRANSFERRED_INTO, COMSIG_MOB_MIND_INITIALIZED), PROC_REF(on_player_takeover))
 
 	AddElement(/datum/element/relay_attackers)
 	RegisterSignal(src, COMSIG_ATOM_WAS_ATTACKED, PROC_REF(handle_attacked))
@@ -128,6 +134,32 @@
 
 	return INITIALIZE_HINT_LATELOAD
 
+/// Actual stat changes also cover revivals and direct administrative state changes.
+/mob/living/carbon/human/npc/set_stat(new_stat)
+	var/was_dead = (stat == DEAD)
+	. = ..()
+	if(was_dead == (stat == DEAD) || QDELETED(src) || !(src in GLOB.npc_list))
+		return
+	if(stat == DEAD)
+		cancel_decision()
+		SSnpcreactions.cancel(src)
+		stop_npc_movement()
+		GLOB.alive_npc_list -= src
+	else
+		GLOB.alive_npc_list |= src
+		SShumannpcpool.wake(src)
+
+/mob/living/carbon/human/npc/set_pulledby(new_pulledby)
+	. = ..()
+	if(decision_batch || danger_source)
+		SShumannpcpool.wake(src)
+
+/mob/living/carbon/human/npc/proc/on_patrol_speed_change()
+	SIGNAL_HANDLER
+	var/datum/move_loop/has_target/dist_bound/move_to/npc/patrol = move_packet?.running_loop
+	if(istype(patrol) && patrol.delay != max(cached_multiplicative_slowdown, world.tick_lag))
+		SShumannpcpool.wake(src)
+
 /mob/living/carbon/human/npc/LateInitialize()
 	if (role_weapons_chances.Find(type))
 		for(var/weapon in role_weapons_chances[type])
@@ -152,8 +184,11 @@
 		register_sticky_item(my_backup_weapon)
 
 /mob/living/carbon/human/npc/Destroy()
+	cancel_decision()
+	SSnpcreactions.cancel(src)
 	UnregisterSignal(src, list(COMSIG_ATOM_WAS_ATTACKED, COMSIG_LIVING_MOB_BUMPED, COMSIG_CARBON_HELP_ACT))
 	danger_source = null
+	fleeing_from = null
 	last_attacker = null
 	last_damager = null
 	walktarget = null
@@ -166,7 +201,6 @@
 	drop_on_death_list = null
 	GLOB.npc_list -= src
 	GLOB.alive_npc_list -= src
-	SShumannpcpool.currentrun -= src
 	return ..()
 
 //====================Sticky Item Handling====================
@@ -191,26 +225,29 @@
 //============================================================
 
 /mob/living/carbon/human/npc/proc/realistic_say(message)
-	GLOB.move_manager.stop_looping(src)
-
 	if (!message)
 		return
 	if (stat >= HARD_CRIT)
 		return
 	if (is_talking)
 		return
+	if(!danger_source)
+		stop_npc_movement()
 	is_talking = TRUE
 
 	// CRIMSON EDIT CHANGE START - drug dealing
-	talk_start_timer = addtimer(CALLBACK(src, PROC_REF(start_talking), message), 1 SECONDS)
+	talk_start_timer = addtimer(CALLBACK(src, PROC_REF(start_talking), message), 1 SECONDS, TIMER_STOPPABLE)
 	// CRIMSON EDIT CHANGE END - drug dealing
 
 /mob/living/carbon/human/npc/proc/start_talking(message)
+	talk_start_timer = null
+	if(!is_talking)
+		return
 	ADD_TRAIT(src, TRAIT_THINKING_IN_CHARACTER, CURRENTLY_TYPING_TRAIT)
 	create_typing_indicator()
 	var/typing_delay = round(length_char(message) * 0.5)
 	// CRIMSON EDIT CHANGE START - drug dealing
-	talk_finish_timer = addtimer(CALLBACK(src, PROC_REF(finish_talking), message), max(3 SECONDS, typing_delay))
+	talk_finish_timer = addtimer(CALLBACK(src, PROC_REF(finish_talking), message), max(3 SECONDS, typing_delay), TIMER_STOPPABLE)
 	// CRIMSON EDIT CHANGE END - drug dealing
 
 /mob/living/carbon/human/npc/proc/finish_talking(message)
@@ -224,11 +261,7 @@
 	is_talking = FALSE
 
 /mob/living/carbon/human/npc/proc/Annoy(atom/source)
-	GLOB.move_manager.stop_looping(src)
-
-	if (!can_npc_move())
-		return
-	if (danger_source)
+	if (danger_source || !can_npc_move())
 		return
 
 	if (!COOLDOWN_FINISHED(src, annoyed_cooldown))
@@ -236,7 +269,7 @@
 	COOLDOWN_START(src, annoyed_cooldown, 5 SECONDS)
 
 	if(source)
-		addtimer(CALLBACK(src, PROC_REF(face_atom), source), rand(0.3 SECONDS, 0.7 SECONDS))
+		addtimer(CALLBACK(src, PROC_REF(face_annoyance), source), rand(0.3 SECONDS, 0.7 SECONDS))
 
 	var/phrase = "Ого."
 	if (prob(50))
@@ -248,14 +281,20 @@
 			phrase = pick(socialrole?.female_phrases)
 	realistic_say(phrase)
 
+/mob/living/carbon/human/npc/proc/face_annoyance(atom/source)
+	if(!danger_source && !QDELETED(source) && !client && !mind && stat < HARD_CRIT)
+		face_atom(source)
+
 /mob/living/carbon/human/npc/proc/handle_attacked(datum/source, atom/attacker, attack_flags)
+	var/alert_witnesses = !(attack_flags & (ATTACKER_STAMINA_ATTACK|ATTACKER_SHOVING))
+	var/self_defence = alert_witnesses && is_attacker_defending(attacker)
+	Aggro(attacker, TRUE)
 	// Only aggro nearby npcs if its lethal.
-	if(!(attack_flags & (ATTACKER_STAMINA_ATTACK|ATTACKER_SHOVING)))
-		if(!is_attacker_defending(attacker)) // CORVAX EDIT ADD - bystanders don't gang up on someone hitting back
+	if(alert_witnesses && !QDELETED(src))
+		if(!self_defence && !QDELETED(attacker)) // CORVAX EDIT ADD - bystanders don't gang up on someone hitting back
 			for(var/mob/living/carbon/human/npc/nearby_npcs in oviewers(DEFAULT_SIGHT_DISTANCE, src))
 				nearby_npcs.Aggro(attacker)
 		SEND_SIGNAL(SSdcs, COMSIG_GLOB_REPORT_CRIME, CRIME_FIREFIGHT, get_turf(src))
-	Aggro(attacker, TRUE)
 
 /mob/living/carbon/human/npc/proc/handle_bumped(mob/living/carbon/human/npc/source, mob/living/bumping)
 	SIGNAL_HANDLER
@@ -272,16 +311,13 @@
 
 /mob/living/carbon/human/npc/Move(NewLoc, direct)
 	if (!can_npc_move())
-		GLOB.move_manager.stop_looping(src)
+		stop_npc_movement()
 
-	var/getaway = stopturf + 1
-
-	if (!old_movement)
-		getaway = 2
-
-	if (get_dist(src, walktarget) <= getaway)
-		GLOB.move_manager.stop_looping(src)
+	// A patrol landmark is not a stopping point for fleeing or pursuing an attacker.
+	if (!danger_source && walktarget && get_dist(src, walktarget) <= (old_movement ? stopturf + 1 : 2))
+		stop_npc_movement()
 		walktarget = null
+		SShumannpcpool.wake(src)
 
 	. = ..()
 

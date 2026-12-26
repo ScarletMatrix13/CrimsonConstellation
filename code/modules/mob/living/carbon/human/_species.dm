@@ -1331,7 +1331,12 @@ GLOBAL_LIST_EMPTY(features_by_species)
 /// Handle the air pressure of the environment
 /datum/species/proc/handle_environment_pressure(mob/living/carbon/human/human, datum/gas_mixture/environment, seconds_per_tick)
 	var/pressure = environment.return_pressure()
-	var/adjusted_pressure = human.calculate_affecting_pressure(pressure)
+	// On a turf, clothing can only substitute ONE_ATMOSPHERE. Both
+	// outcomes are in the same normal band, including the low boundary.
+	// Keep the full calculation in containers and at every other pressure.
+	var/adjusted_pressure = pressure
+	if(!isturf(human.loc) || !(pressure >= WARNING_LOW_PRESSURE && pressure < WARNING_HIGH_PRESSURE))
+		adjusted_pressure = human.calculate_affecting_pressure(pressure)
 
 	// Set alerts and apply damage based on the amount of pressure
 	switch(adjusted_pressure)

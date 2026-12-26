@@ -265,6 +265,32 @@ SUBSYSTEM_DEF(spatial_grid)
 
 	return .
 
+/// Same coarse cells as orthogonal_range_search(..., SPATIAL_GRID_CONTENTS_TYPE_CLIENTS, ...).
+/// Ordinary floors share XY bounds. Reservations can shift either coordinate between floors.
+/datum/controller/subsystem/spatial_grid/proc/has_clients_in_cells(turf/center, range, levels_above = 0)
+	if(!center)
+		return FALSE
+	var/first_x = BOUNDING_BOX_MIN(center.x)
+	var/last_x = BOUNDING_BOX_MAX(center.x, cells_on_x_axis)
+	var/first_y = BOUNDING_BOX_MIN(center.y)
+	var/last_y = BOUNDING_BOX_MAX(center.y, cells_on_y_axis)
+	for(var/depth in 0 to levels_above)
+		var/list/grid_level = grids_by_z_level[center.z]
+		for(var/row in first_y to last_y)
+			var/list/datum/spatial_grid_cell/grid_row = grid_level[row]
+			for(var/x_index in first_x to last_x)
+				if(length(grid_row[x_index].client_contents))
+					return TRUE
+		if(depth == levels_above)
+			break
+		var/turf/above = GET_TURF_ABOVE(center)
+		if(!above)
+			break
+		if(above.x != center.x || above.y != center.y)
+			return has_clients_in_cells(above, range, levels_above - depth - 1)
+		center = above
+	return FALSE
+
 ///get the grid cell encomapassing targets coordinates
 /datum/controller/subsystem/spatial_grid/proc/get_cell_of(atom/target)
 	var/turf/target_turf = get_turf(target)

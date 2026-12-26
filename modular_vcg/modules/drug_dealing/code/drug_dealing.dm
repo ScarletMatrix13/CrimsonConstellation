@@ -90,7 +90,10 @@
 		witness.announce_drug_line(witness.socialrole?.drug_witness_phrases)
 		witness.last_antagonised = world.time
 		witness.Aggro(user, TRUE)
-		fleeing_from = witness
+		if(!QDELETED(witness))
+			fleeing_from = witness
+			remember_combatant(witness)
+			SShumannpcpool.wake(src)
 		cancel_talking()
 		SEND_SIGNAL(SSdcs, COMSIG_GLOB_REPORT_CRIME, CRIME_DRUG_SALE, get_turf(src))
 

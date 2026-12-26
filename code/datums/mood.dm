@@ -133,6 +133,14 @@
 		if(NUTRITION_LEVEL_WELL_FED to NUTRITION_LEVEL_FULL)
 			add_mood_event(MOOD_CATEGORY_NUTRITION, /datum/mood_event/wellfed)
 		if( NUTRITION_LEVEL_FED to NUTRITION_LEVEL_WELL_FED)
+			// Walking NPCs maintain 400 nutrition. The existing passive "fed"
+			// event normally rejects an identical replacement immediately.
+			// Refresh it in place, keeping mood modifiers and the update signal.
+			var/datum/mood_event/current = mood_events[MOOD_CATEGORY_NUTRITION]
+			if(!mob_parent.client && isnpc(mob_parent) && current?.type == /datum/mood_event/fed \
+				&& !QDELETED(current) && current.can_effect_mob(src, mob_parent) && !current.be_refreshed(src))
+				update_mood()
+				return TRUE
 			add_mood_event(MOOD_CATEGORY_NUTRITION, /datum/mood_event/fed)
 		if(NUTRITION_LEVEL_HUNGRY to NUTRITION_LEVEL_FED)
 			clear_mood_event(MOOD_CATEGORY_NUTRITION)
@@ -609,17 +617,23 @@
 		if(SANITY_GREAT+1 to INFINITY)
 			sanity_level = SANITY_LEVEL_GREAT
 
-	set_crit_threshold()
-	set_movespeed_effect()
-	set_actionspeed_effect()
+	// NPCs still emit every sanity change. A listener can replace a modifier
+	// within the same sanity band, so check the live objects after the signal.
+	var/automated_npc = !mob_parent.client && istype(mob_parent, /mob/living/carbon/human/npc)
+	if(!automated_npc || insanity_effect || sanity_level >= SANITY_LEVEL_CRAZY)
+		set_crit_threshold()
+	if(!automated_npc || sanity_level >= SANITY_LEVEL_UNSTABLE || mob_parent.movespeed_modification?[MOVESPEED_ID_SANITY])
+		set_movespeed_effect()
+	set_actionspeed_effect(automated_npc)
 
 	// Crazy or insane = add some uncommon hallucinations
 	if(sanity_level >= SANITY_LEVEL_CRAZY)
 		mob_parent.apply_status_effect(/datum/status_effect/hallucination/sanity)
-	else
+	else if(!automated_npc || length(mob_parent.status_effects))
 		mob_parent.remove_status_effect(/datum/status_effect/hallucination/sanity)
 
-	update_mood_icon()
+	if(!automated_npc)
+		update_mood_icon()
 
 /// Sets sanity to a specific amount, useful for callbacks
 /datum/mood/proc/reset_sanity(amount)
@@ -653,14 +667,24 @@
 		else
 			mob_parent.remove_movespeed_modifier(MOVESPEED_ID_SANITY)
 
-/datum/mood/proc/set_actionspeed_effect()
+/datum/mood/proc/set_actionspeed_effect(skip_redundant = FALSE)
+	var/modifier_type
 	switch(sanity_level)
 		if(SANITY_LEVEL_INSANE, SANITY_LEVEL_CRAZY, SANITY_LEVEL_UNSTABLE)
-			mob_parent.add_actionspeed_modifier(/datum/actionspeed_modifier/low_sanity)
+			modifier_type = /datum/actionspeed_modifier/low_sanity
 		if(SANITY_LEVEL_NEUTRAL, SANITY_LEVEL_GREAT)
-			mob_parent.add_actionspeed_modifier(/datum/actionspeed_modifier/high_sanity)
+			modifier_type = /datum/actionspeed_modifier/high_sanity
 		else
-			mob_parent.remove_actionspeed_modifier(ACTIONSPEED_ID_SANITY)
+			if(!skip_redundant || mob_parent.actionspeed_modification?[ACTIONSPEED_ID_SANITY])
+				mob_parent.remove_actionspeed_modifier(ACTIONSPEED_ID_SANITY)
+			return
+	if(!skip_redundant)
+		mob_parent.add_actionspeed_modifier(modifier_type)
+		return
+	// Listeners can replace a modifier with another instance of the same type.
+	var/datum/actionspeed_modifier/cached = GLOB.actionspeed_modification_cache[modifier_type]
+	if(!cached || cached != mob_parent.actionspeed_modification?[ACTIONSPEED_ID_SANITY])
+		mob_parent.add_actionspeed_modifier(cached || modifier_type)
 
 /// Removes all temporary moods
 /datum/mood/proc/remove_temp_moods()

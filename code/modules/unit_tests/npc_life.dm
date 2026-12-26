@@ -1,0 +1,219 @@
+/// Exercise both sides of the common pressure band and the gravity callbacks.
+/mob/living/carbon/human/npc/environment_probe
+	var/pressure_inspections = 0
+
+/mob/living/carbon/human/npc/environment_probe/calculate_affecting_pressure(pressure)
+	pressure_inspections++
+	return ..()
+
+/datum/gas_mixture/npc_pressure_probe
+	var/pressure_value = ONE_ATMOSPHERE
+
+/datum/gas_mixture/npc_pressure_probe/return_pressure()
+	return pressure_value
+
+/datum/unit_test/npc_environment/proc/force_gravity(datum/source, atom/other, list/amounts)
+	SIGNAL_HANDLER
+	amounts += 4
+
+/datum/unit_test/npc_environment/Run()
+	var/mob/living/carbon/human/npc/environment_probe/probe = allocate(/mob/living/carbon/human/npc/environment_probe)
+	var/datum/gas_mixture/npc_pressure_probe/air = allocate(/datum/gas_mixture/npc_pressure_probe)
+	for(var/pressure in list(ONE_ATMOSPHERE, WARNING_LOW_PRESSURE, WARNING_HIGH_PRESSURE - 1))
+		air.pressure_value = pressure
+		probe.seconds_in_low_pressure = 8
+		probe.dna.species.handle_environment_pressure(probe, air, SSMOBS_DT)
+		TEST_ASSERT_EQUAL(probe.seconds_in_low_pressure, 0, "Normal pressure did not clear exposure")
+	TEST_ASSERT_EQUAL(probe.pressure_inspections, 0, "Normal pressure scanned the inventory")
+	for(var/pressure in list(WARNING_LOW_PRESSURE - 1, WARNING_HIGH_PRESSURE))
+		air.pressure_value = pressure
+		probe.dna.species.handle_environment_pressure(probe, air, SSMOBS_DT)
+	TEST_ASSERT_EQUAL(probe.pressure_inspections, 2, "A pressure warning bypassed equipment")
+	var/turf/ground = get_turf(probe)
+	var/normal = probe.has_gravity(ground)
+	RegisterSignal(ground, COMSIG_TURF_HAS_GRAVITY, PROC_REF(force_gravity))
+	TEST_ASSERT_EQUAL(probe.has_gravity(ground), 4, "Missing turf gravity")
+	UnregisterSignal(ground, COMSIG_TURF_HAS_GRAVITY)
+	RegisterSignal(probe, COMSIG_ATOM_HAS_GRAVITY, PROC_REF(force_gravity))
+	TEST_ASSERT_EQUAL(probe.has_gravity(ground), 4, "Missing atom gravity")
+	UnregisterSignal(probe, COMSIG_ATOM_HAS_GRAVITY)
+	TEST_ASSERT_EQUAL(probe.has_gravity(ground), normal, "Removed gravity persisted")
+	var/expected_bleeding = 0
+	for(var/obj/item/bodypart/part as anything in probe.get_bodyparts())
+		part.cached_bleed_rate = 0.25
+		expected_bleeding += part.cached_bleed_rate
+	TEST_ASSERT_EQUAL(probe.get_bleed_rate(), expected_bleeding * GET_PHYSIOLOGY(probe, PHYS_COEFF_BLEED), "A limb was missed or counted twice")
+
+/datum/unit_test/npc_wakeup/Run()
+	var/mob/living/carbon/human/npc/npc = allocate(/mob/living/carbon/human/npc)
+	npc.last_grab = world.time - 10 SECONDS
+	npc.tupik_loc = npc.loc
+	npc.tupik_steps = 0
+	npc.skipped_life_ticks = 0
+	npc.dormant = TRUE
+	COOLDOWN_START(npc, dormancy_check_cooldown, 30 SECONDS)
+	COOLDOWN_START(npc, choose_path_cooldown, 30 SECONDS)
+	TEST_ASSERT(npc.can_npc_move() && npc.life_can_wait(), "Probe needs an unobserved, mobile NPC")
+	var/atom/origin = npc.loc
+	for(var/i in 1 to 2)
+		npc.dormant = (i == 1)
+		npc.Life(SSMOBS_DT)
+		TEST_ASSERT_EQUAL(npc.loc, origin, "Probe must not actually move")
+	TEST_ASSERT_EQUAL(npc.skipped_life_ticks, 0, "Wakeup should flush deferred time")
+	TEST_ASSERT_EQUAL(npc.tupik_steps, 2, "Two stationary Life calls must not count more than twice")
+
+/// The fifth dormant call delivers physiology once. Behaviour still runs every tick.
+/datum/unit_test/npc_life_stride
+	var/list/elapsed = list()
+
+/datum/unit_test/npc_life_stride/proc/record_tick(mob/living/source, seconds_per_tick)
+	SIGNAL_HANDLER
+	elapsed += seconds_per_tick
+
+/datum/unit_test/npc_life_stride/Run()
+	var/mob/living/carbon/human/npc/probe = allocate(/mob/living/carbon/human/npc)
+	probe.last_grab = world.time - 10 SECONDS
+	probe.staying = TRUE
+	probe.dormant = TRUE
+	COOLDOWN_START(probe, dormancy_check_cooldown, 30 SECONDS)
+	RegisterSignal(probe, COMSIG_LIVING_LIFE, PROC_REF(record_tick))
+	for(var/i in 1 to 4)
+		probe.nutrition = 300
+		probe.Life(SSMOBS_DT)
+		TEST_ASSERT_EQUAL(probe.nutrition, 400, "Behaviour must run during deferred physiology")
+	TEST_ASSERT_EQUAL(length(elapsed), 0, "Dormant physiology ran early")
+	probe.Life(SSMOBS_DT)
+	probe.Life(SSMOBS_DT)
+	probe.dormant = FALSE
+	probe.Life(SSMOBS_DT)
+	UnregisterSignal(probe, COMSIG_LIVING_LIFE)
+	TEST_ASSERT_EQUAL(length(elapsed), 2, "Unexpected number of Life callbacks")
+	TEST_ASSERT_EQUAL(elapsed[1], 5 * SSMOBS_DT, "Full stride lost elapsed time")
+	TEST_ASSERT_EQUAL(elapsed[2], 2 * SSMOBS_DT, "Partial stride was not flushed on wake")
+	TEST_ASSERT_EQUAL(probe.skipped_life_ticks, 0, "Wake left deferred ticks behind")
+
+/datum/unit_test/npc_movement_gates/Run()
+	var/mob/living/carbon/human/npc/probe = allocate(/mob/living/carbon/human/npc)
+	probe.last_grab = world.time - 1.5 SECONDS + 1
+	TEST_ASSERT(!probe.can_npc_move(), "Recently grabbed NPC moved early")
+	probe.last_grab = world.time - 1.5 SECONDS
+	TEST_ASSERT(probe.can_npc_move(), "Grab delay must expire at equality")
+	probe.is_talking = TRUE
+	TEST_ASSERT(!probe.can_npc_move(), "Talking NPC started walking")
+	probe.is_talking = FALSE
+	ADD_TRAIT(probe, TRAIT_IMMOBILIZED, TRAIT_SOURCE_UNIT_TESTS)
+	TEST_ASSERT(!probe.can_npc_move(), "Immobilization without a status was ignored")
+	REMOVE_TRAIT(probe, TRAIT_IMMOBILIZED, TRAIT_SOURCE_UNIT_TESTS)
+	TEST_ASSERT(probe.can_npc_move(), "Removing the last blocker must take effect in the same tick")
+
+	probe.dormant = TRUE
+	COOLDOWN_START(probe, dormancy_check_cooldown, 30 SECONDS)
+	probe.tupik_loc = probe.loc
+	probe.tupik_steps = 3
+	probe.walktarget = get_step(probe, EAST)
+	probe.apply_status_effect(/datum/status_effect/incapacitating/knockdown, 1 SECONDS)
+	TEST_ASSERT(probe.IsKnockdown(), "Knockdown fixture was not applied")
+	probe.Life(SSMOBS_DT)
+	TEST_ASSERT_EQUAL(probe.tupik_steps, 3, "Knockdown must prevent the stuck step during deferred physiology")
+
+/datum/unit_test/npc_blocked_step/Run()
+	var/mob/living/carbon/human/npc/probe = allocate(/mob/living/carbon/human/npc)
+	var/turf/target = get_step(probe, EAST)
+	var/obj/machinery/door/airlock/instant/door = allocate(/obj/machinery/door/airlock/instant, target)
+	probe.set_density(TRUE)
+	TEST_ASSERT(probe.skip_blocked_step(target, EAST), "A solid adjacent door should block pathfinding")
+	probe.walktarget = target
+	var/atom/old_loc = probe.loc
+	step_to(probe, target, 0)
+	TEST_ASSERT_EQUAL(probe.loc, old_loc, "Native search crossed the closed door")
+	TEST_ASSERT_EQUAL(probe.walktarget, target, "Native search actually entered NPC.Move")
+	TEST_ASSERT(!probe.skip_blocked_step(null, EAST), "An invalid target must fall back to native movement")
+	TEST_ASSERT(!probe.skip_blocked_step(target, WEST), "Recheck the target after a direction signal")
+	probe.set_density(FALSE)
+	TEST_ASSERT(!probe.skip_blocked_step(target, EAST), "Nondense walkers can enter blocked tiles")
+	probe.set_density(TRUE)
+	door.set_density(FALSE)
+	TEST_ASSERT(!probe.skip_blocked_step(target, EAST), "A door opened during the tick should not block the step")
+	door.set_density(TRUE)
+	door.bound_width = ICON_SIZE_X / 2
+	TEST_ASSERT(!probe.skip_blocked_step(target, EAST), "A partial obstacle requires native pathfinding")
+	door.bound_width = ICON_SIZE_X
+	probe.bound_height = ICON_SIZE_Y / 2
+	TEST_ASSERT(!probe.skip_blocked_step(target, EAST), "A smaller walker requires native pathfinding")
+
+/// Combining two mood ticks loses both recovery and the intermediate update.
+/datum/unit_test/npc_mood
+	var/updates = 0
+
+/datum/unit_test/npc_mood/proc/record_update(mob/living/source, amount)
+	SIGNAL_HANDLER
+	updates++
+
+/datum/unit_test/npc_mood/Run()
+	var/mob/living/carbon/human/npc/probe = allocate(/mob/living/carbon/human/npc)
+	var/datum/mood/mood = probe.mob_mood
+	mood.mood_level = MOOD_LEVEL_NEUTRAL
+	mood.set_sanity(40)
+	RegisterSignal(probe, COMSIG_CARBON_SANITY_UPDATE, PROC_REF(record_update))
+	mood.process(1)
+	mood.process(1)
+	TEST_ASSERT(abs(mood.sanity - 41.4) < 0.001, "Two mood ticks must restore 1.4 sanity")
+	TEST_ASSERT_EQUAL(updates, 2, "Same severity band still needs both sanity signals")
+
+	mood.set_sanity(40)
+	updates = 0
+	mood.process(2)
+	TEST_ASSERT(abs(mood.sanity - 40.7) < 0.001, "A single tick restores only 0.7 regardless of duration")
+	TEST_ASSERT_EQUAL(updates, 1, "A merged tick cannot reproduce both signals")
+	UnregisterSignal(probe, COMSIG_CARBON_SANITY_UPDATE)
+
+	probe.nutrition = 400
+	mood.update_nutrition_moodlets()
+	var/food_category = "nutrition"
+	var/datum/mood_event/fed = mood.mood_events[food_category]
+	TEST_ASSERT(fed?.type == /datum/mood_event/fed, "Expected the standard nutrition event")
+	updates = 0
+	RegisterSignal(probe, COMSIG_CARBON_MOOD_UPDATE, PROC_REF(record_update))
+	mood.mood_modifier = 0
+	mood.update_nutrition_moodlets()
+	TEST_ASSERT_EQUAL(mood.mood_events[food_category], fed, "Refreshing food replaced the existing event")
+	TEST_ASSERT_EQUAL(mood.mood, 0, "A changed mood multiplier was ignored")
+	TEST_ASSERT_EQUAL(updates, 1, "A food refresh should still send one update")
+	probe.nutrition = NUTRITION_LEVEL_WELL_FED
+	mood.update_nutrition_moodlets()
+	TEST_ASSERT(istype(mood.mood_events[food_category], /datum/mood_event/wellfed), "The boundary must replace a stale nutrition event")
+	UnregisterSignal(probe, COMSIG_CARBON_MOOD_UPDATE)
+
+/// Test repeated updates within one band, including external changes to modifiers.
+/datum/unit_test/npc_sanity_ticks
+	var/updates = 0
+
+/datum/unit_test/npc_sanity_ticks/proc/record_update(mob/living/source)
+	SIGNAL_HANDLER
+	updates++
+	if(updates == 1000)
+		source.add_movespeed_modifier(/datum/movespeed_modifier/sanity/insane)
+		source.add_actionspeed_modifier(allocate(/datum/actionspeed_modifier/high_sanity))
+
+/datum/unit_test/npc_sanity_ticks/Run()
+	var/mob/living/carbon/human/npc/probe = allocate(/mob/living/carbon/human/npc)
+	var/datum/mood/mood = probe.mob_mood
+	var/threshold = probe.crit_threshold
+	mood.set_sanity(10)
+	TEST_ASSERT(probe.crit_threshold > threshold, "Low sanity did not change critical health")
+	RegisterSignal(probe, COMSIG_CARBON_SANITY_UPDATE, PROC_REF(record_update))
+	for(var/i in 1 to 1000)
+		mood.set_sanity(105 + (i % 2))
+	UnregisterSignal(probe, COMSIG_CARBON_SANITY_UPDATE)
+	TEST_ASSERT_EQUAL(updates, 1000, "Same-band changes lost callbacks")
+	TEST_ASSERT_EQUAL(probe.crit_threshold, threshold, "Previous critical health penalty remained")
+	TEST_ASSERT(!probe.movespeed_modification?[MOVESPEED_ID_SANITY], "A listener's stale penalty survived the tick")
+	var/high = get_cached_actionspeed_modifier(/datum/actionspeed_modifier/high_sanity)
+	TEST_ASSERT_EQUAL(probe.actionspeed_modification?[ACTIONSPEED_ID_SANITY], high, "Same-type replacement survived the signal")
+	mood.set_sanity(SANITY_NEUTRAL)
+	TEST_ASSERT_NULL(probe.actionspeed_modification?[ACTIONSPEED_ID_SANITY], "Disturbed sanity retained the speed bonus")
+	mood.set_sanity(SANITY_UNSTABLE)
+	var/low = get_cached_actionspeed_modifier(/datum/actionspeed_modifier/low_sanity)
+	TEST_ASSERT_EQUAL(probe.actionspeed_modification?[ACTIONSPEED_ID_SANITY], low, "Falling sanity missed its penalty")
+	mood.set_sanity(SANITY_GREAT)
+	TEST_ASSERT_EQUAL(probe.actionspeed_modification?[ACTIONSPEED_ID_SANITY], high, "Sanity recovery did not restore speed")

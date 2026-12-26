@@ -290,7 +290,10 @@
 		return 0
 
 	. = 0
-	for(var/obj/item/bodypart/bodypart as anything in get_bodyparts())
+	// get_bodyparts() copies these exact values in this order, excluding stumps.
+	// Reading a cached number cannot change the collection under us.
+	for(var/zone, limb in real_bodypart_cache)
+		var/obj/item/bodypart/bodypart = limb
 		. += bodypart.cached_bleed_rate
 
 	. *= GET_PHYSIOLOGY(src, PHYS_COEFF_BLEED)

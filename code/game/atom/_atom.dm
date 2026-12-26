@@ -785,9 +785,11 @@
 		if(!gravity_turf)//no gravity in nullspace
 			return FALSE
 
-	var/list/forced_gravity = list()
-	SEND_SIGNAL(src, COMSIG_ATOM_HAS_GRAVITY, gravity_turf, forced_gravity)
-	SEND_SIGNAL(gravity_turf, COMSIG_TURF_HAS_GRAVITY, src, forced_gravity)
+	var/list/forced_gravity
+	if(_listen_lookup?[COMSIG_ATOM_HAS_GRAVITY] || gravity_turf._listen_lookup?[COMSIG_TURF_HAS_GRAVITY])
+		forced_gravity = list()
+		SEND_SIGNAL(src, COMSIG_ATOM_HAS_GRAVITY, gravity_turf, forced_gravity)
+		SEND_SIGNAL(gravity_turf, COMSIG_TURF_HAS_GRAVITY, src, forced_gravity)
 	if(length(forced_gravity))
 		var/positive_grav = max(forced_gravity)
 		var/negative_grav = min(min(forced_gravity), 0) //negative grav needs to be below or equal to 0
