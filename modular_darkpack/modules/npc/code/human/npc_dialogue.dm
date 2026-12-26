@@ -1,46 +1,54 @@
 /mob/living/carbon/human/npc
 	var/is_talking = FALSE
-	var/talk_start_timer
 	var/talk_finish_timer
+	/// Allocated only for NPCs that shout. Keys are fixed warning phrases.
+	var/list/urgent_speech_deadlines
 	COOLDOWN_DECLARE(annoyed_cooldown)
 
-/// A threat may interrupt the delay before typing or the delay before speech.
+/mob/living/carbon/human/npc/proc/can_npc_speak()
+	return !QDELETED(src) && !mind && !client && !IS_UNCONSCIOUS_OR_CRIT(src) && can_speak()
+
+/// Show typing immediately. One cancellable timer covers the entire line.
 /mob/living/carbon/human/npc/proc/realistic_say(message)
-	if(!message || stat >= HARD_CRIT || is_talking)
+	if(!message || is_talking || !can_npc_speak())
 		return
 	if(!danger_source)
 		stop_npc_movement()
+
+	var/typing_delay = clamp(length_char(message) * (0.05 SECONDS), 0.5 SECONDS, 2 SECONDS)
 	is_talking = TRUE
-
-	talk_start_timer = addtimer(CALLBACK(src, PROC_REF(start_talking), message), 1 SECONDS, TIMER_STOPPABLE)
-
-/mob/living/carbon/human/npc/proc/start_talking(message)
-	talk_start_timer = null
-	if(!is_talking)
-		return
+	talk_finish_timer = addtimer(CALLBACK(src, PROC_REF(finish_talking), message), typing_delay, TIMER_STOPPABLE)
 	ADD_TRAIT(src, TRAIT_THINKING_IN_CHARACTER, CURRENTLY_TYPING_TRAIT)
 	create_typing_indicator()
-	var/typing_delay = round(length_char(message) * 0.5)
-	talk_finish_timer = addtimer(CALLBACK(src, PROC_REF(finish_talking), message), max(3 SECONDS, typing_delay), TIMER_STOPPABLE)
+
+/// A theft alarm must not silence an unrelated warning during a grab.
+/mob/living/carbon/human/npc/proc/say_urgent(message)
+	if(!message)
+		return
+	cancel_talking()
+	if(LAZYACCESS(urgent_speech_deadlines, message) > world.time || !can_npc_speak())
+		return
+	LAZYSET(urgent_speech_deadlines, message, world.time + 3 SECONDS)
+	say(message)
 
 /mob/living/carbon/human/npc/proc/finish_talking(message)
+	if(!is_talking)
+		return
 	clear_speech_indicators()
-	say(message)
-	is_talking = FALSE
+	if(can_npc_speak())
+		say(message)
 
 /mob/living/carbon/human/npc/proc/cancel_talking()
 	if(!is_talking)
 		return
-	is_talking = FALSE
-	deltimer(talk_start_timer)
 	deltimer(talk_finish_timer)
 	clear_speech_indicators()
 
 /mob/living/carbon/human/npc/proc/clear_speech_indicators()
-	talk_start_timer = null
+	is_talking = FALSE
 	talk_finish_timer = null
-	remove_typing_indicator()
 	REMOVE_TRAIT(src, TRAIT_THINKING_IN_CHARACTER, CURRENTLY_TYPING_TRAIT)
+	remove_typing_indicator()
 
 /mob/living/carbon/human/npc/proc/handle_bumped(mob/living/carbon/human/npc/source, mob/living/bumping)
 	SIGNAL_HANDLER

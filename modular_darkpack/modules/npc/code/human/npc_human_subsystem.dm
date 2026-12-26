@@ -95,7 +95,7 @@ SUBSYSTEM_DEF(humannpcpool)
 /datum/controller/subsystem/humannpcpool/proc/dispatch(mob/living/carbon/human/npc/npc)
 	var/continuing = !npc.dormant && npc.patrol_is_current()
 	if(continuing)
-		if(COOLDOWN_FINISHED(npc, dormancy_check_cooldown) && isturf(npc.loc) && npc.can_npc_move(attempt_resist = FALSE))
+		if(COOLDOWN_FINISHED(npc, dormancy_check_cooldown) && isturf(npc.loc) && npc.can_npc_move())
 			npc.npc_is_dormant()
 	else if(!npc.dormant || npc.danger_source || npc.pulledby || COOLDOWN_FINISHED(npc, dormancy_check_cooldown) \
 		|| (!npc.staying && !npc.walktarget && COOLDOWN_FINISHED(npc, choose_path_cooldown)))

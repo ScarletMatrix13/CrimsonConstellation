@@ -14,8 +14,6 @@
 		skipped_life_ticks = 0
 		. = ..(elapsed)
 
-	if(pulledby && (prob(25) || aggressive))
-		INVOKE_ASYNC(src, PROC_REF(Aggro), pulledby, TRUE)
 	if(!can_npc_move())
 		return
 

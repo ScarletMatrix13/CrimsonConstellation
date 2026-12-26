@@ -38,14 +38,35 @@
 	attempts++
 
 /datum/unit_test/npc_flee/Run()
+	// Other cases can leave cancelled slots in the shared queues. SS_IDLE
+	// processes a single slot per fire, even when that slot is empty.
+	var/datum/npc_reaction_queue/saved_victims = SSnpcreactions.victims
+	var/datum/npc_reaction_queue/saved_witnesses = SSnpcreactions.witnesses
+	var/saved_priority = SSnpcreactions.priority
+	var/saved_can_fire = SSnpcreactions.can_fire
+	var/exception/failure
+	SSnpcreactions.victims = new(TRUE)
+	SSnpcreactions.witnesses = new(FALSE)
+	SSnpcreactions.priority = initial(SSnpcreactions.priority)
+	try
+		check_escape()
+	catch(var/exception/error)
+		failure = error
+	SSnpcreactions.victims = saved_victims
+	SSnpcreactions.witnesses = saved_witnesses
+	SSnpcreactions.priority = saved_priority
+	SSnpcreactions.can_fire = saved_can_fire
+	TEST_ASSERT_NULL(failure, "Escape raised [failure]")
+
+/datum/unit_test/npc_flee/proc/check_escape()
 	var/mob/living/carbon/human/npc/civilian = allocate(/mob/living/carbon/human/npc)
 	RegisterSignal(civilian, COMSIG_MOVABLE_MOVED_FROM_LOOP, PROC_REF(count_attempt))
 	var/mob/living/carbon/human/attacker = allocate(/mob/living/carbon/human/consistent, get_step(civilian, EAST))
 	civilian.last_grab = world.time - 10 SECONDS
 	civilian.last_antagonised = world.time
 	civilian.realistic_say("Wait")
-	var/timer = civilian.talk_start_timer
-	TEST_ASSERT(timer && timer != TIMER_ID_NULL, "Speech must be cancellable before typing")
+	var/timer = civilian.talk_finish_timer
+	TEST_ASSERT(timer && timer != TIMER_ID_NULL, "Speech must be cancellable while typing")
 	civilian.Aggro(attacker)
 	TEST_ASSERT(!civilian.is_talking && !timeleft(timer), "Combat did not interrupt the conversation")
 	TEST_ASSERT(civilian.reaction_slot < 0, "A witness should queue for the next reaction tick")
