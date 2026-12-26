@@ -52,9 +52,27 @@ SUBSYSTEM_DEF(humannpcpool)
 	npc.decision_batch = ready
 	npc.decision_slot = length(ready)
 
-/// A running patrol already executes on SSmovement. Revisit at the next
-/// observation check, or earlier on an interruption, changed speed, grab or fire.
-/datum/controller/subsystem/humannpcpool/proc/reschedule(mob/living/carbon/human/npc/npc)
+/// SSmovement already owns the next step. Do not select the same walk
+/// again unless its target, speed or one of the competing actions changed.
+/mob/living/carbon/human/npc/proc/patrol_is_current()
+	if(!walktarget || danger_source || pulledby || fleeing_from || spawned_weapon)
+		return FALSE
+	var/datum/move_loop/has_target/dist_bound/move_to/npc/patrol = move_packet?.running_loop
+	if(!istype(patrol) || patrol != move_packet.existing_loops[SSmovement] || patrol.target != walktarget)
+		return FALSE
+	return patrol.delay == max(cached_multiplicative_slowdown, world.tick_lag) && (!length(SSturf_fire.processing) || !fire_may_be_near())
+
+/// Recheck visibility on the same deadline even if movement is overloaded.
+/// A stopped or displaced loop may requeue us from inside npc_is_dormant().
+/datum/controller/subsystem/humannpcpool/proc/dispatch(mob/living/carbon/human/npc/npc)
+	var/continuing = !npc.dormant && npc.patrol_is_current()
+	if(continuing)
+		if(COOLDOWN_FINISHED(npc, dormancy_check_cooldown) && isturf(npc.loc) && npc.can_npc_move(attempt_resist = FALSE))
+			npc.npc_is_dormant()
+	else if(!npc.dormant || npc.danger_source || npc.pulledby || COOLDOWN_FINISHED(npc, dormancy_check_cooldown) \
+		|| (!npc.staying && !npc.walktarget && COOLDOWN_FINISHED(npc, choose_path_cooldown)))
+		npc.handle_automated_movement()
+
 	if(QDELETED(npc) || npc.stat == DEAD || npc.decision_batch)
 		return
 	var/due = min(npc.dormancy_check_cooldown, world.time + 2 SECONDS)
@@ -65,9 +83,8 @@ SUBSYSTEM_DEF(humannpcpool)
 			if(!npc.staying && !npc.walktarget)
 				due = min(due, npc.choose_path_cooldown)
 			defer = due > world.time + wait
-		else if(!npc.spawned_weapon && npc.walktarget && (!length(SSturf_fire.processing) || !npc.fire_may_be_near()))
-			var/datum/move_loop/has_target/dist_bound/move_to/npc/patrol = npc.move_packet?.running_loop
-			defer = istype(patrol) && patrol.target == npc.walktarget && patrol.delay == max(npc.cached_multiplicative_slowdown, world.tick_lag)
+		else
+			defer = continuing || npc.patrol_is_current()
 		if(defer)
 			var/key = num2text(due, 16)
 			destination = deferred[key]
@@ -103,10 +120,7 @@ SUBSYSTEM_DEF(humannpcpool)
 			npc.decision_batch = null
 			npc.decision_slot = null
 			if(npc.stat != DEAD && !QDELETED(npc))
-				if(!npc.dormant || npc.danger_source || npc.pulledby || COOLDOWN_FINISHED(npc, dormancy_check_cooldown) \
-					|| (!npc.staying && !npc.walktarget && COOLDOWN_FINISHED(npc, choose_path_cooldown)))
-					npc.handle_automated_movement()
-				reschedule(npc)
+				dispatch(npc)
 		if(MC_TICK_CHECK)
 			return
 

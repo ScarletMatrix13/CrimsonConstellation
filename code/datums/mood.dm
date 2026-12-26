@@ -85,25 +85,33 @@
 	return ..()
 
 /datum/mood/process(seconds_per_tick)
+	// Keep every tick. Even two consecutive recovery ticks are not
+	// equivalent to one double-length tick when sanity is below the floor.
 	switch(mood_level)
 		if(MOOD_LEVEL_SAD4)
-			adjust_sanity(-0.3 * seconds_per_tick, SANITY_INSANE)
+			set_sanity(sanity - 0.3 * seconds_per_tick, SANITY_INSANE)
 		if(MOOD_LEVEL_SAD3)
-			adjust_sanity(-0.15 * seconds_per_tick, SANITY_CRAZY)
+			set_sanity(sanity - 0.15 * seconds_per_tick, SANITY_CRAZY)
 		if(MOOD_LEVEL_SAD2)
-			adjust_sanity(-0.1 * seconds_per_tick, SANITY_UNSTABLE)
+			set_sanity(sanity - 0.1 * seconds_per_tick, SANITY_UNSTABLE)
 		if(MOOD_LEVEL_SAD1)
-			adjust_sanity(-0.05 * seconds_per_tick, SANITY_UNSTABLE)
+			set_sanity(sanity - 0.05 * seconds_per_tick, SANITY_UNSTABLE)
 		if(MOOD_LEVEL_NEUTRAL)
-			adjust_sanity(0, SANITY_UNSTABLE) //This makes sure that mood gets increased should you be below the minimum.
-		if(MOOD_LEVEL_HAPPY1)
-			adjust_sanity(0.2 * seconds_per_tick, SANITY_UNSTABLE)
-		if(MOOD_LEVEL_HAPPY2)
-			adjust_sanity(0.3 * seconds_per_tick, SANITY_UNSTABLE)
-		if(MOOD_LEVEL_HAPPY3)
-			adjust_sanity(0.4 * seconds_per_tick, SANITY_NEUTRAL, SANITY_MAXIMUM)
-		if(MOOD_LEVEL_HAPPY4)
-			adjust_sanity(0.6 * seconds_per_tick, SANITY_NEUTRAL, SANITY_MAXIMUM)
+			if(sanity == SANITY_NEUTRAL)
+				return
+			set_sanity(sanity, SANITY_UNSTABLE)
+		if(MOOD_LEVEL_HAPPY1, MOOD_LEVEL_HAPPY2)
+			// At the cap a nonnegative change clamps back to the same
+			// value, unless apathy forces it down to neutral.
+			if(sanity == SANITY_GREAT && seconds_per_tick >= 0 && !HAS_TRAIT(mob_parent, TRAIT_APATHETIC))
+				return
+			var/gain = mood_level == MOOD_LEVEL_HAPPY1 ? 0.2 : 0.3
+			set_sanity(sanity + gain * seconds_per_tick, SANITY_UNSTABLE)
+		if(MOOD_LEVEL_HAPPY3, MOOD_LEVEL_HAPPY4)
+			if(sanity == SANITY_MAXIMUM && seconds_per_tick >= 0 && !HAS_TRAIT(mob_parent, TRAIT_APATHETIC))
+				return
+			var/gain = mood_level == MOOD_LEVEL_HAPPY3 ? 0.4 : 0.6
+			set_sanity(sanity + gain * seconds_per_tick, SANITY_NEUTRAL, SANITY_MAXIMUM)
 
 /datum/mood/proc/handle_mob_death(datum/source, new_stat, old_stat)
 	SIGNAL_HANDLER

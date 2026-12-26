@@ -9,6 +9,9 @@
 		qdel(remove_during_turn)
 		remove_during_turn = null
 
+/mob/living/carbon/human/npc/dispatch_probe/player_nearby()
+	return FALSE
+
 /datum/unit_test/npc_dispatch/Run()
 	var/mob/living/carbon/human/npc/dispatch_probe/probe = allocate(/mob/living/carbon/human/npc/dispatch_probe)
 	var/mob/living/carbon/human/npc/dispatch_probe/next = allocate(probe.type)
@@ -90,6 +93,27 @@
 	SShumannpcpool.wake(probe)
 	TEST_ASSERT_NULL(old_batch[1], "Waking left a duplicate in the deferred queue")
 	TEST_ASSERT_EQUAL(probe.decision_batch, SShumannpcpool.ready, "Wake did not reach the next pass")
+
+	probe.dormant = FALSE
+	probe.last_grab = world.time - 10 SECONDS
+	probe.walktarget = run_loc_floor_top_right
+	probe.npc_walk_to(probe.walktarget)
+	TEST_ASSERT(probe.patrol_is_current(), "Expected an ordinary active patrol")
+	SShumannpcpool.fire(FALSE)
+	TEST_ASSERT_EQUAL(probe.visits, 4, "An unchanged running walk was selected again")
+	probe.spawned_weapon = TRUE
+	TEST_ASSERT(!probe.patrol_is_current(), "A drawn weapon still needs a decision")
+	probe.spawned_weapon = FALSE
+	probe.walktarget = run_loc_floor_bottom_left
+	SShumannpcpool.wake(probe)
+	SShumannpcpool.fire(FALSE)
+	TEST_ASSERT_EQUAL(probe.visits, 5, "A new patrol target was ignored")
+	probe.walktarget = run_loc_floor_top_right
+	COOLDOWN_START(probe, dormancy_check_cooldown, 0)
+	SShumannpcpool.wake(probe)
+	SShumannpcpool.fire(FALSE)
+	TEST_ASSERT(probe.dormant, "A steady patrol failed to check for observers")
+	TEST_ASSERT_NULL(probe.move_packet?.running_loop, "The unseen patrol kept moving")
 
 /datum/unit_test/npc_population/Run()
 	var/mob/living/carbon/human/npc/probe = allocate(/mob/living/carbon/human/npc)

@@ -165,6 +165,36 @@
 	mood.process(2)
 	TEST_ASSERT(abs(mood.sanity - 40.7) < 0.001, "A single tick restores only 0.7 regardless of duration")
 	TEST_ASSERT_EQUAL(updates, 1, "A merged tick cannot reproduce both signals")
+	// Compare every mood band with the original adjust_sanity call, including
+	// neutral, both upper bounds, recovery and trait overrides.
+	var/list/rates = list(-0.3, -0.15, -0.1, -0.05, 0, 0.2, 0.3, 0.4, 0.6)
+	for(var/traits in 0 to 3)
+		if(traits & 1)
+			ADD_TRAIT(probe, TRAIT_APATHETIC, TRAIT_SOURCE_UNIT_TESTS)
+		if(traits & 2)
+			ADD_TRAIT(probe, TRAIT_UNSTABLE, TRAIT_SOURCE_UNIT_TESTS)
+		for(var/level in MOOD_LEVEL_SAD4 to MOOD_LEVEL_HAPPY4)
+			var/floor_value = SANITY_UNSTABLE
+			if(level == MOOD_LEVEL_SAD4)
+				floor_value = SANITY_INSANE
+			else if(level == MOOD_LEVEL_SAD3)
+				floor_value = SANITY_CRAZY
+			else if(level >= MOOD_LEVEL_HAPPY3)
+				floor_value = SANITY_NEUTRAL
+			for(var/start in list(40, 100, 124.9, 125, 150, 151))
+				mood.mood_level = level
+				mood.sanity = start
+				updates = 0
+				mood.adjust_sanity(rates[level], floor_value, level >= MOOD_LEVEL_HAPPY3 ? SANITY_MAXIMUM : SANITY_GREAT)
+				var/expected = mood.sanity
+				var/events = updates
+				mood.sanity = start
+				updates = 0
+				mood.process(1)
+				TEST_ASSERT_EQUAL(mood.sanity, expected, "Mood [level] changed at [start], traits [traits]")
+				TEST_ASSERT_EQUAL(updates, events, "Sanity signal mismatch in band [level]")
+		REMOVE_TRAIT(probe, TRAIT_APATHETIC, TRAIT_SOURCE_UNIT_TESTS)
+		REMOVE_TRAIT(probe, TRAIT_UNSTABLE, TRAIT_SOURCE_UNIT_TESTS)
 	UnregisterSignal(probe, COMSIG_CARBON_SANITY_UPDATE)
 
 	probe.nutrition = 400
