@@ -90,6 +90,26 @@
 	TEST_ASSERT_NULL(civilian.danger_source, "Deleted attacker was retained")
 	TEST_ASSERT_NULL(GLOB.move_manager.processing_on(civilian, SSnpcreactions), "Escape loop outlived its target")
 
+	// A fresh witness need not wait for an old movement bucket. Drain the
+	// cancelled witness slot left by the promotion above, even if MC yields.
+	var/mob/living/carbon/human/witness_threat = allocate(/mob/living/carbon/human/consistent, get_step(civilian, EAST))
+	civilian.last_antagonised = world.time
+	civilian.next_flee_step = 0
+	civilian.Aggro(witness_threat)
+	var/attempts_before = attempts
+	SSnpcreactions.last_witness_intake = -1
+	SSnpcreactions.fire(FALSE)
+	if(civilian.reaction_slot)
+		SSnpcreactions.fire(TRUE)
+	TEST_ASSERT_EQUAL(attempts, attempts_before + 1, "A new witness had to wait for the repeat queue")
+	var/due = civilian.next_flee_step
+	TEST_ASSERT(due > world.time, "A witness step did not start the normal delay")
+	civilian.Aggro(witness_threat, TRUE)
+	SSnpcreactions.last_victim_intake = -1
+	SSnpcreactions.fire(TRUE)
+	TEST_ASSERT_EQUAL(attempts, attempts_before + 1, "Promotion gave a moving witness an extra step")
+	TEST_ASSERT_EQUAL(civilian.next_flee_step, due, "Promotion changed the witness step deadline")
+
 /datum/unit_test/npc_flee_cancel/Run()
 	var/mob/living/carbon/human/npc/civilian = allocate(/mob/living/carbon/human/npc)
 	var/mob/living/carbon/human/attacker = allocate(/mob/living/carbon/human/consistent)

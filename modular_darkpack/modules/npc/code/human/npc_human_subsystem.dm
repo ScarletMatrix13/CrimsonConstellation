@@ -237,7 +237,9 @@ MOVEMENT_SUBSYSTEM_DEF(npcreactions)
 			var/mob/living/target = npc.danger_source
 			if(!QDELETED(target) && !npc.has_weapon && !npc.aggressive && isturf(npc.loc) && npc.can_npc_move(attempt_resist = FALSE))
 				var/datum/move_loop/new_escape = npc.start_fleeing(target)
-				if(direct && !QDELETED(new_escape) && npc.next_flee_step <= world.time)
+				// Victims are drained first. A new witness also gets its first
+				// step here, ahead of the backlog of already running escapes.
+				if(!QDELETED(new_escape) && npc.next_flee_step <= world.time)
 					first_step(new_escape)
 		if(direct && victim_head > length(current_victims) && !length(victims))
 			priority = initial(priority)
@@ -252,11 +254,11 @@ MOVEMENT_SUBSYSTEM_DEF(npcreactions)
 	..()
 	can_fire = length(current_victims) || length(current_witnesses) || length(victims) || length(witnesses) || length(sorted_buckets)
 
-/// Run a brand new victim's first step inside the MC budget, after attack
+/// Run a brand new escape's first step inside the MC budget, after attack
 /// resolution, before repeat steps. process() keeps all movement signals,
 /// collision behaviour and glide. A suspended or replaced loop must not run.
 /datum/controller/subsystem/movement/npcreactions/proc/first_step(datum/move_loop/escape)
-	if(!(escape.status & MOVELOOP_STATUS_QUEUED))
+	if(!(escape.status & MOVELOOP_STATUS_QUEUED) || escape.timer > max(NEXT_VISUAL_TICK, world.time))
 		return
 	dequeue_loop(escape)
 	escape.process()
