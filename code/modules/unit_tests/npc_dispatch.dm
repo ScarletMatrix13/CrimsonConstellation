@@ -15,6 +15,7 @@
 /datum/unit_test/npc_dispatch/Run()
 	var/mob/living/carbon/human/npc/dispatch_probe/probe = allocate(/mob/living/carbon/human/npc/dispatch_probe)
 	var/mob/living/carbon/human/npc/dispatch_probe/next = allocate(probe.type)
+	var/list/saved_spawns = GLOB.npc_spawn_points
 	var/list/saved = SShumannpcpool.currentrun
 	var/list/saved_ready = SShumannpcpool.ready
 	var/list/saved_pending = SShumannpcpool.pending_batches
@@ -25,6 +26,8 @@
 	probe.cancel_decision()
 	next.cancel_decision()
 	try
+		// Keep normal map population out of the temporary decision queues.
+		GLOB.npc_spawn_points = list()
 		// SS_IDLE makes MC_TICK_CHECK return after one entry, as on a spent tick.
 		SShumannpcpool.state = SS_IDLE
 		SShumannpcpool.ready = list()
@@ -36,6 +39,7 @@
 	probe.cancel_decision()
 	if(!QDELETED(next))
 		next.cancel_decision()
+	GLOB.npc_spawn_points = saved_spawns
 	SShumannpcpool.currentrun = saved
 	SShumannpcpool.ready = saved_ready
 	SShumannpcpool.pending_batches = saved_pending
