@@ -111,6 +111,7 @@
 
 	open_turf.turf_fire = src
 	START_PROCESSING(SSturf_fire, src)
+	index_for_npcs()
 	if(power)
 		fire_power = min(TURF_FIRE_MAX_POWER, power)
 	UpdateFireState()
@@ -119,8 +120,10 @@
 		playsound(src, 'modular_darkpack/modules/fire/sounds/spread.ogg', 80, TRUE)
 
 /obj/effect/abstract/turf_fire/Destroy()
+	unindex_for_npcs()
 	var/turf/open/open_turf = loc
-	open_turf.turf_fire = null
+	if(istype(open_turf) && open_turf.turf_fire == src)
+		open_turf.turf_fire = null
 	STOP_PROCESSING(SSturf_fire, src)
 	return ..()
 

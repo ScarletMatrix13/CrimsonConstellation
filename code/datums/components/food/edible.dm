@@ -94,8 +94,11 @@ Behavior that's still missing from this component that original food items had t
 	else if(isturf(parent) || isstructure(parent))
 		RegisterSignal(parent, COMSIG_ATOM_ATTACK_HAND, PROC_REF(TryToEatIt))
 
+	// COMPONENT_DUPE_SOURCES merges all sources of this component on a
+	// parent. The type identifies its one contribution to this parent's
+	// traits, without allocating a text reference for each preloaded organ.
 	if(foodtypes & GORE)
-		ADD_TRAIT(parent, TRAIT_VALID_DNA_INFUSION, REF(src))
+		ADD_TRAIT(parent, TRAIT_VALID_DNA_INFUSION, type)
 
 /datum/component/edible/UnregisterFromParent()
 	UnregisterSignal(parent, list(
@@ -114,7 +117,7 @@ Behavior that's still missing from this component that original food items had t
 	qdel(GetComponent(/datum/component/connect_loc_behalf))
 
 	if(foodtypes & GORE)
-		REMOVE_TRAIT(parent, TRAIT_VALID_DNA_INFUSION, REF(src))
+		REMOVE_TRAIT(parent, TRAIT_VALID_DNA_INFUSION, type)
 
 /datum/component/edible/allow_source_update(source)
 	return source == SOURCE_EDIBLE_INNATE
@@ -158,7 +161,7 @@ Behavior that's still missing from this component that original food items had t
 		src.food_flags |= food_flags
 		src.foodtypes |= foodtypes
 		if(foodtypes & GORE)
-			ADD_TRAIT(parent, TRAIT_VALID_DNA_INFUSION, REF(src))
+			ADD_TRAIT(parent, TRAIT_VALID_DNA_INFUSION, type)
 
 	// add newly passed in reagents
 	setup_initial_reagents(initial_reagents, reagent_purity, tastes, volume)
@@ -203,9 +206,9 @@ Behavior that's still missing from this component that original food items had t
 		foodtypes |= LAZYACCESS(foodtypes_by_source, source_key)
 		food_flags |= LAZYACCESS(food_flags_by_source, source_key)
 	if(foodtypes & GORE)
-		ADD_TRAIT(parent, TRAIT_VALID_DNA_INFUSION, REF(src))
+		ADD_TRAIT(parent, TRAIT_VALID_DNA_INFUSION, type)
 	else
-		REMOVE_TRAIT(parent, TRAIT_VALID_DNA_INFUSION, REF(src))
+		REMOVE_TRAIT(parent, TRAIT_VALID_DNA_INFUSION, type)
 
 /datum/component/edible/Destroy(force)
 	after_eat = null

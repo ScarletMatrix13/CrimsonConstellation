@@ -22,9 +22,16 @@
 
 /mob/living/carbon/human/npc/proc/forget_combatant(mob/living/source)
 	SIGNAL_HANDLER
-	if(danger_source == source)
-		danger_source = null
+	if(fleeing_from == source)
+		fleeing_from = null
 	if(last_attacker == source)
 		last_attacker = null
 	if(last_damager == source)
 		last_damager = null
+	if(danger_source != source)
+		return
+	// Only the active AI should change stance and choose a new route.
+	if(QDELETED(src) || stat == DEAD || mind || client)
+		danger_source = null
+		return
+	end_combat()

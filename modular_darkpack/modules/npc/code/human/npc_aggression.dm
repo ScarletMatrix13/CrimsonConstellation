@@ -1,145 +1,125 @@
-/mob/living/carbon/human/npc/proc/Aggro(mob/living/victim, attacked = FALSE)
-	if (stat == DEAD)
+/mob/living/carbon/human/npc
+	var/aggressive = FALSE
+	/// Speech cooldown and combat timeout are independent.
+	var/last_antagonised = 0
+	var/last_threat_time = 0
+	var/flee_distance = 10
+	var/next_flee_step = 0
+	var/mob/living/danger_source
+	/// Witness to avoid after a failed deal, independent of the current attacker.
+	var/mob/living/fleeing_from
+	var/mob/living/last_attacker
+	var/last_health = 100
+	var/mob/living/last_damager
+
+/// Check self-defence before Aggro() changes combat state. Only the victim reacts to a shove.
+/mob/living/carbon/human/npc/proc/handle_attacked(datum/source, atom/attacker, attack_flags)
+	var/alert_witnesses = !(attack_flags & (ATTACKER_STAMINA_ATTACK | ATTACKER_SHOVING))
+	var/self_defence = alert_witnesses && is_attacker_defending(attacker)
+	Aggro(attacker, TRUE)
+	if(!alert_witnesses || QDELETED(src))
 		return
-	if (attacked && danger_source != victim)
-		GLOB.move_manager.stop_looping(src)
-	if (victim == src)
-		return
-	if (isnpc(victim))
+	if(!self_defence && !QDELETED(attacker))
+		for(var/mob/living/carbon/human/npc/witness in oviewers(DEFAULT_SIGHT_DISTANCE, src))
+			witness.Aggro(attacker)
+	SEND_SIGNAL(SSdcs, COMSIG_GLOB_REPORT_CRIME, CRIME_FIREFIGHT, get_turf(src))
+
+/// Record every threat, even when the NPC cannot move. Only civilians queue a first step.
+/mob/living/carbon/human/npc/proc/Aggro(mob/living/threat, attacked = FALSE)
+	if(stat == DEAD || QDELETED(src) || QDELETED(threat) || threat == src || isnpc(threat) || HAS_TRAIT(threat, TRAIT_DEATHCOMA))
 		return
 
-	// If the victim doesn't appear dead, enter combat mode and set
-	// them as the NPC's danger source.
-	if (!HAS_TRAIT(victim, TRAIT_DEATHCOMA))
+	var/new_threat = danger_source != threat
+	if(new_threat && !danger_source && is_talking)
+		cancel_talking()
+	// Record the hit even when stunned, restrained, or already calling for help.
+	danger_source = threat
+	last_threat_time = world.time
+	if(new_threat)
+		flee_distance = 10
+	if(attacked)
+		last_attacker = threat
+		if(health != last_health)
+			last_health = health
+			last_damager = threat
+		// A distant direct hit still warrants a step away. Do not keep
+		// extending the destination just because the shooter backs away.
+		flee_distance = max(10, get_dist(src, threat) + 1)
+	if(new_threat)
+		remember_combatant(threat)
+	if(mind || client)
+		return
+	if(!combat_mode)
 		set_combat_mode(TRUE)
-		if (move_intent == MOVE_INTENT_WALK)
-			toggle_move_intent()
-
-		danger_source = victim
-		if(attacked)
-			last_attacker = victim
-			if(health != last_health)
-				last_health = health
-				last_damager = victim
-		remember_combatant(victim) // CORVAX EDIT ADD
-
-	if (!can_npc_move())
+	if(move_intent == MOVE_INTENT_WALK)
+		toggle_move_intent()
+	if(danger_source != threat || QDELETED(src) || QDELETED(threat))
 		return
-	if ((last_antagonised + 5 SECONDS) >= world.time)
+	if(new_threat)
+		stop_npc_movement()
+		SShumannpcpool.wake(src)
+	if(!has_weapon && !aggressive)
+		SSnpcreactions.request(src, attacked)
+
+	call_for_help()
+
+/mob/living/carbon/human/npc/proc/call_for_help()
+	if(!can_npc_move() || (last_antagonised + 5 SECONDS) >= world.time)
 		return
 	last_antagonised = world.time
 
-	if (prob(50))
-		if (!my_weapon && prob(50))
+	if(prob(50))
+		if(!my_weapon && prob(50))
 			emote("scream")
-		else
+		else if(length(socialrole?.help_phrases))
 			realistic_say(pick(socialrole.help_phrases))
 
+/// Called on the ordinary AI schedule. Extra hits cannot grant extra attacks.
+/mob/living/carbon/human/npc/proc/respond_to_danger(mob/living/target)
+	if(target == src || QDELETED(target))
+		end_combat()
+		return
+	if(!has_weapon && !aggressive)
+		start_fleeing(target)
+	else if(!attack_and_pursue(target))
+		return
+
+	if(danger_source != target || QDELETED(target))
+		return
+	if((isliving(target) && IS_UNCONSCIOUS_OR_CRIT(target)) || last_threat_time + 30 SECONDS <= world.time)
+		end_combat()
+
+/// Drawing, hitting and turning can each trigger signals that change the target.
+/// Only pursue if this is still the same fight after all three.
+/mob/living/carbon/human/npc/proc/attack_and_pursue(mob/living/target)
+	if(!spawned_weapon && has_weapon)
+		npc_draw_weapon()
+	if(spawned_weapon && get_active_held_item() != my_weapon)
+		has_weapon = FALSE
+	if(danger_source != target || QDELETED(target))
+		return FALSE
+
+	ClickOn(target)
+	if(QDELETED(src) || QDELETED(target))
+		return FALSE
+	mark_attacking(target)
+	if(danger_source != target)
+		return FALSE
+
+	face_atom(target)
+	if(danger_source != target || QDELETED(target))
+		return FALSE
+	start_routine_walk(/datum/move_loop/has_target/dist_bound/move_to/npc_chase, target, 1)
+	return TRUE
+
 /mob/living/carbon/human/npc/proc/end_combat()
+	SSnpcreactions.cancel(src)
+	stop_npc_movement()
 	danger_source = null
-	if (has_weapon)
-		if (get_active_held_item() == my_weapon)
-			npc_stow_weapon()
-		else
-			has_weapon = FALSE
+	if(has_weapon)
+		finish_weapon_use()
 	walktarget = ChoosePath()
 
 	set_combat_mode(FALSE)
-	if (move_intent == MOVE_INTENT_RUN)
+	if(move_intent == MOVE_INTENT_RUN)
 		toggle_move_intent()
-
-/mob/living/carbon/human/npc/proc/handle_gun(obj/item/gun/ballistic/weapon, mob/living/user, atom/target, params, zone_override)
-	SIGNAL_HANDLER
-
-	if(weapon.loc != src)
-		UnregisterSignal(weapon, COMSIG_GUN_FIRED)
-		UnregisterSignal(weapon, COMSIG_GUN_EMPTY)
-		return
-
-	if(!istype(weapon, /obj/item/gun/ballistic))
-		return
-
-	if(istype(weapon.magazine, /obj/item/ammo_box/magazine/internal))
-		var/obj/item/ammo_box/magazine/internal_mag = weapon.magazine
-		if(extra_loaded_rounds)
-			internal_mag.give_round(new internal_mag.ammo_type())
-			extra_loaded_rounds--
-		addtimer(CALLBACK(src, PROC_REF(rack_held_gun), weapon), weapon.rack_delay)
-		return
-
-	if(!weapon.magazine.ammo_count() && extra_mags)
-		extra_mags--
-		weapon.eject_magazine_npc(src, new weapon.spawn_magazine_type(src))
-		weapon.rack(src)
-		if(!weapon.chambered)
-			weapon.chamber_round()
-
-/mob/living/carbon/human/npc/proc/rack_held_gun(obj/item/gun/ballistic/weapon)
-	if(weapon.bolt_locked)
-		weapon.drop_bolt()
-	weapon.rack(src)
-
-/mob/living/carbon/human/npc/proc/handle_empty_gun()
-	SIGNAL_HANDLER
-
-	UnregisterSignal(my_weapon, COMSIG_GUN_FIRED)
-	UnregisterSignal(my_weapon, COMSIG_GUN_EMPTY)
-	npc_stow_weapon()
-
-	if (!my_backup_weapon || spawned_backup_weapon)
-		return
-	npc_draw_backup_weapon()
-	my_weapon = my_backup_weapon
-	spawned_backup_weapon = TRUE
-
-/mob/living/carbon/human/npc/proc/npc_stow_weapon()
-	if (!my_weapon)
-		return
-
-	REMOVE_TRAIT(my_weapon, TRAIT_NODROP, NPC_ITEM_TRAIT)
-	temporarilyRemoveItemFromInventory(my_weapon, TRUE)
-	equip_to_appropriate_slot(my_weapon)
-	ADD_TRAIT(my_weapon, TRAIT_NODROP, NPC_ITEM_TRAIT)
-	spawned_weapon = FALSE
-
-/mob/living/carbon/human/npc/proc/npc_draw_weapon()
-	if (!my_weapon)
-		return
-
-	REMOVE_TRAIT(my_weapon, TRAIT_NODROP, NPC_ITEM_TRAIT)
-	temporarilyRemoveItemFromInventory(my_weapon, TRUE)
-	put_in_active_hand(my_weapon)
-	ADD_TRAIT(my_weapon, TRAIT_NODROP, NPC_ITEM_TRAIT)
-	spawned_weapon = TRUE
-
-/mob/living/carbon/human/npc/proc/npc_draw_backup_weapon()
-	if (!my_backup_weapon)
-		return
-
-	REMOVE_TRAIT(my_backup_weapon, TRAIT_NODROP, NPC_ITEM_TRAIT)
-	temporarilyRemoveItemFromInventory(my_backup_weapon, TRUE)
-	put_in_active_hand(my_backup_weapon)
-	ADD_TRAIT(my_backup_weapon, TRAIT_NODROP, NPC_ITEM_TRAIT)
-	spawned_weapon = TRUE
-
-/obj/item/gun/ballistic/proc/eject_magazine_npc(mob/user, obj/item/ammo_box/magazine/tac_load = null)
-	if(bolt_type == BOLT_TYPE_OPEN)
-		chambered = null
-	if (magazine.ammo_count())
-		playsound(src, load_sound, load_sound_volume, load_sound_vary)
-	else
-		playsound(src, load_empty_sound, load_sound_volume, load_sound_vary)
-	magazine.forceMove(drop_location())
-	var/obj/item/ammo_box/magazine/old_mag = magazine
-
-	if (tac_load)
-		tac_load.forceMove(src)
-		if (bolt_type == BOLT_TYPE_OPEN && !bolt_locked)
-			chamber_round(TRUE)
-		magazine = tac_load
-	else
-		magazine = null
-
-	old_mag.forceMove(get_turf(user))
-	old_mag.update_icon()
-	update_icon()

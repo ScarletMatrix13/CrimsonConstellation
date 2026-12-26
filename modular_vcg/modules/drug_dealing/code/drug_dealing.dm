@@ -6,17 +6,15 @@
 	applicable_stats = list(STAT_CHARISMA, STAT_STREETWISE)
 	numerical = TRUE
 
-//drug dealing
-/mob/living/carbon/human/npc/proc/cancel_talking()
-	if(!is_talking)
-		return
-	is_talking = FALSE
-	deltimer(talk_start_timer)
-	deltimer(talk_finish_timer)
-	talk_start_timer = null
-	talk_finish_timer = null
-	remove_typing_indicator()
-	REMOVE_TRAIT(src, TRAIT_THINKING_IN_CHARACTER, CURRENTLY_TYPING_TRAIT)
+/mob/living/carbon/human/npc
+	COOLDOWN_DECLARE(drug_line_cooldown)
+	COOLDOWN_DECLARE(drug_purchase_reset)
+	var/drug_price = 0
+	var/drug_purchase_limit = 3 // so you can't just keep an NPC next to a weed farm
+	var/drug_purchases = 0
+	var/drug_purchase_reset_time = 10 MINUTES // how long until the purchase limit resets
+	var/datum/storyteller_roll/npc_drug_sale/drug_sell_roll
+	var/static/list/npc_buyable_categories = list("weed")
 
 /mob/living/carbon/human/npc/proc/announce_drug_line(list/phrases)
 	if(!LAZYLEN(phrases))
@@ -90,7 +88,10 @@
 		witness.announce_drug_line(witness.socialrole?.drug_witness_phrases)
 		witness.last_antagonised = world.time
 		witness.Aggro(user, TRUE)
-		fleeing_from = witness
+		if(!QDELETED(witness))
+			fleeing_from = witness
+			remember_combatant(witness)
+			SShumannpcpool.wake(src)
 		cancel_talking()
 		SEND_SIGNAL(SSdcs, COMSIG_GLOB_REPORT_CRIME, CRIME_DRUG_SALE, get_turf(src))
 

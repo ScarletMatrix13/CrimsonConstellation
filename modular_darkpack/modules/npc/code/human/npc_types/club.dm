@@ -29,3 +29,4 @@
 
 	if (!hasjukebox)
 		staying = FALSE
+		SShumannpcpool.wake(src)
