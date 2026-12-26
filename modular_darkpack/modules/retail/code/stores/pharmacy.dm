@@ -17,6 +17,7 @@
 		new /datum/data/vending_product("Трость", /obj/item/cane),
 		new /datum/data/vending_product("Белая трость", /obj/item/cane/white),
 		new /datum/data/vending_product("Костыль", /obj/item/cane/crutch),
+		new /datum/data/vending_product("Анализатор здоровья", /obj/item/healthanalyzer, 150),
 		new /datum/data/vending_product("Деревянный костыль", /obj/item/cane/crutch/wood),
 		new /datum/data/vending_product("Пустой пакет для крови", /obj/item/reagent_containers/blood/empty),
 		new /datum/data/vending_product("Жгут", /obj/item/tourniquet, 100),
@@ -34,6 +35,7 @@
 		new /datum/data/vending_product("Аптечка от ожогов", /obj/item/storage/medkit/darkpack/burn, 600),
 		new /datum/data/vending_product("Аптечка от отравлений", /obj/item/storage/medkit/darkpack/tox, 700),
 		new /datum/data/vending_product("Аптечка от травм", /obj/item/storage/medkit/darkpack/brute, 700),
+		new /datum/data/vending_product("Сумка с хирургическим набором", /obj/item/storage/backpack/duffelbag/sec/surgery, 200),
 		new /datum/data/vending_product("Аптечка от удушья", /obj/item/storage/medkit/darkpack/oxy, 700),
 // CRIMSON EDIT ADD END - Medkit to Pharmacy
 // CRIMSON EDIT ADD START - Shop Inventories Additions
