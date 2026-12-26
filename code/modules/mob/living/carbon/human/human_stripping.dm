@@ -147,6 +147,13 @@ GLOBAL_LIST_INIT(strippable_human_items, create_strippable_list(list(
 		source.balloon_alert(user, "не удалось!")
 		return
 
+	finish_strip_accessory(source, user, jumpsuit, chosen_accessory)
+
+/datum/strippable_item/mob_item_slot/jumpsuit/proc/finish_strip_accessory(atom/source, mob/user, obj/item/clothing/under/jumpsuit, obj/item/clothing/accessory/chosen_accessory)
+	// The suit or accessory may have changed hands during the timed action.
+	if(isnpc(source) && (QDELETED(jumpsuit) || get_item(source) != jumpsuit || QDELETED(chosen_accessory) || !(chosen_accessory in jumpsuit.attached_accessories)))
+		return
+
 	to_chat(source, span_notice("[capitalize(user.declent_ru(NOMINATIVE))] снимает [chosen_accessory.declent_ru(ACCUSATIVE)] с вашей одежды."))
 	jumpsuit.remove_accessory(chosen_accessory)
 	jumpsuit.update_appearance()
@@ -157,6 +164,9 @@ GLOBAL_LIST_INIT(strippable_human_items, create_strippable_list(list(
 
 	var/mob/mob_source = source
 	mob_source.update_worn_undersuit()
+	if(isnpc(source) && !QDELETED(chosen_accessory) && chosen_accessory.loc != jumpsuit)
+		var/mob/living/carbon/human/npc/victim = jumpsuit.npc_theft_victim(user)
+		victim?.react_to_theft(user)
 
 /datum/strippable_item/mob_item_slot/suit
 	key = STRIPPABLE_ITEM_SUIT

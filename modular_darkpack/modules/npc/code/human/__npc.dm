@@ -47,6 +47,8 @@
 	if(was_dead == (stat == DEAD) || QDELETED(src) || !(src in GLOB.npc_list))
 		return
 	if(stat == DEAD)
+		cancel_talking()
+		clear_grab_response()
 		cancel_decision()
 		SSnpcreactions.cancel(src)
 		stop_npc_movement()
@@ -57,10 +59,14 @@
 
 /mob/living/carbon/human/npc/proc/on_player_takeover()
 	SIGNAL_HANDLER
+	cancel_talking()
+	clear_grab_response()
 	SSnpcreactions.cancel(src)
 	stop_npc_movement()
 
 /mob/living/carbon/human/npc/Destroy()
+	cancel_talking()
+	clear_grab_response()
 	cancel_decision()
 	SSnpcreactions.cancel(src)
 	UnregisterSignal(src, list(COMSIG_ATOM_WAS_ATTACKED, COMSIG_LIVING_MOB_BUMPED, COMSIG_CARBON_HELP_ACT))

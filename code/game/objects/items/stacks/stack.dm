@@ -815,19 +815,24 @@
 	if(!user)
 		return null
 	add_fingerprint(user)
+	// Splitting the last dollar can delete the source stack.
+	var/mob/living/carbon/human/npc/victim = npc_theft_victim(user)
 	var/obj/item/stack/new_stack = split_stack(amount)
 	if(isnull(new_stack))
 		return null
 	new_stack.add_fingerprint(user)
 	user.put_in_hands(new_stack, merge_stacks = FALSE)
+	victim?.react_to_theft(user)
 	return new_stack
 
 /obj/item/stack/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
 	if(!can_merge(tool, inhand = TRUE))
 		return NONE
 	var/obj/item/stack/overtaking_stack = tool
+	var/mob/living/carbon/human/npc/victim = npc_theft_victim(user)
 	if(!merge(overtaking_stack))
 		return ITEM_INTERACT_BLOCKING
+	victim?.react_to_theft(user)
 	to_chat(user, span_notice("Теперь у вас в стопке [overtaking_stack.get_amount()] шт."))
 	return ITEM_INTERACT_SUCCESS
 

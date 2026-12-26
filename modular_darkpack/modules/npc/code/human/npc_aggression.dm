@@ -24,11 +24,17 @@
 			witness.Aggro(attacker)
 	SEND_SIGNAL(SSdcs, COMSIG_GLOB_REPORT_CRIME, CRIME_FIREFIGHT, get_turf(src))
 
-/// Record every threat, even when the NPC cannot move. Only civilians queue a first step.
-/mob/living/carbon/human/npc/proc/Aggro(mob/living/threat, attacked = FALSE)
-	if(stat == DEAD || QDELETED(src) || QDELETED(threat) || threat == src || isnpc(threat) || HAS_TRAIT(threat, TRAIT_DEATHCOMA))
+/// Theft and grabbing are direct threats with their own dialogue, not damaging hits.
+/// Only an actual attack can set the attacker used by record_civilian_kill().
+/mob/living/carbon/human/npc/proc/Aggro(mob/living/threat, attacked = FALSE, provoked = FALSE)
+	if(stat == DEAD || QDELETED(src) || QDELETED(threat) || threat == src || HAS_TRAIT(threat, TRAIT_DEATHCOMA))
+		return
+	if(isnpc(threat) && !threat.client && !threat.mind)
 		return
 
+	// A new attack or theft supersedes a pending one-off response to a pull.
+	if(grab_response?.counter_target)
+		clear_grab_response()
 	var/new_threat = danger_source != threat
 	if(new_threat && !danger_source && is_talking)
 		cancel_talking()
@@ -58,10 +64,18 @@
 	if(new_threat)
 		stop_npc_movement()
 		SShumannpcpool.wake(src)
-	if(!has_weapon && !aggressive)
-		SSnpcreactions.request(src, attacked)
+	if(!has_weapon && !aggressive && !pulledby)
+		SSnpcreactions.request(src, attacked || provoked)
 
-	call_for_help()
+	if(!provoked)
+		call_for_help()
+	return TRUE
+
+/mob/living/carbon/human/npc/proc/react_to_theft(mob/living/thief)
+	if(mind || client || IS_UNCONSCIOUS_OR_CRIT(src))
+		return
+	if(Aggro(thief, provoked = TRUE))
+		say_urgent("ВОР!")
 
 /mob/living/carbon/human/npc/proc/call_for_help()
 	if(!can_npc_move() || (last_antagonised + 5 SECONDS) >= world.time)
@@ -92,6 +106,8 @@
 /// Drawing, hitting and turning can each trigger signals that change the target.
 /// Only pursue if this is still the same fight after all three.
 /mob/living/carbon/human/npc/proc/attack_and_pursue(mob/living/target)
+	if(pulledby && !can_fight_held(target))
+		return FALSE
 	if(!spawned_weapon && has_weapon)
 		npc_draw_weapon()
 	if(spawned_weapon && get_active_held_item() != my_weapon)
@@ -109,14 +125,17 @@
 	face_atom(target)
 	if(danger_source != target || QDELETED(target))
 		return FALSE
-	start_routine_walk(/datum/move_loop/has_target/dist_bound/move_to/npc_chase, target, 1)
+	if(!pulledby)
+		start_routine_walk(/datum/move_loop/has_target/dist_bound/move_to/npc_chase, target, 1)
 	return TRUE
 
 /mob/living/carbon/human/npc/proc/end_combat()
+	if(grab_response?.counter_target)
+		clear_grab_response()
 	SSnpcreactions.cancel(src)
 	stop_npc_movement()
 	danger_source = null
-	if(has_weapon)
+	if(has_weapon && spawned_weapon)
 		finish_weapon_use()
 	walktarget = ChoosePath()
 

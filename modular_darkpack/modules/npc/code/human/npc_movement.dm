@@ -8,12 +8,17 @@
 	/// Life counts consecutive updates on the same tile to detect a blocked patrol.
 	var/tupik_steps = 0
 	var/tupik_loc
-	var/last_grab = 0
 	COOLDOWN_DECLARE(car_dodge)
 	COOLDOWN_DECLARE(choose_path_cooldown)
 
 /// One regular decision. Combat wins over routing, even if the threat arrived during speech.
 /mob/living/carbon/human/npc/proc/handle_automated_movement()
+	if(grab_response)
+		if(pulledby)
+			handle_grab()
+		else
+			handle_counter(grab_response)
+		return
 	if(!can_npc_move())
 		return
 	if(danger_source)
@@ -46,23 +51,18 @@
 	if(!QDELETED(src) && !danger_source && has_weapon && spawned_weapon)
 		finish_weapon_use()
 
-/mob/living/carbon/human/npc/proc/can_npc_move(attempt_resist = TRUE)
+/// A pure query. Forced steps and calls for help cannot grant extra resist rolls.
+/mob/living/carbon/human/npc/proc/can_npc_move()
 	if(stat >= HARD_CRIT || (is_talking && !danger_source) || mind || client)
 		return FALSE
-	if((last_grab + 1.5 SECONDS) > world.time)
+	if(pulledby || (last_grab + 1.5 SECONDS) > world.time)
 		return FALSE
 	if(HAS_TRAIT(src, TRAIT_RESTRAINED) || HAS_TRAIT(src, TRAIT_IMMOBILIZED))
 		return FALSE
 	// Knockdown can block an NPC without either trait. Scan only after cheap checks pass.
 	if(status_effects && IsIncapacitated())
 		return FALSE
-
-	// Resist is an action, not a pure check. Keep its roll last.
-	if(!pulledby)
-		return TRUE
-	if(attempt_resist && !HAS_TRAIT(pulledby, TRAIT_CHARMER) && prob(10))
-		execute_resist()
-	return FALSE
+	return TRUE
 
 /mob/living/proc/IsIncapacitated()
 	return locate(/datum/status_effect/incapacitating) in status_effects || null
@@ -108,21 +108,11 @@
 /mob/living/carbon/human/npc/proc/avoid_hazard(atom/target)
 	start_routine_walk(/datum/move_loop/has_target/dist_bound/move_away/npc_avoid, target, 10)
 
-/mob/living/carbon/human/npc/set_pulledby(new_pulledby)
-	. = ..()
-	if(decision_batch || danger_source)
-		SShumannpcpool.wake(src)
-
 /mob/living/carbon/human/npc/proc/on_patrol_speed_change()
 	SIGNAL_HANDLER
 	var/datum/move_loop/has_target/dist_bound/move_to/npc/patrol = move_packet?.running_loop
 	if(istype(patrol) && patrol.delay != max(cached_multiplicative_slowdown, world.tick_lag))
 		SShumannpcpool.wake(src)
-
-/mob/living/carbon/human/npc/grabbedby(mob/living/carbon/user, supress_message = FALSE)
-	. = ..()
-
-	last_grab = world.time
 
 /mob/living/carbon/human/npc/Move(NewLoc, direct)
 	if(!can_npc_move())

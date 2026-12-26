@@ -112,8 +112,14 @@
 		CtrlClickOn(A)
 		return
 
+	// A held NPC can continue its existing attack. Keep every other click gate,
+	// including the next_move check. Never remove restraint traits from the mob.
+	var/held_attack = FALSE
 	if(INCAPACITATED_IGNORING(src, INCAPABLE_RESTRAINTS|INCAPABLE_STASIS))
-		return
+		var/mob/living/carbon/human/npc/fighter = src
+		if(!istype(fighter) || !fighter.can_fight_held(A))
+			return
+		held_attack = TRUE
 
 	face_atom(A)
 
@@ -123,7 +129,7 @@
 	if(!LAZYACCESS(modifiers, "catcher") && A.IsObscured())
 		return
 
-	if(HAS_TRAIT(src, TRAIT_HANDS_BLOCKED))
+	if(!held_attack && HAS_TRAIT(src, TRAIT_HANDS_BLOCKED))
 		changeNext_move(CLICK_CD_HANDCUFFED)   //Doing shit in cuffs shall be vey slow
 		UnarmedAttack(A, Adjacent(A), modifiers)
 		return

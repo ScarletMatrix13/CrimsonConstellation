@@ -121,7 +121,7 @@ MOVEMENT_SUBSYSTEM_DEF(npcreactions)
 	var/mob/living/target = npc.danger_source
 	if(QDELETED(target) || npc.has_weapon || npc.aggressive || !isturf(npc.loc))
 		return
-	if(!npc.can_npc_move(attempt_resist = FALSE))
+	if(!npc.can_npc_move())
 		return
 	var/datum/move_loop/new_escape = npc.start_fleeing(target)
 	if(!QDELETED(new_escape) && npc.next_flee_step <= world.time)
@@ -158,8 +158,8 @@ MOVEMENT_SUBSYSTEM_DEF(npcreactions)
 /// The urgent queue only starts civilian movement. Weapon use and resistance
 /// rolls belong to the regular AI cadence, never to an extra fast update.
 /mob/living/carbon/human/npc/proc/start_fleeing(mob/living/target)
-	if(reaction_slot)
-		return // Only the queued response may start this escape.
+	if(reaction_slot || grab_response)
+		return // A pending response owns the first step.
 	var/datum/move_loop/has_target/dist_bound/move_away/npc/escape = move_packet?.existing_loops[SSnpcreactions]
 	if(istype(escape) && escape.target == target)
 		escape.distance = flee_distance
@@ -182,7 +182,7 @@ MOVEMENT_SUBSYSTEM_DEF(npcreactions)
 	var/mob/living/threat = runner.danger_source
 	if(threat != target || QDELETED(threat) || (isliving(threat) && IS_UNCONSCIOUS_OR_CRIT(threat)) \
 		|| runner.last_threat_time + 30 SECONDS <= world.time || runner.has_weapon || runner.aggressive \
-		|| !isturf(runner.loc) || !runner.can_npc_move(attempt_resist = FALSE))
+		|| !isturf(runner.loc) || !runner.can_npc_move())
 		qdel(src)
 		return MOVELOOP_FAILURE
 	if(!check_dist())

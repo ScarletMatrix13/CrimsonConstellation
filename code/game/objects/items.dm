@@ -579,8 +579,13 @@ GAME_VERB_SRC(/obj/item, move_to_top, oview(1), "Move To Top", null)
 		//We want the pickup animation to play even if we're moving the item between movables. Unless the mob is not located on a turf.
 		if(isturf(user.loc))
 			storage_turf = get_turf(loc)
-		if(!loc.atom_storage.remove_single(user, src, user, silent = TRUE))
+		var/datum/storage/container = loc.atom_storage
+		if(!container.remove_single(user, src, user, silent = TRUE))
 			return
+		// Only manual extraction from carried storage. Opening a bag, scripted
+		// transfers and remote powers do not go through this pickup path.
+		if(!QDELETED(src) && loc == user && !QDELETED(container))
+			container.report_npc_theft(user)
 	if(QDELETED(src)) //moving it out of the storage destroyed it.
 		return
 
