@@ -65,8 +65,6 @@
  * at roundstart. Anything that's not innate
  * to the subsplat and more part of its social
  * structure or whatnot should go in here.
- * Will give them their subsplat keys by
- * default.
  *
  * Arguments:
  * * joining - Human with this subsplat joining the round.
@@ -74,9 +72,6 @@
 /datum/subsplat/proc/on_join_round(mob/living/carbon/human/joining)
 	SIGNAL_HANDLER
 	SHOULD_CALL_PARENT(TRUE)
-
-	if(subsplat_keys && check_doors_for_keys && key_has_matching_door(subsplat_keys))
-		joining.put_in_r_hand(new subsplat_keys(joining))
 
 	UnregisterSignal(joining, COMSIG_MOB_LOGIN)
 
@@ -92,6 +87,24 @@
 	SHOULD_CALL_PARENT(TRUE)
 
 	UnregisterSignal(source, COMSIG_HUMAN_CHARACTER_SETUP_FINISHED)
+
+	// Login precedes job equipment on latejoin. Wait for the outfit in both spawn paths.
+	if(!subsplat_keys || !check_doors_for_keys || !key_has_matching_door(subsplat_keys))
+		return
+
+	var/obj/item/vamp/keys/keys = new subsplat_keys(source)
+	if(source.put_in_r_hand(keys) || source.put_in_l_hand(keys))
+		return
+	if(source.equip_in_one_of_slots(keys, list(LOCATION_LPOCKET, LOCATION_RPOCKET, LOCATION_BACKPACK), qdel_on_fail = FALSE, indirect_action = TRUE))
+		return
+	if(source.equip_to_storage(keys, ITEM_SLOT_ID, indirect_action = TRUE))
+		return
+
+	keys.forceMove(source.drop_location())
+	// At roundstart the client may still be in the lobby.
+	var/client/recipient = source.client || GLOB.directory[ckey(source.mind?.key)]
+	if(recipient)
+		to_chat(recipient, span_warning("Для ключей нет места. Они лежат у ваших ног."))
 
 /// Displays description and roleplay level of the subsplat.
 /datum/subsplat/proc/show_lore(mob/user)

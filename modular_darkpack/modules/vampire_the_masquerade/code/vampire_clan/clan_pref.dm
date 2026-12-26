@@ -1,5 +1,6 @@
 /datum/preference/choiced/subsplat/vampire_clan
 	savefile_key = "vampire_clan"
+	priority = PREFERENCE_PRIORITY_VAMPIRE_CLAN
 	main_feature_name = "Клан"
 	relevant_inherent_trait = TRAIT_VTM_CLANS
 

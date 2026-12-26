@@ -42,7 +42,12 @@
 /// Preferences relating to World of Darkness TTRPG elements
 #define PREFERENCE_PRIORITY_WORLD_OF_DARKNESS 11
 
-#define PREFERENCE_PRIORITY_REQUIRES_SUBSPLAT 12
+/// Read generation locks first. Clan selection depends on generation and some clan curses use chronological age.
+#define PREFERENCE_PRIORITY_GENERATION 12
+#define PREFERENCE_PRIORITY_IMMORTAL_AGE 13
+#define PREFERENCE_PRIORITY_VAMPIRE_CLAN 14
+
+#define PREFERENCE_PRIORITY_REQUIRES_SUBSPLAT 15
 // DARKPACK EDIT ADD END - TTRPG preferences
 
 /// The maximum preference priority, keep this updated, but don't use it for `priority`.
