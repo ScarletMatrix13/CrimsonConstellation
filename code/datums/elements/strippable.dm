@@ -317,11 +317,17 @@
 
 /// A utility function for `/datum/strippable_item`s to finish unequipping an item from a mob.
 /proc/finish_unequip_mob(obj/item/item, mob/source, mob/user)
+	// A no-drop bag stays equipped. doStrip() can still empty it onto the floor.
+	var/mob/living/carbon/human/npc/victim = isnpc(source) ? item.npc_theft_victim(user) : null
+	var/stored_before = victim && item.atom_storage ? length(item.atom_storage.real_location.contents) : 0
 	if (!item.doStrip(user, source))
 		return FALSE
 
 	user.log_message("has stripped [key_name(source)] of [item].", LOG_ATTACK, color="red")
 	source.log_message("has been stripped of [item] by [key_name(user)].", LOG_VICTIM, color="orange", log_globally=FALSE)
+	if(victim == source && !QDELETED(victim) && !QDELETED(user) && !QDELETED(item))
+		if(item.loc != source || (stored_before && length(item.atom_storage?.real_location?.contents) < stored_before))
+			victim.react_to_theft(user)
 
 /// A representation of the stripping UI
 /datum/strip_menu

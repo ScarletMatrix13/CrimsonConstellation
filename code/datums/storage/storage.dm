@@ -873,8 +873,11 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
 		if(do_rustle && rustle_sound)
 			playsound(parent, rustle_sound, 50, TRUE, -5)
 
+		var/stored_before = length(real_location.contents)
 		for(var/obj/item/to_dump in real_location)
 			dest_object.atom_storage.attempt_insert(to_dump, user)
+		if(length(real_location.contents) < stored_before)
+			report_npc_theft(user)
 		parent.update_appearance()
 		SEND_SIGNAL(src, COMSIG_STORAGE_DUMP_POST_TRANSFER, dest_object, user)
 		return
@@ -884,7 +887,10 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
 	if(!do_after(user, 2 SECONDS, target = dest_object))
 		return
 
+	var/stored_before = length(real_location.contents)
 	remove_all(dump_loc)
+	if(length(real_location.contents) < stored_before)
+		report_npc_theft(user)
 
 /// Signal handler for whenever something gets mouse-dropped onto us.
 /datum/storage/proc/on_mousedropped_onto(datum/source, obj/item/dropping, mob/user)
