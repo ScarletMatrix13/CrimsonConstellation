@@ -399,17 +399,7 @@
 
 		// ori's request to add a custom background URL
 		if("custom_background")
-			// CRIMSON EDIT START
-			if(!user.client?.is_donator())
-				var/patreon_link = CONFIG_GET(string/patreon_link)
-				var/twitch_link = CONFIG_GET(string/twitch_link)
-				var/notice = "Эта возможность доступна только тем, кто поддерживает проект. Поставить свои обои могут " + \
-					"[patreon_link ? "<a href='[patreon_link]'>": ""]подписчики Patreon[patreon_link ? "</a>": ""] и " + \
-					"[twitch_link ? "<a href='[twitch_link]'>": ""]подписчики Twitch[twitch_link ? "</a>": ""]."
-				to_chat(user, span_notice(notice))
-				return
-			// CRIMSON EDIT END
-			to_chat(user, span_danger("НЕ ставьте изображения, которые можно счесть оскорбительными или непристойными, а также отсылающие к событиям после [CURRENT_STATION_YEAR] года. Рекомендуемый размер: 400x600 "))
+			to_chat(user, span_danger("НЕ ставьте изображения, которые можно счесть непристойными, а также отсылающие к событиям после [CURRENT_STATION_YEAR] года. Рекомендуемый размер: 400x600 "))
 			var/custom_background = tgui_input_text(user, "Вставьте ссылку на изображение", "Свои обои")
 			if(!custom_background)
 				to_chat(user, span_danger("Чтобы поставить свои обои, нужна ссылка на изображение."))

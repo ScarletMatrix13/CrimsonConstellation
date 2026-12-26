@@ -1,12 +1,12 @@
 // Pawnshop payout: cost * clamp(BASE + PER_SUCCESS * successes, MIN, MAX) * demand
 /// Share of the cost paid on zero successes, before the floor is applied
-#define SALE_MULT_BASE 0.4
+#define SALE_MULT_BASE 0.6
 /// Share of the cost each success adds
 #define SALE_MULT_PER_SUCCESS 0.15
 /// Lowest share of the cost paid, failures and botches included
-#define SALE_MULT_MIN 0.25
+#define SALE_MULT_MIN 0.5
 /// Highest share of the cost paid; exceptional rolls may exceed cost
-#define SALE_MULT_MAX 1.25
+#define SALE_MULT_MAX 1.5
 
 /// Demand below this makes the appraisal and the pawnbroker say the market is full
 #define SALE_DEMAND_LOW 0.5
