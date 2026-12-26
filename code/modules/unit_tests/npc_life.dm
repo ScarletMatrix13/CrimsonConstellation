@@ -274,3 +274,26 @@
 	pack.create_storage(7, WEIGHT_CLASS_NORMAL, 21, storage_type = storage_type)
 	REMOVE_TRAIT(pack, TRAIT_COMBAT_MODE_SKIP_INTERACTION, TRAIT_SOURCE_UNIT_TESTS)
 	TEST_ASSERT(HAS_TRAIT_FROM_ONLY(pack, TRAIT_COMBAT_MODE_SKIP_INTERACTION, storage_type), "Storage replacement leaked or removed the source")
+
+/// The same death both records the killer and releases equipment held by the NPC.
+/datum/unit_test/npc_death_equipment/Run()
+	var/mob/living/carbon/human/npc/civilian = allocate(/mob/living/carbon/human/npc)
+	var/mob/living/carbon/human/killer = allocate(/mob/living/carbon/human/consistent, get_step(civilian, EAST))
+	killer.killed_count = 4
+	civilian.last_attacker = killer
+	var/obj/item/crowbar/tool = allocate(/obj/item/crowbar)
+	TEST_ASSERT(civilian.put_in_active_hand(tool), "Failed to equip NPC")
+	civilian.my_weapon = tool
+	civilian.register_sticky_item(tool)
+	civilian.npc_stow_weapon()
+	civilian.npc_draw_weapon()
+	TEST_ASSERT_EQUAL(civilian.get_active_held_item(), tool, "Lost the drawn weapon")
+	TEST_ASSERT(HAS_TRAIT(tool, TRAIT_NODROP), "Drawing the weapon removed its protection")
+
+	TEST_ASSERT(civilian.death(), "Lost the parent death result")
+	TEST_ASSERT_EQUAL(killer.killed_count, 5, "A kill must be counted exactly once")
+	TEST_ASSERT(killer.warrant, "The fifth civilian kill must trigger a warrant")
+	TEST_ASSERT(!HAS_TRAIT(tool, TRAIT_NODROP), "Death did not release the weapon")
+	TEST_ASSERT_EQUAL(tool.loc, get_turf(civilian), "The dropped weapon did not reach the ground")
+	qdel(tool)
+	TEST_ASSERT_NULL(civilian.my_weapon, "The corpse kept a deleted weapon")

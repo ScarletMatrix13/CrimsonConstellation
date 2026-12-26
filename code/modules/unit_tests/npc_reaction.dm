@@ -67,7 +67,7 @@
 	TEST_ASSERT(start > world.time && start == civilian.next_flee_step, "The first step ignored the movement delay")
 	civilian.Aggro(attacker, TRUE)
 	// Force one extra dispatch in the same tick, even with no MC in this fixture.
-	SSnpcreactions.last_victim_intake = -1
+	SSnpcreactions.victims.last_intake = -1
 	SSnpcreactions.fire(TRUE)
 	TEST_ASSERT_EQUAL(attempts, 1, "A repeated hit granted an extra step")
 	TEST_ASSERT_EQUAL(escape.timer, start, "A repeated hit restarted the step timer")
@@ -97,7 +97,7 @@
 	civilian.next_flee_step = 0
 	civilian.Aggro(witness_threat)
 	var/attempts_before = attempts
-	SSnpcreactions.last_witness_intake = -1
+	SSnpcreactions.witnesses.last_intake = -1
 	SSnpcreactions.fire(FALSE)
 	if(civilian.reaction_slot)
 		SSnpcreactions.fire(TRUE)
@@ -105,7 +105,7 @@
 	var/due = civilian.next_flee_step
 	TEST_ASSERT(due > world.time, "A witness step did not start the normal delay")
 	civilian.Aggro(witness_threat, TRUE)
-	SSnpcreactions.last_victim_intake = -1
+	SSnpcreactions.victims.last_intake = -1
 	SSnpcreactions.fire(TRUE)
 	TEST_ASSERT_EQUAL(attempts, attempts_before + 1, "Promotion gave a moving witness an extra step")
 	TEST_ASSERT_EQUAL(civilian.next_flee_step, due, "Promotion changed the witness step deadline")
@@ -225,3 +225,24 @@
 	qdel(second)
 	TEST_ASSERT_EQUAL(cell.nearby_turf_fires, nearby, "Stale fire coverage after removal")
 	TEST_ASSERT_EQUAL(SSturf_fire.indexed_npc_fires, total, "Fire deletion leaked an index entry")
+
+/// A cancelled slot must neither skip the next victim nor admit new arrivals in the same tick.
+/datum/unit_test/npc_reaction_queue/Run()
+	var/datum/npc_reaction_queue/queue = allocate(/datum/npc_reaction_queue, TRUE)
+	var/mob/living/carbon/human/npc/first = allocate(/mob/living/carbon/human/npc)
+	var/mob/living/carbon/human/npc/second = allocate(first.type)
+	queue.enqueue(first)
+	queue.enqueue(second)
+	TEST_ASSERT(queue.prepare_batch(), "Missing first reaction batch")
+	SSnpcreactions.cancel(first)
+	queue.enqueue(first)
+
+	TEST_ASSERT_NULL(queue.take_next(), "A cancelled slot was reused")
+	TEST_ASSERT(queue.prepare_batch(), "A pause lost the rest of the batch")
+	TEST_ASSERT_EQUAL(queue.take_next(), second, "The waiting victim jumped the queue")
+	TEST_ASSERT(!second.reaction_slot && !second.reaction_batch, "A served victim kept a queue reference")
+	TEST_ASSERT(!queue.prepare_batch() && queue.has_work(), "New arrivals need a new tick")
+	queue.last_intake = -1
+	TEST_ASSERT(queue.prepare_batch(), "Next tick lost an arrival")
+	TEST_ASSERT_EQUAL(queue.take_next(), first, "A cancelled and requeued victim disappeared")
+	TEST_ASSERT(!queue.has_work(), "Empty reaction queue still active")

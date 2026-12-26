@@ -288,7 +288,7 @@ SUBSYSTEM_DEF(street_rumors)
 	. = ..()
 	release_from_talk()
 
-/mob/living/carbon/human/npc/Aggro(mob/living/victim, attacked = FALSE)
+/mob/living/carbon/human/npc/Aggro(mob/living/threat, attacked = FALSE)
 	release_from_talk()
 	return ..()
 
