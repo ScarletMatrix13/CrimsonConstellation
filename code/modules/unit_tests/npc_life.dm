@@ -116,6 +116,35 @@
 	probe.Life(SSMOBS_DT)
 	TEST_ASSERT_EQUAL(probe.tupik_steps, 3, "Knockdown must prevent the stuck step during deferred physiology")
 
+/mob/living/carbon/human/npc/downed_target_probe
+	aggressive = TRUE
+	var/attack_attempts = 0
+
+/mob/living/carbon/human/npc/downed_target_probe/attack_and_pursue(mob/living/target)
+	attack_attempts++
+	return TRUE
+
+/datum/unit_test/npc_keeps_attacking_downed_target/Run()
+	var/mob/living/carbon/human/npc/downed_target_probe/probe = allocate(/mob/living/carbon/human/npc/downed_target_probe)
+	var/mob/living/carbon/human/consistent/target = allocate(/mob/living/carbon/human/consistent)
+	probe.danger_source = target
+	probe.last_threat_time = world.time - 31 SECONDS
+
+	target.set_stat(UNCONSCIOUS)
+	probe.respond_to_danger(target)
+	TEST_ASSERT_EQUAL(probe.danger_source, target, "NPC disengaged from an unconscious target")
+
+	target.set_stat(CONSCIOUS)
+	ADD_TRAIT(target, TRAIT_TORPOR, TRAIT_SOURCE_UNIT_TESTS)
+	probe.respond_to_danger(target)
+	TEST_ASSERT_EQUAL(probe.danger_source, target, "NPC disengaged from a torpored target")
+	TEST_ASSERT_EQUAL(probe.attack_attempts, 2, "NPC did not keep attacking the incapacitated target")
+
+	REMOVE_TRAIT(target, TRAIT_TORPOR, TRAIT_SOURCE_UNIT_TESTS)
+	target.set_stat(DEAD)
+	probe.respond_to_danger(target)
+	TEST_ASSERT_NULL(probe.danger_source, "NPC continued combat against a dead target")
+
 /datum/unit_test/npc_blocked_step/Run()
 	var/mob/living/carbon/human/npc/probe = allocate(/mob/living/carbon/human/npc)
 	var/turf/target = get_step(probe, EAST)
@@ -297,3 +326,22 @@
 	TEST_ASSERT_EQUAL(tool.loc, get_turf(civilian), "The dropped weapon did not reach the ground")
 	qdel(tool)
 	TEST_ASSERT_NULL(civilian.my_weapon, "The corpse kept a deleted weapon")
+
+/datum/unit_test/npc_empty_weapon_backup/Run()
+	var/mob/living/carbon/human/npc/police/officer = allocate(/mob/living/carbon/human/npc/police)
+	var/obj/item/gun/ballistic/automatic/pistol/darkpack/m1911/weapon = allocate(/obj/item/gun/ballistic/automatic/pistol/darkpack/m1911, officer)
+	var/obj/item/melee/baton/vamp/baton = allocate(/obj/item/melee/baton/vamp, officer)
+	officer.my_weapon = weapon
+	officer.my_backup_weapon = baton
+	officer.has_weapon = TRUE
+	officer.spawned_weapon = TRUE
+	TEST_ASSERT(officer.put_in_active_hand(weapon), "Failed to draw NPC firearm")
+	TEST_ASSERT(officer.equip_to_appropriate_slot(baton), "Failed to stow NPC backup baton")
+	officer.register_sticky_item(weapon)
+	officer.register_sticky_item(baton)
+	officer.RegisterSignal(weapon, COMSIG_GUN_EMPTY, TYPE_PROC_REF(/mob/living/carbon/human/npc, handle_empty_gun))
+
+	weapon.shoot_with_empty_chamber(officer)
+
+	TEST_ASSERT_EQUAL(officer.my_weapon, baton, "NPC should switch to its backup baton when the gun is empty")
+	TEST_ASSERT_EQUAL(officer.get_active_held_item(), baton, "NPC should draw its backup baton when the gun is empty")

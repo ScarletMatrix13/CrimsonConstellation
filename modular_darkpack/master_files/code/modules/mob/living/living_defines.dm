@@ -29,6 +29,7 @@
 
 	var/killed_count = 0
 	var/warrant = FALSE
+	var/warrant_points = 0
 	var/ignores_warrant = FALSE
 
 	var/discipline_time_plus = 0

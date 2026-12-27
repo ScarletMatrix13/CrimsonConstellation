@@ -154,6 +154,7 @@
 		return
 	value_cache[age_preference.type] = max_age
 	recently_updated_keys |= age_preference.type
+	reconcile_immortal_age_stat_caps(max_age)
 
 /**
  * Reconcile the freebie pool with the character's current immortal-age budget.

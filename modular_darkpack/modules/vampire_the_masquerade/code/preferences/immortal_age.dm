@@ -14,6 +14,7 @@
 
 /datum/preference/numeric/immortal_age/post_write(value, datum/preferences/preferences)
 	. = ..()
+	preferences?.reconcile_immortal_age_stat_caps(value)
 	preferences?.reconcile_freebie_points(value)
 
 /datum/preference/numeric/immortal_age/create_informed_default_value(datum/preferences/preferences)

@@ -16,6 +16,11 @@
 	var/datum/storyteller_roll/npc_drug_sale/drug_sell_roll
 	var/static/list/npc_buyable_categories = list("weed")
 
+/mob/living/carbon/human/npc/proc/limit_drug_sale_payout(amount)
+	if(drug_sale_payout_cap <= 0)
+		return amount
+	return min(amount, drug_sale_payout_cap)
+
 /mob/living/carbon/human/npc/proc/announce_drug_line(list/phrases)
 	if(!LAZYLEN(phrases))
 		return
@@ -76,6 +81,7 @@
 		var/obj/item/stack/stack_item = tool
 		stack_multiplier = stack_item.amount
 	var/sale_price = round(selling_comp.cost * stack_multiplier * drug_price * sale_multiplier(success_count)) // CORVAX EDIT CHANGE - ECONOMY. ORIGINAL: var/sale_price = round(selling_comp.cost * stack_multiplier * drug_price * (success_count > 0 ? success_count : NPC_DRUG_SALE_BOTCH_PENALTY))
+	sale_price = limit_drug_sale_payout(sale_price)
 
 	log_game("[key_name(user)] sold [tool] to [src] for $[sale_price]")
 	qdel(tool)

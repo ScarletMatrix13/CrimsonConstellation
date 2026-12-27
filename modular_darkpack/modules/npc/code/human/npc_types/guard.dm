@@ -8,3 +8,11 @@
 	. = ..()
 
 	AssignSocialRole(/datum/socialrole/guard)
+
+/mob/living/carbon/human/npc/guard/Life()
+	. = ..()
+
+	if(IS_UNCONSCIOUS_OR_CRIT(src) || !prob(10))
+		return
+
+	INVOKE_ASYNC(src, PROC_REF(check_for_criminals))

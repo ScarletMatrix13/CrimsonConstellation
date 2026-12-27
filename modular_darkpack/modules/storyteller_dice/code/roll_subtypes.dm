@@ -120,6 +120,15 @@
 	reroll_cooldown = 1 SCENES
 	applicable_stats = list(STAT_DEXTERITY, STAT_LARCENY)
 
+/datum/storyteller_roll/npc_theft
+	bumper_text = "воровство"
+	applicable_stats = list(STAT_STEALTH, STAT_SUBTERFUGE)
+	difficulty = 8
+	roll_output_type = ROLL_FLAG_ROLLER
+
+/datum/storyteller_roll/npc_theft/using_dice(mob/living/roller, atom/target)
+	return floor(..() / 2)
+
 /datum/storyteller_roll/bash_door
 	bumper_text = "выбивание двери"
 	reroll_cooldown = 1 SCENES

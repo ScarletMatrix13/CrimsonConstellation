@@ -2,6 +2,8 @@
 	var/aggressive = FALSE
 	/// Speech cooldown and combat timeout are independent.
 	var/last_antagonised = 0
+	/// Failed theft warnings must not suppress cries from a newly injured fleeing victim.
+	var/next_victim_plea = 0
 	var/last_threat_time = 0
 	var/flee_distance = 10
 	var/next_flee_step = 0
@@ -11,6 +13,7 @@
 	var/mob/living/last_attacker
 	var/last_health = 100
 	var/mob/living/last_damager
+	var/list/delayed_theft_reports
 
 /// Check self-defence before Aggro() changes combat state. Only the victim reacts to a shove.
 /mob/living/carbon/human/npc/proc/handle_attacked(datum/source, atom/attacker, attack_flags)
@@ -23,6 +26,8 @@
 		for(var/mob/living/carbon/human/npc/witness in oviewers(DEFAULT_SIGHT_DISTANCE, src))
 			witness.Aggro(attacker)
 	SEND_SIGNAL(SSdcs, COMSIG_GLOB_REPORT_CRIME, CRIME_FIREFIGHT, get_turf(src))
+	if(!self_defence && isliving(attacker))
+		record_witnessed_crime(attacker, "нападение", CRIME_FIREFIGHT)
 
 /// Theft and grabbing are direct threats with their own dialogue, not damaging hits.
 /// Only an actual attack can set the attacker used by record_civilian_kill().
@@ -68,20 +73,149 @@
 		SSnpcreactions.request(src, attacked || provoked)
 
 	if(!provoked)
-		call_for_help()
+		call_for_help(attacked && !has_weapon && !aggressive)
 	return TRUE
 
 /mob/living/carbon/human/npc/proc/react_to_theft(mob/living/thief)
-	if(mind || client || IS_UNCONSCIOUS_OR_CRIT(src))
+	if(mind || client || !thief || (!thief.mind && !thief.client))
 		return
-	if(Aggro(thief, provoked = TRUE))
-		say_urgent("ВОР!")
+	if(stat == DEAD)
+		return
 
-/mob/living/carbon/human/npc/proc/call_for_help()
-	if(!can_npc_move() || (last_antagonised + 5 SECONDS) >= world.time)
+	if(is_incapacitated_for_theft())
+		schedule_delayed_theft_report(thief)
+
+	report_theft_to_police(thief)
+
+/mob/living/carbon/human/npc/proc/can_be_stolen_from(mob/living/thief, obj/item/stolen_item)
+	if(!thief || (!thief.mind && !thief.client) || stat == DEAD)
+		return TRUE
+
+	if(is_incapacitated_for_theft())
+		return TRUE
+
+	if(stolen_item?.is_npc_theft_high_alert_item())
+		respond_to_failed_theft(thief)
+		return FALSE
+
+	if(roll_for_npc_theft(thief) == ROLL_SUCCESS)
+		return TRUE
+
+	respond_to_failed_theft(thief)
+	return FALSE
+
+/mob/living/carbon/human/npc/proc/respond_to_failed_theft(mob/living/thief)
+	Aggro(thief, provoked = TRUE)
+	if(danger_source == thief)
+		say_urgent(pick(socialrole?.theft_phrases))
+		thief.issue_theft_warrant()
+	report_theft_to_police(thief)
+
+/mob/living/carbon/human/npc/proc/is_incapacitated_for_theft()
+	return IS_UNCONSCIOUS_OR_CRIT(src) || IsSleeping() || (handcuffed && !(mobility_flags & MOBILITY_MOVE))
+
+/mob/living/carbon/human/npc/proc/roll_for_npc_theft(mob/living/thief)
+	var/datum/storyteller_roll/npc_theft/theft_roll = new()
+	. = theft_roll.st_roll(thief, src)
+	qdel(theft_roll)
+
+/mob/living/proc/issue_theft_warrant()
+	if(ignores_warrant)
+		return FALSE
+
+	warrant = TRUE
+	SEND_SOUND(src, sound('modular_darkpack/modules/deprecated/sounds/sus.ogg', volume = 75))
+	to_chat(src, span_userdanger("<b>ПОДОЗРИТЕЛЬНОЕ ДЕЙСТВИЕ (кража)</b>"))
+	return TRUE
+
+/mob/living/proc/add_warrant_point(crime_name)
+	if(ignores_warrant || QDELETED(src))
+		return FALSE
+	warrant_points++
+	warrant = TRUE
+	SEND_SOUND(src, sound('modular_darkpack/modules/deprecated/sounds/sus.ogg', volume = 75))
+	to_chat(src, span_userdanger("<b>ПОДОЗРИТЕЛЬНОЕ ДЕЙСТВИЕ ([crime_name])</b>"))
+	return TRUE
+
+/mob/living/carbon/human/npc/proc/report_theft_to_police(mob/living/thief)
+	if(!thief || (!thief.mind && !thief.client))
+		return
+
+	var/list/witnesses = get_crime_witnesses(thief)
+	if(length(witnesses) <= 2)
+		return
+
+	thief.add_warrant_point("кража")
+	SEND_SIGNAL(SSdcs, COMSIG_GLOB_REPORT_CRIME, CRIME_THEFT, get_turf(src))
+	for(var/mob/living/carbon/human/npc/police/witness in witnesses)
+		witness.Aggro(thief, provoked = TRUE)
+
+/mob/living/carbon/human/npc/proc/get_crime_witnesses(mob/living/suspect)
+	. = list()
+	for(var/mob/living/carbon/human/npc/witness in oviewers(DEFAULT_SIGHT_DISTANCE, src))
+		if(QDELETED(witness) || IS_UNCONSCIOUS_OR_CRIT(witness) || witness.IsSleeping() || witness.is_blind())
+			continue
+		if(suspect.invisibility > witness.see_invisible)
+			continue
+		. += witness
+
+/mob/living/carbon/human/npc/proc/record_witnessed_crime(mob/living/offender, crime_name, crime_type)
+	if(QDELETED(offender) || (!offender.mind && !offender.client))
+		return
+	if(length(get_crime_witnesses(offender)) <= 2)
+		return
+
+	offender.add_warrant_point(crime_name)
+	SEND_SIGNAL(SSdcs, COMSIG_GLOB_REPORT_CRIME, crime_type, get_turf(src))
+
+/mob/living/carbon/human/npc/proc/schedule_delayed_theft_report(mob/living/thief)
+	if(!thief || QDELETED(thief))
+		return
+	var/thief_ref = REF(thief)
+	if(LAZYACCESS(delayed_theft_reports, thief_ref))
+		return
+	LAZYSET(delayed_theft_reports, thief_ref, "waiting")
+	addtimer(CALLBACK(src, PROC_REF(finish_delayed_theft_report), thief), 10 SECONDS)
+
+/mob/living/carbon/human/npc/proc/finish_delayed_theft_report(mob/living/thief)
+	var/thief_ref = thief ? REF(thief) : null
+	if(!thief || QDELETED(thief))
+		delayed_theft_reports -= thief_ref
+		return
+	if(stat == DEAD)
+		delayed_theft_reports -= thief_ref
+		return
+	if(is_incapacitated_for_theft())
+		LAZYSET(delayed_theft_reports, thief_ref, "waiting")
+		addtimer(CALLBACK(src, PROC_REF(finish_delayed_theft_report), thief), 10 SECONDS)
+		return
+
+	if(LAZYACCESS(delayed_theft_reports, thief_ref) == "waiting")
+		LAZYSET(delayed_theft_reports, thief_ref, "recovered")
+		addtimer(CALLBACK(src, PROC_REF(finish_delayed_theft_report), thief), rand(5 MINUTES, 10 MINUTES))
+		return
+
+	delayed_theft_reports -= thief_ref
+	thief.issue_theft_warrant()
+
+/mob/living/carbon/human/npc/proc/check_for_criminals()
+	for(var/mob/living/carbon/human/criminal in oviewers(4, src))
+		if(!criminal.warrant || criminal.handcuffed)
+			continue
+
+		Aggro(criminal, FALSE)
+
+/mob/living/carbon/human/npc/proc/call_for_help(fleeing_victim = FALSE)
+	if(fleeing_victim)
+		if(next_victim_plea > world.time || !can_npc_speak())
+			return
+		next_victim_plea = world.time + 5 SECONDS
+		say_urgent(pick(socialrole?.victim_help_phrases))
+		return
+
+	if((last_antagonised && (last_antagonised + 5 SECONDS) >= world.time) || !can_npc_move())
 		return
 	last_antagonised = world.time
-
 	if(prob(50))
 		if(!my_weapon && prob(50))
 			emote("scream")
@@ -90,7 +224,7 @@
 
 /// Called on the ordinary AI schedule. Extra hits cannot grant extra attacks.
 /mob/living/carbon/human/npc/proc/respond_to_danger(mob/living/target)
-	if(target == src || QDELETED(target))
+	if(target == src || QDELETED(target) || target.stat == DEAD)
 		end_combat()
 		return
 	if(!has_weapon && !aggressive)
@@ -100,7 +234,12 @@
 
 	if(danger_source != target || QDELETED(target))
 		return
-	if((isliving(target) && IS_UNCONSCIOUS_OR_CRIT(target)) || last_threat_time + 30 SECONDS <= world.time)
+	var/target_is_incapacitated = IS_UNCONSCIOUS_OR_CRIT(target) || HAS_TRAIT(target, TRAIT_TORPOR)
+	if(target_is_incapacitated)
+		if(!has_weapon && !aggressive)
+			end_combat()
+		return
+	if(last_threat_time + 30 SECONDS <= world.time)
 		end_combat()
 
 /// Drawing, hitting and turning can each trigger signals that change the target.
@@ -115,7 +254,10 @@
 	if(danger_source != target || QDELETED(target))
 		return FALSE
 
-	ClickOn(target)
+	var/attack_params
+	if(istype(get_active_held_item(), /obj/item/melee/baton/vamp))
+		attack_params = "right=1"
+	ClickOn(target, attack_params)
 	if(QDELETED(src) || QDELETED(target))
 		return FALSE
 	mark_attacking(target)

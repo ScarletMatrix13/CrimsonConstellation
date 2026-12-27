@@ -6,7 +6,7 @@
 	worn_icon_state = "nothing"
 	w_class = WEIGHT_CLASS_SMALL
 	storage_type = /datum/storage/wallet/darkpack
-	slot_flags = ITEM_SLOT_ID
+	slot_flags = ITEM_SLOT_ID | ITEM_SLOT_POCKETS
 	ONFLOOR_ICON_HELPER('modular_darkpack/modules/wallets/icons/docsonfloor.dmi')
 
 /obj/item/storage/wallet/darkpack/update_icon_state()

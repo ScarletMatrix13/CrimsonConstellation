@@ -812,11 +812,13 @@
  * * amount - Number of units to split from this stack
  */
 /obj/item/stack/proc/split_n_take(mob/user, amount)
-	if(!user)
+	if(!user || !isnum(amount) || amount <= 0 || amount != round(amount) || amount > src.amount)
 		return null
 	add_fingerprint(user)
 	// Splitting the last dollar can delete the source stack.
 	var/mob/living/carbon/human/npc/victim = npc_theft_victim(user)
+	if(victim && !can_attempt_npc_theft(user))
+		return null
 	var/obj/item/stack/new_stack = split_stack(amount)
 	if(isnull(new_stack))
 		return null
@@ -830,6 +832,8 @@
 		return NONE
 	var/obj/item/stack/overtaking_stack = tool
 	var/mob/living/carbon/human/npc/victim = npc_theft_victim(user)
+	if(victim && !can_attempt_npc_theft(user))
+		return ITEM_INTERACT_BLOCKING
 	if(!merge(overtaking_stack))
 		return ITEM_INTERACT_BLOCKING
 	victim?.react_to_theft(user)

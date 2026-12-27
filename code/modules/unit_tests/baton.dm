@@ -228,3 +228,8 @@
 
 /datum/unit_test/baton/right_click/det/combat_mode
 	combat_mode = TRUE
+
+// Vampire police baton: harmful attacks should stun when available and still deal light damage.
+/datum/unit_test/baton/right_click/vamp
+	baton_type = /obj/item/melee/baton/vamp
+	use_baton = FALSE

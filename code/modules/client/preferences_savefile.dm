@@ -462,11 +462,17 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 		if(!proper_stat_path)
 			continue
 		var/datum/st_stat/stat = new proper_stat_path()
+		if(stat.editable && stat.abstract_type != stat.type && initial(stat.max_score) == 5)
+			stat.max_score = 10
 		stat.set_score(stats_list[stat_path][STAT_SCORE])
 		stat.set_points(stats_list[stat_path][STAT_POINTS])
 		stat.freebie_cost_spent = stats_list[stat_path][STAT_FREEBIE_COST_SPENT]
+		var/list/score_purchase_sources = stats_list[stat_path][STAT_SCORE_PURCHASE_SOURCES]
+		if(islist(score_purchase_sources))
+			stat.score_purchase_sources = score_purchase_sources.Copy()
 		preference_storyteller_stats[proper_stat_path] = stat
 	update_middleware_stats(preference_storyteller_stats)
+	reconcile_immortal_age_stat_caps()
 	// DARKPACK EDIT ADD END
 
 	//Sanitize
@@ -547,6 +553,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	save_data["all_quirks"] = all_quirks
 
 	// DARKPACK EDIT ADD START- STORYTELLER_STATS
+	reconcile_immortal_age_stat_caps()
 	if(!length(preference_storyteller_stats))
 		preference_storyteller_stats = create_new_stat_prefs(preference_storyteller_stats)
 		reconcile_freebie_points(refresh = TRUE)
@@ -558,6 +565,8 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 		new_stats_list[stat_typepath][STAT_SCORE] = stat.get_pure_score()
 		new_stats_list[stat_typepath][STAT_POINTS] = stat.get_points()
 		new_stats_list[stat_typepath][STAT_FREEBIE_COST_SPENT] = stat.freebie_cost_spent
+		if(LAZYLEN(stat.score_purchase_sources))
+			new_stats_list[stat_typepath][STAT_SCORE_PURCHASE_SOURCES] = stat.score_purchase_sources.Copy()
 	save_data["preference_storyteller_stats"] = new_stats_list
 	// DARKPACK EDIT ADD END
 

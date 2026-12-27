@@ -7,6 +7,7 @@
 	copy.stat_clamp_score = stat_clamp_score
 	copy.points = points
 	copy.freebie_cost_spent = freebie_cost_spent
+	copy.score_purchase_sources = score_purchase_sources?.Copy()
 	copy.modifiers = modifiers?.Copy()
 	copy.auto_successes = auto_successes?.Copy()
 	copy.stat_clamps = stat_clamps?.Copy()

@@ -868,6 +868,12 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
 
 	// Storage to storage transfer is instant
 	if(dest_object.atom_storage)
+		var/obj/item/dump_item = locate(/obj/item) in real_location.contents
+		var/obj/item/container = parent
+		var/mob/living/carbon/human/npc/victim = container.npc_theft_victim(user)
+		if(victim && dump_item && !victim.can_be_stolen_from(user, dump_item))
+			return
+
 		to_chat(user, span_notice("Вы вытряхиваете содержимое [parent.declent_ru(GENITIVE)] в [dest_object.declent_ru(ACCUSATIVE)]."))
 
 		if(do_rustle && rustle_sound)
@@ -885,6 +891,12 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
 	// Storage to loc transfer requires a do_after
 	to_chat(user, span_notice("Вы начинаете вытряхивать [parent.declent_ru(NOMINATIVE)] на [dest_object.declent_ru(NOMINATIVE)]..."))
 	if(!do_after(user, 2 SECONDS, target = dest_object))
+		return
+
+	var/obj/item/dump_item = locate(/obj/item) in real_location.contents
+	var/obj/item/container = parent
+	var/mob/living/carbon/human/npc/victim = container.npc_theft_victim(user)
+	if(victim && dump_item && !victim.can_be_stolen_from(user, dump_item))
 		return
 
 	var/stored_before = length(real_location.contents)

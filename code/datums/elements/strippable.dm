@@ -320,13 +320,26 @@
 	// A no-drop bag stays equipped. doStrip() can still empty it onto the floor.
 	var/mob/living/carbon/human/npc/victim = isnpc(source) ? item.npc_theft_victim(user) : null
 	var/stored_before = victim && item.atom_storage ? length(item.atom_storage.real_location.contents) : 0
+	if(victim == source && !item.can_attempt_npc_theft(user))
+		return FALSE
+
+	var/release_npc_item = victim == source && HAS_TRAIT_FROM_ONLY(item, TRAIT_NODROP, NPC_ITEM_TRAIT)
+	if(release_npc_item)
+		REMOVE_TRAIT(item, TRAIT_NODROP, NPC_ITEM_TRAIT)
 	if (!item.doStrip(user, source))
+		if(release_npc_item && item.loc == source)
+			ADD_TRAIT(item, TRAIT_NODROP, NPC_ITEM_TRAIT)
 		return FALSE
 
 	user.log_message("has stripped [key_name(source)] of [item].", LOG_ATTACK, color="red")
 	source.log_message("has been stripped of [item] by [key_name(user)].", LOG_VICTIM, color="orange", log_globally=FALSE)
 	if(victim == source && !QDELETED(victim) && !QDELETED(user) && !QDELETED(item))
 		if(item.loc != source || (stored_before && length(item.atom_storage?.real_location?.contents) < stored_before))
+			if(release_npc_item)
+				victim.UnregisterSignal(item, COMSIG_QDELETING)
+				victim.forget_sticky_item(item)
+			if(item.loc != source)
+				user.put_in_active_hand(item)
 			victim.react_to_theft(user)
 
 /// A representation of the stripping UI

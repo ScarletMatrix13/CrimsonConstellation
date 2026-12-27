@@ -393,10 +393,12 @@
 	custom_materials = list(/datum/material/wood = SHEET_MATERIAL_AMOUNT * 2)
 	custom_price = 20
 	// CRIMSON EDIT ADD - Buffs Police Baton
+	force = 0.5 LETHAL_TTRPG_DAMAGE
 	cooldown = (0.7 SECONDS)
-	stamina_damage = 1.5 LETHAL_TTRPG_DAMAGE
+	stamina_damage = 3 LETHAL_TTRPG_DAMAGE
 	knockdown_time = (0.3 SECONDS)
 	stun_armour_penetration = 25
+	stun_on_harmbaton = TRUE
 	// CRIMSON EDIT ADD END - Buffs Police Baton
 
 /obj/item/melee/baton/vamp/Initialize(mapload)

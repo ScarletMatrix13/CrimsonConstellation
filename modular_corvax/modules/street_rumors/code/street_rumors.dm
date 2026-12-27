@@ -141,6 +141,8 @@ SUBSYSTEM_DEF(street_rumors)
 			return "кого-то убили"
 		if(CRIME_BURGLARY)
 			return "кого-то обнесли"
+		if(CRIME_THEFT)
+			return "у кого-то украли вещи"
 		if(CRIME_ATM_TAMPERING)
 			return "раскурочили банкомат"
 		if(CRIME_DRUG_SALE)

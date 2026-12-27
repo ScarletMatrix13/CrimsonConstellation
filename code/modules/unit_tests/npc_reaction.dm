@@ -60,6 +60,7 @@
 
 /datum/unit_test/npc_flee/proc/check_escape()
 	var/mob/living/carbon/human/npc/civilian = allocate(/mob/living/carbon/human/npc)
+	civilian.socialrole = new /datum/socialrole
 	RegisterSignal(civilian, COMSIG_MOVABLE_MOVED_FROM_LOOP, PROC_REF(count_attempt))
 	var/mob/living/carbon/human/attacker = allocate(/mob/living/carbon/human/consistent, get_step(civilian, EAST))
 	civilian.last_grab = world.time - 10 SECONDS
@@ -71,6 +72,12 @@
 	TEST_ASSERT(!civilian.is_talking && !timeleft(timer), "Combat did not interrupt the conversation")
 	TEST_ASSERT(civilian.reaction_slot < 0, "A witness should queue for the next reaction tick")
 	civilian.Aggro(attacker, TRUE)
+	var/victim_plea_was_used = FALSE
+	for(var/phrase in civilian.socialrole.victim_help_phrases)
+		if(LAZYACCESS(civilian.urgent_speech_deadlines, phrase) > world.time)
+			victim_plea_was_used = TRUE
+			break
+	TEST_ASSERT(victim_plea_was_used, "A fleeing civilian should call for help immediately after being hit")
 	var/slot = civilian.reaction_slot
 	TEST_ASSERT(slot > 0, "Direct damage must promote a witness")
 	TEST_ASSERT(SSnpcreactions.priority > initial(SSnpcreactions.priority), "The first step was not prioritised")
@@ -134,6 +141,7 @@
 /datum/unit_test/npc_flee_cancel/Run()
 	var/mob/living/carbon/human/npc/civilian = allocate(/mob/living/carbon/human/npc)
 	var/mob/living/carbon/human/attacker = allocate(/mob/living/carbon/human/consistent)
+	civilian.socialrole = new /datum/socialrole
 	civilian.last_grab = world.time - 10 SECONDS
 	civilian.last_antagonised = world.time
 	civilian.Aggro(attacker, TRUE)
@@ -141,9 +149,11 @@
 	TEST_ASSERT(!civilian.decision_batch && !civilian.reaction_slot, "Dead NPC stayed scheduled")
 	civilian.set_stat(STABLE)
 	TEST_ASSERT(civilian.decision_batch == SShumannpcpool.ready, "Revival must rejoin ordinary scheduling")
+	var/previous_victim_plea_deadline = civilian.next_victim_plea
 	civilian.aggressive = TRUE
 	civilian.Aggro(attacker, TRUE)
 	TEST_ASSERT(!civilian.reaction_slot, "Armed or aggressive actors may not get extra attack turns")
+	TEST_ASSERT_EQUAL(civilian.next_victim_plea, previous_victim_plea_deadline, "Aggressive NPCs should not use the fleeing-victim cries")
 
 /datum/unit_test/npc_movement_owner/Run()
 	var/mob/living/carbon/human/npc/civilian = allocate(/mob/living/carbon/human/npc)

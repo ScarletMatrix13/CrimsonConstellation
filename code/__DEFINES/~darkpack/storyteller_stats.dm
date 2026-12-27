@@ -87,3 +87,4 @@
 #define STAT_SCORE "score"
 #define STAT_POINTS "points"
 #define STAT_FREEBIE_COST_SPENT "freebie_cost_spent"
+#define STAT_SCORE_PURCHASE_SOURCES "score_purchase_sources"

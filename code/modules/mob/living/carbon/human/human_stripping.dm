@@ -154,6 +154,9 @@ GLOBAL_LIST_INIT(strippable_human_items, create_strippable_list(list(
 	if(isnpc(source) && (QDELETED(jumpsuit) || get_item(source) != jumpsuit || QDELETED(chosen_accessory) || !(chosen_accessory in jumpsuit.attached_accessories)))
 		return
 
+	if(isnpc(source) && !chosen_accessory.can_attempt_npc_theft(user))
+		return
+
 	to_chat(source, span_notice("[capitalize(user.declent_ru(NOMINATIVE))] снимает [chosen_accessory.declent_ru(ACCUSATIVE)] с вашей одежды."))
 	jumpsuit.remove_accessory(chosen_accessory)
 	jumpsuit.update_appearance()

@@ -20,6 +20,29 @@
 		return
 	return wearer
 
+/// When an NPC is alert, clothing, bags, and substantial weapons cannot be stolen with a successful roll.
+/obj/item/proc/is_npc_theft_high_alert_item()
+	if(istype(src, /obj/item/clothing) || istype(src, /obj/item/gun))
+		return TRUE
+	if(istype(src, /obj/item/storage) && !istype(src, /obj/item/storage/wallet))
+		return TRUE
+	if((istype(src, /obj/item/melee) || istype(src, /obj/item/knife)) && w_class > WEIGHT_CLASS_SMALL)
+		return TRUE
+	return FALSE
+
+/// A failed theft check must happen before the item leaves its owner.
+/obj/item/proc/can_attempt_npc_theft(mob/taker)
+	var/mob/living/carbon/human/npc/victim = npc_theft_victim(taker)
+	if(!victim)
+		return TRUE
+	var/mob/living/living_taker = taker
+	return victim.can_be_stolen_from(living_taker, src)
+
+/obj/item/canStrip(mob/stripper, mob/owner)
+	if(isnpc(owner) && HAS_TRAIT_FROM_ONLY(src, TRAIT_NODROP, NPC_ITEM_TRAIT))
+		return !(item_flags & ABSTRACT)
+	return ..()
+
 /// Manual removal only. Direct spells and scripted storage transfers stay silent.
 /datum/storage/proc/report_npc_theft(mob/taker)
 	var/obj/item/container = parent

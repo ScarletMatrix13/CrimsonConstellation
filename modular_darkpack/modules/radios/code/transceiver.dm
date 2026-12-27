@@ -132,6 +132,8 @@
 			radio.talk_into(radio, "Поступило сообщение об убийстве. Место: [get_area_name(location, TRUE)].", FREQ_POLICE, list(SPAN_ROBOT))
 		if(CRIME_BURGLARY)
 			radio.talk_into(radio, "Поступило сообщение о краже со взломом. Место: [get_area_name(location, TRUE)].", FREQ_POLICE, list(SPAN_ROBOT))
+		if(CRIME_THEFT)
+			radio.talk_into(radio, "Поступило сообщение о краже. Место: [get_area_name(location, TRUE)].", FREQ_POLICE, list(SPAN_ROBOT))
 		if(CRIME_ATM_TAMPERING)
 			radio.talk_into(radio, "Взломан или повреждён банкомат. Место: [get_area_name(location, TRUE)].", FREQ_POLICE, list(SPAN_ROBOT))
 		// CRIMSON EDIT ADDITION START - drug dealing

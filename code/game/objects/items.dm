@@ -580,6 +580,8 @@ GAME_VERB_SRC(/obj/item, move_to_top, oview(1), "Move To Top", null)
 		if(isturf(user.loc))
 			storage_turf = get_turf(loc)
 		var/datum/storage/container = loc.atom_storage
+		if(!can_attempt_npc_theft(user))
+			return
 		if(!container.remove_single(user, src, user, silent = TRUE))
 			return
 		// Only manual extraction from carried storage. Opening a bag, scripted

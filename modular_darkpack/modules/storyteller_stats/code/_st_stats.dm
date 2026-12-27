@@ -40,6 +40,8 @@
 	VAR_PROTECTED/points = 0
 	/// How many freebie points were spent on this stat. Used in abstract classes only.
 	var/freebie_cost_spent = 0
+	/// Source of each purchased score point: -1 for category points, otherwise the freebie cost paid.
+	var/list/score_purchase_sources
 
 // Score
 /datum/st_stat/proc/get_pure_score()
@@ -200,7 +202,7 @@
 
 /datum/st_stat/proc/can_increase_freebie_points(amount)
 	SHOULD_NOT_OVERRIDE(TRUE)
-	if(freebie_cost_spent <= 0)
+	if(freebie_cost_spent < amount)
 		return FALSE
 	return TRUE
 

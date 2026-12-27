@@ -45,6 +45,31 @@
 	TEST_ASSERT_EQUAL(get_freebie_point_budget(12000), INFINITY, "Second-generation freebie budget")
 	TEST_ASSERT_EQUAL(get_freebie_point_budget(500, 2), INFINITY, "Second-generation freebie budget overrides age")
 	TEST_ASSERT_EQUAL(get_freebie_point_budget(500, 1), INFINITY, "First-generation freebie budget overrides age")
+	var/datum/preferences/elder_prefs = new(new /datum/client_interface)
+	elder_prefs.preference_storyteller_stats = create_new_stat_prefs(elder_prefs.preference_storyteller_stats)
+	elder_prefs.value_cache[/datum/preference/numeric/immortal_age] = 499
+	elder_prefs.reconcile_immortal_age_stat_caps(499)
+	var/datum/st_stat/attribute/elder_strength = elder_prefs.preference_storyteller_stats[STAT_STRENGTH]
+	TEST_ASSERT_EQUAL(elder_strength.max_score, 5, "Age 499 keeps the normal stat cap")
+	elder_prefs.reconcile_immortal_age_stat_caps(500)
+	TEST_ASSERT_EQUAL(elder_strength.max_score, 10, "Age 500 raises the stat cap")
+	var/datum/st_stat/attribute/elder_attribute_points = elder_prefs.preference_storyteller_stats[elder_strength.abstract_type]
+	var/datum/st_stat/freebie/elder_freebie_points = elder_prefs.preference_storyteller_stats[STAT_FREEBIE_POINTS]
+	elder_strength.set_score(7)
+	elder_strength.score_purchase_sources = list(-1, -1, -1, -1, -1, 5)
+	elder_attribute_points.set_points(10)
+	elder_freebie_points.set_points(0)
+	elder_freebie_points.freebie_cost_spent = 5
+	TEST_ASSERT(!elder_freebie_points.can_increase_freebie_points(6), "Do not refund more freebie points than were spent")
+	TEST_ASSERT(elder_prefs.reconcile_immortal_age_stat_caps(499), "Lowering an elder's age reconciles stats")
+	TEST_ASSERT_EQUAL(elder_strength.get_pure_score(), 5, "Age 499 removes scores above the normal cap")
+	TEST_ASSERT_EQUAL(elder_attribute_points.get_points(), 11, "Return category points used for removed scores")
+	TEST_ASSERT_EQUAL(elder_freebie_points.get_points(), 5, "Return the precise freebie cost for removed scores")
+	TEST_ASSERT_EQUAL(elder_freebie_points.freebie_cost_spent, 0, "Refunded freebie cost is removed from spent points")
+	TEST_ASSERT(elder_prefs.reconcile_immortal_age_stat_caps(499), "Repeated reconciliation is safe")
+	TEST_ASSERT_EQUAL(elder_attribute_points.get_points(), 11, "Repeated reconciliation does not duplicate category points")
+	TEST_ASSERT_EQUAL(elder_freebie_points.get_points(), 5, "Repeated reconciliation does not duplicate freebie points")
+
 	var/datum/preferences/freebie_prefs = new(new /datum/client_interface)
 	freebie_prefs.preference_storyteller_stats = create_new_stat_prefs(freebie_prefs.preference_storyteller_stats)
 	freebie_prefs.value_cache[/datum/preference/choiced/splats] = /datum/splat/vampire/kindred

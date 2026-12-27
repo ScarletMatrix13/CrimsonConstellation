@@ -113,6 +113,6 @@
 	civilian.Aggro(holder, provoked = TRUE)
 	civilian.grab_response = new
 	civilian.grab_response.counter_target = holder
-	civilian.react_to_theft(holder)
+	civilian.respond_to_failed_theft(holder)
 	TEST_ASSERT_NULL(civilian.grab_response, "Theft left a second attack pending")
 	TEST_ASSERT_EQUAL(civilian.danger_source, holder, "Aborting a counter cancelled a new fight")
