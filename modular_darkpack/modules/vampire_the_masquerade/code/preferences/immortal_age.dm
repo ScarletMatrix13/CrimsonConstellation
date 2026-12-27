@@ -54,31 +54,31 @@
 		if(-INFINITY to 10)
 			points = 15
 		if(11 to 25)
-			points = 17
-		if(26 to 49)
 			points = 20
-		if(50 to 99)
-			points = 22
-		if(100 to 149)
-			points = 25
-		if(150 to 199)
+		if(26 to 49)
 			points = 30
-		if(200 to 299)
-			points = 35
-		if(300 to 499)
-			points = 40
-		if(500 to 999)
+		if(50 to 99)
 			points = 50
-		if(1000 to 1999)
-			points = 75
-		if(2000 to 2999)
-			points = 100
-		if(3000 to 4999)
+		if(100 to 149)
+			points = 70
+		if(150 to 199)
+			points = 90
+		if(200 to 299)
+			points = 125
+		if(300 to 499)
 			points = 150
+		if(500 to 999)
+			points = 200
+		if(1000 to 1999)
+			points = 250
+		if(2000 to 2999)
+			points = 300
+		if(3000 to 4999)
+			points = 400
 		if(5000 to 5999)
-			points = 225
+			points = 450
 		if(6000 to 11999)
-			points = 350
+			points = 500
 		if(12000 to INFINITY)
 			points = INFINITY
 
