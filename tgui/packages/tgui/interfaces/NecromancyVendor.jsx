@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Box, Button, Icon, NumberInput, Section, Stack } from 'tgui-core/components';
 import { useBackend } from '../backend';
 import { Window } from '../layouts';
@@ -40,17 +40,76 @@ function Offering({ product, souls, purchase }) {
   );
 }
 
+function SoulExchange({ balance, maximum = 0, label, icon, onExchange, children }) {
+  const limit = Math.max(0, Math.floor(Math.min(balance, maximum)));
+  const inputMax = Math.max(1, limit);
+  const [selected, setSelected] = useState(1);
+  const amount = Math.min(selected, limit);
+
+  // A drag can finish after the balance shrinks. Forget any excess even then.
+  useEffect(() => {
+    if (selected > inputMax) {
+      setSelected(inputMax);
+    }
+  }, [inputMax, selected]);
+
+  return (
+    <Box my={1}>
+      <Box color="label" mb={0.5}>
+        {children}
+      </Box>
+      <Stack align="center">
+        <Stack.Item>
+          <Button
+            icon="minus"
+            tooltip="На одну душу меньше"
+            disabled={amount <= 1}
+            onClick={() => setSelected(amount - 1)}
+          />
+          {/* Disabling a live drag prevents NumberInput from releasing the mouse. */}
+          <NumberInput
+            key={limit > 1 ? 'editable' : 'fixed'}
+            value={amount}
+            step={1}
+            stepPixelSize={8}
+            minValue={limit > 1 ? 1 : 0}
+            maxValue={inputMax}
+            disabled={limit <= 1}
+            width="58px"
+            onChange={(value) => setSelected(Math.floor(value))}
+          />
+          <Button
+            icon="plus"
+            tooltip="На одну душу больше"
+            disabled={amount >= limit}
+            onClick={() => setSelected(amount + 1)}
+          />
+          <Button ml={0.5} disabled={amount >= limit} onClick={() => setSelected(limit)}>
+            Макс. {limit}
+          </Button>
+        </Stack.Item>
+        <Stack.Item grow />
+        <Stack.Item>
+          <Button
+            icon={icon}
+            color="label"
+            disabled={!amount}
+            onClick={() => onExchange(amount)}
+          >
+            {label}
+          </Button>
+        </Stack.Item>
+      </Stack>
+    </Box>
+  );
+}
+
 export function NecromancyVendor() {
   const { act, data } = useBackend();
-  const [conversionAmount, setConversionAmount] = useState(1);
   const inventory = data.product_records ?? [];
   const souls = data.souls ?? 0;
-  const maxSoulConversion = data.max_soul_conversion ?? souls;
   const specialSouls = data.special_souls ?? 0;
-  const selectedConversionAmount = Math.min(
-    Math.floor(conversionAmount),
-    Math.max(1, Math.floor(maxSoulConversion)),
-  );
+  const heal = !!data.mortal_souls_heal;
   const renderOffering = (product) => (
     <Offering
       key={product.ref}
@@ -77,51 +136,35 @@ export function NecromancyVendor() {
           </Box>
         </Section>
         <Section
-          title="Обмен душ на кровь"
+          title="Кровь и лечение"
           buttons={<Box color="label">{data.blood_display}</Box>}
         >
-          <Box color="label" mb={1}>
-            Смертная душа восстанавливает до 1 пункта крови, а при полном запасе лечит до 5 единиц
-            общего урона тела и органов. Сверхъестественная душа восстанавливает до 10 пунктов
-            крови. Если запас ограничен и неполон, его максимум растёт на 5 до конца раунда.
-          </Box>
-          <Stack align="center" my={1}>
-            <Stack.Item>
-              <NumberInput
-                value={selectedConversionAmount}
-                step={1}
-                minValue={1}
-                maxValue={Math.max(1, Math.floor(maxSoulConversion))}
-                width="64px"
-                onChange={(value) => setConversionAmount(value)}
-              />
-            </Stack.Item>
-            <Stack.Item grow />
-            <Stack.Item>
-              <Button
-                icon="tint"
-                color="label"
-                disabled={!data.can_convert_souls || souls < 1}
-                onClick={() =>
-                  act('convert_mortal_souls', { amount: selectedConversionAmount })
-                }
-              >
-                {data.mortal_souls_heal
-                  ? 'Исцелиться смертными душами'
-                  : 'Обменять смертные души'}
-              </Button>
-            </Stack.Item>
-          </Stack>
-          <Button
-            icon="tint"
-            color="label"
-            disabled={!data.can_use_supernatural_soul || specialSouls < 1}
-            onClick={() => act('use_supernatural_soul')}
+          <SoulExchange
+            key={heal ? 'heal' : 'blood'}
+            balance={souls}
+            maximum={data.can_convert_souls ? data.max_soul_conversion : 0}
+            label={heal ? 'Исцелиться смертными душами' : 'Обменять смертные души'}
+            icon={heal ? 'heart' : 'tint'}
+            onExchange={(amount) => act('convert_mortal_souls', { amount, heal })}
           >
-            {data.nothing_to_restore
+            <Box inline bold color="#d7bbf4">Смертная душа</Box>{' '}
+            {heal
+              ? 'лечит до 5 единиц урона тела и органов.'
+              : 'восстанавливает 1 пункт крови. При полном запасе лечит раны.'}
+          </SoulExchange>
+          <SoulExchange
+            balance={specialSouls}
+            maximum={data.can_use_supernatural_soul ? data.max_special_soul_conversion : 0}
+            label={data.nothing_to_restore
               ? 'Кровь не требует восстановления'
-              : 'Использовать сверхъестественную душу'}
-          </Button>
+              : 'Обменять сверхъестественные души'}
+            icon="tint"
+            onExchange={(amount) => act('use_supernatural_soul', { amount })}
+          >
+            <Box inline bold color="#d7bbf4">Сверхъестественная душа</Box>{' '}
+            восстанавливает до 10 пунктов крови. Если запас ограничен, его максимум
+            растёт на 5 до конца раунда.
+          </SoulExchange>
         </Section>
         <Section
           title="Помощь орде"
