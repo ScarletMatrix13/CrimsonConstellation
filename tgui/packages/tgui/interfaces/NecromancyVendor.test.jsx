@@ -4,6 +4,14 @@ import * as actions from '../events/act';
 import { gameDataAtom, store } from '../events/store';
 import { NecromancyVendor } from './NecromancyVendor';
 
+function enterAmount(control, amount) {
+  fireEvent.mouseDown(control);
+  fireEvent.mouseUp(document);
+  const input = control.querySelector('input');
+  fireEvent.change(input, { target: { value: String(amount) } });
+  fireEvent.keyDown(input, { key: 'Enter' });
+}
+
 it('only sends an order for an available offering in this book', () => {
   const previous = store.get(gameDataAtom);
   const send = spyOn(actions, 'sendAct');
@@ -154,7 +162,7 @@ it('puts blood in the section heading and enables mortal healing only when possi
     view.rerender(<NecromancyVendor />);
     fireEvent.click(view.getByText('Исцелиться смертными душами'));
     expect(send).toHaveBeenCalledTimes(1);
-    expect(send).toHaveBeenCalledWith('convert_mortal_souls', { amount: 1 });
+    expect(send).toHaveBeenCalledWith('convert_mortal_souls', { amount: 1, heal: true });
     fireEvent.click(view.getByText('Кровь не требует восстановления'));
     expect(send).toHaveBeenCalledTimes(1);
   } finally {
@@ -175,19 +183,103 @@ it('keeps the displayed soul amount within the current restoration limit', () =>
     store.set(gameDataAtom, data);
     const view = render(<NecromancyVendor />);
     const control = view.container.querySelector('.NumberInput');
-    fireEvent.mouseDown(control);
-    fireEvent.mouseUp(document);
-    const input = control.querySelector('input');
-    fireEvent.change(input, { target: { value: '4.7' } });
-    fireEvent.keyDown(input, { key: 'Enter' });
+    enterAmount(control, 4.7);
     fireEvent.click(view.getByText('Обменять смертные души'));
-    expect(send).toHaveBeenLastCalledWith('convert_mortal_souls', { amount: 4 });
+    expect(send).toHaveBeenLastCalledWith('convert_mortal_souls', { amount: 4, heal: false });
 
     store.set(gameDataAtom, { ...data, max_soul_conversion: 2 });
     view.rerender(<NecromancyVendor />);
     expect(control.querySelector('.NumberInput__content').textContent).toBe('2');
     fireEvent.click(view.getByText('Обменять смертные души'));
-    expect(send).toHaveBeenLastCalledWith('convert_mortal_souls', { amount: 2 });
+    expect(send).toHaveBeenLastCalledWith('convert_mortal_souls', { amount: 2, heal: false });
+  } finally {
+    send.mockRestore();
+    store.set(gameDataAtom, previous);
+  }
+});
+
+it('drops a stale drag when the available amount shrinks before mouseup', () => {
+  const previous = store.get(gameDataAtom);
+  try {
+    const data = { souls: 8, max_soul_conversion: 8, can_convert_souls: true };
+    store.set(gameDataAtom, data);
+    const view = render(<NecromancyVendor />);
+    const amount = () => view.container.querySelector('.NumberInput__content').textContent;
+    fireEvent.mouseDown(view.container.querySelector('.NumberInput'), { screenY: 100 });
+    fireEvent.mouseMove(document, { screenY: 94 });
+    fireEvent.mouseMove(document, { screenY: 76 });
+    expect(amount()).toBe('4');
+
+    store.set(gameDataAtom, { ...data, souls: 1, max_soul_conversion: 1 });
+    view.rerender(<NecromancyVendor />);
+    fireEvent.mouseUp(document);
+    expect(document.body.style.pointerEvents).not.toBe('none');
+    expect(amount()).toBe('1');
+    store.set(gameDataAtom, data);
+    view.rerender(<NecromancyVendor />);
+    expect(amount()).toBe('1');
+  } finally {
+    fireEvent.mouseUp(document);
+    store.set(gameDataAtom, previous);
+  }
+});
+
+it('keeps the two orders independent across edits, balance changes and healing', () => {
+  const previous = store.get(gameDataAtom);
+  const send = spyOn(actions, 'sendAct');
+  try {
+    const data = {
+      souls: 8,
+      special_souls: 3,
+      max_soul_conversion: 8,
+      max_special_soul_conversion: 3,
+      can_convert_souls: true,
+      can_use_supernatural_soul: true,
+    };
+    store.set(gameDataAtom, data);
+    const view = render(<NecromancyVendor />);
+    const update = (changes) => {
+      store.set(gameDataAtom, { ...data, ...changes });
+      view.rerender(<NecromancyVendor />);
+    };
+    const amounts = () =>
+      Array.from(view.container.querySelectorAll('.NumberInput__content'), (el) => el.textContent);
+    const [mortal, special] = view.container.querySelectorAll('.NumberInput');
+    enterAmount(mortal, 6);
+    enterAmount(special, 2);
+    expect(amounts()).toEqual(['6', '2']);
+    fireEvent.click(view.getByText('Обменять сверхъестественные души'));
+    expect(send).toHaveBeenLastCalledWith('use_supernatural_soul', { amount: 2 });
+    fireEvent.click(view.getByText('Макс. 8'));
+    expect(amounts()).toEqual(['8', '2']);
+    update({ special_souls: 0, max_special_soul_conversion: 0, can_use_supernatural_soul: false });
+    expect(amounts()).toEqual(['8', '0']);
+    fireEvent.click(view.getByText('Обменять сверхъестественные души'));
+    expect(send).toHaveBeenCalledTimes(1);
+    fireEvent.click(view.getByText('Обменять смертные души'));
+    expect(send).toHaveBeenLastCalledWith('convert_mortal_souls', { amount: 8, heal: false });
+    update({ souls: 0, max_soul_conversion: 0, can_convert_souls: false });
+    expect(amounts()).toEqual(['0', '1']);
+    fireEvent.click(view.getByText('Обменять смертные души'));
+    expect(send).toHaveBeenCalledTimes(2);
+    fireEvent.click(view.getByText('Макс. 3'));
+    fireEvent.click(view.getByText('Обменять сверхъестественные души'));
+    expect(send).toHaveBeenLastCalledWith('use_supernatural_soul', { amount: 3 });
+    update({ max_special_soul_conversion: 2 });
+    expect(amounts()).toEqual(['1', '2']);
+    update({});
+    expect(amounts()).toEqual(['1', '2']);
+    fireEvent.click(view.getByText('Макс. 8'));
+    update({
+      mortal_souls_heal: true,
+      max_soul_conversion: 2,
+      max_special_soul_conversion: 0,
+      can_use_supernatural_soul: false,
+    });
+    expect(amounts()).toEqual(['1', '0']);
+    fireEvent.click(view.getByText('Макс. 2'));
+    fireEvent.click(view.getByText('Исцелиться смертными душами'));
+    expect(send).toHaveBeenLastCalledWith('convert_mortal_souls', { amount: 2, heal: true });
   } finally {
     send.mockRestore();
     store.set(gameDataAtom, previous);
