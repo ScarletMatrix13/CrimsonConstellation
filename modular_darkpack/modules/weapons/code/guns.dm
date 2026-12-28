@@ -94,6 +94,19 @@
 	burst_fire_selection = FALSE
 // CRIMSON GRID EDIT END - FIXING RECOIL
 
+/// The base frame is only the lower half of these pistols. Reuse the slide
+/// and magazine already selected by ballistic/update_overlays() for the HUD.
+/obj/item/gun/ballistic/automatic/pistol/darkpack/get_strip_icon_overlays()
+	var/list/states = list()
+	for(var/mutable_appearance/part as anything in overlays)
+		if(part.icon && part.icon != icon)
+			continue
+		var/state = part.icon_state
+		if(state != "[icon_state]_bolt" && state != "[icon_state]_bolt_locked" && state != "[icon_state]_mag")
+			continue
+		if(icon_exists(icon, state))
+			states |= state
+	return states
 
 /obj/item/ammo_box/magazine/m44
 	name = "handgun magazine (.44)"

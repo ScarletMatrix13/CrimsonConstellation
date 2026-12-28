@@ -20,6 +20,7 @@
 
 	AddElement(/datum/element/relay_attackers)
 	RegisterSignal(src, COMSIG_ATOM_WAS_ATTACKED, PROC_REF(handle_attacked))
+	RegisterSignal(src, COMSIG_LIVING_DISARM_HIT, PROC_REF(on_npc_shove))
 	RegisterSignal(src, COMSIG_LIVING_MOB_BUMPED, PROC_REF(handle_bumped))
 	RegisterSignal(src, COMSIG_CARBON_HELP_ACT, PROC_REF(handle_helped))
 	toggle_masquerade_sensitivity(TRUE)
@@ -47,11 +48,13 @@
 	if(was_dead == (stat == DEAD) || QDELETED(src) || !(src in GLOB.npc_list))
 		return
 	if(stat == DEAD)
+		shove_series = null
 		cancel_talking()
 		clear_grab_response()
 		cancel_decision()
 		SSnpcreactions.cancel(src)
 		stop_npc_movement()
+		reset_patrol()
 		GLOB.alive_npc_list -= src
 	else
 		GLOB.alive_npc_list |= src
@@ -59,22 +62,32 @@
 
 /mob/living/carbon/human/npc/proc/on_player_takeover()
 	SIGNAL_HANDLER
+	shove_series = null
 	cancel_talking()
 	clear_grab_response()
 	SSnpcreactions.cancel(src)
 	stop_npc_movement()
+	reset_patrol()
 
 /mob/living/carbon/human/npc/Destroy()
 	cancel_talking()
 	clear_grab_response()
 	cancel_decision()
 	SSnpcreactions.cancel(src)
-	UnregisterSignal(src, list(COMSIG_ATOM_WAS_ATTACKED, COMSIG_LIVING_MOB_BUMPED, COMSIG_CARBON_HELP_ACT))
+	UnregisterSignal(src, list(COMSIG_ATOM_WAS_ATTACKED, COMSIG_LIVING_DISARM_HIT, COMSIG_LIVING_MOB_BUMPED, COMSIG_CARBON_HELP_ACT))
+	unregister_weapon_impacts()
+	shove_series = null
 	danger_source = null
 	fleeing_from = null
 	last_attacker = null
 	last_damager = null
-	walktarget = null
+	reset_patrol()
+	recent_stops = null
+	home_building = null
+	home_post = null
+	duty_post = null
+	npc_wallet = null
+	bank_cash = null
 	tupik_loc = null
 	my_weapon_type = null
 	my_weapon = null

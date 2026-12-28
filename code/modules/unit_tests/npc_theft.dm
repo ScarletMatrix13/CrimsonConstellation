@@ -40,7 +40,9 @@
 		TEST_ASSERT(pocket.try_unequip(victim, thief), "Expected an accessible pocket")
 		TEST_ASSERT_EQUAL(victim.thefts, before, "Equipping or inspecting [key] counted as theft")
 		pocket.finish_unequip(victim, thief)
-		TEST_ASSERT_EQUAL(loot.loc, get_turf(victim), "Loot did not leave [key]")
+		TEST_ASSERT_EQUAL(thief.get_active_held_item(), loot, "Loot from [key] did not reach the free hand")
+		thief.dropItemToGround(loot)
+		TEST_ASSERT_EQUAL(loot.loc, get_turf(victim), "Loot from [key] could not be dropped")
 		TEST_ASSERT_EQUAL(victim.thefts, before + 1, "Expected one theft from [key]")
 		TEST_ASSERT_EQUAL(victim.last_thief, thief, "Wrong thief")
 
@@ -110,6 +112,33 @@
 	TEST_ASSERT_EQUAL(taken.amount, 10, "Could not transfer the rest")
 	TEST_ASSERT_EQUAL(victim.thefts, 2, "Merging a stack bypassed the alarm")
 
+/datum/unit_test/npc_wallet_payment/Run()
+	var/mob/living/carbon/human/npc/theft_probe/owner = allocate(/mob/living/carbon/human/npc/theft_probe)
+	var/mob/living/carbon/human/recipient = allocate(/mob/living/carbon/human/consistent)
+	TEST_ASSERT_NULL(owner.npc_wallet, "A bare NPC must not spawn an inaccessible wallet")
+	TEST_ASSERT(owner.equip_to_slot_if_possible(allocate(/obj/item/clothing/under/color/grey), ITEM_SLOT_ICLOTHING), "Missing wallet pocket")
+	owner.bank_balance_generated = TRUE
+	owner.bank_balance = 200
+	owner.equip_bank_wallet()
+	TEST_ASSERT_EQUAL(owner.available_bank_money(), 200, "Missing starting cash")
+	var/obj/item/stack/dollar/taken = owner.bank_cash.split_stack(75)
+	TEST_ASSERT_EQUAL(taken?.get_amount(), 75, "Unexpected split amount")
+	TEST_ASSERT(!owner.spend_bank_money(126, recipient), "Paid more than the remaining stack")
+	TEST_ASSERT(owner.spend_bank_money(50, recipient), "Could not pay from the remaining cash")
+	var/obj/item/stack/dollar/paid = recipient.get_active_held_item()
+	TEST_ASSERT_EQUAL(paid?.get_amount(), 50, "The recipient did not receive the payment")
+	TEST_ASSERT_EQUAL(owner.thefts, 0, "Voluntary payment triggered a theft alarm")
+	TEST_ASSERT_EQUAL(owner.available_bank_money(), 75, "Payment was not deducted exactly once")
+	owner.npc_wallet.forceMove(get_turf(owner))
+	TEST_ASSERT(!owner.spend_bank_money(1, recipient), "A stolen wallet still funded a payment")
+	qdel(owner.bank_cash)
+	TEST_ASSERT_NULL(owner.bank_cash, "Deleted cash retained by the NPC")
+	qdel(owner.npc_wallet)
+	TEST_ASSERT_NULL(owner.npc_wallet, "Deleted wallet retained by the NPC")
+	owner.equip_bank_wallet()
+	TEST_ASSERT_EQUAL(owner.available_bank_money(), 0, "Re-equipping the wallet recreated its original cash")
+	qdel(taken)
+
 /datum/unit_test/npc_theft_response/Run()
 	var/mob/living/carbon/human/npc/theft_dummy/civilian = allocate(/mob/living/carbon/human/npc/theft_dummy)
 	var/mob/living/carbon/human/thief = allocate(/mob/living/carbon/human/consistent, get_step(civilian, EAST))
@@ -144,6 +173,7 @@
 	strip_thief.mind = new /datum/mind(null)
 	strip_victim.test_theft_roll_result = ROLL_FAILURE
 	strip_victim.test_witnesses = list()
+	TEST_ASSERT(strip_victim.equip_to_slot_if_possible(allocate(/obj/item/clothing/under/color/grey), ITEM_SLOT_ICLOTHING), "Missing pockets for the theft test")
 	var/obj/item/pen/strip_loot = allocate(/obj/item/pen)
 	TEST_ASSERT(strip_victim.equip_to_slot_if_possible(strip_loot, ITEM_SLOT_LPOCKET), "Could not equip test loot")
 	TEST_ASSERT(!finish_unequip_mob(strip_loot, strip_victim, strip_thief), "Failed theft should cancel stripping")
@@ -210,7 +240,13 @@
 	var/mob/living/carbon/human/npc/theft_probe/victim = allocate(/mob/living/carbon/human/npc/theft_probe)
 	var/mob/living/carbon/human/thief = allocate(/mob/living/carbon/human/consistent)
 	thief.mind = new /datum/mind(null)
+	// A sleeping NPC cannot pick up a new weapon. Draw it before falling asleep.
+	var/obj/item/gun/ballistic/automatic/pistol/darkpack/m1911/pistol = allocate(/obj/item/gun/ballistic/automatic/pistol/darkpack/m1911)
+	TEST_ASSERT(victim.put_in_active_hand(pistol), "Could not equip the NPC's pistol")
+	victim.register_sticky_item(pistol)
 	victim.apply_status_effect(/datum/status_effect/incapacitating/sleeping, 5 SECONDS)
+	var/obj/item/clothing/under/uniform = allocate(/obj/item/clothing/under/color/grey)
+	TEST_ASSERT(victim.equip_to_slot_if_possible(uniform, ITEM_SLOT_ICLOTHING), "Could not equip the sleeping NPC's uniform")
 	var/obj/item/storage/wallet/wallet = allocate(/obj/item/storage/wallet)
 	TEST_ASSERT(victim.equip_to_slot_if_possible(wallet, ITEM_SLOT_LPOCKET), "Could not put a wallet in the sleeping NPC's pocket")
 	finish_unequip_mob(wallet, victim, thief)
@@ -221,8 +257,6 @@
 	TEST_ASSERT_EQUAL(pen.loc, get_turf(victim), "Stolen pocket item did not leave the sleeping NPC")
 	thief.dropItemToGround(wallet)
 
-	var/obj/item/clothing/under/uniform = allocate(/obj/item/clothing/under/color/grey)
-	TEST_ASSERT(victim.equip_to_slot_if_possible(uniform, ITEM_SLOT_ICLOTHING), "Could not equip the sleeping NPC's uniform")
 	finish_unequip_mob(uniform, victim, thief)
 	TEST_ASSERT_EQUAL(thief.get_active_held_item(), uniform, "Stolen clothing was not put in the free active hand")
 	thief.dropItemToGround(uniform)
@@ -233,9 +267,7 @@
 	TEST_ASSERT_EQUAL(thief.get_active_held_item(), bag, "Stolen bag was not put in the free active hand")
 	thief.dropItemToGround(bag)
 
-	var/obj/item/gun/ballistic/automatic/pistol/darkpack/m1911/pistol = allocate(/obj/item/gun/ballistic/automatic/pistol/darkpack/m1911)
-	TEST_ASSERT(victim.put_in_active_hand(pistol), "Could not equip the sleeping NPC's pistol")
-	victim.register_sticky_item(pistol)
+	TEST_ASSERT(victim.is_holding(pistol) && IS_UNCONSCIOUS(victim), "The sleeping NPC must still be holding its pistol")
 	finish_unequip_mob(pistol, victim, thief)
 	TEST_ASSERT_EQUAL(thief.get_active_held_item(), pistol, "Stolen weapon was not put in the free active hand")
 	TEST_ASSERT(!HAS_TRAIT(pistol, TRAIT_NODROP), "Stolen weapon kept the NPC's no-drop trait")
@@ -264,17 +296,15 @@
 
 /datum/unit_test/npc_handcuffs_drop_sticky_weapon/Run()
 	var/mob/living/carbon/human/npc/police/officer = allocate(/mob/living/carbon/human/npc/police)
-	var/obj/item/gun/ballistic/automatic/pistol/darkpack/m1911/weapon = allocate(/obj/item/gun/ballistic/automatic/pistol/darkpack/m1911, officer)
+	var/obj/item/weapon = officer.my_weapon
+	var/obj/item/backup = officer.my_backup_weapon
 	var/obj/item/restraints/handcuffs/cuffs = allocate(/obj/item/restraints/handcuffs, officer)
-	officer.my_weapon = weapon
-	officer.has_weapon = TRUE
-	officer.spawned_weapon = TRUE
-	TEST_ASSERT(officer.put_in_active_hand(weapon), "Failed to equip NPC weapon")
-	officer.register_sticky_item(weapon)
+	TEST_ASSERT(officer.npc_draw_weapon(), "Failed to draw the officer's issued weapon")
 	officer.set_handcuffed(cuffs)
 	TEST_ASSERT_EQUAL(weapon.loc, get_turf(officer), "Handcuffing an NPC should drop its sticky weapon")
 	TEST_ASSERT(!HAS_TRAIT(weapon, TRAIT_NODROP), "A dropped NPC weapon should no longer be sticky")
-	TEST_ASSERT(!LAZYLEN(officer.drop_on_death_list), "A dropped weapon should not remain linked to its NPC")
+	TEST_ASSERT(!(weapon in officer.drop_on_death_list) && officer.my_weapon != weapon, "A dropped weapon should not remain linked to its NPC")
+	TEST_ASSERT(backup && (backup in officer.drop_on_death_list) && backup.loc == officer, "The stowed baton must stay with the officer")
 
 /datum/unit_test/npc_police_equipment/Run()
 	var/mob/living/carbon/human/npc/police/officer = allocate(/mob/living/carbon/human/npc/police)
@@ -289,15 +319,15 @@
 	if(!istype(officer.l_store, /obj/item/restraints/handcuffs) && !istype(officer.r_store, /obj/item/restraints/handcuffs))
 		officer.equip_npc_handcuffs()
 	var/mob/living/carbon/human/consistent/suspect = allocate(/mob/living/carbon/human/consistent, get_step(officer, EAST))
-	suspect.set_stat(UNCONSCIOUS)
+	suspect.SetUnconscious(5 SECONDS, TRUE)
 
 	TEST_ASSERT(officer.can_arrest_criminal(suspect), "Police should be able to arrest an incapacitated low-point suspect")
 	suspect.warrant_points = 6
 	TEST_ASSERT(!officer.can_arrest_criminal(suspect), "Police should not arrest a suspect above five wanted points")
 	suspect.warrant_points = 5
-	suspect.set_stat(CONSCIOUS)
+	suspect.SetUnconscious(0, TRUE)
 	TEST_ASSERT(!officer.can_arrest_criminal(suspect), "Police should not start an arrest while the suspect is conscious")
-	suspect.set_stat(UNCONSCIOUS)
+	suspect.SetUnconscious(5 SECONDS, TRUE)
 	var/obj/item/restraints/handcuffs/cuffs = officer.get_arrest_cuffs()
 	officer.dropItemToGround(cuffs)
 	TEST_ASSERT(!officer.can_arrest_criminal(suspect), "Police without handcuffs should use lethal combat instead")

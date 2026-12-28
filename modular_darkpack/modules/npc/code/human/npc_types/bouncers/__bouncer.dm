@@ -10,11 +10,6 @@
 
 	staying = TRUE
 
-	var/left_home_at = 0
-	var/walk_home_timer = 2 MINUTES
-	var/warp_home_timer = 30 SECONDS
-
-
 	var/datum/vip_barrier_perm/linked_perm = null
 
 	var/message_cooldown = 0
@@ -24,7 +19,6 @@
 	var/is_dominated = FALSE //Whether or not the man is dominated
 	var/is_in_awe = FALSE //Whether or not the man is being hit by presence
 
-	var/turf/start_turf = null //Where the creature spawns so it can return from whence it came
 	var/our_role = /datum/socialrole/bouncer
 
 	var/is_guarding = TRUE
@@ -43,9 +37,6 @@
 
 	AssignSocialRole(our_role)
 
-	start_turf = get_turf(src)
-
-	RegisterSignal(src, COMSIG_MOVABLE_MOVED, PROC_REF(yearn_for_home))
 	RegisterSignal(src, COMSIG_MOB_STATCHANGE, PROC_REF(stat_change_process_is_guarding))
 
 	if(SSbouncer_barriers.vip_barrier_perms?[protected_zone_id])
@@ -105,7 +96,7 @@
 			linked_perm.process_dead_bouncer(src)
 	else if (!HAS_TRAIT(src, TRAIT_RESTRAINED) && !HAS_TRAIT(src, TRAIT_KNOCKEDOUT) && !HAS_TRAIT(src, TRAIT_IMMOBILIZED))
 		is_guarding = TRUE
-		go_home()
+		SShumannpcpool.wake(src)
 	else
 		return
 	linked_perm.check_barrier_guarded()
@@ -114,39 +105,12 @@
 	if(stat >= HARD_CRIT)
 		return
 	is_guarding = TRUE
-	go_home()
+	SShumannpcpool.wake(src)
 	linked_perm.check_barrier_guarded()
 
 /mob/living/carbon/human/npc/bouncer/proc/set_is_guarding_false(datum/source)
 	is_guarding = FALSE
 	linked_perm.check_barrier_guarded()
-
-
-//when the bouncer moves, they try to return home after awhile
-/mob/living/carbon/human/npc/bouncer/proc/yearn_for_home()
-	SIGNAL_HANDLER
-	if((get_turf(src) != start_turf) && !left_home_at)
-		left_home_at = world.time
-		addtimer(CALLBACK(src, PROC_REF(go_home)), walk_home_timer)
-	else if((get_turf(src) == start_turf) && left_home_at)
-		left_home_at = 0
-
-//mob tries to return home if its timer is up.
-/mob/living/carbon/human/npc/bouncer/proc/go_home()
-	if(get_turf(src) == start_turf || !is_guarding)
-		return
-
-	if(left_home_at + walk_home_timer <= world.time)
-		danger_source = null
-		start_routine_walk(/datum/move_loop/has_target/dist_bound/move_to/npc_chase, start_turf, 1)
-		addtimer(CALLBACK(src, PROC_REF(position_hard_reset)), warp_home_timer)
-
-/mob/living/carbon/human/npc/bouncer/proc/position_hard_reset()
-	if(is_guarding && get_turf(src) != start_turf)
-		danger_source = null
-		forceMove(start_turf)
-
-
 
 /mob/living/carbon/human/npc/bouncer/examine(mob/user)
 	. = ..()
@@ -174,7 +138,7 @@
 
 
 /mob/living/carbon/human/npc/bouncer/proc/can_be_reasoned_with()
-	if(!is_guarding || get_turf(src)!=start_turf)
+	if(!is_guarding || loc != duty_post)
 		return FALSE
 	return TRUE
 

@@ -203,6 +203,8 @@ SUBSYSTEM_DEF(street_rumors)
 /mob/living/carbon/human
 	/// Asking anyone on the street about anything puts the asker on this cooldown
 	COOLDOWN_DECLARE(street_ask_cooldown)
+	/// Both participants share one session. A stale menu cannot resume a later talk.
+	var/datum/street_conversation/street_talk
 
 /mob/living/carbon/human/npc
 	/// Whether this NPC notices things on the street and can be asked about them
@@ -211,8 +213,6 @@ SUBSYSTEM_DEF(street_rumors)
 	var/street_roll_type = /datum/storyteller_roll/street_rumor
 	/// After answering a question the NPC refuses to talk for a while
 	COOLDOWN_DECLARE(street_answer_cooldown)
-	/// Player currently talking to this informant; the informant stands still while they stay adjacent
-	var/mob/living/street_talker
 
 /mob/living/carbon/human/npc/hobo
 	street_informant = TRUE
@@ -241,49 +241,89 @@ SUBSYSTEM_DEF(street_rumors)
 		INVOKE_ASYNC(src, PROC_REF(on_street_examine), user)
 
 /mob/living/carbon/human/npc/proc/can_talk_on_street(mob/living/carbon/human/asker)
-	if(!is_street_informant() || !ishuman(asker) || asker == src || asker.incapacitated)
+	if(!ishuman(asker) || QDELETED(asker) || asker == src || !asker.client || asker.incapacitated || IS_UNCONSCIOUS_OR_CRIT(asker))
 		return FALSE
-	if(IS_UNCONSCIOUS_OR_CRIT(src) || key || danger_source || fleeing_from)
+	if(!isturf(loc) || !isturf(asker.loc) || z != asker.z || get_dist(src, asker) > 1 || !Adjacent(asker))
 		return FALSE
-	return TRUE
+	if(!is_street_informant() || !can_npc_speak() || key || danger_source || fleeing_from || pulledby || grab_response || on_fire)
+		return FALSE
+	return !npc_open_water(loc) && !HAS_TRAIT(asker, TRAIT_OBFUSCATED)
 
-/// Shift-click right next to the informant stops it and opens the questions.
+/// The regular examine text has already been returned by the time this runs.
 /mob/living/carbon/human/npc/proc/on_street_examine(mob/living/carbon/human/asker)
-	if(!can_talk_on_street(asker) || !in_range(src, asker))
+	if(!can_talk_on_street(asker) || street_talk || asker.street_talk)
 		return
-	open_street_questions(asker)
-
-/// Makes a walking informant stand still and face the talker until they step away, act against it or time runs out.
-/mob/living/carbon/human/npc/proc/hold_for_talk(mob/living/talker)
-	// NPCs that always stand still are left alone
-	if(initial(staying))
+	if(refuses_street_talk(asker))
+		to_chat(asker, span_warning("[capitalize(declent_ru(NOMINATIVE))] отворачивается от вас."))
 		return
-	if(street_talker != talker)
-		release_from_talk()
-		street_talker = talker
-		RegisterSignal(talker, COMSIG_MOVABLE_MOVED, PROC_REF(check_talk_distance))
-		RegisterSignal(talker, COMSIG_QDELETING, PROC_REF(release_from_talk))
-		RegisterSignal(src, COMSIG_MOVABLE_MOVED, PROC_REF(check_talk_distance))
-	stop_npc_movement()
-	staying = TRUE
-	face_atom(talker)
-	addtimer(CALLBACK(src, PROC_REF(release_from_talk)), STREET_TALK_DURATION, TIMER_UNIQUE | TIMER_OVERRIDE)
 
-/mob/living/carbon/human/npc/proc/check_talk_distance(datum/source)
-	SIGNAL_HANDLER
-	if(!street_talker || !in_range(src, street_talker))
-		release_from_talk()
+	var/datum/street_conversation/talk = hold_for_talk(asker)
+	if(QDELETED(talk))
+		return
+	open_street_dialogue(asker, talk)
+	if(!QDELETED(talk))
+		qdel(talk)
+
+/mob/living/carbon/human/npc/proc/hold_for_talk(mob/living/carbon/human/talker)
+	if(initial(staying) || street_talk || talker.street_talk)
+		return
+	return new /datum/street_conversation(src, talker)
 
 /mob/living/carbon/human/npc/proc/release_from_talk()
 	SIGNAL_HANDLER
-	// Only undo our own hold: other code (club dancers) changes `staying` on its own
-	if(!street_talker)
-		return
-	UnregisterSignal(street_talker, list(COMSIG_MOVABLE_MOVED, COMSIG_QDELETING))
-	UnregisterSignal(src, COMSIG_MOVABLE_MOVED)
-	street_talker = null
-	staying = FALSE
-	SShumannpcpool.wake(src)
+	if(street_talk)
+		qdel(street_talk)
+
+/// Own the temporary movement hold and its signals separately from combat.
+/// Deleting the session also cancels its timeout and unregisters its listeners.
+/datum/street_conversation
+	var/mob/living/carbon/human/npc/informant
+	var/mob/living/carbon/human/asker
+	var/was_staying
+
+/datum/street_conversation/New(mob/living/carbon/human/npc/host, mob/living/carbon/human/guest)
+	. = ..()
+	informant = host
+	asker = guest
+	was_staying = host.staying
+	host.street_talk = src
+	guest.street_talk = src
+	host.staying = TRUE
+	RegisterSignals(guest, list(COMSIG_MOB_LOGOUT, COMSIG_MOB_MIND_TRANSFERRED_OUT_OF, COMSIG_QDELETING, COMSIG_MOB_STATCHANGE), PROC_REF(close_talk))
+	RegisterSignals(host, list(COMSIG_MOB_LOGIN, COMSIG_MOB_MIND_INITIALIZED, COMSIG_MOB_MIND_TRANSFERRED_INTO, COMSIG_QDELETING, COMSIG_MOB_STATCHANGE), PROC_REF(close_talk))
+	RegisterSignal(guest, COMSIG_MOVABLE_MOVED, PROC_REF(check_distance))
+	RegisterSignal(host, COMSIG_MOVABLE_MOVED, PROC_REF(check_distance))
+	addtimer(CALLBACK(src, PROC_REF(close_talk)), STREET_TALK_DURATION)
+	host.stop_npc_movement()
+	host.face_atom(guest)
+
+/datum/street_conversation/proc/active()
+	if(QDELETED(src) || QDELETED(informant) || QDELETED(asker))
+		return FALSE
+	if(informant.street_talk != src || asker.street_talk != src)
+		return FALSE
+	return informant.can_talk_on_street(asker) && !informant.refuses_street_talk(asker)
+
+/datum/street_conversation/proc/check_distance()
+	SIGNAL_HANDLER
+	if(!active())
+		qdel(src)
+
+/datum/street_conversation/proc/close_talk()
+	SIGNAL_HANDLER
+	qdel(src)
+
+/datum/street_conversation/Destroy()
+	if(asker?.street_talk == src)
+		asker.street_talk = null
+	if(informant?.street_talk == src)
+		informant.street_talk = null
+		informant.staying = was_staying
+		if(!QDELETED(informant))
+			SShumannpcpool.wake(informant)
+	asker = null
+	informant = null
+	return ..()
 
 // Grabbing or provoking the informant ends the conversation and its normal behaviour takes over
 /mob/living/carbon/human/npc/grabbedby(mob/living/carbon/user, supress_message = FALSE)
@@ -304,20 +344,14 @@ SUBSYSTEM_DEF(street_rumors)
 		to_chat(asker, span_warning("[capitalize(declent_ru(NOMINATIVE))] отводит взгляд: \"Я ничего не знаю.\""))
 	return TRUE
 
-/// The conversation is still on: the informant holds for this asker, who stands next to it, and nothing broke it off.
-/mob/living/carbon/human/npc/proc/is_talking_with(mob/living/carbon/human/asker)
-	return street_talker == asker && in_range(src, asker) && can_talk_on_street(asker)
-
-/mob/living/carbon/human/npc/proc/open_street_questions(mob/living/carbon/human/asker)
-	hold_for_talk(asker)
-
+/mob/living/carbon/human/npc/proc/open_street_questions(mob/living/carbon/human/asker, datum/street_conversation/talk)
 	var/static/list/questions = list(
 		STREET_QUESTION_PERSON = image(icon = 'icons/obj/toys/dice.dmi', icon_state = "d10"),
 		STREET_QUESTION_CRIME = image(icon = 'icons/obj/toys/dice.dmi', icon_state = "d10"),
 	)
 	// Closes on its own once the asker steps away, grabs or attacks the informant, or the hold times out
-	var/question = show_radial_menu(asker, src, questions, radius = 38, require_near = TRUE, custom_check = CALLBACK(src, PROC_REF(is_talking_with), asker))
-	if(!question || !is_talking_with(asker))
+	var/question = show_radial_menu(asker, src, questions, radius = 38, require_near = TRUE, tooltips = TRUE, custom_check = CALLBACK(talk, TYPE_PROC_REF(/datum/street_conversation, active)))
+	if(!question || QDELETED(talk) || !talk.active())
 		return
 	// The menu always opens so the informant visibly reacts; a fresh answer still has to wait for the cooldown
 	if(refuse_if_annoyed(asker))
@@ -325,7 +359,7 @@ SUBSYSTEM_DEF(street_rumors)
 
 	switch(question)
 		if(STREET_QUESTION_PERSON)
-			ask_about_person(asker)
+			ask_about_person(asker, talk)
 		if(STREET_QUESTION_CRIME)
 			ask_about_crimes(asker)
 
@@ -345,10 +379,10 @@ SUBSYSTEM_DEF(street_rumors)
 	COOLDOWN_START(asker, street_ask_cooldown, STREET_ANSWER_COOLDOWN)
 	return successes
 
-/mob/living/carbon/human/npc/proc/ask_about_person(mob/living/carbon/human/asker)
+/mob/living/carbon/human/npc/proc/ask_about_person(mob/living/carbon/human/asker, datum/street_conversation/talk)
 	var/mob/living/carbon/human/subject = asker.mind?.guestbook?.pick_known_guy(asker)
 	// The list of known people cannot watch the informant, so the conversation is rechecked after picking
-	if(isnull(subject) || !is_talking_with(asker))
+	if(isnull(subject) || QDELETED(talk) || !talk.active())
 		return
 	if(!ishuman(subject) || subject == asker || subject == src)
 		to_chat(asker, span_warning("[capitalize(declent_ru(NOMINATIVE))] не понимает, о ком вы."))

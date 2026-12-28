@@ -4,7 +4,6 @@
 	/// Use street beacons instead of activity landmarks.
 	var/old_movement = FALSE
 	var/turf/walktarget
-	var/stopturf = 1
 	/// Life counts consecutive updates on the same tile to detect a blocked patrol.
 	var/tupik_steps = 0
 	var/tupik_loc
@@ -26,14 +25,9 @@
 			respond_to_danger(danger_source)
 		return
 
-	if(!walktarget && !staying && COOLDOWN_FINISHED(src, choose_path_cooldown))
-		stopturf = rand(1, 2)
-		select_patrol_target()
-		face_atom(walktarget)
-
-	if(!isturf(loc) || npc_is_dormant())
+	if(!isturf(loc))
 		return
-
+	var/asleep = npc_is_dormant()
 	// Visible fire takes priority over avoiding a witness or following the patrol.
 	var/obj/effect/abstract/turf_fire/fire = length(SSturf_fire.processing) ? find_visible_fire() : null
 	if(fire)
@@ -45,11 +39,35 @@
 		avoid_hazard(witness)
 		if(fleeing_from == witness && (QDELETED(witness) || IS_UNCONSCIOUS_OR_CRIT(witness) || !(witness in view(DEFAULT_SIGHT_DISTANCE, src))))
 			fleeing_from = null
-	else if(walktarget && !staying)
-		npc_walk_to(walktarget)
+	else
+		resume_patrol(asleep)
 
 	if(!QDELETED(src) && !danger_source && has_weapon && spawned_weapon)
 		finish_weapon_use()
+
+/// A quiet resident periodically checks for damage even while asleep.
+/mob/living/carbon/human/npc/proc/needs_route()
+	return !walktarget && !street_talk && (!staying || home_post || inspection_site || npc_open_water(loc))
+
+/// Only the decision queue picks a route. The movement loop follows it, or
+/// Life takes infrequent real steps when the player grid puts the NPC to sleep.
+/mob/living/carbon/human/npc/proc/resume_patrol(asleep)
+	var/datum/move_loop/old = move_packet?.existing_loops[SSmovement]
+	if(old && !owns_routine_loop(old))
+		return
+	if(old && !istype(old, /datum/move_loop/has_target/dist_bound/move_to/npc))
+		qdel(old)
+	if(street_talk)
+		return
+	if(walktarget && (loc == walktarget || loc != patrol_anchor))
+		if(loc == walktarget)
+			finish_patrol()
+		else
+			reset_patrol()
+	if(needs_route())
+		select_patrol_target()
+	if(!asleep && walktarget && !danger_source && !fleeing_from && can_npc_move())
+		npc_walk_to(walktarget)
 
 /// A pure query. Forced steps and calls for help cannot grant extra resist rolls.
 /mob/living/carbon/human/npc/proc/can_npc_move()
@@ -70,7 +88,7 @@
 /// SSmovement already owns the next step. Do not select the same walk
 /// again unless its target, speed or one of the competing actions changed.
 /mob/living/carbon/human/npc/proc/patrol_is_current()
-	if(!walktarget || danger_source || pulledby || fleeing_from || spawned_weapon)
+	if(!walktarget || danger_source || pulledby || fleeing_from || spawned_weapon || grab_response || street_talk)
 		return FALSE
 	var/datum/move_loop/has_target/dist_bound/move_to/npc/patrol = move_packet?.running_loop
 	if(!istype(patrol) || patrol != move_packet.existing_loops[SSmovement] || patrol.target != walktarget)
@@ -106,6 +124,8 @@
 		qdel(old)
 
 /mob/living/carbon/human/npc/proc/avoid_hazard(atom/target)
+	if(walktarget || patrol_search || inspection_site)
+		reset_patrol()
 	start_routine_walk(/datum/move_loop/has_target/dist_bound/move_away/npc_avoid, target, 10)
 
 /mob/living/carbon/human/npc/proc/on_patrol_speed_change()
@@ -118,19 +138,23 @@
 	if(!can_npc_move())
 		stop_npc_movement()
 
-	// A patrol landmark is not a stopping point for fleeing or pursuing an attacker.
-	if(!danger_source && walktarget && get_dist(src, walktarget) <= (old_movement ? stopturf + 1 : 2))
-		stop_npc_movement()
-		walktarget = null
-		SShumannpcpool.wake(src)
-
 	. = ..()
 
 /// A new fire wakes the affected patrols on the next decision pass. Also
 /// cover crossing into an already affected cell, including forced moves.
 /mob/living/carbon/human/npc/Moved(atom/old_loc, movement_dir, forced, list/old_locs, momentum_change = TRUE)
 	. = ..()
-	if(length(SSturf_fire.processing) && decision_batch && !dormant && fire_may_be_near())
+	if(!decision_batch || QDELETED(src))
+		return
+	// A shove off a post or into the sea must not inherit the retry delay
+	// of a blocked door. Never intercept the actual displacement.
+	var/entered_water = npc_open_water(loc) && !npc_open_water(old_loc)
+	if(entered_water)
+		COOLDOWN_RESET(src, dormancy_check_cooldown)
+	if(entered_water || (home_post && !walktarget && !danger_source))
+		COOLDOWN_RESET(src, choose_path_cooldown)
+		SShumannpcpool.wake(src)
+	else if(length(SSturf_fire.processing) && fire_may_be_near())
 		SShumannpcpool.wake(src)
 
 /mob/living/carbon/human/npc/proc/fire_may_be_near()

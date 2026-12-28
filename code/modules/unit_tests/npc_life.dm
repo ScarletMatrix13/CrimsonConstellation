@@ -130,11 +130,13 @@
 	probe.danger_source = target
 	probe.last_threat_time = world.time - 31 SECONDS
 
-	target.set_stat(UNCONSCIOUS)
+	target.SetUnconscious(5 SECONDS, TRUE)
+	TEST_ASSERT(IS_UNCONSCIOUS(target), "The target must be unconscious for the first attack")
 	probe.respond_to_danger(target)
 	TEST_ASSERT_EQUAL(probe.danger_source, target, "NPC disengaged from an unconscious target")
 
-	target.set_stat(CONSCIOUS)
+	target.SetUnconscious(0, TRUE)
+	TEST_ASSERT(!IS_UNCONSCIOUS(target), "Only torpor should affect the second attack")
 	ADD_TRAIT(target, TRAIT_TORPOR, TRAIT_SOURCE_UNIT_TESTS)
 	probe.respond_to_danger(target)
 	TEST_ASSERT_EQUAL(probe.danger_source, target, "NPC disengaged from a torpored target")
@@ -329,17 +331,10 @@
 
 /datum/unit_test/npc_empty_weapon_backup/Run()
 	var/mob/living/carbon/human/npc/police/officer = allocate(/mob/living/carbon/human/npc/police)
-	var/obj/item/gun/ballistic/automatic/pistol/darkpack/m1911/weapon = allocate(/obj/item/gun/ballistic/automatic/pistol/darkpack/m1911, officer)
-	var/obj/item/melee/baton/vamp/baton = allocate(/obj/item/melee/baton/vamp, officer)
-	officer.my_weapon = weapon
-	officer.my_backup_weapon = baton
-	officer.has_weapon = TRUE
-	officer.spawned_weapon = TRUE
-	TEST_ASSERT(officer.put_in_active_hand(weapon), "Failed to draw NPC firearm")
-	TEST_ASSERT(officer.equip_to_appropriate_slot(baton), "Failed to stow NPC backup baton")
-	officer.register_sticky_item(weapon)
-	officer.register_sticky_item(baton)
-	officer.RegisterSignal(weapon, COMSIG_GUN_EMPTY, TYPE_PROC_REF(/mob/living/carbon/human/npc, handle_empty_gun))
+	var/obj/item/gun/ballistic/weapon = officer.my_weapon
+	var/obj/item/melee/baton/vamp/baton = officer.my_backup_weapon
+	TEST_ASSERT(istype(weapon) && officer.npc_draw_weapon(), "Failed to draw the officer's issued firearm")
+	TEST_ASSERT(istype(baton) && baton.loc == officer && !officer.is_holding(baton), "Expected the officer's stowed baton")
 
 	weapon.shoot_with_empty_chamber(officer)
 

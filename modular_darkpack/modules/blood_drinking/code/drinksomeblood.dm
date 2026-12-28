@@ -10,26 +10,32 @@
 
 	return TRUE
 
+/// A willing donor does not bypass the Victim of the Masquerade flaw.
+/mob/living/carbon/human/proc/passes_feeding_doubt(mob/living/drunk_from)
+	if(!HAS_TRAIT(src, TRAIT_VICTIM_OF_THE_MASQUERADE))
+		return TRUE
+	var/datum/quirk/darkpack/victim_of_the_masquerade/votm = get_quirk(/datum/quirk/darkpack/victim_of_the_masquerade)
+	if(!votm)
+		return TRUE
+	if(!votm.victim_of_the_masquerade_roll)
+		votm.victim_of_the_masquerade_roll = new()
+	if(votm.victim_of_the_masquerade_roll.st_roll(src, drunk_from) == ROLL_SUCCESS)
+		return TRUE
+	to_chat(src, span_warning("Нет... это не по-настоящему. Я не могу этого делать!.."))
+	SEND_SOUND(src, sound('modular_darkpack/modules/blood_drinking/sounds/need_blood.ogg', volume = 75))
+	Unconscious(5 SECONDS)
+	SEND_SIGNAL(src, COMSIG_PATH_HIT, -1, 0, FALSE)
+	return FALSE
+
 /mob/living/carbon/human/proc/drinksomeblood(mob/living/drunk_from, first_drink = FALSE)
 	COOLDOWN_START(src, drinkblood_use_cd, 3 SECONDS)
 	update_drinking_overlay(drunk_from)
 	if(!HAS_TRAIT(src, TRAIT_PAINFUL_VAMPIRE_KISS))
 		drunk_from.apply_status_effect(/datum/status_effect/kissed)
 
-	if(HAS_TRAIT(src, TRAIT_VICTIM_OF_THE_MASQUERADE))
-		var/datum/quirk/darkpack/victim_of_the_masquerade/votm = src.get_quirk(/datum/quirk/darkpack/victim_of_the_masquerade)
-		if(votm)
-			if(!votm.victim_of_the_masquerade_roll)
-				votm.victim_of_the_masquerade_roll = new()
-			var/result = votm.victim_of_the_masquerade_roll.st_roll(src, drunk_from)
-			if(result != ROLL_SUCCESS)
-				to_chat(src, span_warning("Нет... это не по-настоящему. Я не могу этого делать!.."))
-				SEND_SOUND(src, sound('modular_darkpack/modules/blood_drinking/sounds/need_blood.ogg', volume = 75))
-				Unconscious(5 SECONDS)
-				SEND_SIGNAL(src, COMSIG_PATH_HIT, -1, 0, FALSE)
-				remove_drinking_overlay(drunk_from)
-				return
-
+	if(!passes_feeding_doubt(drunk_from))
+		remove_drinking_overlay(drunk_from)
+		return
 
 	if(HAS_TRAIT(src, TRAIT_BLOODY_SUCKER))
 		src.emote("moan")
@@ -37,7 +43,7 @@
 
 	if(isnpc(drunk_from))
 		var/mob/living/carbon/human/npc/NPC = drunk_from
-		NPC.danger_source = null
+		NPC.clear_npc_threat()
 		// drunk_from.Stun(40) //NPCs don't get to resist // CORVAX EDIT
 
 	if(drunk_from.blood_volume <= BLOOD_VOLUME_BAD)

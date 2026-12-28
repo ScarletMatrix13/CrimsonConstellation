@@ -374,6 +374,7 @@
 		attack_roll.applicable_stats = list(attacking_item.st_attack_ability, attacking_item.st_attack_attribute)
 		attack_roll.difficulty = attacking_item.attack_difficulty
 		var/attack_roll_result = attack_roll.st_roll(user, src, using_item = attacking_item)
+		LAZYSET(attack_modifiers, MELEE_ROLL_FAILED, attack_roll_result != ROLL_SUCCESS)
 
 		// What i want to do is acctually have it return if not success. But that creates bad visual feedback as all the FX still play. just give them them SOME damage..
 		if(attack_roll_result == ROLL_SUCCESS)

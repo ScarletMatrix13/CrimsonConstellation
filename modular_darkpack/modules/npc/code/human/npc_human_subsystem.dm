@@ -97,8 +97,8 @@ SUBSYSTEM_DEF(humannpcpool)
 	if(continuing)
 		if(COOLDOWN_FINISHED(npc, dormancy_check_cooldown) && isturf(npc.loc) && npc.can_npc_move())
 			npc.npc_is_dormant()
-	else if(!npc.dormant || npc.danger_source || npc.pulledby || COOLDOWN_FINISHED(npc, dormancy_check_cooldown) \
-		|| (!npc.staying && !npc.walktarget && COOLDOWN_FINISHED(npc, choose_path_cooldown)))
+	else if(!npc.dormant || npc.danger_source || npc.pulledby || npc.fleeing_from || npc.patrol_search \
+		|| COOLDOWN_FINISHED(npc, dormancy_check_cooldown) || (npc.needs_route() && COOLDOWN_FINISHED(npc, choose_path_cooldown)))
 		npc.handle_automated_movement()
 
 	// A signal raised by the decision may already have scheduled the next one.
@@ -109,11 +109,11 @@ SUBSYSTEM_DEF(humannpcpool)
 /// Active behaviour runs next pass. Only sleep and an unchanged patrol may wait.
 /datum/controller/subsystem/humannpcpool/proc/next_batch(mob/living/carbon/human/npc/npc, continuing)
 	var/due = min(npc.dormancy_check_cooldown, world.time + 2 SECONDS)
-	if(due <= world.time + wait || npc.danger_source || npc.pulledby || npc.fleeing_from)
+	if(due <= world.time + wait || npc.danger_source || npc.pulledby || npc.fleeing_from || npc.patrol_search)
 		return ready
 
 	if(npc.dormant)
-		if(!npc.staying && !npc.walktarget)
+		if(npc.needs_route())
 			due = min(due, npc.choose_path_cooldown)
 			if(due <= world.time + wait)
 				return ready

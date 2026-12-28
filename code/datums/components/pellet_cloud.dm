@@ -115,8 +115,11 @@
 	var/original_ignored_faction = shell.loaded_projectile.get_faction()
 	var/original_ignored_allies = shell.loaded_projectile.allies
 
+	// CRIMSON EDIT ADD - resolve NPC impact effects once per victim and shell.
+	var/list/npc_impact_targets = list()
 	for(var/i in 1 to num_pellets)
 		shell.ready_proj(target, user, SUPPRESSED_VERY, zone_override, fired_from)
+		shell.loaded_projectile.npc_impact_targets = npc_impact_targets
 		if(distro)
 			if(randomspread)
 				spread = round((rand() - 0.5) * distro)

@@ -502,6 +502,19 @@
 	if(!user || !firing_burst)
 		firing_burst = FALSE
 		return FALSE
+	if(isnpc(user) && !user.client && !user.mind && istype(src, /obj/item/gun/ballistic))
+		// A queued NPC shot must not interrupt a new owner's burst.
+		if(loc != user)
+			return FALSE
+		if(user.get_active_held_item() != src)
+			firing_burst = FALSE
+			return FALSE
+		// Let the remaining timers expire before the AI can reload. Otherwise
+		// a short final Uzi burst can fire its last shots from the next magazine.
+		if(!chambered?.loaded_projectile)
+			if(iteration >= burst_size)
+				firing_burst = FALSE
+			return FALSE
 	if(!issilicon(user))
 		if(iteration > 1 && !(user.is_holding(src))) //for burst firing
 			firing_burst = FALSE
