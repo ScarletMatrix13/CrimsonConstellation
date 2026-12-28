@@ -17,7 +17,10 @@
 
 /// Check self-defence before Aggro() changes combat state. Only the victim reacts to a shove.
 /mob/living/carbon/human/npc/proc/handle_attacked(datum/source, atom/attacker, attack_flags)
-	var/alert_witnesses = !(attack_flags & (ATTACKER_STAMINA_ATTACK | ATTACKER_SHOVING))
+	// The relay sees a right click before the block roll. Only DISARM_HIT counts.
+	if(attack_flags & ATTACKER_SHOVING)
+		return
+	var/alert_witnesses = !(attack_flags & ATTACKER_STAMINA_ATTACK)
 	var/self_defence = alert_witnesses && is_attacker_defending(attacker)
 	Aggro(attacker, TRUE)
 	if(!alert_witnesses || QDELETED(src))
@@ -68,6 +71,7 @@
 		return
 	if(new_threat)
 		stop_npc_movement()
+		reset_patrol()
 		SShumannpcpool.wake(src)
 	if(!has_weapon && !aggressive && !pulledby)
 		SSnpcreactions.request(src, attacked || provoked)
@@ -199,8 +203,12 @@
 	thief.issue_theft_warrant()
 
 /mob/living/carbon/human/npc/proc/check_for_criminals()
-	for(var/mob/living/carbon/human/criminal in oviewers(4, src))
-		if(!criminal.warrant || criminal.handcuffed)
+	if(mind || client || is_blind())
+		return
+	for(var/mob/living/carbon/human/criminal in oview(4, src))
+		if(!criminal.warrant || criminal.handcuffed || criminal.stat == DEAD || HAS_TRAIT(criminal, TRAIT_OBFUSCATED))
+			continue
+		if(criminal.invisibility > see_invisible)
 			continue
 
 		Aggro(criminal, FALSE)
@@ -224,7 +232,7 @@
 
 /// Called on the ordinary AI schedule. Extra hits cannot grant extra attacks.
 /mob/living/carbon/human/npc/proc/respond_to_danger(mob/living/target)
-	if(target == src || QDELETED(target) || target.stat == DEAD)
+	if(target == src || QDELETED(target) || (isliving(target) && target.stat == DEAD))
 		end_combat()
 		return
 	if(!has_weapon && !aggressive)
@@ -234,8 +242,9 @@
 
 	if(danger_source != target || QDELETED(target))
 		return
-	var/target_is_incapacitated = IS_UNCONSCIOUS_OR_CRIT(target) || HAS_TRAIT(target, TRAIT_TORPOR)
-	if(target_is_incapacitated)
+	// A downed suspect on another floor is out of reach of the chase loop.
+	// In that case the usual loss-of-contact timeout must still run.
+	if(isliving(target) && target.z == z && (IS_UNCONSCIOUS_OR_CRIT(target) || HAS_TRAIT(target, TRAIT_TORPOR)))
 		if(!has_weapon && !aggressive)
 			end_combat()
 		return
@@ -247,22 +256,24 @@
 /mob/living/carbon/human/npc/proc/attack_and_pursue(mob/living/target)
 	if(pulledby && !can_fight_held(target))
 		return FALSE
-	if(!spawned_weapon && has_weapon)
-		npc_draw_weapon()
-	if(spawned_weapon && get_active_held_item() != my_weapon)
-		has_weapon = FALSE
-	if(danger_source != target || QDELETED(target))
+	var/ready_to_attack = prepare_npc_attack()
+	if(QDELETED(src) || danger_source != target || QDELETED(target))
 		return FALSE
 
-	var/attack_params
-	if(istype(get_active_held_item(), /obj/item/melee/baton/vamp))
-		attack_params = "right=1"
-	ClickOn(target, attack_params)
-	if(QDELETED(src) || QDELETED(target))
-		return FALSE
-	mark_attacking(target)
-	if(danger_source != target)
-		return FALSE
+	// Reloading consumes no extra attacks. Keep pursuit and the fight timeout
+	// running, unless this civilian just lost the last usable weapon.
+	if(!has_weapon && !aggressive)
+		if(!pulledby)
+			start_fleeing(target)
+		return TRUE
+	if(ready_to_attack)
+		var/attack_params = istype(get_active_held_item(), /obj/item/melee/baton/vamp) ? "right=1" : null
+		ClickOn(target, attack_params)
+		if(QDELETED(src) || QDELETED(target))
+			return FALSE
+		mark_attacking(target)
+		if(danger_source != target)
+			return FALSE
 
 	face_atom(target)
 	if(danger_source != target || QDELETED(target))
@@ -270,6 +281,16 @@
 	if(!pulledby)
 		start_routine_walk(/datum/move_loop/has_target/dist_bound/move_to/npc_chase, target, 1)
 	return TRUE
+
+/// Losing sight through a power and losing the attacker to deletion must
+/// both release the chase and combat stance before the return walk.
+/mob/living/carbon/human/npc/proc/clear_npc_threat()
+	if(!danger_source)
+		return
+	if(QDELETED(src) || stat == DEAD || mind || client)
+		danger_source = null
+		return
+	end_combat()
 
 /mob/living/carbon/human/npc/proc/end_combat()
 	if(grab_response?.counter_target)
@@ -279,7 +300,8 @@
 	danger_source = null
 	if(has_weapon && spawned_weapon)
 		finish_weapon_use()
-	walktarget = ChoosePath()
+	reset_patrol()
+	SShumannpcpool.wake(src)
 
 	set_combat_mode(FALSE)
 	if(move_intent == MOVE_INTENT_RUN)

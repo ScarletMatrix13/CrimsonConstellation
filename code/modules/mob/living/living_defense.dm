@@ -903,6 +903,10 @@
 	var/append_message = weapon ? " with [weapon]" : ""
 
 	// DARKPACK EDIT ADD START - DISARM ROLLING
+	// NPC equipment already rolled on DISARM_HIT. Do not report a second,
+	// unsuccessful disarm against the remaining no-drop weapon.
+	if(target_held_item && HAS_TRAIT_FROM(target_held_item, TRAIT_NODROP, NPC_ITEM_TRAIT))
+		target_held_item = null
 	if(target_held_item)
 		var/disarm_difficulty = target.st_get_stat(STAT_STRENGTH)
 		var/disarm_roll = SSroll.storyteller_roll_datum(src, target, /datum/storyteller_roll/damage/attacker_disarm)

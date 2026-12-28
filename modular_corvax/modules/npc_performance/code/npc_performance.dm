@@ -4,7 +4,7 @@
 		return
 	start_routine_walk(/datum/move_loop/has_target/dist_bound/move_to/npc, target, 0)
 
-/// The full path search runs only when a straight step is blocked, it costs far more than the step itself
+/// Patrol owns its route. Combat and player-driven movement use separate loops.
 /datum/move_loop/has_target/dist_bound/move_to/npc
 
 /datum/move_loop/has_target/dist_bound/move_to/npc/loop_stopped()
@@ -13,19 +13,11 @@
 		SShumannpcpool.wake(moving)
 
 /datum/move_loop/has_target/dist_bound/move_to/npc/move()
-	if(!check_dist())
+	var/mob/living/carbon/human/npc/walker = moving
+	if(walker.walktarget != target || !walker.walktarget || walker.danger_source || !walker.can_npc_move())
+		qdel(src)
 		return MOVELOOP_FAILURE
-	var/atom/old_loc = moving.loc
-	var/update_dir = !(flags & MOVEMENT_LOOP_NO_DIR_UPDATE)
-	var/turf/next = get_step_towards(moving, target)
-	if(next && !next.is_blocked_turf(exclude_mobs = TRUE, source_atom = moving))
-		moving.Move(next, get_dir(moving, next), FALSE, update_dir)
-	if(QDELETED(moving))
-		return MOVELOOP_FAILURE
-	if(moving.loc == old_loc)
-		next = get_step_to(moving, target)
-		moving.Move(next, get_dir(moving, next), FALSE, update_dir)
-	return old_loc != moving?.loc ? MOVELOOP_SUCCESS : MOVELOOP_FAILURE
+	return walker.advance_patrol(!(flags & MOVEMENT_LOOP_NO_DIR_UPDATE)) ? MOVELOOP_SUCCESS : MOVELOOP_FAILURE
 
 /// A normal standing civilian blocks another solid walker. This is the
 /// common negative result of Cross -> CanPass -> living.CanAllowThrough.
@@ -54,12 +46,13 @@
 /mob/living/carbon/human/npc/proc/life_can_wait()
 	return !client && !danger_source && !on_fire && npc_is_dormant()
 
-/// Nobody can see a wandering NPC this far from every player, so it skips the steps and lets the stuck teleport carry it instead
+/// Distant walkers leave the fast movement queue and progress at Life cadence.
 /mob/living/carbon/human/npc/proc/npc_is_dormant()
 	if(!COOLDOWN_FINISHED(src, dormancy_check_cooldown))
 		return dormant
 	COOLDOWN_START(src, dormancy_check_cooldown, 2 SECONDS)
-	var/now_dormant = !player_nearby()
+	// A push into deep water needs a normal-speed escape even out of sight.
+	var/now_dormant = !npc_open_water(loc) && !player_nearby()
 	if(now_dormant && !dormant)
 		stop_npc_movement()
 	dormant = now_dormant

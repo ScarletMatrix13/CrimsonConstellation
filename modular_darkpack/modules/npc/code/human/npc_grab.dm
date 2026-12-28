@@ -162,8 +162,9 @@
 
 /mob/living/carbon/human/npc/proc/counter_once(datum/npc_grab/response, mob/living/target)
 	var/obj/item/weapon = target.get_active_held_item()
-	if(has_weapon && !spawned_weapon)
-		npc_draw_weapon()
+	if(has_weapon && !prepare_npc_attack())
+		finish_counter(response)
+		return
 	if(grab_response != response || !can_counter(target))
 		finish_counter(response)
 		return

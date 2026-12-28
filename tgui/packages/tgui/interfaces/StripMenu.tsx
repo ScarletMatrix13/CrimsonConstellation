@@ -300,6 +300,7 @@ type StripMenuItem =
       | ({
           icon: string;
           icon_state: string;
+          icon_overlays?: string[];
           name: string;
           obscured: ObscuringLevel;
         } & AlternateActions)
@@ -357,16 +358,31 @@ export const StripMenu = (props) => {
                   if (item === null) {
                     tooltip = slot.displayName;
                   } else if ('name' in item) {
-                    content = (
+                    const renderLayer = (state: string) => (
                       <DmIcon
+                        key={state}
                         icon={item.icon}
-                        icon_state={item.icon_state}
-                        width="64px"
-                        height="64px"
+                        icon_state={state}
+                        width={BUTTON_DIMENSIONS}
+                        height={BUTTON_DIMENSIONS}
                         style={{
+                          gridArea: '1 / 1',
                           verticalAlign: 'middle',
                         }}
                       />
+                    );
+                    content = item.icon_overlays ? (
+                      <Box
+                        style={{
+                          display: 'inline-grid',
+                          verticalAlign: 'middle',
+                        }}
+                      >
+                        {renderLayer(item.icon_state)}
+                        {item.icon_overlays.map(renderLayer)}
+                      </Box>
+                    ) : (
+                      renderLayer(item.icon_state)
                     );
 
                     tooltip = item.name;

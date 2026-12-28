@@ -326,18 +326,17 @@
 	var/release_npc_item = victim == source && HAS_TRAIT_FROM_ONLY(item, TRAIT_NODROP, NPC_ITEM_TRAIT)
 	if(release_npc_item)
 		REMOVE_TRAIT(item, TRAIT_NODROP, NPC_ITEM_TRAIT)
-	if (!item.doStrip(user, source))
-		if(release_npc_item && item.loc == source)
-			ADD_TRAIT(item, TRAIT_NODROP, NPC_ITEM_TRAIT)
+	var/stripped = item.doStrip(user, source)
+	// Movement releases NPC ownership. Emptying a bag may leave it equipped.
+	if(release_npc_item && !QDELETED(item) && item.loc == source)
+		ADD_TRAIT(item, TRAIT_NODROP, NPC_ITEM_TRAIT)
+	if(!stripped)
 		return FALSE
 
 	user.log_message("has stripped [key_name(source)] of [item].", LOG_ATTACK, color="red")
 	source.log_message("has been stripped of [item] by [key_name(user)].", LOG_VICTIM, color="orange", log_globally=FALSE)
 	if(victim == source && !QDELETED(victim) && !QDELETED(user) && !QDELETED(item))
 		if(item.loc != source || (stored_before && length(item.atom_storage?.real_location?.contents) < stored_before))
-			if(release_npc_item)
-				victim.UnregisterSignal(item, COMSIG_QDELETING)
-				victim.forget_sticky_item(item)
 			if(item.loc != source)
 				user.put_in_active_hand(item)
 			victim.react_to_theft(user)
@@ -375,6 +374,10 @@
 		get_asset_datum(/datum/asset/simple/inventory),
 	)
 
+/// Optional, aligned DMI states from the item's own icon, in draw order.
+/obj/item/proc/get_strip_icon_overlays()
+	return null
+
 /datum/strip_menu/ui_data(mob/user)
 	var/list/data = list()
 
@@ -407,6 +410,9 @@
 		if (!isnull(item))
 			result["icon"] = item.icon
 			result["icon_state"] = item.icon_state
+			var/list/icon_overlays = item.get_strip_icon_overlays()
+			if(length(icon_overlays))
+				result["icon_overlays"] = icon_overlays
 			result["name"] = item.name
 		result["alternate"] = item_data.get_alternate_actions(owner, user, item)
 		list_clear_nulls(result["alternate"])

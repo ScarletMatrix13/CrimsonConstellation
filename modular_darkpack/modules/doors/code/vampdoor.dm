@@ -54,6 +54,37 @@
 /obj/structure/vampdoor/CanAStarPass(to_dir, datum/can_pass_info/pass_info)
 	return !density || !locked
 
+/// These hooks run after the interaction and hit checks, before damage can
+/// destroy the door. A blow still makes noise when the door absorbs it.
+/obj/structure/vampdoor/attacked_by(obj/item/attacking_item, mob/living/user, list/modifiers, list/attack_modifiers)
+	if(!door_broken && attacking_item.force > 0 && CALCULATE_FORCE(attacking_item, attack_modifiers) > 0)
+		alert_npc_security(user)
+	return ..()
+
+/obj/structure/vampdoor/bullet_act(obj/projectile/hitting_projectile, def_zone, piercing_hit = FALSE, blocked = null)
+	if(!door_broken && isliving(hitting_projectile.firer) && hitting_projectile.is_hostile_projectile() && hitting_projectile.first_npc_impact(src))
+		alert_npc_security(hitting_projectile.firer)
+	return ..()
+
+/obj/structure/vampdoor/attack_hulk(mob/living/carbon/human/user)
+	if(!door_broken)
+		alert_npc_security(user)
+	return ..()
+
+/obj/structure/vampdoor/attack_generic(mob/user, damage_amount = 0, damage_type = BRUTE, damage_flag = 0, sound_effect = 1, armor_penetration = 0)
+	if(!door_broken && damage_amount > 0 && isliving(user) && (user.client || user.mind))
+		alert_npc_security(user)
+	return ..()
+
+/// Ignore flying debris, including the door panel thrown by a successful bash.
+/obj/structure/vampdoor/hitby(atom/movable/hit_by, skipcatch, hitpush, blocked, datum/thrownthing/throwingdatum)
+	if(!door_broken && !blocked && isitem(hit_by) && hit_by.throwforce > 0 \
+		&& throwingdatum?.initial_target?.resolve() == src && !throwingdatum.gentle)
+		var/mob/living/thrower = throwingdatum.get_thrower()
+		if(istype(thrower))
+			alert_npc_security(thrower)
+	return ..()
+
 // DARKPACK TODO - examinetext on these doors
 /* Examine text will need to be reworked but im not sure on the probailites for rolls considering botches as well.
 /obj/structure/vampdoor/examine(mob/user)
@@ -223,10 +254,10 @@
 /obj/structure/vampdoor/attack_hand_secondary(mob/user, list/modifiers)
 	. = ..()
 	if(. == SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN)
-		return
+		return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
 	if(door_broken)
 		to_chat(user, span_warning("Двери здесь больше нет."))
-		return
+		return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
 	var/mob/living/living_user = user
 	if(living_user.combat_mode)
 		if(ishuman(user))
@@ -236,6 +267,9 @@
 			bash_roll.difficulty = bash_difficulty
 			bash_roll.successes_needed = bash_successes_needed
 			var/roll = bash_roll.st_roll(user, src)
+			if(roll == ROLL_COOLDOWN)
+				return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
+			alert_npc_security(human_user)
 			switch(roll)
 				if(ROLL_SUCCESS)
 					to_chat(human_user, span_danger("Вы замахиваетесь, чтобы вышибить дверь..."))
@@ -260,6 +294,8 @@
 					to_chat(user, span_danger("Вы ударили по двери и отбили себе плечо!"))
 					human_user.adjust_brute_loss(1 LETHAL_TTRPG_DAMAGE, user.get_active_hand())
 					addtimer(CALLBACK(src, PROC_REF(reset_transform)), 2)
+			// A bash has already handled the click. Do not follow it with a knock.
+			return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
 	else
 		var/has_keys = FALSE
 		for(var/obj/item/vamp/keys/found_key in user)
@@ -358,12 +394,9 @@
 			return TRUE
 
 /obj/structure/vampdoor/proc/try_keys(mob/living/user, obj/item/vamp/keys/key_used, need_key = TRUE)
-	/*
-	if(key_used != user.get_active_hand())
-		if(!do_after(human_user, 0.5 SECONDS, src, interaction_key = DOAFTER_SOURCE_DOOR))
-			return
-	*/
 	if(need_key)
+		if(QDELETED(key_used))
+			return FALSE
 		to_chat(user, span_notice("Вы пробуете открыть [src] при помощи [key_used.declent_ru(ACCUSATIVE)]."))
 	else
 		to_chat(user, span_notice("Вы поворачиваете замок [src]."))
@@ -371,6 +404,8 @@
 	if(door_broken)
 		to_chat(user, span_warning("Двери здесь больше нет."))
 		return
+	if(!need_key)
+		return toggle_lock(user)
 	if(key_used.roundstart_fix)
 		lock_id = pick(key_used.accesslocks)
 		key_used.roundstart_fix = FALSE
@@ -378,8 +413,6 @@
 		for(var/i in key_used.accesslocks)
 			if(i == lock_id)
 				return toggle_lock(user)
-	if(!need_key)
-		return toggle_lock(user)
 
 /obj/structure/vampdoor/proc/toggle_lock(mob/living/user)
 	playsound(src, lock_sound, 75, TRUE)

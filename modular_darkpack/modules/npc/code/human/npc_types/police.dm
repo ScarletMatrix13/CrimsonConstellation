@@ -15,16 +15,25 @@
 
 	equip_npc_handcuffs()
 
+/// A resident normally returns to its post even when staying. Custody takes
+/// precedence over that return, but must not strand an officer in water.
+/mob/living/carbon/human/npc/police/needs_route()
+	if((arresting_criminal || arrested_criminal) && !npc_open_water(loc))
+		return FALSE
+	return ..()
+
 /mob/living/carbon/human/npc/police/Life()
 	. = ..()
 
 	if(arresting_criminal)
 		return
 	if(arrested_criminal)
-		if(!QDELETED(arrested_criminal) && arrested_criminal.handcuffed)
+		if(!QDELETED(arrested_criminal) && arrested_criminal.stat != DEAD && arrested_criminal.handcuffed)
 			return
 		arrested_criminal = null
 		staying = was_staying_before_arrest
+		COOLDOWN_RESET(src, choose_path_cooldown)
+		SShumannpcpool.wake(src)
 
 	if (IS_UNCONSCIOUS_OR_CRIT(src))
 		return
@@ -47,7 +56,7 @@
 	if(ishuman(target))
 		human_target = target
 
-	if(human_target && can_arrest_criminal(human_target))
+	if(human_target && human_target.z == z && can_arrest_criminal(human_target))
 		if(arresting_criminal == human_target)
 			return
 
@@ -105,11 +114,12 @@
 		return
 
 	cuffs.attempt_to_cuff(target, src)
-	if(QDELETED(src))
+	// A direct attack may have interrupted this arrest during the do_after.
+	if(QDELETED(src) || arresting_criminal != target)
 		return
 
 	arresting_criminal = null
-	if(QDELETED(target))
+	if(QDELETED(target) || target.stat == DEAD || (danger_source && danger_source != target))
 		staying = was_staying_before_arrest
 		return
 	if(target.handcuffed)
