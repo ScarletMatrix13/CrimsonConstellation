@@ -17,7 +17,6 @@
 		new /datum/data/vending_product("Трость", /obj/item/cane),
 		new /datum/data/vending_product("Белая трость", /obj/item/cane/white),
 		new /datum/data/vending_product("Костыль", /obj/item/cane/crutch),
-		new /datum/data/vending_product("Анализатор здоровья", /obj/item/healthanalyzer, 150),
 		new /datum/data/vending_product("Деревянный костыль", /obj/item/cane/crutch/wood),
 		new /datum/data/vending_product("Пустой пакет для крови", /obj/item/reagent_containers/blood/empty),
 		new /datum/data/vending_product("Жгут", /obj/item/tourniquet, 100),
