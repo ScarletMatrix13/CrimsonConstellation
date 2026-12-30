@@ -34,6 +34,7 @@
 		new /datum/data/vending_product("Аптечка от ожогов", /obj/item/storage/medkit/darkpack/burn, 600),
 		new /datum/data/vending_product("Аптечка от отравлений", /obj/item/storage/medkit/darkpack/tox, 700),
 		new /datum/data/vending_product("Аптечка от травм", /obj/item/storage/medkit/darkpack/brute, 700),
+		new /datum/data/vending_product("Сумка с хирургическим набором", /obj/item/storage/backpack/duffelbag/sec/surgery, 200),
 		new /datum/data/vending_product("Аптечка от удушья", /obj/item/storage/medkit/darkpack/oxy, 700),
 // CRIMSON EDIT ADD END - Medkit to Pharmacy
 // CRIMSON EDIT ADD START - Shop Inventories Additions

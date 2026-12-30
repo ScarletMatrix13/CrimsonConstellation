@@ -11,7 +11,7 @@
 	result = /obj/item/grenade/pipebomb
 	category = CAT_WEAPON_RANGED
 	crafting_flags = CRAFT_SKIP_MATERIALS_PARITY
-	skill_dots_minimum = 3
+	skill_dots_minimum = 0
 
 
 
@@ -28,7 +28,8 @@
 	result = /obj/item/grenade/c4/pipebomb_ied
 	category = CAT_WEAPON_RANGED
 	crafting_flags = CRAFT_SKIP_MATERIALS_PARITY
-	skill_dots_minimum = 4
+	skill_dots_minimum = 0
+	
 /datum/crafting_recipe/pipe
 	name = "a pipe"
 	tool_behaviors = list(TOOL_WRENCH)
@@ -46,5 +47,5 @@
 	time = 2 SECONDS
 	category = CAT_CHEMISTRY
 	crafting_flags = CRAFT_SKIP_MATERIALS_PARITY
-	skill_dots_minimum = 3
+	skill_dots_minimum = 0
 // CORVAX edit end
