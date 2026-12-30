@@ -309,10 +309,23 @@
 /datum/unit_test/npc_police_equipment/Run()
 	var/mob/living/carbon/human/npc/police/officer = allocate(/mob/living/carbon/human/npc/police)
 	TEST_ASSERT_EQUAL(officer.my_backup_weapon_type, /obj/item/melee/baton/vamp, "NPC police should keep a baton as a backup weapon")
+	TEST_ASSERT_EQUAL(officer.extra_mags, 3, "NPC police should receive one extra weapon magazine")
+	TEST_ASSERT_EQUAL(officer.role_weapons_chances[/mob/living/carbon/human/npc/bandit][/obj/item/gun/ballistic/automatic/darkpack/mac10], 8, \
+		"Braddock 9mm should spawn three times less often")
+	TEST_ASSERT_EQUAL(officer.st_get_stat(STAT_STAMINA), 3, "NPC police should have stamina 3")
+	TEST_ASSERT_EQUAL(officer.st_get_stat(STAT_STRENGTH), 3, "NPC police should have strength 3")
+	TEST_ASSERT_EQUAL(officer.st_get_stat(STAT_DEXTERITY), 3, "NPC police should have dexterity 3")
 	if(!istype(officer.l_store, /obj/item/restraints/handcuffs) && !istype(officer.r_store, /obj/item/restraints/handcuffs))
 		officer.equip_npc_handcuffs()
 	TEST_ASSERT(istype(officer.l_store, /obj/item/restraints/handcuffs) || istype(officer.r_store, /obj/item/restraints/handcuffs), \
 		"NPC police should have handcuffs in a pocket")
+
+/datum/unit_test/npc_guard_restraints/Run()
+	var/mob/living/carbon/human/npc/guard/guard = allocate(/mob/living/carbon/human/npc/guard)
+	TEST_ASSERT(istype(guard.l_store, /obj/item/restraints/handcuffs/cable/zipties) \
+		|| istype(guard.r_store, /obj/item/restraints/handcuffs/cable/zipties), \
+		"NPC guards should have zipties in a pocket")
+	TEST_ASSERT(guard.is_private_guard(), "NPC guard should be recognised as private guard")
 
 /datum/unit_test/npc_police_arrest_policy/Run()
 	var/mob/living/carbon/human/npc/police/officer = allocate(/mob/living/carbon/human/npc/police)
@@ -322,6 +335,17 @@
 	suspect.SetUnconscious(5 SECONDS, TRUE)
 
 	TEST_ASSERT(officer.can_arrest_criminal(suspect), "Police should be able to arrest an incapacitated low-point suspect")
+	suspect.SetUnconscious(0, TRUE)
+	suspect.adjust_stamina_loss(suspect.max_stamina)
+	TEST_ASSERT(officer.can_arrest_criminal(suspect), "Police should arrest a player in a stamina knockout")
+	suspect.set_stamina_loss(0)
+	officer.mark_arrest_target(suspect)
+	TEST_ASSERT(officer.can_arrest_criminal(suspect), "Police should arrest a conscious attacker marked for arrest")
+	officer.clear_arrest_target(suspect)
+	for(var/i in 1 to 4)
+		TEST_ASSERT_EQUAL(officer.record_police_attack(suspect, i == 4), i >= 4, \
+			"Repeated police attacks should escalate to lethal response")
+	TEST_ASSERT(!officer.is_arrest_target(suspect), "A repeatedly attacking suspect should no longer be an arrest target")
 	suspect.warrant_points = 6
 	TEST_ASSERT(!officer.can_arrest_criminal(suspect), "Police should not arrest a suspect above five wanted points")
 	suspect.warrant_points = 5

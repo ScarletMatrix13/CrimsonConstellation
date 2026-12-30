@@ -63,6 +63,9 @@
 				if(HAS_TRAIT(src, TRAIT_PACIFISM) || HAS_TRAIT(src, TRAIT_NO_THROWING))
 					to_chat(src, span_notice("Вы осторожно отпускаете [throwable_mob.declent_ru(ACCUSATIVE)]."))
 					return FALSE
+				var/mob/living/carbon/human/npc/npc_throwable = throwable_mob
+				if(npc_throwable)
+					npc_throwable.mark_grab_throw(src)
 	else
 		thrown_thing = held_item.on_thrown(src, target)
 	if(!thrown_thing)

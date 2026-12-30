@@ -36,6 +36,7 @@
 		CRASH("Bouncer created using default type, please use a child of this type in mapping.")
 
 	AssignSocialRole(our_role)
+	equip_npc_handcuffs(/obj/item/restraints/handcuffs/cable/zipties)
 
 	RegisterSignal(src, COMSIG_MOB_STATCHANGE, PROC_REF(stat_change_process_is_guarding))
 

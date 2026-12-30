@@ -7,6 +7,8 @@
 	var/hostile = FALSE
 	var/is_criminal = FALSE
 	var/list/spotted_bodies = list()
+	var/mob/living/carbon/human/restraining_guard_target
+	var/guard_arrest_crime_name = "нападение"
 
 /mob/living/carbon/human/npc/Initialize(mapload)
 	. = ..()
@@ -94,6 +96,7 @@
 	my_backup_weapon_type = null
 	my_backup_weapon = null
 	spotted_bodies = null
+	restraining_guard_target = null
 	drop_on_death_list = null
 	GLOB.npc_list -= src
 	GLOB.alive_npc_list -= src

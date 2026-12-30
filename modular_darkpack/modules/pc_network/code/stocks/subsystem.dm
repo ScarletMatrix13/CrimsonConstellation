@@ -130,7 +130,7 @@ SUBSYSTEM_DEF(stocks)
 	var/mob/living/carbon/human/H = user
 	if(!istype(H))
 		return 0
-	return clamp(H.st_get_stat(STAT_FINANCE) || 0, 0, 5)
+	return clamp(H.st_get_stat(STAT_FINANCE) || 0, 0, 10)
 
 /datum/controller/subsystem/stocks/proc/tax_rate_for(dots)
 	return max(0, STOCK_TAX_BASE - (dots * STOCK_TAX_PER_DOT))

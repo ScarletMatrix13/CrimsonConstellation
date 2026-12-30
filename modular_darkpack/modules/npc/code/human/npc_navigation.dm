@@ -54,6 +54,7 @@
 /datum/npc_route_search
 	var/turf/origin
 	var/turf/preferred
+	var/turf/target
 	var/turf/alternative
 	var/turf/avoid
 	var/leaving_water
@@ -62,12 +63,15 @@
 	var/finished = FALSE
 	var/datum/can_pass_info/access_info
 
-/datum/npc_route_search/New(mob/living/carbon/human/npc/walker, turf/blocked)
+/datum/npc_route_search/New(mob/living/carbon/human/npc/walker, turf/blocked, turf/requested_target)
 	origin = walker.loc
 	parents[origin] = origin
 	avoid = blocked
 	leaving_water = npc_open_water(origin)
-	if(!leaving_water && !walker.inspection_site && walker.home_post && walker.npc_safe_post(walker.home_post))
+	target = requested_target
+	if(target)
+		preferred = target
+	else if(!leaving_water && !walker.inspection_site && walker.home_post && walker.npc_safe_post(walker.home_post))
 		preferred = walker.home_post
 	access_info = new(walker, no_id = TRUE)
 
@@ -79,7 +83,10 @@
 	var/end = min(cursor + NPC_SEARCH_SLICE, limit + 1)
 	while(cursor <= length(parents) && cursor < end)
 		var/turf/here = parents[cursor++]
-		if(leaving_water)
+		if(target)
+			if(here == target)
+				return finish(here)
+		else if(leaving_water)
 			if(npc_safe_ground(here))
 				return finish(here)
 		else if(walker.inspection_site)

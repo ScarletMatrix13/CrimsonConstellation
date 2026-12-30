@@ -2,6 +2,8 @@
 	action_delegations = list(
 		"increase_stat" = PROC_REF(increase_stat),
 		"decrease_stat" = PROC_REF(decrease_stat),
+		"increase_stat_full" = PROC_REF(increase_stat_full),
+		"decrease_stat_full" = PROC_REF(decrease_stat_full),
 		"reset_stats" = PROC_REF(reset_stats)
 	)
 
@@ -118,6 +120,20 @@
 	var/real_name = user.client.prefs.read_preference(/datum/preference/name/real_name)
 	user.log_message("increased stat '[stat_path.name]' from [old_value] to [new_value] on [real_name]", LOG_STATS)
 	return TRUE
+
+/datum/preference_middleware/stats/proc/increase_stat_full(list/params, mob/user)
+	SHOULD_NOT_SLEEP(TRUE)
+	var/changed = FALSE
+	while(increase_stat(params, user))
+		changed = TRUE
+	return changed
+
+/datum/preference_middleware/stats/proc/decrease_stat_full(list/params, mob/user)
+	SHOULD_NOT_SLEEP(TRUE)
+	var/changed = FALSE
+	while(decrease_stat(params, user))
+		changed = TRUE
+	return changed
 
 /datum/preference_middleware/stats/proc/decrease_stat(list/params, mob/user)
 	SHOULD_NOT_SLEEP(TRUE)

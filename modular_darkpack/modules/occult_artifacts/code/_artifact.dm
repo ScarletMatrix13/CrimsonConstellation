@@ -138,6 +138,7 @@
 	if(roll == ROLL_SUCCESS)
 		identify(artifact_identifier)
 		to_chat(artifact_identifier, span_cult("Вам удалось опознать предмет: это [declent_ru(NOMINATIVE)]!"))
+		SEND_SIGNAL(artifact_identifier, COMSIG_MASQUERADE_VIOLATION, "изучает оккультный артефакт")
 	else
 		to_chat(artifact_identifier, span_warning("Вы прекращаете изучать [declent_ru(ACCUSATIVE)]."))
 

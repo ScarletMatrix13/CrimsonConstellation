@@ -34,10 +34,15 @@
 
 /// Theft and grabbing are direct threats with their own dialogue, not damaging hits.
 /// Only an actual attack can set the attacker used by record_civilian_kill().
+/mob/living
+	var/last_warrant_crime_name
+
 /mob/living/carbon/human/npc/proc/Aggro(mob/living/threat, attacked = FALSE, provoked = FALSE)
 	if(stat == DEAD || QDELETED(src) || QDELETED(threat) || threat == src || HAS_TRAIT(threat, TRAIT_DEATHCOMA))
 		return
 	if(isnpc(threat) && !threat.client && !threat.mind)
+		return
+	if(is_player_law_enforcement(threat))
 		return
 
 	// A new attack or theft supersedes a pending one-off response to a pull.
@@ -79,6 +84,27 @@
 	if(!provoked)
 		call_for_help(attacked && !has_weapon && !aggressive)
 	return TRUE
+
+/mob/living/carbon/human/npc/proc/react_to_masquerade_violation(mob/living/breacher)
+	if(!breacher || QDELETED(breacher) || breacher == src || mind || client || stat == DEAD)
+		return
+	if(!issupernatural(breacher))
+		return
+	if(isnpc(breacher) && !breacher.client && !breacher.mind)
+		return
+	if(has_weapon || aggressive)
+		Aggro(breacher, attacked = TRUE, provoked = TRUE)
+		return
+	var/static/list/panic_phrases = list(
+		"Что это за хрень?!",
+		"О Господи!",
+		"Это не человек!",
+		"Уберите это чудовище!",
+	)
+	say_urgent(pick(panic_phrases))
+	fleeing_from = breacher
+	remember_combatant(breacher)
+	SShumannpcpool.wake(src)
 
 /mob/living/carbon/human/npc/proc/react_to_theft(mob/living/thief)
 	if(mind || client || !thief || (!thief.mind && !thief.client))
@@ -123,20 +149,17 @@
 	. = theft_roll.st_roll(thief, src)
 	qdel(theft_roll)
 
-/mob/living/proc/issue_theft_warrant()
+/mob/living/proc/issue_theft_warrant(crime_name = "кража")
 	if(ignores_warrant)
 		return FALSE
-
-	warrant = TRUE
-	SEND_SOUND(src, sound('modular_darkpack/modules/deprecated/sounds/sus.ogg', volume = 75))
-	to_chat(src, span_userdanger("<b>ПОДОЗРИТЕЛЬНОЕ ДЕЙСТВИЕ (кража)</b>"))
-	return TRUE
+	return add_warrant_point(crime_name)
 
 /mob/living/proc/add_warrant_point(crime_name)
 	if(ignores_warrant || QDELETED(src))
 		return FALSE
 	warrant_points++
 	warrant = TRUE
+	last_warrant_crime_name = crime_name
 	SEND_SOUND(src, sound('modular_darkpack/modules/deprecated/sounds/sus.ogg', volume = 75))
 	to_chat(src, span_userdanger("<b>ПОДОЗРИТЕЛЬНОЕ ДЕЙСТВИЕ ([crime_name])</b>"))
 	return TRUE
@@ -235,6 +258,27 @@
 	if(target == src || QDELETED(target) || (isliving(target) && target.stat == DEAD))
 		end_combat()
 		return
+	if(is_private_guard() && ishuman(target))
+		var/mob/living/carbon/human/human_target = target
+		if(human_target.handcuffed)
+			end_combat()
+			return
+		var/downed = IS_UNCONSCIOUS_OR_CRIT(human_target) || HAS_TRAIT(human_target, TRAIT_TORPOR) \
+			|| human_target.has_status_effect(/datum/status_effect/incapacitating/stamcrit) \
+			|| human_target.get_stamina_loss() >= human_target.max_stamina
+		if(downed)
+			if(human_target.z == z && !Adjacent(human_target))
+				face_atom(human_target)
+				start_routine_walk(/datum/move_loop/has_target/dist_bound/move_to/npc_chase, human_target, 1)
+				return
+			if(human_target.z == z && Adjacent(human_target) && restraining_guard_target != human_target)
+				var/obj/item/restraints/handcuffs/cuffs = get_npc_restraints()
+				if(cuffs)
+					restraining_guard_target = human_target
+					end_combat()
+					stop_npc_movement()
+					INVOKE_ASYNC(src, PROC_REF(attempt_guard_restraint), human_target, cuffs, guard_arrest_crime_name)
+					return
 	if(!has_weapon && !aggressive)
 		start_fleeing(target)
 	else if(!attack_and_pursue(target))

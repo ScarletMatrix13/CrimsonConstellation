@@ -81,6 +81,10 @@
 	// CORVAX EDIT ADD END
 	source.observe_masquerade_violation(player_breacher)
 
+	if(isnpc(source) && isliving(player_breacher))
+		var/mob/living/carbon/human/npc/npc_witness = source
+		npc_witness.react_to_masquerade_violation(player_breacher)
+
 	var/mutable_appearance/alert = mutable_appearance('icons/obj/storage/closet.dmi', "cardboard_special")
 	SET_PLANE_EXPLICIT(alert, ABOVE_LIGHTING_PLANE, source)
 	var/atom/movable/flick_visual/exclamation = source.flick_overlay_view(alert, 1 SECONDS)

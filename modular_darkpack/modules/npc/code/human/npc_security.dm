@@ -24,13 +24,27 @@
 		if(culprit.z == site.z && isturf(culprit.loc) && !officer.is_blind() && !HAS_TRAIT(culprit, TRAIT_OBFUSCATED) && !HAS_TRAIT(culprit, TRAIT_DEATHCOMA))
 			var/list/visible = view(DEFAULT_SIGHT_DISTANCE, officer)
 			if((src in visible) && (culprit in visible) && culprit.invisibility <= officer.see_invisible)
-				officer.Aggro(culprit, provoked = TRUE)
+				if(istype(officer, /mob/living/carbon/human/npc/police))
+					var/mob/living/carbon/human/npc/police/police_officer = officer
+					police_officer.mark_arrest_target(culprit)
+					police_officer.respond_to_danger(culprit)
+				else
+					officer.guard_arrest_crime_name = "выбивание двери"
+					officer.Aggro(culprit, provoked = TRUE)
 				continue
 		if(HAS_TRAIT(officer, TRAIT_DEAF))
 			continue
 		if(!listeners)
 			listeners = hearers(DEFAULT_SIGHT_DISTANCE, site)
 		if(officer in listeners)
+			if(culprit.z == site.z && isturf(culprit.loc) && !HAS_TRAIT(officer, TRAIT_DEAF))
+				if(istype(officer, /mob/living/carbon/human/npc/police))
+					var/mob/living/carbon/human/npc/police/police_officer = officer
+					police_officer.mark_arrest_target(culprit)
+					police_officer.respond_to_danger(culprit)
+				else
+					officer.guard_arrest_crime_name = "выбивание двери"
+					officer.Aggro(culprit, provoked = TRUE)
 			officer.inspect_door(site)
 
 /// Police cover their surroundings unless they are guarding a detainee.
@@ -58,6 +72,54 @@
 		if(inside && GLOB.npc_buildings[inside] == home_building)
 			return TRUE
 	return FALSE
+
+/mob/living/carbon/human/npc/proc/is_private_guard()
+	var/static/list/guard_roles = typecacheof(list(
+		/mob/living/carbon/human/npc/guard,
+		/mob/living/carbon/human/npc/bouncer,
+		/mob/living/carbon/human/npc/endronsecurity,
+		/mob/living/carbon/human/npc/endronlabsecurity,
+		/mob/living/carbon/human/npc/endronexecsecurity,
+	))
+	return !!guard_roles[type]
+
+/mob/living/carbon/human/npc/proc/get_npc_restraints()
+	if(istype(l_store, /obj/item/restraints/handcuffs))
+		return l_store
+	if(istype(r_store, /obj/item/restraints/handcuffs))
+		return r_store
+
+/mob/living/carbon/human/npc/proc/attempt_guard_restraint(mob/living/carbon/human/target, obj/item/restraints/handcuffs/cuffs, crime_name)
+	if(QDELETED(src) || restraining_guard_target != target)
+		return
+	if(QDELETED(target) || QDELETED(cuffs) || target.stat == DEAD)
+		restraining_guard_target = null
+		return
+	if(!IS_UNCONSCIOUS_OR_CRIT(target) && !HAS_TRAIT(target, TRAIT_TORPOR) \
+		&& !target.has_status_effect(/datum/status_effect/incapacitating/stamcrit) \
+		&& target.get_stamina_loss() < target.max_stamina)
+		restraining_guard_target = null
+		return
+
+	cuffs.attempt_to_cuff(target, src)
+	restraining_guard_target = null
+	if(QDELETED(src) || QDELETED(target) || !target.handcuffed)
+		return
+	end_combat()
+	start_pulling(target, state = GRAB_AGGRESSIVE)
+	report_guard_arrest(target, target.last_warrant_crime_name || crime_name || "нападение")
+	guard_arrest_crime_name = "нападение"
+
+/mob/living/carbon/human/npc/proc/report_guard_arrest(mob/living/carbon/human/target, crime_name)
+	if(!target || QDELETED(target) || !is_private_guard())
+		return
+	var/obj/machinery/radio_tranceiver/police/transceiver
+	for(var/obj/machinery/radio_tranceiver/police/found in world)
+		transceiver = found
+		break
+	if(!transceiver)
+		return
+	transceiver.report_guard_detainment(src, target, crime_name)
 
 /mob/living/carbon/human/npc
 	/// Short, same-floor walk toward a sound. Never a combat target.

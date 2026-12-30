@@ -6,6 +6,7 @@
 /mob/living/carbon/human/npc/endronsecurity/Initialize(mapload)
 	. = ..()
 	AssignSocialRole(/datum/socialrole/endronsecurity)
+	equip_npc_handcuffs(/obj/item/restraints/handcuffs/cable/zipties)
 
 /mob/living/carbon/human/npc/endronlabsecurity
 	staying = TRUE
@@ -16,6 +17,7 @@
 /mob/living/carbon/human/npc/endronlabsecurity/Initialize(mapload)
 	. = ..()
 	AssignSocialRole(/datum/socialrole/endronlabsecurity)
+	equip_npc_handcuffs(/obj/item/restraints/handcuffs/cable/zipties)
 
 /mob/living/carbon/human/npc/endronexecsecurity
 	staying = TRUE
@@ -26,3 +28,4 @@
 /mob/living/carbon/human/npc/endronexecsecurity/Initialize(mapload)
 	. = ..()
 	AssignSocialRole(/datum/socialrole/endronexecsecurity)
+	equip_npc_handcuffs(/obj/item/restraints/handcuffs/cable/zipties)

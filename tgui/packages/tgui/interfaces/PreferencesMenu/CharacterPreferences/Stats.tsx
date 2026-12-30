@@ -96,8 +96,8 @@ export function StatsPage() {
                                     <Button
                                       icon="minus"
                                       disabled={score <= 0}
-                                      onClick={() =>
-                                        act('decrease_stat', { stat: statPath })
+                                      onClick={(event) =>
+                                        act(event.shiftKey ? 'decrease_stat_full' : 'decrease_stat', { stat: statPath })
                                       }
                                     />
                                   </Stack.Item>
@@ -105,8 +105,8 @@ export function StatsPage() {
                                     <Button
                                       icon="plus"
                                       disabled={score >= max}
-                                      onClick={() =>
-                                        act('increase_stat', { stat: statPath })
+                                      onClick={(event) =>
+                                        act(event.shiftKey ? 'increase_stat_full' : 'increase_stat', { stat: statPath })
                                       }
                                     />
                                   </Stack.Item>

@@ -95,6 +95,15 @@
 		holder.stop_pulling()
 		TEST_ASSERT_EQUAL(fighter.danger_source, holder, "Release ended an existing fight")
 
+/datum/unit_test/npc_grab_wall_drop/Run()
+	var/mob/living/carbon/human/npc/victim = allocate(/mob/living/carbon/human/npc)
+	var/mob/living/carbon/human/thrower = allocate(/mob/living/carbon/human/consistent, get_step(victim, EAST))
+	var/obj/item/test_item = allocate(/obj/item/crowbar, victim)
+	TEST_ASSERT(victim.put_in_active_hand(test_item), "Cannot put test item in the NPC hand")
+	victim.mark_grab_throw(thrower)
+	TEST_ASSERT(victim.try_drop_held_items_on_wall_impact(100), "Guaranteed wall-impact drop did not release an item")
+	TEST_ASSERT_EQUAL(test_item.loc, get_turf(victim), "Dropped NPC item did not land on the turf")
+
 /datum/unit_test/npc_grab_counter/Run()
 	var/mob/living/carbon/human/npc/civilian = allocate(/mob/living/carbon/human/npc)
 	var/mob/living/carbon/human/holder = allocate(/mob/living/carbon/human/consistent, get_step(get_step(civilian, EAST), EAST))

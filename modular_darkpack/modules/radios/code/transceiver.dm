@@ -94,6 +94,7 @@
 	radio_frequency = FREQ_POLICE
 	var/obj/item/radio/headset/darkpack/police/radio
 	COOLDOWN_DECLARE(crime_reporting_cooldown)
+	COOLDOWN_DECLARE(guard_arrest_report_cooldown)
 
 /obj/machinery/radio_tranceiver/police/Initialize(mapload)
 	. = ..()
@@ -105,6 +106,20 @@
 	UnregisterSignal(SSdcs, COMSIG_GLOB_REPORT_CRIME)
 	QDEL_NULL(radio)
 	return ..()
+
+/obj/machinery/radio_tranceiver/police/proc/report_guard_detainment(mob/living/guard, mob/living/carbon/human/suspect, crime_name)
+	if(!guard || !suspect || QDELETED(guard) || QDELETED(suspect))
+		return
+	if(!COOLDOWN_FINISHED(src, guard_arrest_report_cooldown))
+		return
+	var/turf/location = get_turf(guard)
+	if(!location)
+		return
+	var/area/vtm/guard_area = astype(get_area(location))
+	var/area_name = guard_area ? get_area_name(location, TRUE) : "неизвестный район"
+	var/suspect_name = suspect.real_name || suspect.name
+	COOLDOWN_START(src, guard_arrest_report_cooldown, 5 SECONDS)
+	radio.talk_into(radio, "В секторе [area_name], координаты [location.x], [location.y], [location.z]. Задержан [suspect_name] за: ([crime_name || "нарушение порядка"]). Помещение: [area_name].", FREQ_POLICE, list(SPAN_ROBOT, SPAN_COMMAND))
 
 /obj/machinery/radio_tranceiver/police/proc/crime_reported(datum/source, crime, turf/location)
 	SIGNAL_HANDLER

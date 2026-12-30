@@ -5,7 +5,7 @@
 			/obj/item/gun/ballistic/automatic/pistol/darkpack/deagle = 25,
 			/obj/item/gun/ballistic/revolver/darkpack/snub = 25,
 			/obj/item/gun/ballistic/automatic/darkpack/uzi = 25,
-			/obj/item/gun/ballistic/automatic/darkpack/mac10 = 25,
+			/obj/item/gun/ballistic/automatic/darkpack/mac10 = 8,
 			/obj/item/melee/baseball_bat/vamp = 100,
 		),
 		/mob/living/carbon/human/npc/police = list(
@@ -14,7 +14,7 @@
 		)
 	)
 
-	var/extra_mags = 2
+	var/extra_mags = 3
 	var/extra_loaded_rounds = 10
 	var/has_weapon = FALSE
 	var/my_weapon_type = null
@@ -128,8 +128,8 @@
 	bank_cash = null
 	bank_balance = 0
 
-/mob/living/carbon/human/npc/proc/equip_npc_handcuffs()
-	var/obj/item/restraints/handcuffs/cuffs = new(src)
+/mob/living/carbon/human/npc/proc/equip_npc_handcuffs(cuff_type = /obj/item/restraints/handcuffs)
+	var/obj/item/restraints/handcuffs/cuffs = new cuff_type(src)
 	cuffs.slot_flags |= ITEM_SLOT_POCKETS
 	var/cuffs_equipped = FALSE
 	if(!l_store)
@@ -240,6 +240,20 @@
 		if(!release_held_equipment(weapon))
 			return FALSE
 		visible_message(span_danger("[capitalize(declent_ru(NOMINATIVE))] роняет [weapon.declent_ru(ACCUSATIVE)]!"), vision_distance = COMBAT_MESSAGE_RANGE)
+		return TRUE
+	return FALSE
+
+/// A successful wall impact from a grab throw has a 25% chance to drop one
+/// item from the hands. Sticky NPC equipment loses ownership normally.
+/mob/living/carbon/human/npc/proc/try_drop_held_items_on_wall_impact(chance = 25)
+	if(mind || client || stat == DEAD || !prob(chance))
+		return FALSE
+	for(var/obj/item/held_item in get_held_items())
+		if(QDELETED(held_item) || held_item.loc != src)
+			continue
+		if(!release_held_equipment(held_item))
+			continue
+		visible_message(span_danger("[capitalize(declent_ru(NOMINATIVE))] роняет [held_item.declent_ru(ACCUSATIVE)]!"), vision_distance = COMBAT_MESSAGE_RANGE)
 		return TRUE
 	return FALSE
 

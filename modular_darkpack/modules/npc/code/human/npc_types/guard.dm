@@ -8,6 +8,7 @@
 	. = ..()
 
 	AssignSocialRole(/datum/socialrole/guard)
+	equip_npc_handcuffs(/obj/item/restraints/handcuffs/cable/zipties)
 
 /mob/living/carbon/human/npc/guard/Life()
 	. = ..()

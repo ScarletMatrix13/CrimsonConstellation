@@ -11,6 +11,8 @@
 	/// A melee hit can also throw its victim into a wall during afterattack().
 	var/datum/weakref/last_melee_attacker
 	var/last_melee_time
+	var/datum/weakref/grab_thrower
+	var/grab_throw_time
 
 /// DISARM_HIT comes after the hand block check and can_disarm(). A weapon
 /// such as a sledgehammer can shove as a side effect of its own attack.
@@ -47,7 +49,10 @@
 	cancel_talking()
 	if(can_npc_speak())
 		var/static/list/warnings = list("Эй! Прекрати толкаться.", "Перестаньте сейчас же!", "Вы что себе позволяете?!")
-		say(warnings[series.count])
+		addtimer(CALLBACK(src, PROC_REF(shove_warning), warnings[series.count]), 0, TIMER_UNIQUE | TIMER_STOPPABLE)
+
+/mob/living/carbon/human/npc/proc/shove_warning(message)
+	realistic_say(message)
 
 #undef NPC_SHOVE_WINDOW
 
@@ -83,6 +88,12 @@
 	if(!missed)
 		try_knock_weapon()
 
+/mob/living/carbon/human/npc/proc/mark_grab_throw(mob/living/thrower)
+	if(QDELETED(thrower) || thrower == src)
+		return
+	grab_thrower = WEAKREF(thrower)
+	grab_throw_time = world.time
+
 /mob/living/carbon/human/npc/proc/on_npc_wall_impact(datum/source, atom/obstacle, datum/thrownthing/flight, caught)
 	SIGNAL_HANDLER
 	// Potence shoves use gentle throws. The shove already has its own roll.
@@ -93,6 +104,10 @@
 		return
 	if(flight.start_time == last_melee_time && last_melee_attacker?.resolve() == thrower)
 		return
+	if(grab_thrower?.resolve() == thrower && world.time <= grab_throw_time + 1 SECONDS)
+		try_drop_held_items_on_wall_impact()
+		grab_thrower = null
+		grab_throw_time = 0
 	try_knock_weapon()
 
 /mob/living/carbon/human/npc/proc/on_npc_hit_by_item(datum/source, atom/movable/missile, skipcatch, hitpush, blocked, datum/thrownthing/flight)
