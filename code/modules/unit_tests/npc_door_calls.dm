@@ -175,6 +175,20 @@
 	TEST_ASSERT_EQUAL(free.walktarget, entrance, "An obsolete call cleared another route")
 	TEST_ASSERT_EQUAL(free.arresting_criminal, suspect, "An obsolete call interrupted arrest")
 
+	// A queue retry and the expiry timer can run in either order at 90 seconds.
+	// Keep an eligible officer on a different route when the retry runs first.
+	var/obj/structure/vampdoor/late_door = allocate(/obj/structure/vampdoor, entrance)
+	var/datum/npc_door_call/test_room/expired = new(late_door)
+	late_door.door_call = expired
+	expired.observe(allocate(/mob/living/carbon/human/npc), 2, null)
+	expired.created_at = world.time - 90 SECONDS
+	replacement.walktarget = run_loc_floor_bottom_left
+	TEST_ASSERT_NULL(replacement.door_call_blocker(), "The deadline test requires a free patrol")
+	expired.dispatch(expired.version)
+	TEST_ASSERT_NULL(replacement.door_call, "A retry reserved a patrol at the exact expiry time")
+	TEST_ASSERT_EQUAL(replacement.walktarget, run_loc_floor_bottom_left, "An expired call erased a normal patrol route")
+	TEST_ASSERT_NULL(late_door.door_call, "The deadline left the door reserved")
+
 /datum/unit_test/npc_door_radio/Run()
 	var/obj/machinery/radio_tranceiver/police/station = allocate(/obj/machinery/radio_tranceiver/police)
 	var/obj/item/radio/transmitter = station.radio

@@ -2,6 +2,8 @@
 /datum/config_entry/flag/npc_door_dispatch
 /datum/config_entry/flag/npc_door_diagnostics
 
+#define NPC_DOOR_CALL_LIFETIME (90 SECONDS)
+
 /// A statement contains no live target. Sight adds only a snapshot of the
 /// person's position at this hit. It never authorizes the patrol to arrest.
 /datum/npc_door_observation
@@ -26,7 +28,7 @@
 	door = source
 	site = get_turf(source)
 	created_at = world.time
-	addtimer(CALLBACK(src, PROC_REF(close), "expired"), 90 SECONDS)
+	addtimer(CALLBACK(src, PROC_REF(close), "expired"), NPC_DOOR_CALL_LIFETIME)
 
 /datum/npc_door_call/proc/trace(message)
 	if(CONFIG_GET(flag/npc_door_diagnostics))
@@ -105,8 +107,17 @@
 		transceiver.report_door_disturbance(streets[1])
 	dispatch(version)
 
+/// The expiry timer owns the deadline itself. Never queue another search for it.
+/datum/npc_door_call/proc/retry_dispatch(delay)
+	if(world.time + delay < created_at + NPC_DOOR_CALL_LIFETIME)
+		addtimer(CALLBACK(src, PROC_REF(dispatch), version), delay)
+
 /datum/npc_door_call/proc/dispatch(expected_version)
 	if(QDELETED(src) || version != expected_version || responder)
+		return
+	// A delayed retry can run before close() in the same tick.
+	if(world.time >= created_at + NPC_DOOR_CALL_LIFETIME)
+		close("expired")
 		return
 	if(QDELETED(door) || door.loc != site || !length(observations))
 		close("invalid address")
@@ -122,7 +133,7 @@
 		return
 	if(!choice)
 		trace("waiting for patrol")
-		addtimer(CALLBACK(src, PROC_REF(dispatch), version), 10 SECONDS)
+		retry_dispatch(10 SECONDS)
 		return
 
 	choice.reset_patrol()
@@ -168,7 +179,7 @@
 			officer.reset_patrol()
 	trace("released reason=[reason]")
 	if(retry)
-		addtimer(CALLBACK(src, PROC_REF(dispatch), version), 2 SECONDS)
+		retry_dispatch(2 SECONDS)
 
 /datum/npc_door_call/proc/close(reason)
 	if(QDELETED(src))
@@ -188,6 +199,8 @@
 	observations = null
 	unreachable = null
 	return ..()
+
+#undef NPC_DOOR_CALL_LIFETIME
 
 /// Index only mobile police, once on spawn and when crossing a district or Z.
 /// Check transient state at selection time, not by updating an index every Life.
