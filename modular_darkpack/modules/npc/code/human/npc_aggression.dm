@@ -112,10 +112,9 @@
 	if(stat == DEAD)
 		return
 
-	if(is_incapacitated_for_theft())
+	// One removal can be reported immediately by witnesses or later by the victim.
+	if(!report_theft_to_police(thief) && is_incapacitated_for_theft())
 		schedule_delayed_theft_report(thief)
-
-	report_theft_to_police(thief)
 
 /mob/living/carbon/human/npc/proc/can_be_stolen_from(mob/living/thief, obj/item/stolen_item)
 	if(!thief || (!thief.mind && !thief.client) || stat == DEAD)
@@ -136,10 +135,11 @@
 
 /mob/living/carbon/human/npc/proc/respond_to_failed_theft(mob/living/thief)
 	Aggro(thief, provoked = TRUE)
-	if(danger_source == thief)
+	var/noticed = danger_source == thief
+	if(noticed)
 		say_urgent(pick(socialrole?.theft_phrases))
+	if(!report_theft_to_police(thief) && noticed)
 		thief.issue_theft_warrant()
-	report_theft_to_police(thief)
 
 /mob/living/carbon/human/npc/proc/is_incapacitated_for_theft()
 	return IS_UNCONSCIOUS_OR_CRIT(src) || IsSleeping() || (handcuffed && !(mobility_flags & MOBILITY_MOVE))
@@ -176,6 +176,7 @@
 	SEND_SIGNAL(SSdcs, COMSIG_GLOB_REPORT_CRIME, CRIME_THEFT, get_turf(src))
 	for(var/mob/living/carbon/human/npc/police/witness in witnesses)
 		witness.Aggro(thief, provoked = TRUE)
+	return TRUE
 
 /mob/living/carbon/human/npc/proc/get_crime_witnesses(mob/living/suspect)
 	. = list()
