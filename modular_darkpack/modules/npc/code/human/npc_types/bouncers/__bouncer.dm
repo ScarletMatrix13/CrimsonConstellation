@@ -36,7 +36,6 @@
 		CRASH("Bouncer created using default type, please use a child of this type in mapping.")
 
 	AssignSocialRole(our_role)
-	equip_npc_handcuffs(/obj/item/restraints/handcuffs/cable/zipties)
 
 	RegisterSignal(src, COMSIG_MOB_STATCHANGE, PROC_REF(stat_change_process_is_guarding))
 
@@ -45,6 +44,11 @@
 		linked_perm.add_bouncer(src)
 	else if(mapload && SSbouncer_barriers.initialized)
 		CRASH("A Bouncer was created for vip_barrier_perms that were not loaded!")
+
+/// The outfit can fill both pockets. Let the wallet collect keys and cash first.
+/mob/living/carbon/human/npc/bouncer/LateInitialize()
+	. = ..()
+	equip_npc_handcuffs(/obj/item/restraints/handcuffs/cable/zipties)
 
 /mob/living/carbon/human/npc/bouncer/Destroy()
 	if(linked_perm)
