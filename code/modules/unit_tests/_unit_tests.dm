@@ -274,6 +274,7 @@
 #include "novaflower_burn.dm"
 #include "npc_dialogue.dm"
 #include "npc_dispatch.dm"
+#include "npc_door_calls.dm"
 #include "npc_grab.dm"
 #include "npc_life.dm"
 #include "npc_observation.dm"

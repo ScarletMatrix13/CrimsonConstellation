@@ -102,6 +102,9 @@
 			patrol_access = null
 			COOLDOWN_START(src, choose_path_cooldown, 2 SECONDS)
 			return
+	begin_patrol()
+
+/mob/living/carbon/human/npc/proc/begin_patrol()
 	patrol_anchor = loc
 	walktarget = patrol_steps[1]
 	face_atom(patrol_steps[length(patrol_steps)])

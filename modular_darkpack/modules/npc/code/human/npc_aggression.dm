@@ -54,6 +54,9 @@
 	// Record the hit even when stunned, restrained, or already calling for help.
 	danger_source = threat
 	last_threat_time = world.time
+	if(new_threat || attacked)
+		door_suspect = null
+		last_door_sighting = null
 	if(new_threat)
 		flee_distance = 10
 	if(attacked)
@@ -275,10 +278,11 @@
 			if(human_target.z == z && Adjacent(human_target) && restraining_guard_target != human_target)
 				var/obj/item/restraints/handcuffs/cuffs = get_npc_restraints()
 				if(cuffs)
+					var/charge = door_suspect?.resolve() == human_target ? "выбивание двери" : "нападение"
 					restraining_guard_target = human_target
 					end_combat()
 					stop_npc_movement()
-					INVOKE_ASYNC(src, PROC_REF(attempt_guard_restraint), human_target, cuffs, guard_arrest_crime_name)
+					INVOKE_ASYNC(src, PROC_REF(attempt_guard_restraint), human_target, cuffs, charge)
 					return
 	if(!has_weapon && !aggressive)
 		start_fleeing(target)
@@ -338,6 +342,8 @@
 	end_combat()
 
 /mob/living/carbon/human/npc/proc/end_combat()
+	door_suspect = null
+	last_door_sighting = null
 	if(grab_response?.counter_target)
 		clear_grab_response()
 	SSnpcreactions.cancel(src)

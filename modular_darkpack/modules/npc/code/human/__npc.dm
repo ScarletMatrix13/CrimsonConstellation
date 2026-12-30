@@ -8,7 +8,9 @@
 	var/is_criminal = FALSE
 	var/list/spotted_bodies = list()
 	var/mob/living/carbon/human/restraining_guard_target
-	var/guard_arrest_crime_name = "нападение"
+	/// Only a guard who saw this particular person hit a door can report it.
+	var/datum/weakref/door_suspect
+	var/turf/last_door_sighting
 
 /mob/living/carbon/human/npc/Initialize(mapload)
 	. = ..()

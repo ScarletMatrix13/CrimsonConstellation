@@ -21,6 +21,8 @@
 	if(!can_npc_move())
 		return
 	if(danger_source)
+		if(door_suspect && !maintain_door_contact())
+			return
 		if(isturf(loc))
 			respond_to_danger(danger_source)
 		return
@@ -114,6 +116,8 @@
 	var/datum/move_loop/old = move_packet?.existing_loops[SSmovement]
 	if(old && !owns_routine_loop(old))
 		return
+	if(kind == /datum/move_loop/has_target/dist_bound/move_to/npc_chase && last_door_sighting && goal == danger_source)
+		goal = last_door_sighting
 	return GLOB.move_manager.add_to_loop(src, SSmovement, kind, MOVEMENT_DEFAULT_PRIORITY - 1,
 		NONE, null, cached_multiplicative_slowdown, INFINITY, goal, distance)
 
