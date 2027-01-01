@@ -52,9 +52,9 @@
 			var/datum/can_pass_info/npc_route/route = access_info
 			if(!istype(route) || leaving_water || !can_unlock_on_route(door))
 				return FALSE
-			route.keyed_door = door
+			route.permitted_door = door
 			var/clear = !from.LinkBlockedWithAccess(destination, route)
-			route.keyed_door = null
+			route.permitted_door = null
 			return clear
 	return !from.LinkBlockedWithAccess(destination, access_info)
 

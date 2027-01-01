@@ -31,9 +31,9 @@
 		if(door.closed)
 			// A visible person on the other side of a locked glass door
 			// cannot bait security into unlocking it without a crossing.
-			if(door.locked && (!trail.observed_crossing || !service_key_for(door)))
+			if(door.locked && !can_unlock_on_route(door))
 				return try_other_entrance(door)
-			if(!open_for_passage(door, allow_key = TRUE) || pursuit != trail)
+			if(!open_for_passage(door) || pursuit != trail)
 				return FALSE
 		trail.entrance = null
 		return next_inspection_leg(inside)
@@ -104,7 +104,7 @@
 	var/mob/living/target = trail.suspect.resolve()
 	if(!target || target.stat == DEAD || target.z != z || danger_source || arresting_criminal || arrested_criminal || world.time >= trail.expires)
 		return FALSE
-	if(door.loc != trail.threshold || door.door_broken || !door.closed || !door.locked || service_key_for(door))
+	if(door.loc != trail.threshold || door.door_broken || !door.closed || !door.locked || has_service_access(door))
 		return FALSE
 	switch(door.lock_id)
 		if(LOCKACCESS_POLICE, LOCKACCESS_POLICE_SECURE, LOCKACCESS_POLICE_CAPTAIN, LOCKACCESS_FEDERAL, LOCKACCESS_DISPATCH)
@@ -122,6 +122,6 @@
 	trail.breaching = FALSE
 	// If somebody unlocked the door during the wind-up, keep the same
 	// investigation and use the normal entrance on the next decision.
-	if(QDELETED(door) || (door.closed && door.locked && !door.door_broken && !service_key_for(door)))
+	if(QDELETED(door) || (door.closed && door.locked && !door.door_broken && !has_service_access(door)))
 		reset_patrol()
 	SShumannpcpool.wake(src)

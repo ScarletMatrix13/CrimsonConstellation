@@ -166,7 +166,7 @@
 		var/obj/structure/vampdoor/door = locate() in next
 		if(door?.density && door.closed && !door.door_broken && Adjacent(door))
 			if(door.locked || is_npc_security())
-				if(!open_for_passage(door, door.locked && can_unlock_on_route(door)))
+				if(!open_for_passage(door))
 					patrol_blocked(next)
 					return FALSE
 			else

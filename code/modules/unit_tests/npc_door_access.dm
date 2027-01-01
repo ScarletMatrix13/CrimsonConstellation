@@ -1,42 +1,52 @@
-/// A real wallet, two indistinguishable locks, a stolen key and a stolen
-/// wallet. A private guard's key can open only the original entrance.
-/datum/unit_test/npc_service_key/Run()
+/// Supply the street and post geometry absent from the CI room. Keep real
+/// door objects, access checks, passage events and inventory operations.
+/obj/structure/vampdoor/npc_test_entrance/borders_street()
+	return TRUE
+
+/obj/structure/vampdoor/npc_test_entrance/is_station_entrance()
+	return lock_id == LOCKACCESS_POLICE
+
+/datum/npc_building/test_post/New(turf/origin)
+	original_floors[origin] = origin.type
+	index_staff_entrances()
+
+/datum/unit_test/npc_service_access/Run()
 	var/mob/living/carbon/human/npc/guard/guard = allocate(/mob/living/carbon/human/npc/guard)
-	var/obj/structure/vampdoor/own = allocate(/obj/structure/vampdoor, get_step(guard, EAST))
-	var/obj/structure/vampdoor/other = allocate(/obj/structure/vampdoor, get_step(guard, NORTH))
+	var/obj/structure/vampdoor/own = allocate(/obj/structure/vampdoor/npc_test_entrance, get_step(guard, EAST))
+	var/obj/structure/vampdoor/other = allocate(/obj/structure/vampdoor/npc_test_entrance, get_step(guard, NORTH))
 	own.lock_id = LOCKACCESS_BANK
 	other.lock_id = LOCKACCESS_BANK
 	own.locked = TRUE
 	other.locked = TRUE
-	var/obj/item/vamp/keys/npc_service/key = allocate(/obj/item/vamp/keys/npc_service)
-	key.entrances = list()
-	key.entrances[WEAKREF(own)] = own.lock_id
-	TEST_ASSERT_NOTNULL(guard.npc_wallet, "The guard has nowhere to keep a key")
-	TEST_ASSERT(guard.npc_wallet.atom_storage.attempt_insert(key, guard, override = TRUE, messages = FALSE), "Key did not fit in the wallet")
-	TEST_ASSERT_EQUAL(guard.service_key_for(own), key, "The guard cannot find the correct key")
-	TEST_ASSERT_NULL(guard.service_key_for(other), "A shared lock name granted entry next door")
-	TEST_ASSERT(!guard.open_for_passage(other, TRUE), "The guard opened somebody else's door")
-	TEST_ASSERT(!guard.open_for_passage(own), "A noise allowed the use of a key")
+	guard.home_post = own.loc
+	guard.home_building = new /datum/npc_building/test_post(own.loc)
+	TEST_ASSERT(guard.can_unlock_on_route(own), "The guard cannot plan a return to the post")
+	TEST_ASSERT(!guard.open_for_passage(other), "A shared lock name granted entry next door")
+	TEST_ASSERT_NOTNULL(guard.npc_wallet, "The guard should still have a normal wallet")
+	TEST_ASSERT(!(locate(/obj/item/vamp/keys) in guard.get_all_contents()), "A guard carried a lootable service key")
+	var/mob/living/carbon/human/npc/thief = allocate(/mob/living/carbon/human/npc)
+	thief.home_post = guard.home_post
+	thief.home_building = guard.home_building
+	guard.npc_wallet.forceMove(thief)
+	TEST_ASSERT(!thief.open_for_passage(own), "Taking a wallet gave a civilian the guard's access")
+	TEST_ASSERT(guard.open_for_passage(own), "Losing the wallet disabled the guard's access")
+	own.finish_npc_passage(own.npc_passage)
+	TEST_ASSERT(own.closed && own.locked, "Guard did not restore the lock without a wallet")
 	own.lock_id = LOCKACCESS_POLICE_SECURE
-	TEST_ASSERT_NULL(guard.service_key_for(own), "A key still worked after changing the lock")
+	TEST_ASSERT(!guard.open_for_passage(own), "A replaced lock inherited access from the old one")
 	own.lock_id = LOCKACCESS_BANK
-	key.forceMove(guard.loc)
-	TEST_ASSERT_NULL(guard.service_key_for(own), "A key on the floor still worked")
-	TEST_ASSERT(guard.npc_wallet.atom_storage.attempt_insert(key, guard, override = TRUE, messages = FALSE), "Failed to return the key")
-	guard.npc_wallet.forceMove(guard.loc)
-	TEST_ASSERT_NULL(guard.service_key_for(own), "A stolen wallet still granted access")
-	TEST_ASSERT(!guard.open_for_passage(own, TRUE), "Lost the key between planning and opening")
+	own.AddComponent(/datum/component/door_ownership)
+	TEST_ASSERT(!guard.open_for_passage(own), "A newly private entrance inherited staff access")
 	TEST_ASSERT(own.closed && own.locked && other.closed && other.locked, "A failed attempt altered a door")
 
 /datum/unit_test/npc_door_passage/Run()
 	var/mob/living/carbon/human/npc/police/cop = allocate(/mob/living/carbon/human/npc/police)
 	var/obj/structure/vampdoor/door = allocate(/obj/structure/vampdoor, get_step(cop, EAST))
-	var/obj/item/vamp/keys/npc_service/issued = locate() in cop.npc_wallet
-	TEST_ASSERT(issued?.station, "An officer did not receive a station key")
+	TEST_ASSERT(!(locate(/obj/item/vamp/keys) in cop.get_all_contents()), "A police officer carried a lootable station key")
 	door.lock_id = LOCKACCESS_POLICE_SECURE
-	TEST_ASSERT(!issued.fits_door(door), "Station access includes high-clearance rooms")
+	TEST_ASSERT(!cop.has_service_access(door), "Station access includes high-clearance rooms")
 	door.lock_id = LOCKACCESS_POLICE
-	TEST_ASSERT(!issued.fits_door(door), "A police lock outside the station granted access")
+	TEST_ASSERT(!cop.has_service_access(door), "A police lock outside the station granted access")
 	door.lock_id = LOCKACCESS_BANK
 	var/obj/item/vamp/keys/ordinary = allocate(/obj/item/vamp/keys)
 	ordinary.accesslocks = list(door.lock_id)
@@ -111,57 +121,90 @@
 	cop.stop_pulling()
 
 /// A guard must not unlock an intact glass entrance for an attacker
-/// standing outside. Even a usable key requires an observed crossing.
+/// standing outside. Access during a search requires an observed crossing.
 /datum/unit_test/npc_glass_bait/Run()
 	var/mob/living/carbon/human/npc/guard/guard = allocate(/mob/living/carbon/human/npc/guard)
-	var/obj/structure/vampdoor/door = allocate(/obj/structure/vampdoor, get_step(guard, EAST))
+	var/obj/structure/vampdoor/door = allocate(/obj/structure/vampdoor/npc_test_entrance, get_step(guard, EAST))
 	var/mob/living/carbon/human/suspect = allocate(/mob/living/carbon/human/consistent, get_step(door, EAST))
 	door.set_opacity(FALSE)
 	door.lock_id = LOCKACCESS_BANK
 	door.locked = TRUE
-	var/obj/item/vamp/keys/npc_service/key = allocate(/obj/item/vamp/keys/npc_service)
-	key.entrances = list()
-	key.entrances[WEAKREF(door)] = door.lock_id
-	guard.npc_wallet.atom_storage.attempt_insert(key, guard, override = TRUE, messages = FALSE)
-	TEST_ASSERT(guard.service_key_for(door), "The guard has no key for the bait test")
+	guard.home_post = door.loc
+	guard.home_building = new /datum/npc_building/test_post(door.loc)
+	TEST_ASSERT(guard.has_service_access(door), "The guard has no access to the bait entrance")
 	guard.intervene_at_door(suspect)
 	guard.handle_automated_movement()
 	guard.finish_patrol()
 	TEST_ASSERT(door.closed && door.locked, "A visible attacker baited the guard into unlocking the entrance")
 	TEST_ASSERT_NULL(guard.danger_source, "Guard fired blindly at a secured entrance")
 
-/// A station officer can get back inside without a prisoner. Use an ordinary
-/// test-room lock bound to this one key so this works on maps without a station.
+/// A street patrol has no regular reason to unlock a station. A post,
+/// an active escort and a witnessed crossing are distinct permissions.
 /datum/unit_test/npc_officer_return/Run()
 	var/mob/living/carbon/human/npc/police/cop = allocate(/mob/living/carbon/human/npc/police/static)
-	var/obj/structure/vampdoor/door = allocate(/obj/structure/vampdoor, get_step(cop, EAST))
-	var/obj/item/vamp/keys/npc_service/key = locate() in cop.npc_wallet
-	TEST_ASSERT_NOTNULL(key, "A stationary officer did not receive a key")
-	door.lock_id = LOCKACCESS_BANK
+	var/obj/structure/vampdoor/door = allocate(/obj/structure/vampdoor/npc_test_entrance, get_step(cop, EAST))
+	door.lock_id = LOCKACCESS_POLICE
 	door.locked = TRUE
-	key.station = FALSE
-	key.entrances = list()
-	key.entrances[WEAKREF(door)] = door.lock_id
 	var/datum/npc_door_call/incident = allocate(/datum/npc_door_call, door)
 	var/datum/can_pass_info/npc_route/access = new(cop, no_id = TRUE)
-	var/foreign = cop.can_unlock_on_route(door)
-
-	// Keep the fixture local. No sleeps, movement or assertions while the
-	// test building is installed. Restore the map before evaluating results.
-	var/list/original = GLOB.npc_buildings
-	GLOB.npc_buildings = list()
-	cop.home_building = new(door.loc)
-	var/returning = cop.npc_walkable_link(cop.loc, door.loc, access)
+	cop.home_building = null
+	TEST_ASSERT(!cop.open_for_passage(door), "An officer opened a station without an assignment")
+	cop.home_post = door.loc
+	cop.home_building = new /datum/npc_building/test_post(door.loc)
+	TEST_ASSERT(cop.npc_walkable_link(cop.loc, door.loc, access), "Officer could not plan a return through the station entrance")
+	TEST_ASSERT_NULL(access.permitted_door, "Access leaked to the next route edge")
+	TEST_ASSERT(door.closed && door.locked, "Planning changed the real door")
 	cop.door_call = incident
-	var/assigned = cop.npc_walkable_link(cop.loc, door.loc, access)
+	TEST_ASSERT(!cop.open_for_passage(door), "A radio dispatch opened the station")
 	cop.door_call = null
 	cop.inspection_site = door.loc
-	var/inspecting = cop.npc_walkable_link(cop.loc, door.loc, access)
+	TEST_ASSERT(!cop.npc_walkable_link(cop.loc, door.loc, access), "A sound allowed planning through a locked entrance")
+	TEST_ASSERT(!cop.open_for_passage(door), "A sound allowed unlocking the station")
 	cop.inspection_site = null
-	GLOB.npc_buildings = original
+	TEST_ASSERT(cop.open_for_passage(door), "Officer could not return without a prisoner")
+	door.finish_npc_passage(door.npc_passage)
+	TEST_ASSERT(door.closed && door.locked, "Returning officer left the station unlocked")
+	cop.mind = new /datum/mind(null)
+	TEST_ASSERT(!cop.has_service_access(door) && !cop.open_for_passage(door), "A player-controlled body kept service access")
 
-	TEST_ASSERT(!foreign, "A police officer used the post exception at another building")
-	TEST_ASSERT(returning, "An officer returning without a prisoner could not plan a route through their own entrance")
-	TEST_ASSERT(!assigned && !inspecting, "A call or sound turned a return key into a search warrant")
-	TEST_ASSERT_NULL(access.keyed_door, "The access exception leaked to the next route edge")
-	TEST_ASSERT(door.closed && door.locked, "Planning changed the real door")
+/datum/unit_test/npc_escort_access/Run()
+	var/mob/living/carbon/human/npc/police/cop = allocate(/mob/living/carbon/human/npc/police)
+	var/obj/structure/vampdoor/door = allocate(/obj/structure/vampdoor/npc_test_entrance, get_step(cop, EAST))
+	var/mob/living/carbon/human/prisoner = allocate(/mob/living/carbon/human/consistent, get_step(cop, NORTH))
+	door.lock_id = LOCKACCESS_POLICE
+	door.locked = TRUE
+	cop.npc_wallet.forceMove(prisoner)
+	cop.start_pulling(prisoner, state = GRAB_AGGRESSIVE)
+	cop.arrested_criminal = prisoner
+	TEST_ASSERT(!cop.open_for_passage(door), "Pulling an uncuffed person opened the station")
+	prisoner.handcuffed = allocate(/obj/item/restraints/handcuffs, prisoner)
+	TEST_ASSERT(cop.can_escort_through(door), "A valid escort lost station access with the wallet")
+	cop.stop_pulling()
+	TEST_ASSERT(!cop.open_for_passage(door), "An interrupted escort retained station access")
+	TEST_ASSERT(door.closed && door.locked, "Rejected escorts altered the door")
+
+/datum/unit_test/npc_pursuit_access/Run()
+	var/mob/living/carbon/human/npc/police/cop = allocate(/mob/living/carbon/human/npc/police)
+	var/obj/structure/vampdoor/door = allocate(/obj/structure/vampdoor/npc_test_entrance, get_step(cop, EAST))
+	var/obj/structure/vampdoor/other = allocate(/obj/structure/vampdoor/npc_test_entrance, get_step(cop, NORTH))
+	door.lock_id = LOCKACCESS_POLICE
+	other.lock_id = LOCKACCESS_POLICE
+	door.locked = TRUE
+	other.locked = TRUE
+	cop.inspection_site = door.loc
+	var/datum/npc_pursuit/trail = new
+	cop.pursuit = trail
+	trail.suspect = WEAKREF(allocate(/mob/living/carbon/human/consistent, get_step(door, EAST)))
+	trail.entrance = WEAKREF(door)
+	trail.threshold = door.loc
+	trail.expires = world.time + 12 SECONDS
+	TEST_ASSERT(!cop.open_for_passage(door), "A guess opened a locked door")
+	trail.observed_crossing = TRUE
+	TEST_ASSERT(!cop.open_for_passage(other), "An observation granted access to a different entrance")
+	trail.expires = world.time
+	TEST_ASSERT(!cop.open_for_passage(door), "An expired pursuit opened a locked door")
+	trail.expires = world.time + 12 SECONDS
+	TEST_ASSERT(cop.open_for_passage(door), "A witnessed crossing did not permit opening the correct entrance")
+	cop.reset_patrol()
+	door.finish_npc_passage(door.npc_passage)
+	TEST_ASSERT(door.closed && door.locked, "Ending the pursuit interrupted restoration of the lock")

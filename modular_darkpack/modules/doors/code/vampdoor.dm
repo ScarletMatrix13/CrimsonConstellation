@@ -55,7 +55,7 @@
 	if(!density || !locked)
 		return TRUE
 	var/datum/can_pass_info/npc_route/route = pass_info
-	return istype(route) && route.keyed_door == src
+	return istype(route) && route.permitted_door == src
 
 /// These hooks run after the interaction and hit checks, before damage can
 /// destroy the door. A blow still makes noise when the door absorbs it.
@@ -419,8 +419,10 @@
 	if(key_used.roundstart_fix)
 		lock_id = pick(key_used.accesslocks)
 		key_used.roundstart_fix = FALSE
-	if(key_used.fits_door(src))
-		return toggle_lock(user)
+	if(key_used.accesslocks)
+		for(var/i in key_used.accesslocks)
+			if(i == lock_id)
+				return toggle_lock(user)
 
 /obj/structure/vampdoor/proc/toggle_lock(mob/living/user)
 	set_npc_passage(null)

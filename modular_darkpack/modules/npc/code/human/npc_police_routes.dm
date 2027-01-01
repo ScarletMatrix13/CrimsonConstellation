@@ -1,12 +1,12 @@
 /// A dispatch and a convoy use the same sliced search and the normal movement
-/// loop. Only a convoy can cross a station entrance. No master key is granted.
+/// loop. A valid convoy may enter the station while a call stays outside.
 /mob/living/carbon/human/npc/proc/can_escort_through(obj/structure/vampdoor/door)
 	return FALSE
 
 /mob/living/carbon/human/npc/police/can_escort_through(obj/structure/vampdoor/door)
-	if(QDELETED(arrested_criminal) || arrested_criminal.stat == DEAD || !arrested_criminal.handcuffed || pulling != arrested_criminal || mind || client)
+	if(QDELETED(arrested_criminal) || arrested_criminal.stat == DEAD || !arrested_criminal.handcuffed || pulling != arrested_criminal)
 		return FALSE
-	return !door.door_broken && door.is_station_entrance() && (!door.locked || service_key_for(door))
+	return has_service_access(door)
 
 /// Only check occupancy at the intended stop. A person walking across a
 /// distant route should not make the entire street impassable to A*.

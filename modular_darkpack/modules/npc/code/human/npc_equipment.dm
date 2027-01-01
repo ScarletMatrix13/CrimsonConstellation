@@ -93,10 +93,6 @@
 		if(!npc_wallet.atom_storage.attempt_insert(key, src, override = TRUE, messages = FALSE))
 			stack_trace("Could not put [key] in [src]'s wallet.")
 
-	var/obj/item/vamp/keys/npc_service/service_key = issue_service_key()
-	if(service_key && !npc_wallet.atom_storage.attempt_insert(service_key, src, override = TRUE, messages = FALSE))
-		qdel(service_key)
-
 	if(bank_balance)
 		bank_cash = new /obj/item/stack/dollar(src, bank_balance)
 		RegisterSignal(bank_cash, COMSIG_QDELETING, PROC_REF(forget_bank_item))

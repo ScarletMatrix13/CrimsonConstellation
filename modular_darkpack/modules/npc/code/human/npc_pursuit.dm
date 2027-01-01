@@ -138,7 +138,7 @@
 		respond_to_danger(target)
 	// Contact often resumes one step before crossing the threshold. If the
 	// door slams shut, remember the passage we just opened for one retry.
-	// This is not a second sighting of a crossing: no key or breach authority.
+	// This is not a second sighting of a crossing: no unlocking or breaching.
 	if(danger_source == target && pursuit && trail.observed_crossing && trail.threshold && get_dist(src, trail.threshold) == 1)
 		var/obj/structure/vampdoor/door = locate() in trail.threshold
 		if(door?.npc_passage?.opener?.resolve() == src && (get_dir(door, target) & trail.direction))
