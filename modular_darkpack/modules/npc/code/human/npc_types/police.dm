@@ -22,6 +22,7 @@
 	var/count = 0
 	var/lethal = FALSE
 	var/last_attack
+	var/last_lethal_attack
 
 /mob/living/carbon/human/npc/police/Initialize(mapload)
 	. = ..()
@@ -35,60 +36,12 @@
 	. = ..()
 
 	equip_npc_handcuffs()
-
-/// A resident normally returns to its post even when staying. Custody takes
-/// precedence over that return, but must not strand an officer in water.
-/mob/living/carbon/human/npc/police/needs_route()
-	if(arrested_criminal)
-		return arrested_criminal.handcuffed && arrest_destination && loc != arrest_destination
-	if(arresting_criminal && !npc_open_water(loc))
-		return FALSE
-	return ..()
-
-/mob/living/carbon/human/npc/police/select_patrol_target()
-	if(!arrested_criminal)
-		return ..()
-	if(!arrested_criminal.handcuffed)
-		arrested_criminal = null
-		arrest_destination = null
-		reset_patrol()
-		return
-	if(!arrest_destination)
-		arrest_destination = find_arrest_destination()
-		reset_patrol()
-	if(!arrest_destination)
-		COOLDOWN_START(src, choose_path_cooldown, 5 SECONDS)
-		return
-	if(loc == arrest_destination)
-		stop_npc_movement()
-		reset_patrol()
-		staying = TRUE
-		return
-	if(pulling != arrested_criminal)
-		start_pulling(arrested_criminal, state = GRAB_AGGRESSIVE)
-	if(!patrol_search)
-		patrol_search = new(src, patrol_blocker, arrest_destination)
-		patrol_blocker = null
-	var/datum/npc_route_search/search = patrol_search
-	var/list/steps = search.advance(src)
-	if(patrol_search != search || !search.finished)
-		return
-	patrol_search = null
-	if(!length(steps))
-		COOLDOWN_START(src, choose_path_cooldown, 5 SECONDS)
-		return
-	patrol_access = search.access_info
-	patrol_steps = steps
-	swimming_to_shore = FALSE
-	returning_to_post = FALSE
-	patrol_anchor = loc
-	walktarget = patrol_steps[1]
-	face_atom(patrol_steps[length(patrol_steps)])
+	GLOB.npc_patrols.track(src)
 
 /mob/living/carbon/human/npc/police/Life()
 	. = ..()
 
-	if(arresting_criminal)
+	if(QDELETED(src) || mind || client || IS_UNCONSCIOUS_OR_CRIT(src) || arresting_criminal)
 		return
 	if(arrested_criminal)
 		if(!QDELETED(arrested_criminal) && arrested_criminal.stat != DEAD && arrested_criminal.handcuffed)
@@ -97,13 +50,12 @@
 		arrested_criminal = null
 		arrest_destination = null
 		stop_pulling()
+		reset_patrol()
 		staying = was_staying_before_arrest
 		COOLDOWN_RESET(src, choose_path_cooldown)
 		SShumannpcpool.wake(src)
 
-	if (IS_UNCONSCIOUS_OR_CRIT(src))
-		return
-	if (!prob(10))
+	if(!prob(10))
 		return
 
 	INVOKE_ASYNC(src, PROC_REF(check_for_criminals))
@@ -120,6 +72,7 @@
 	if(isnpc(target) && !target.client && !target.mind)
 		end_combat()
 		return
+	door_call?.release("danger", retry = TRUE)
 	if(arresting_criminal && arresting_criminal != target)
 		arresting_criminal = null
 		staying = was_staying_before_arrest
@@ -135,6 +88,8 @@
 			return
 
 		if(!human_target.handcuffed && can_arrest_criminal(human_target))
+			// Keep the mark through the cuff attempt, which clears combat state.
+			mark_arrest_target(human_target)
 			var/obj/item/restraints/handcuffs/cuffs = get_arrest_cuffs()
 			arresting_criminal = human_target
 			was_staying_before_arrest = staying
@@ -210,6 +165,8 @@
 	if(!target || QDELETED(target))
 		return FALSE
 	var/datum/weakref/target_ref = WEAKREF(target)
+	if(door_suspect == target_ref)
+		return TRUE
 	for(var/datum/weakref/existing as anything in arrest_targets)
 		if(existing == target_ref)
 			return TRUE
@@ -228,12 +185,16 @@
 /mob/living/carbon/human/npc/police/proc/record_police_attack(mob/living/attacker, lethal = FALSE)
 	if(!ishuman(attacker) || is_player_law_enforcement(attacker))
 		return FALSE
+	// Direct attacks have independent evidence and the existing escalation rules.
+	door_suspect = null
 	var/datum/npc_police_attack/record = get_police_attack_record(attacker)
 	if(record.last_attack && world.time >= record.last_attack + 30 SECONDS)
 		record.count = 0
 		record.lethal = FALSE
 	record.count++
 	record.last_attack = world.time
+	if(lethal)
+		record.last_lethal_attack = world.time
 	record.lethal ||= lethal
 	mark_arrest_target(attacker)
 	if(record.lethal || record.count >= 4)
@@ -258,7 +219,10 @@
 	var/severe = record_police_attack(attacker)
 	if(severe)
 		Aggro(attacker, attacked = TRUE, provoked = TRUE)
-	else
+	else if(Adjacent(attacker))
+		respond_to_danger(attacker)
+	else if(see_suspect(attacker) && Aggro(attacker, provoked = TRUE))
+		record_sighting(attacker)
 		respond_to_danger(attacker)
 
 /mob/living/carbon/human/npc/police/on_npc_punched(datum/source, mob/living/attacker, damage, attack_type, obj/item/bodypart/limb, armor_block)
@@ -281,32 +245,6 @@
 		record_police_attack(proj.firer, TRUE)
 		if(!is_arrest_target(proj.firer))
 			Aggro(proj.firer, attacked = TRUE, provoked = TRUE)
-
-/mob/living/carbon/human/npc/police/proc/find_arrest_destination()
-	var/best
-	var/best_distance = INFINITY
-	for(var/turf/candidate as anything in get_area_turfs(/area/vtm/interior/police, z, subtypes = TRUE))
-		if(!npc_safe_ground(candidate))
-			continue
-		var/distance = get_dist(src, candidate)
-		if(distance < best_distance)
-			best = candidate
-			best_distance = distance
-	return best
-
-/mob/living/carbon/human/npc/police/proc/escort_arrested_criminal()
-	if(!arrested_criminal || QDELETED(arrested_criminal) || !arrested_criminal.handcuffed)
-		return
-	if(!arrest_destination)
-		arrest_destination = find_arrest_destination()
-		reset_patrol()
-	if(!arrest_destination)
-		return
-	if(loc == arrest_destination)
-		staying = TRUE
-		return
-	if(pulling != arrested_criminal)
-		start_pulling(arrested_criminal, state = GRAB_AGGRESSIVE)
 
 /mob/living/carbon/human/npc/police/proc/can_arrest_criminal(mob/living/carbon/human/target)
 	if(!target || QDELETED(target) || target.stat == DEAD || target.handcuffed || target.warrant_points > 5)
@@ -344,13 +282,9 @@
 	if(target.handcuffed)
 		arrested_criminal = target
 		start_pulling(target, state = GRAB_AGGRESSIVE)
-		arrest_destination = find_arrest_destination()
+		arrest_destination = null
 		clear_arrest_target(target)
 		end_combat()
-		danger_source = null
-		stop_npc_movement()
-		reset_patrol()
-		SShumannpcpool.wake(src)
 		return
 
 	staying = was_staying_before_arrest

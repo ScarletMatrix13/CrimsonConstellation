@@ -95,10 +95,14 @@
 	var/obj/item/radio/headset/darkpack/police/radio
 	COOLDOWN_DECLARE(crime_reporting_cooldown)
 	COOLDOWN_DECLARE(guard_arrest_report_cooldown)
+	COOLDOWN_DECLARE(door_report_cooldown)
 
 /obj/machinery/radio_tranceiver/police/Initialize(mapload)
 	. = ..()
-	radio = new()
+	// This is a transmitter only. Power cycling a headset in nullspace
+	// otherwise restores listening and adds a null hearer to every broadcast.
+	radio = new(src)
+	radio.set_listening(FALSE)
 	join_network(radio, 911)
 	RegisterSignal(SSdcs, COMSIG_GLOB_REPORT_CRIME, PROC_REF(crime_reported))
 
@@ -107,19 +111,32 @@
 	QDEL_NULL(radio)
 	return ..()
 
-/obj/machinery/radio_tranceiver/police/proc/report_guard_detainment(mob/living/guard, mob/living/carbon/human/suspect, crime_name)
-	if(!guard || !suspect || QDELETED(guard) || QDELETED(suspect))
+/// Radio narration is never the dispatch queue. Two simultaneous calls can
+/// both receive an officer even if only the first line fits on the channel.
+/proc/npc_police_transceiver()
+	for(var/obj/machinery/radio_tranceiver/police/station as anything in SSmachines.get_machines_by_type_and_subtypes(/obj/machinery/radio_tranceiver/police))
+		var/obj/item/radio/transmitter = station.radio
+		if(!station.is_operational || QDELETED(transmitter) || !transmitter.is_on() || !transmitter.get_broadcasting())
+			continue
+		if(transmitter.get_frequency() == FREQ_POLICE && !transmitter.wires?.is_cut(WIRE_TX) && !is_within_radio_jammer_range(station))
+			return station
+
+/obj/machinery/radio_tranceiver/police/proc/report_door_disturbance(turf/street)
+	if(!COOLDOWN_FINISHED(src, door_report_cooldown))
 		return
-	if(!COOLDOWN_FINISHED(src, guard_arrest_report_cooldown))
+	COOLDOWN_START(src, door_report_cooldown, 5 SECONDS)
+	radio.talk_into(radio, "Охрана сообщает об ударах в дверь. Проверьте вход, район [get_area_name(street, TRUE)] ([street.x], [street.y]).", FREQ_POLICE, list(SPAN_ROBOT))
+
+/obj/machinery/radio_tranceiver/police/proc/report_guard_detainment(mob/living/guard, mob/living/carbon/human/suspect, crime_name)
+	if(QDELETED(guard) || QDELETED(suspect) || !suspect.handcuffed || !COOLDOWN_FINISHED(src, guard_arrest_report_cooldown))
 		return
 	var/turf/location = get_turf(guard)
-	if(!location)
+	var/area/vtm/room = get_area(location)
+	if(!istype(room))
 		return
-	var/area/vtm/guard_area = astype(get_area(location))
-	var/area_name = guard_area ? get_area_name(location, TRUE) : "неизвестный район"
-	var/suspect_name = suspect.real_name || suspect.name
+	var/address = room.zone_type == ZONE_MASQUERADE ? " [get_area_name(location, TRUE)] ([location.x], [location.y])." : ""
 	COOLDOWN_START(src, guard_arrest_report_cooldown, 5 SECONDS)
-	radio.talk_into(radio, "В секторе [area_name], координаты [location.x], [location.y], [location.z]. Задержан [suspect_name] за: ([crime_name || "нарушение порядка"]). Помещение: [area_name].", FREQ_POLICE, list(SPAN_ROBOT, SPAN_COMMAND))
+	radio.talk_into(radio, "Охрана произвела задержание.[address] Причина — [crime_name || "нарушение порядка"].", FREQ_POLICE, list(SPAN_ROBOT, SPAN_COMMAND))
 
 /obj/machinery/radio_tranceiver/police/proc/crime_reported(datum/source, crime, turf/location)
 	SIGNAL_HANDLER

@@ -27,12 +27,17 @@
 		return FALSE
 	if(!npc_safe_ground(destination, leaving_water && npc_open_water(from)))
 		return FALSE
+	var/obj/structure/vampdoor/door = locate() in destination
+	var/allowed_entry = pursuit && inspection_site && (destination == pursuit.threshold || (from == pursuit.threshold && destination == pursuit.waypoint))
 	if(!leaving_water)
 		// Once inside, never shortcut across the street or through a new breach.
-		if(home_building && GLOB.npc_buildings[from] == home_building && GLOB.npc_buildings[destination] != home_building)
+		if(home_building && !allowed_entry && GLOB.npc_buildings[from] == home_building && GLOB.npc_buildings[destination] != home_building)
 			return FALSE
 		if(npc_public_route(from) && !npc_public_route(destination) && !(home_building && GLOB.npc_buildings[destination] == home_building))
-			return FALSE
+			// A local search may cross only the specific observed entrance.
+			if(!allowed_entry && (!door || !can_escort_through(door)))
+				return FALSE
+			allowed_entry = TRUE
 
 	var/obj/structure/stairs/exit_stair = locate() in from
 	if(exit_stair && exit_stair.dir == get_dir(from, destination) && exit_stair.isTerminator())
@@ -40,9 +45,17 @@
 	var/obj/structure/stairs/entry_stair = locate() in destination
 	if(entry_stair && entry_stair.dir == get_dir(destination, from) && entry_stair.isTerminator())
 		return FALSE
-	var/obj/structure/vampdoor/door = locate() in destination
-	if(door?.density && ((!home_post && npc_public_route(from)) || !door.closed || door.locked || door.door_broken))
-		return FALSE
+	if(door?.density)
+		if((!home_post && !allowed_entry && npc_public_route(from)) || !door.closed || door.door_broken)
+			return FALSE
+		if(door.locked)
+			var/datum/can_pass_info/npc_route/route = access_info
+			if(!istype(route) || leaving_water || !can_unlock_on_route(door))
+				return FALSE
+			route.permitted_door = door
+			var/clear = !from.LinkBlockedWithAccess(destination, route)
+			route.permitted_door = null
+			return clear
 	return !from.LinkBlockedWithAccess(destination, access_info)
 
 #define NPC_SEARCH_SLICE 64
@@ -54,7 +67,8 @@
 /datum/npc_route_search
 	var/turf/origin
 	var/turf/preferred
-	var/turf/target
+	/// Distinguishes arrival at the origin (no steps) from no route.
+	var/turf/reached
 	var/turf/alternative
 	var/turf/avoid
 	var/leaving_water
@@ -63,17 +77,14 @@
 	var/finished = FALSE
 	var/datum/can_pass_info/access_info
 
-/datum/npc_route_search/New(mob/living/carbon/human/npc/walker, turf/blocked, turf/requested_target)
+/datum/npc_route_search/New(mob/living/carbon/human/npc/walker, turf/blocked)
 	origin = walker.loc
 	parents[origin] = origin
 	avoid = blocked
 	leaving_water = npc_open_water(origin)
-	target = requested_target
-	if(target)
-		preferred = target
-	else if(!leaving_water && !walker.inspection_site && walker.home_post && walker.npc_safe_post(walker.home_post))
+	if(!leaving_water && !walker.inspection_site && walker.home_post && walker.npc_safe_post(walker.home_post))
 		preferred = walker.home_post
-	access_info = new(walker, no_id = TRUE)
+	access_info = new /datum/can_pass_info/npc_route(walker, no_id = TRUE)
 
 /// The first reachable intact room is the nearest by walking distance. Prefer
 /// the original post if intact, even when another wing was reached earlier.
@@ -83,14 +94,11 @@
 	var/end = min(cursor + NPC_SEARCH_SLICE, limit + 1)
 	while(cursor <= length(parents) && cursor < end)
 		var/turf/here = parents[cursor++]
-		if(target)
-			if(here == target)
-				return finish(here)
-		else if(leaving_water)
+		if(leaving_water)
 			if(npc_safe_ground(here))
 				return finish(here)
 		else if(walker.inspection_site)
-			if(here.z == walker.inspection_site.z && get_dist(here, walker.inspection_site) <= 1)
+			if(walker.at_inspection_point(here))
 				return finish(here)
 		else if(!walker.home_post)
 			if(npc_public_route(here))
@@ -118,9 +126,67 @@
 
 /datum/npc_route_search/proc/finish(turf/end)
 	finished = TRUE
+	reached = end
 	if(!end || end == origin)
 		return
 	return npc_path_backwards(parents, end, origin)
+
+/// A* for known same-floor destinations only. The other searches above need
+/// the closest safe room, shore or sound, so retain their breadth-first order.
+/datum/npc_route_search/directed
+	var/list/destinations
+	var/list/cost = list()
+	var/list/frontier = list()
+	var/lowest_score
+
+/datum/npc_route_search/directed/New(mob/living/carbon/human/npc/walker, turf/blocked, list/goals)
+	..(walker, blocked)
+	destinations = goals
+	cost[origin] = 0
+	lowest_score = remaining_steps(origin)
+	frontier["[lowest_score]"] = list(origin)
+
+/// Each legal edge costs one cardinal step. Distance to the nearest goal is
+/// a lower bound and changes by at most one, even when the nearest door changes.
+/datum/npc_route_search/directed/proc/remaining_steps(turf/tile)
+	. = INFINITY
+	for(var/turf/goal as anything in destinations)
+		. = min(., abs(tile.x - goal.x) + abs(tile.y - goal.y))
+
+/datum/npc_route_search/directed/advance(mob/living/carbon/human/npc/walker)
+	var/end = min(cursor + NPC_SEARCH_SLICE, NPC_SEARCH_LIMIT + 1)
+	while(length(frontier) && cursor < end)
+		// Scores never decrease. Neighbours can only enter the current
+		// bucket or the next two. Pop from the tail to favour deeper ties.
+		var/key = "[lowest_score]"
+		var/list/bucket = frontier[key]
+		if(!length(bucket))
+			lowest_score++
+			continue
+		var/turf/here = bucket[length(bucket)]
+		--bucket.len
+		if(!length(bucket))
+			frontier -= key
+		cursor++
+		if(cost[here] + remaining_steps(here) != lowest_score)
+			continue // A shorter route replaced this queued entry.
+		if(here in destinations)
+			return finish(here)
+
+		var/steps = cost[here] + 1
+		for(var/direction in GLOB.cardinals)
+			var/turf/next = get_step(here, direction)
+			if(!next || next == avoid || (!isnull(cost[next]) && cost[next] <= steps))
+				continue
+			if(!walker.npc_walkable_link(here, next, access_info))
+				continue
+			parents[next] = here
+			cost[next] = steps
+			var/score = steps + remaining_steps(next)
+			LAZYADDASSOCLIST(frontier, "[score]", next)
+
+	if(!length(frontier) || cursor > NPC_SEARCH_LIMIT)
+		return finish(null)
 
 #undef NPC_SEARCH_SLICE
 #undef NPC_SEARCH_LIMIT

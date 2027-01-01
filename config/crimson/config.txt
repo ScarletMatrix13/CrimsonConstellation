@@ -8,6 +8,11 @@ $include plexora.txt
 #PATREON_LINK https://www.patreon.com/dukeook
 #TWITCH_LINK https://www.twitch.tv/thedukeofook
 
+## Send a free street patrol to a reported door incident. Local hearing and sight always work.
+NPC_DOOR_DISPATCH
+## Log observations, choices and releases. With dispatch disabled, only simulate the choice.
+#NPC_DOOR_DIAGNOSTICS
+
 ## Silero text-to-speech. Nothing is voiced unless TTS_ENABLED is uncommented
 #TTS_ENABLED
 ## Silero API endpoint and token

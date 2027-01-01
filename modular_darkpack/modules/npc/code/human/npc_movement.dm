@@ -19,15 +19,24 @@
 			handle_counter(grab_response)
 		return
 	if(!can_npc_move())
+		if(inspection_site)
+			reset_patrol()
 		return
 	if(danger_source)
+		if((pursuit || is_npc_security()) && !maintain_door_contact())
+			return
 		if(isturf(loc))
 			respond_to_danger(danger_source)
 		return
 
 	if(!isturf(loc))
 		return
-	var/asleep = npc_is_dormant()
+	var/asleep = FALSE
+	if(pursuit)
+		if(inspection_site && check_pursuit())
+			return
+	else
+		asleep = npc_is_dormant()
 	// Visible fire takes priority over avoiding a witness or following the patrol.
 	var/obj/effect/abstract/turf_fire/fire = length(SSturf_fire.processing) ? find_visible_fire() : null
 	if(fire)
@@ -62,6 +71,8 @@
 	if(walktarget && (loc == walktarget || loc != patrol_anchor))
 		if(loc == walktarget)
 			finish_patrol()
+			if(danger_source || QDELETED(src))
+				return
 		else
 			reset_patrol()
 	if(needs_route())
@@ -88,7 +99,7 @@
 /// SSmovement already owns the next step. Do not select the same walk
 /// again unless its target, speed or one of the competing actions changed.
 /mob/living/carbon/human/npc/proc/patrol_is_current()
-	if(!walktarget || danger_source || pulledby || fleeing_from || spawned_weapon || grab_response || street_talk)
+	if(!walktarget || danger_source || pulledby || fleeing_from || spawned_weapon || grab_response || street_talk || pursuit)
 		return FALSE
 	var/datum/move_loop/has_target/dist_bound/move_to/npc/patrol = move_packet?.running_loop
 	if(!istype(patrol) || patrol != move_packet.existing_loops[SSmovement] || patrol.target != walktarget)
@@ -114,6 +125,8 @@
 	var/datum/move_loop/old = move_packet?.existing_loops[SSmovement]
 	if(old && !owns_routine_loop(old))
 		return
+	if(kind == /datum/move_loop/has_target/dist_bound/move_to/npc_chase && last_door_sighting && goal == danger_source)
+		goal = last_door_sighting
 	return GLOB.move_manager.add_to_loop(src, SSmovement, kind, MOVEMENT_DEFAULT_PRIORITY - 1,
 		NONE, null, cached_multiplicative_slowdown, INFINITY, goal, distance)
 

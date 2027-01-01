@@ -8,7 +8,9 @@
 	var/is_criminal = FALSE
 	var/list/spotted_bodies = list()
 	var/mob/living/carbon/human/restraining_guard_target
-	var/guard_arrest_crime_name = "нападение"
+	/// Only a guard who saw this particular person hit a door can report it.
+	var/datum/weakref/door_suspect
+	var/turf/last_door_sighting
 
 /mob/living/carbon/human/npc/Initialize(mapload)
 	. = ..()
@@ -50,6 +52,9 @@
 	if(was_dead == (stat == DEAD) || QDELETED(src) || !(src in GLOB.npc_list))
 		return
 	if(stat == DEAD)
+		forget_pursuit()
+		door_suspect = null
+		danger_source = null
 		shove_series = null
 		cancel_talking()
 		clear_grab_response()
@@ -64,6 +69,9 @@
 
 /mob/living/carbon/human/npc/proc/on_player_takeover()
 	SIGNAL_HANDLER
+	forget_pursuit()
+	door_suspect = null
+	danger_source = null
 	shove_series = null
 	cancel_talking()
 	clear_grab_response()
@@ -72,6 +80,7 @@
 	reset_patrol()
 
 /mob/living/carbon/human/npc/Destroy()
+	forget_pursuit()
 	cancel_talking()
 	clear_grab_response()
 	cancel_decision()

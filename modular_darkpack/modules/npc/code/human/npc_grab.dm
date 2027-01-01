@@ -37,6 +37,10 @@
 		grab_response.next_attempt = last_grab + 1.5 SECONDS
 		cancel_talking()
 		release_from_talk()
+		if(inspection_site)
+			reset_patrol()
+		if(pursuit)
+			forget_pursuit()
 		SSnpcreactions.cancel(src)
 		stop_npc_movement()
 	else if(!pulledby && old_grab && isliving(previous) && !QDELETED(previous))
