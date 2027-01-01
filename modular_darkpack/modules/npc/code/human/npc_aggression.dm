@@ -55,6 +55,10 @@
 	danger_source = threat
 	last_threat_time = world.time
 	if(new_threat)
+		forget_pursuit()
+	if(new_threat || attacked)
+		door_suspect = null
+	if(new_threat)
 		flee_distance = 10
 	if(attacked)
 		last_attacker = threat
@@ -80,6 +84,8 @@
 		stop_npc_movement()
 		reset_patrol()
 		SShumannpcpool.wake(src)
+		if(attacked && is_npc_security() && see_suspect(threat))
+			record_sighting(threat)
 	if(!has_weapon && !aggressive && !pulledby)
 		SSnpcreactions.request(src, attacked || provoked)
 
@@ -114,10 +120,9 @@
 	if(stat == DEAD)
 		return
 
-	if(is_incapacitated_for_theft())
+	// One removal can be reported immediately by witnesses or later by the victim.
+	if(!report_theft_to_police(thief) && is_incapacitated_for_theft())
 		schedule_delayed_theft_report(thief)
-
-	report_theft_to_police(thief)
 
 /mob/living/carbon/human/npc/proc/can_be_stolen_from(mob/living/thief, obj/item/stolen_item)
 	if(!thief || (!thief.mind && !thief.client) || stat == DEAD)
@@ -138,10 +143,11 @@
 
 /mob/living/carbon/human/npc/proc/respond_to_failed_theft(mob/living/thief)
 	Aggro(thief, provoked = TRUE)
-	if(danger_source == thief)
+	var/noticed = danger_source == thief
+	if(noticed)
 		say_urgent(pick(socialrole?.theft_phrases))
+	if(!report_theft_to_police(thief) && noticed)
 		thief.issue_theft_warrant()
-	report_theft_to_police(thief)
 
 /mob/living/carbon/human/npc/proc/is_incapacitated_for_theft()
 	return IS_UNCONSCIOUS_OR_CRIT(src) || IsSleeping() || (handcuffed && !(mobility_flags & MOBILITY_MOVE))
@@ -178,6 +184,7 @@
 	SEND_SIGNAL(SSdcs, COMSIG_GLOB_REPORT_CRIME, CRIME_THEFT, get_turf(src))
 	for(var/mob/living/carbon/human/npc/police/witness in witnesses)
 		witness.Aggro(thief, provoked = TRUE)
+	return TRUE
 
 /mob/living/carbon/human/npc/proc/get_crime_witnesses(mob/living/suspect)
 	. = list()
@@ -276,10 +283,11 @@
 			if(human_target.z == z && Adjacent(human_target) && restraining_guard_target != human_target)
 				var/obj/item/restraints/handcuffs/cuffs = get_npc_restraints()
 				if(cuffs)
+					var/charge = door_suspect?.resolve() == human_target ? "выбивание двери" : "нападение"
 					restraining_guard_target = human_target
 					end_combat()
 					stop_npc_movement()
-					INVOKE_ASYNC(src, PROC_REF(attempt_guard_restraint), human_target, cuffs, guard_arrest_crime_name)
+					INVOKE_ASYNC(src, PROC_REF(attempt_guard_restraint), human_target, cuffs, charge)
 					return
 	if(!has_weapon && !aggressive)
 		start_fleeing(target)
@@ -301,6 +309,11 @@
 /// Only pursue if this is still the same fight after all three.
 /mob/living/carbon/human/npc/proc/attack_and_pursue(mob/living/target)
 	if(pulledby && !can_fight_held(target))
+		return FALSE
+	// Most officers have already checked the target this decision. Also
+	// protect the immediate attack hooks and armed NPCs without a search.
+	if(!pursuit && (has_weapon || aggressive) && (!see_suspect(target) || shot_barrier(target)))
+		end_combat()
 		return FALSE
 	var/ready_to_attack = prepare_npc_attack()
 	if(QDELETED(src) || danger_source != target || QDELETED(target))
@@ -331,6 +344,8 @@
 /// Losing sight through a power and losing the attacker to deletion must
 /// both release the chase and combat stance before the return walk.
 /mob/living/carbon/human/npc/proc/clear_npc_threat()
+	if(inspection_site && pursuit)
+		reset_patrol()
 	if(!danger_source)
 		return
 	if(QDELETED(src) || stat == DEAD || mind || client)
@@ -339,6 +354,8 @@
 	end_combat()
 
 /mob/living/carbon/human/npc/proc/end_combat()
+	door_suspect = null
+	forget_pursuit()
 	if(grab_response?.counter_target)
 		clear_grab_response()
 	SSnpcreactions.cancel(src)

@@ -18,6 +18,8 @@ GLOBAL_LIST_EMPTY(npc_buildings)
 		home_building = GLOB.npc_buildings[origin]
 		if(!home_building)
 			home_building = new(origin)
+		if(is_private_guard())
+			home_building.index_staff_entrances()
 	else if(!staying)
 		return
 	home_post = origin

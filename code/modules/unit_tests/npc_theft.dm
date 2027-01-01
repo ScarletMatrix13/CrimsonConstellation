@@ -159,8 +159,10 @@
 			break
 	TEST_ASSERT(theft_plea_was_used, "Missing theft alarm")
 	TEST_ASSERT(thief.warrant, "Stealing from an NPC must trigger a theft warrant")
+	TEST_ASSERT_EQUAL(thief.warrant_points, 1, "A failed theft without witnesses should count once")
 	civilian.danger_source = null
 	thief.warrant = FALSE
+	thief.warrant_points = 0
 	civilian.test_theft_roll_result = ROLL_SUCCESS
 	TEST_ASSERT(civilian.can_be_stolen_from(thief, stolen_pen), "A successful theft roll should allow removal")
 	civilian.react_to_theft(thief)
@@ -202,6 +204,21 @@
 	civilian.danger_source = null
 	civilian.react_to_theft(thief)
 	TEST_ASSERT_NULL(civilian.danger_source, "Corpse reacted to looting")
+
+/datum/unit_test/npc_theft_one_report/Run()
+	var/mob/living/carbon/human/npc/theft_dummy/victim = allocate(/mob/living/carbon/human/npc/theft_dummy)
+	var/mob/living/carbon/human/thief = allocate(/mob/living/carbon/human/consistent)
+	thief.mind = new /datum/mind(null)
+	victim.socialrole = new /datum/socialrole
+	victim.test_witnesses = list()
+	for(var/i in 1 to 3)
+		victim.test_witnesses += allocate(/mob/living/carbon/human/npc)
+	victim.respond_to_failed_theft(thief)
+	TEST_ASSERT_EQUAL(thief.warrant_points, 1, "The victim and three witnesses reported the same attempt twice")
+	victim.apply_status_effect(/datum/status_effect/incapacitating/sleeping, 5 SECONDS)
+	victim.react_to_theft(thief)
+	TEST_ASSERT_EQUAL(thief.warrant_points, 2, "A separate witnessed removal must still count")
+	TEST_ASSERT_NULL(LAZYACCESS(victim.delayed_theft_reports, REF(thief)), "Recovery should not report an already witnessed theft")
 
 /datum/unit_test/npc_theft_roll/Run()
 	var/datum/storyteller_roll/npc_theft/theft_roll = allocate(/datum/storyteller_roll/npc_theft)
