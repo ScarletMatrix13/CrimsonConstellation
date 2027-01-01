@@ -8,6 +8,8 @@
 	max_integrity = 250
 	damage_deflection = 50 // CRIMSON EDIT CHANGE - ORIGINAL: damage_deflection = 20
 
+	armor_type = /datum/armor/atm_armor	// CRIMSON EDIT ADDITION - ATM ARMOR
+
 	light_color = COLOR_GREEN
 	light_range = 2
 
@@ -24,6 +26,18 @@
 	/// Wrong PIN entries after which the card is pushed back out
 	var/max_pin_attempts = 3
 	// CORVAX EDIT ADD END
+
+// CRIMSON EDIT ADDITION START - ATM ARMOR
+/datum/armor/atm_armor
+		melee = 50
+		bullet = 80
+		laser = 50
+		energy = 50
+		bomb = 25
+		fire = 50
+		acid = 50
+		wound = 50
+// CRIMSON EDIT ADDITION END
 
 /obj/machinery/atm/Initialize(mapload)
 	. = ..()

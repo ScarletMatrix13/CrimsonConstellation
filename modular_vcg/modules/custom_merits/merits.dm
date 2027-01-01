@@ -18,6 +18,9 @@
 	icon = FA_ICON_HAND_DOTS
 	allowed_splats = list(SPLAT_KINDRED)
 
+/datum/quirk/item_quirk/photographer
+	darkpack_allowed = TRUE
+
 /datum/quirk/darkpack/ghoul_armblade
 	name = "Armblade"
 	ru_name = "Костяной клинок"

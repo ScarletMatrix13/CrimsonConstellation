@@ -33,3 +33,4 @@
 		/datum/discipline/presence,
 		/datum/discipline/auspex
 	)
+	subsplat_keys = null

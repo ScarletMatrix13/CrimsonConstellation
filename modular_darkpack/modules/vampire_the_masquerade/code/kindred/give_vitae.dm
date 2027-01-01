@@ -158,7 +158,6 @@
 	if((vamp.bloodpool <= 1 && !has_inexhaustible_bloodpool(vamp.get_generation())) || vamp.get_spendable_blood_pool() < 1)
 		to_chat(vamp, span_danger("Вам не хватает витэ!"))
 		return FALSE
-
 	vamp.adjust_blood_pool(-1)
 	student.reagents.add_reagent(/datum/reagent/blood/vitae, 100, list("donor" = WEAKREF(owner)))
 	student.reagents.expose(student, INGEST, 1, FALSE)
@@ -183,6 +182,10 @@
 	return discipline_type in teacher.get_clan()?.clan_disciplines
 
 /proc/can_teach_discipline(mob/living/teacher, mob/living/student, discipline_type, teaching_mode = CONFIG_GET(number/discipline_teaching))
+	if(ispath(discipline_type, /datum/discipline/path_of_earth) || ispath(discipline_type, /datum/discipline/path_of_flames))
+		var/datum/subsplat/vampire_clan/student_clan = student?.get_clan()
+		if(!student_clan || (student_clan.id != VAMPIRE_CLAN_TZIMISCE && student_clan.id != VAMPIRE_CLAN_OLD_CLAN_TZIMISCE))
+			return FALSE
 	if((discipline_type in GLOB.rare_discipline_types) && !is_native_discipline_lesson(teacher, student, discipline_type))
 		return FALSE
 	switch(teaching_mode)

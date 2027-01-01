@@ -2,7 +2,7 @@
 
 // Fleeing is used for either fox frenzies, or rotschreck
 /mob/living/proc/enter_frenzy_mode(atom/target, fleeing = FALSE, source = "Unknown cause", duration = 1 SCENES)
-	if(HAS_TRAIT(src, TRAIT_IN_FRENZY))
+	if(HAS_TRAIT(src, TRAIT_IN_FRENZY) || HAS_TRAIT(src, TRAIT_FRENZY_IMMUNE))
 		return
 	if(IS_UNCONSCIOUS(src))
 		return
@@ -59,6 +59,12 @@
 	if(HAS_TRAIT(roller, TRAIT_CALM_HEART))
 		. += 2
 // CRIMSON EDIT ADD END - Calm Heart Rotschreck
+// CRIMSON EDIT ADD START - Firey Courage
+/datum/storyteller_roll/frenzy/rotschreck/using_bonus(mob/living/roller, atom/target, bonus_added)
+	. = ..()
+	if(roller.has_status_effect(/datum/status_effect/firey_courage))
+		. += 3
+// CRIMSON EDIT ADD END - Firey Courage Rotschreck
 
 /datum/storyteller_roll/frenzy/kindred
 
@@ -88,7 +94,7 @@
 
 
 /mob/living/proc/trigger_rotschreck(atom/fire, difficulty = 6, successes = 0)
-	if(IS_UNCONSCIOUS(src))
+	if(IS_UNCONSCIOUS(src) || HAS_TRAIT(src, TRAIT_FRENZY_IMMUNE))
 		return
 	if(!get_kindred_splat(src))
 		return
@@ -112,8 +118,8 @@
 	addtimer(CALLBACK(src, PROC_REF(trigger_rotschreck), fire, difficulty, successes), 1 TURNS)
 
 
-/mob/living/proc/trigger_kindred_frenzy(atom/target, difficulty = 6, successes = 0, flavor_text = "Внезапный порыв")
-	if(IS_UNCONSCIOUS(src))
+/mob/living/proc/trigger_kindred_frenzy(atom/target, difficulty = 6, successes = 0, flavor_text = "Something")
+	if(IS_UNCONSCIOUS(src) || HAS_TRAIT(src, TRAIT_FRENZY_IMMUNE))
 		return
 	if(!get_kindred_splat(src))
 		return
