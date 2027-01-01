@@ -17,7 +17,7 @@
 	tgui_icon = FA_ICON_BOX
 
 	description = "Вы работаете на складе: таскаете ящики и продаёте не вполне законный товар любому, у кого есть деньги."
-	maximal_generation = 9
+	//	maximal_generation = 9	// CORVAX EDIT REMOVE
 	maximum_immortal_age = 200
 	minimum_masquerade = 0
 

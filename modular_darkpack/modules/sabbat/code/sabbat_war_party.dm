@@ -23,6 +23,7 @@
 
 		// Inform the user about the current status of the totem
 		to_chat(H, span_notice("Вы взываете к силе черепа, и его глазницы вспыхивают багровым светом."))
+		H.log_message("called the Sabbat war party with [src]", LOG_GAME) // CORVAX EDIT ADD
 		for(var/mob/living/carbon/human/sabbat_member in GLOB.player_list)
 			if(sabbat_member.mind && is_sabbatist(sabbat_member.mind.assigned_role))
 				to_chat(sabbat_member, span_cult("Дуктус созывает всю стаю в логово. Возвращайтесь немедленно!"))

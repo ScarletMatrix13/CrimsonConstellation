@@ -17,6 +17,7 @@
 		return
 
 	var/area/targetarea = get_area(target)
+	usr?.log_message("located [key_name(target)] in [targetarea] with the ritual '[name]'.", LOG_GAME) // CORVAX EDIT ADD
 
 	if(isavatar(target))
 		to_chat(usr, span_ghostalert("Эта душа перекинула мост между двумя мирами. Её астральная проекция блуждает здесь: [targetarea.declent_ru(NOMINATIVE)]."))

@@ -110,10 +110,12 @@
 			if(params["bank_pin"] == logged_account.bank_pin)
 				logged_in = TRUE
 				failed_pin_attempts = 0
+				usr.log_message("logged into the bank account of [logged_account.account_holder] (#[logged_account.account_id]) at [src]", LOG_ECON) // CORVAX EDIT ADD
 				SEND_SIGNAL(src, COMSIG_ATM_LOGIN) //CRIMSON GRID EDIT - PC
 				return TRUE
 			failed_pin_attempts++
 			if(failed_pin_attempts >= max_pin_attempts)
+				usr.log_message("entered a wrong PIN [max_pin_attempts] times for the bank account of [logged_account.account_holder] (#[logged_account.account_id]) at [src]", LOG_ECON) // CORVAX EDIT ADD
 				logged_account = null
 				failed_pin_attempts = 0
 				to_chat(usr, span_warning("Неверный ПИН-код. [capitalize(declent_ru(NOMINATIVE))] возвращает карту."))
@@ -142,6 +144,7 @@
 				return FALSE
 			// CORVAX EDIT ADD END
 			logged_account.bank_pin = new_pin
+			usr.log_message("changed the PIN of the bank account of [logged_account.account_holder] (#[logged_account.account_id]) at [src]", LOG_ECON) // CORVAX EDIT ADD
 			to_chat(usr, span_notice("ПИН-код изменён.")) // CORVAX EDIT ADD - ATM_PIN
 			return TRUE
 		if("deposit")
@@ -152,6 +155,7 @@
 				total_stored_cash += inserted_cash
 				inserted_cash = 0
 				SEND_SIGNAL(src, COMSIG_ATM_DEPOSIT, deposited) //CRIMSON GRID EDIT - PC
+				usr.log_message("deposited $[deposited] to the bank account of [logged_account.account_holder] (#[logged_account.account_id]) at [src]", LOG_ECON) // CORVAX EDIT ADD
 				logged_account.sms_deposit(deposited, src) // CORVAX EDIT ADD - BANK_SMS
 				return TRUE
 			else
@@ -178,14 +182,18 @@
 	//CRIMSON GRID EDIT - PC
 	if(amount_drawn)
 		SEND_SIGNAL(src, COMSIG_ATM_WITHDRAW, amount_drawn)
+		user?.log_message("withdrew $[amount_drawn] from the bank account of [logged_account.account_holder] (#[logged_account.account_id]) at [src]", LOG_ECON) // CORVAX EDIT ADD
 		logged_account.sms_withdrawal(amount_drawn, src) // CORVAX EDIT ADD - BANK_SMS
 	//CRIMSON GRID EDIT END - PC
 
-/obj/machinery/atm/proc/dump_cash()
-	while(total_stored_cash > 0)
-		var/drop_amount = min(total_stored_cash, 1000)
+/obj/machinery/atm/proc/dump_cash()	// CORVAX EDITED
+	var/drop_total = round(total_stored_cash * 0.1)
+	total_stored_cash = 0
+
+	while(drop_total > 0)
+		var/drop_amount = min(drop_total, 1000)
 		new /obj/item/stack/dollar(loc, drop_amount)
-		total_stored_cash -= drop_amount
+		drop_total -= drop_amount
 
 /obj/item/circuitboard/machine/atm
 	name = "\improper ATM Machine"

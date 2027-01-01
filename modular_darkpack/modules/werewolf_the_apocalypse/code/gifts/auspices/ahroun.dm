@@ -59,6 +59,7 @@
 	owner.emote("scream")
 	for(var/mob/living/nearby_guy in oviewers(7, owner))
 		nearby_guy.apply_status_effect(/datum/status_effect/inspiration)
+		log_combat(owner, nearby_guy, "affected with the gift [name]") // CORVAX EDIT ADD
 
 /datum/status_effect/inspiration
 	id = "inspiration"

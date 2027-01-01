@@ -69,6 +69,7 @@ Presence powers, etc
 /datum/discipline_power/dementation/passion/pre_activation_checks(mob/living/carbon/human/target)
 	//var/theirpower = target.st_get_stat(STAT_MORALITY)
 	var/mypower = SSroll.storyteller_roll_datum(owner, applic_stats = list(STAT_CHARISMA, STAT_EMPATHY))
+	log_combat(owner, target, "rolled Dementation 'Passion' on", addition = "([mypower == ROLL_SUCCESS ? "success" : "failed, resisted"])") // CORVAX EDIT ADD
 	switch(mypower)
 		if(ROLL_FAILURE, ROLL_BOTCH)
 			to_chat(owner, span_warning("Разум [target.declent_ru(GENITIVE)] слишком силён, на него не повлиять!"))
@@ -87,6 +88,7 @@ Presence powers, etc
 	dementation_overlay.pixel_z = 1
 	target.overlays_standing[POWERS_LAYER] = dementation_overlay
 	target.apply_overlay(POWERS_LAYER)
+	log_combat(owner, target, "stunned with an emotional fit", addition = "with Dementation 'Passion', phrase: [dementation_phrase]") // CORVAX EDIT ADD
 	target.Stun(duration_length)
 	target.emote(pick("laugh","scream","cry")) // pick a random emotion for them to experience
 	var/attack_text = spooky_font_replace(dementation_phrase) // malk-ify what the attacker said
@@ -156,6 +158,7 @@ pools for a turn or two after the manifestation.
 		resistence_stat += 3
 	var/theirpower = target.st_get_stat(STAT_PERCEPTION) + resistence_stat
 	mypower = SSroll.storyteller_roll_datum(owner, difficulty = theirpower, applic_stats = list(STAT_MANIPULATION, STAT_SUBTERFUGE), numerical = TRUE)
+	log_combat(owner, target, "rolled Dementation 'The Haunting' on", addition = "([mypower] successes vs difficulty [theirpower][mypower <= 0 ? ", resisted" : ""])") // CORVAX EDIT ADD
 	if(mypower <= 0)
 		to_chat(owner, span_warning("Разум [target.declent_ru(GENITIVE)] слишком силён, на него не повлиять!"))
 		return FALSE
@@ -172,6 +175,7 @@ pools for a turn or two after the manifestation.
 	dementation_overlay.pixel_z = 1
 	target.overlays_standing[POWERS_LAYER] = dementation_overlay
 	target.apply_overlay(POWERS_LAYER)
+	log_combat(owner, target, "haunted with delusions", addition = "with Dementation 'The Haunting' ([mypower] successes), phrase: [dementation_phrase]") // CORVAX EDIT ADD
 	target.cause_hallucination( \
 			get_random_valid_hallucination_subtype(/datum/hallucination/delusion/preset), \
 			"the haunting", \
@@ -983,6 +987,7 @@ Methuselah.”
 	var/mypower = SSroll.storyteller_roll_datum(owner, target, difficulty = 7, applic_stats = list(STAT_PERCEPTION, STAT_OCCULT), numerical = FALSE)
 	if (target == owner)
 		return TRUE
+	log_combat(owner, target, "rolled Dementation 'Eyes of Chaos' on", addition = "(difficulty 7, [mypower == ROLL_SUCCESS ? "success" : "failed, resisted"])") // CORVAX EDIT ADD
 	if (HAS_TRAIT_FROM(target, TRAIT_CHAOS_EYE_COOLDOWN, WEAKREF(owner)))
 		to_chat(owner, span_warning("Разум [target.declent_ru(GENITIVE)] всё ещё закрыт от вас!"))
 		return FALSE
@@ -1099,6 +1104,7 @@ frenzy or Rötschreck response is automatic.
 		var/mob/living/carbon/human/chosen = pick(potential_targets)
 		potential_targets -= chosen
 		targets_affected++
+		log_combat(owner, chosen, "drove into fearful flight", addition = "with Dementation 'Voice of Madness' ([successes] successes vs difficulty 7), phrase: [dementation_phrase]") // CORVAX EDIT ADD
 		chosen.emote("scream")
 		GLOB.move_manager.move_away(moving = chosen, chasing = owner, max_dist = 10, timeout = (duration_length * 2), delay = chosen.cached_multiplicative_slowdown)
 
@@ -1152,6 +1158,7 @@ determines the duration.
 	if(HAS_TRAIT(owner, TRAIT_ENCHANTING_VOICE))
 		theirpower -= 2
 	mypower = SSroll.storyteller_roll_datum(owner, difficulty = theirpower, applic_stats = list(STAT_MANIPULATION, STAT_INTIMIDATION), numerical = TRUE)
+	log_combat(owner, target, "rolled Dementation 'Total Insanity' on", addition = "([mypower] successes vs difficulty [theirpower][mypower <= 0 ? ", resisted" : ", forced [mypower] self-attacks"])") // CORVAX EDIT ADD
 	if(mypower <= 0)
 		to_chat(owner, span_warning("Разум [target.declent_ru(GENITIVE)] слишком силён, его не сломить!"))
 		return FALSE

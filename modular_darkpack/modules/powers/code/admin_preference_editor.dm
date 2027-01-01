@@ -390,6 +390,24 @@
 			return TRUE
 
 
+// CORVAX EDIT ADD START
+/datum/admin_preference_editor/proc/store_discipline_level(disc_path, new_level)
+	var/list/disc_data = build_discipline_cache()[disc_path]
+	if(!disc_data || new_level < 0 || new_level > disc_data["max_level"])
+		return FALSE
+	// The player can only put dots into listed disciplines, so a clan discipline stays listed at 0.
+	if(new_level == 0 && !is_clan_discipline(disc_path))
+		target_prefs.discipline_levels -= disc_path
+	else
+		target_prefs.discipline_levels[disc_path] = new_level
+	return TRUE
+
+/datum/admin_preference_editor/proc/is_clan_discipline(disc_path)
+	var/clan_value = target_prefs.read_preference(/datum/preference/choiced/subsplat/vampire_clan)
+	var/datum/subsplat/vampire_clan/clan_datum = clan_value ? get_vampire_clan(clan_value) : null
+	return clan_datum && (text2path(disc_path) in clan_datum.clan_disciplines)
+// CORVAX EDIT ADD END
+
 /datum/admin_preference_editor/proc/load_target(search_ckey)
 	if(loaded_offline && target_prefs)
 		qdel(target_prefs)

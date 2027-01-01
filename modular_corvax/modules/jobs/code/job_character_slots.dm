@@ -47,6 +47,10 @@
 		return JOB_UNAVAILABLE_SPLAT
 	if(job.splat_slots && (job.splat_slots[splat_id] == 0))
 		return JOB_UNAVAILABLE_SPLAT_SLOTS
+	// CORVAX EDIT ADD START - INQUISITION_QUIRKS
+	if(!is_society_of_leopold_job(job) && slot_has_inquisition_quirk(slot))
+		return JOB_UNAVAILABLE_INQUISITION
+	// CORVAX EDIT ADD END
 
 	switch(splat_id)
 		if(SPLAT_KINDRED)

@@ -76,6 +76,7 @@
 	climber.stop_pulling()
 	if(!climber.forceMove(exit))
 		return FALSE
+	climber.log_message("climbed down through [src] to the floor below", LOG_GAME)
 	to_chat(climber, span_notice("Вы выбираетесь из воздуховода на этаж ниже."))
 	if(fits_but_make_noise(climber))
 		var/result = SSroll.storyteller_roll_datum(climber, roll_datum = /datum/storyteller_roll/roof_vent_stealth)

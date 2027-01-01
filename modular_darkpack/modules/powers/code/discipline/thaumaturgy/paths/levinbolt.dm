@@ -320,6 +320,7 @@
 // Proced each time a lightning bolt is sent
 /datum/discipline_power/thaumaturgy/path/levinbolt/four/proc/chain_bolt(atom/origin, mob/living/current_target, bolt_energy, bounces_left, list/already_hit)
 	current_target.electrocute_act(bolt_energy, "Ярость Зевса", flags = SHOCK_NOGLOVES)
+	log_combat(owner || origin, current_target, "struck with chain lightning", addition = "([bolt_energy] shock damage)") // CORVAX EDIT ADD
 	playsound(get_turf(current_target), 'sound/effects/magic/lightningshock.ogg', 60, TRUE)
 
 	// Animation
@@ -452,6 +453,7 @@
 	owner.Beam(target, icon_state="lightning[rand(1,12)]", time = 10)
 
 	target.adjust_fire_loss(40)
+	log_combat(owner, target, "struck with a random lightning bolt", addition = "(40 burn damage)") // CORVAX EDIT ADD
 	target.adjust_jitter_up_to(3 SECONDS, 15)
 	if(ishuman(target))
 		var/mob/living/carbon/human/H = target

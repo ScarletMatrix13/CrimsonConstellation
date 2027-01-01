@@ -132,6 +132,7 @@ GLOBAL_LIST_INIT(caesar_cipher, list(
 			return ITEM_INTERACT_BLOCKING
 		if(password == uppertext(pass))
 			opened = TRUE
+			user.log_message("opened [src] ([type])", LOG_GAME) // CORVAX EDIT ADD
 			open_the_sarcophagus()
 			return ITEM_INTERACT_SUCCESS
 

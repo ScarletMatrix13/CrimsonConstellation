@@ -33,6 +33,7 @@
 
 	to_chat(victim, span_revendanger("Обжигающий лёд сочится из вашей души и растекается по всему вокруг. Вы не можете пошевелиться и стоите в этом холоде, а смерть не спешит уходить."))
 	victim.fakediablerist = TRUE
+	log_combat(last_activator || src, victim, "cast the ritual '[name]' (fire resistance) on") // CORVAX EDIT ADD
 	//removing iscathayan from line 38 -- DAKPACK TODO -- readd KJs (iscathayan(victim))
 	if(get_kindred_splat(victim) || victim.has_status_effect(/datum/status_effect/zombie)) //made this a deduction rather than a flat set because of an artifact that independently changes damage mods
 		// Im not even certin this does anything for kindred waying heatmod only affects the breath you take and kindred shouldnt be breathing really.

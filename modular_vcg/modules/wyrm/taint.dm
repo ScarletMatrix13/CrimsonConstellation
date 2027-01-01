@@ -55,6 +55,7 @@
 	if (!forgot)
 		forgot = TRUE
 		SEND_SIGNAL(affected_mob, COMSIG_ALL_MASQUERADE_REINFORCE)
+		affected_mob.log_message("overdosed on [name] and forgot the last 20 minutes", LOG_GAME) // CORVAX EDIT ADD - LOGGING
 		affected_mob.visible_message(span_danger("[affected_mob] looks around and is confused at where they are"))
 		to_chat(affected_mob, span_warning("You can't seem to recall the last 20 minutes!"))
 	if(prob(10))

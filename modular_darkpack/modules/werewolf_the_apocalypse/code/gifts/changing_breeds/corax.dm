@@ -65,7 +65,7 @@
 					if("Нет")
 						old_answers[WEAKREF(guy)] = choice
 
-				guy.log_message("Answered [choice ? choice : "Nothing"] when asked if [owner] was hostile via Enemy's Ways.", LOG_GAME)
+				guy.log_message("Answered [choice ? choice : "Nothing"] when asked if [key_name(owner)] was hostile via Enemy's Ways.", LOG_GAME) // CORVAX EDIT CHANGE - ORIGINAL: guy.log_message("Answered [choice ? choice : "Nothing"] when asked if [owner] was hostile via Enemy's Ways.", LOG_GAME)
 				waiting_clients--
 		else
 			if(!guy.faction_check_atom(owner) && !guy.has_ally(owner))

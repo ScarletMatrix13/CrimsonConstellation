@@ -89,6 +89,7 @@
 	if(owner_tts_seed)
 		dummy.AddComponent(/datum/component/tts_component, owner_tts_seed)
 	// CORVAX EDIT ADD END
+	owner.log_talk(new_say, LOG_SAY, tag = "Missing Voice at [loc_name(dummy)]") // CORVAX EDIT ADD
 	dummy.say(message = new_say, forced = "melpominee 1", message_mods = list(MODE_MAGIC_VOICE_OWNER = WEAKREF(owner)))
 	QDEL_IN(dummy, 2 TURNS)
 
@@ -214,6 +215,7 @@
 		var/mob/living/final_listeners = listener_ref.resolve()
 		if(!final_listeners)
 			continue
+		log_directed_talk(owner, final_listeners, input_message, LOG_SAY, "Phantom Speaker, [roll_result] successes") // CORVAX EDIT ADD
 		to_chat(final_listeners, span_boldannounce("<i>В вашей голове звучит голос...</i>"))
 		final_listeners.Hear(owner, language, span_purple(input_message), message_mods = list(MODE_SING = TRUE, MODE_MAGIC_VOICE_OWNER = WEAKREF(owner), MODE_TTS_MESSAGE_OVERRIDE = input_message), message_range = INFINITY)
 
@@ -270,6 +272,7 @@
 		if(HAS_TRAIT(member, TRAIT_COLDLY_LOGICAL))
 			their_difficulty -= 1
 		var/their_power = SSroll.storyteller_roll_datum(member, owner, difficulty = their_difficulty, roll_datum = /datum/storyteller_roll/madrigal)
+		log_combat(owner, member, "sang Madrigal ([chosen_emotion]) at", addition = "([our_power] vs [their_power] successes, [our_power > their_power ? "emotion forced" : "resisted"])") // CORVAX EDIT ADD
 		if(our_power > their_power)
 			set_emotion(member, chosen_emotion)
 
@@ -389,6 +392,8 @@
 			their_difficulty -= 1
 		var/their_power = SSroll.storyteller_roll_datum(listener, owner, /datum/storyteller_roll/sirens_beckoning/victim, 0, difficulty = their_difficulty)
 		cumulative_list[listener] += their_power
+		if(turns_left == initial(turns_left) - 1) // CORVAX EDIT ADD
+			log_combat(owner, listener, "sang Siren's Beckoning at", addition = "([our_power] vs [their_power] successes, [our_power > their_power ? "stunned" : "resisted"])") // CORVAX EDIT ADD
 		if(our_power > their_power && should_run_effect(listener))
 			effect(listener)
 		else
@@ -418,6 +423,8 @@
 	listener.apply_overlay(POWERS_LAYER)
 	var/datum/weakref/listener_ref = WEAKREF(listener)
 	if(cumulative_our_power[listener] >= 20)
+		if(!(listener_ref in permanently_deranged)) // CORVAX EDIT ADD
+			log_combat(owner, listener, "permanently deranged", addition = "with Siren's Beckoning") // CORVAX EDIT ADD
 		listener.add_quirk(/datum/quirk/darkpack/derangement)
 		permanently_deranged |= listener_ref
 
@@ -513,6 +520,7 @@
 
 	var/difficulty = target.st_get_stat(STAT_STAMINA) + 3
 	var/successes = SSroll.storyteller_roll_datum(owner, target, difficulty = difficulty, applic_stats = list(STAT_MANIPULATION, STAT_INTIMIDATION), numerical = TRUE)
+	log_combat(owner, target, "screamed Death of the Drum at", addition = "([successes] successes vs difficulty [difficulty][successes <= 0 ? ", resisted" : ", [successes * 10] aggravated to the head"])") // CORVAX EDIT ADD
 
 	if(successes <= 0)
 		to_chat(owner, span_warning("Ваш крик не достигает нужной частоты, чтобы ранить [target.declent_ru(ACCUSATIVE)]."))

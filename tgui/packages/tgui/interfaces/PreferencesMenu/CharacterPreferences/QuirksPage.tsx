@@ -440,6 +440,12 @@ function QuirkPage() {
       return 'Сначала уберите положительную черту!';
     }
 
+    // CORVAX EDIT ADD START - CHARACTER_SHEET
+    if (quirk.value < 0 && balance + quirk.value < 0) {
+      return 'Чтобы убрать эту черту, не хватает свободных пунктов!';
+    }
+    // CORVAX EDIT ADD END
+
     return;
   }
 

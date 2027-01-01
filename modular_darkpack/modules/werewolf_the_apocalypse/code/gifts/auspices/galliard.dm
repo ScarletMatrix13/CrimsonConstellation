@@ -31,6 +31,7 @@
 		if(werewolf_splat)
 			guy.emote("howl")
 			werewolf_splat.adjust_gnosis(1)
+			log_combat(owner, guy, "affected with the gift [name]") // CORVAX EDIT ADD
 //	awo1
 
 
@@ -71,6 +72,7 @@
 	var/datum/splat/werewolf/our_splat = get_werewolf_splat(user)
 	if(!our_splat?.tribe)
 		return
+	user.log_message("said \"[message]\" through Mindspeak.", LOG_GAME) // CORVAX EDIT ADD
 	for(var/mob/living/listener in viewers(9, owner))
 		var/datum/splat/werewolf/listener_splat = get_werewolf_splat(listener)
 		if(listener == user)

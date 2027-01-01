@@ -121,7 +121,7 @@
 		if(H.real_name == curse_target)
 			found_target = TRUE
 			H.adjust_agg_loss(25 + activator_bonus)
-			log_combat(last_activator, curse_target, "bloodcursed")
+			log_combat(channeler, H, "bloodcursed", addition = "for [25 + activator_bonus] aggravated damage") // CORVAX EDIT CHANGE - target was a name string
 			playsound(H.loc, 'modular_darkpack/modules/powers/sounds/thaum.ogg', 50, FALSE)
 			to_chat(H, span_warning("Тёмная сила рвёт на части самое ваше существо!"))
 			H.Stun(2)

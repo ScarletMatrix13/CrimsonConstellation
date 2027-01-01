@@ -1,6 +1,7 @@
 /mob/living/basic/bat
 	name = "bat"
 	desc = "Летучая мышь как она есть."
+	feral_whispers_difficulty = 7
 
 	basic_mob_flags = DEL_ON_DEATH
 

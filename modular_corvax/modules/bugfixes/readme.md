@@ -6,6 +6,10 @@ Module ID: ATM_PIN, ROULETTE_CARDS, VITAE_FEEDING_LOCK, SAFE_IMAGE_URLS, ZULO_NO
 
 Assorted fixes to upstream behaviour.
 
+- All players get the combined base, BYOND member and donor character slots (20 by default). Membership refreshes do not change the limit.
+- Elevators drop stale riders before each vertical step, including riders moved into containers.
+- Visible vehicle riders disappear from the vehicle on any exit, including a shove.
+
 - **ATM_PIN.** Any player can open devtools in tgui (`.winset "browser-options=+devtools"`), so ui_data is public and ui_act takes any input.
   - ATM: balance and holder are sent only after login; PIN and account id are never sent. `withdraw`, `change_pin` and `deposit` require login. A new PIN must be 4 digits. 3 wrong PINs eject the card.
   - Vault door: the code is not sent. 3 wrong codes lock the keypad for 30 seconds.
@@ -28,6 +32,10 @@ Assorted fixes to upstream behaviour.
   - WALL_GRAFFITI: mapped wall graffiti (`/obj/effect/decal/graffiti`) lies on the floor below a wall and is shifted onto it with `pixel_z`. It drew on the floor plane, under the wall, so the wall hid it; it is on the game plane now.
 
 ### TG Proc/File Changes:
+
+- `config/darkpack_config.txt`, `code/modules/client/preferences.dm`, `modular_vcg/modules/donator/code/prefs_and_client.dm`: shared character slot limit
+- `code/modules/transport/transport_module.dm`: verify platform contents before vertical travel
+- `modular_darkpack/modules/cars/code/car.dm`: move rider display cleanup to `Exited`
 
 - `code/game/machinery/roulette_machine.dm`: `var/my_card`, `ui_data`, `ui_act`, `item_interaction`, `dispense_prize` (ROULETTE_CARDS)
 - `code/game/machinery/slotmachine.dm`: `item_interaction`, `has_funds_to_pay` (ROULETTE_CARDS)

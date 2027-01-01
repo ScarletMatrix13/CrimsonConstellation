@@ -837,6 +837,7 @@
 		if(result)
 			var/newtype = GLOB.splat_list[result]
 			admin_ticket_log("[key_name_admin(usr)] has added splat:[result] to [src]")
+			log_admin("[key_name(usr)] has added splat [result] to [key_name(src)]") // CORVAX EDIT ADD - LOGGING
 			add_splat(newtype)
 
 	if(href_list[VV_HK_REMOVE_SPLAT])
@@ -850,6 +851,7 @@
 		if(result)
 			var/newtype = my_splats[result]
 			admin_ticket_log("[key_name_admin(usr)] has removed splat:[result] from [src]")
+			log_admin("[key_name(usr)] has removed splat [result] from [key_name(src)]") // CORVAX EDIT ADD - LOGGING
 			remove_splat(newtype)
 	// DARKPACK EDIT ADD END
 

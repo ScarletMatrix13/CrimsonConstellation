@@ -36,6 +36,13 @@
 
 	liver_traits = list(TRAIT_ROYAL_METABOLISM)
 
+	// CORVAX EDIT START
+	allowed_clans = list(
+		VAMPIRE_CLAN_LASOMBRA,
+		VAMPIRE_CLAN_TZIMISCE,
+	)
+	// CORVAX EDIT END
+
 /datum/outfit/job/vampire/secchief
 	name = JOB_PENTEX_SEC_CHIEF
 	jobtype = /datum/job/vampire/secchief

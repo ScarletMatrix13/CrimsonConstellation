@@ -129,6 +129,12 @@
 
 	LAZYADDASSOC(mobs_last_rolled, WEAKREF(roller), list(world.time, output))
 
+	// CORVAX EDIT ADD START
+	var/mob/contested_mob = target
+	if(!spammy_roll && !istype(src, /datum/storyteller_roll/attack) && !istype(src, /datum/storyteller_roll/damage) && istype(contested_mob) && contested_mob != roller && contested_mob.ckey)
+		roller.log_message("rolled [type] against [key_name(contested_mob)]: [success_amount] successes vs difficulty [difficulty_amount], result [output]", LOG_GAME)
+	// CORVAX EDIT ADD END
+
 	SEND_SIGNAL(roller, COMSIG_LIVING_DICE_ROLLED, src, target, using_item, output)
 	return output
 

@@ -92,7 +92,7 @@
 	playsound(loc, 'modular_darkpack/modules/deprecated/sounds/sell.ogg', 50, TRUE)
 	to_chat(user, selling_comp.sale_success_message())
 
-	log_game("[key_name(user)] sold [sold] at [src] for $[sale_price]")
+	user.log_message("sold [sold] at [src] for $[sale_price]", LOG_GAME) // CORVAX EDIT CHANGE
 
 	qdel(sold)
 	return TRUE
@@ -139,6 +139,7 @@
 
 	spawn_money(total_sale_price, loc)
 	playsound(loc, 'modular_darkpack/modules/deprecated/sounds/sell.ogg', 50, TRUE)
+	user.log_message("sold [length(sold_items)] items ([english_list(sold_items)]) at [src] for $[total_sale_price]", LOG_GAME) // CORVAX EDIT ADD
 
 	return sold_items
 

@@ -400,6 +400,7 @@ SUBSYSTEM_DEF(street_rumors)
 			- (successes - 1) * STREET_SIGHTING_DELAY_PER_SUCCESS \
 			+ subject.st_get_stat(STAT_STEALTH) * STREET_SIGHTING_DELAY_PER_STEALTH
 		sighting = subject.get_delayed_street_sighting(max(delay, STREET_SIGHTING_MIN_DELAY))
+	asker.log_message("asked [src] on the street about [key_name(subject)] and [sighting ? "was told they were seen at [sighting[1]]" : "learned nothing"]", LOG_GAME)
 	if(!sighting)
 		to_chat(asker, span_notice("[capitalize(declent_ru(NOMINATIVE))] пожимает плечами: \"[subject_name]? Не, не видел.\""))
 		return

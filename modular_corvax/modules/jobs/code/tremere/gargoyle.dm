@@ -16,8 +16,8 @@
 	if(regent_mob)
 		H.apply_status_effect(/datum/status_effect/blood_bond, regent_mob)
 		to_chat(H, span_phobia("Вы чувствуете узы крови, связывающие вас с Регентом капеллы."))
-		log_game("[key_name(H)] spawned as Gargoyle and was blood-bonded to Regent [key_name(regent_mob)].")
+		H.log_message("spawned as Gargoyle and was blood-bonded to Regent [key_name(regent_mob)]", LOG_GAME)
 	else
 		H.apply_status_effect(/datum/status_effect/blood_bond, "Регент Капеллы")
 		to_chat(H, span_phobia("Вы чувствуете узы крови, связывающие вас с Регентом капеллы."))
-		log_game("[key_name(H)] spawned as Gargoyle and was blood-bonded to the Pyramid (no Regent found).")
+		H.log_message("spawned as Gargoyle and was blood-bonded to the Pyramid (no Regent found)", LOG_GAME)

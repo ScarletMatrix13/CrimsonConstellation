@@ -31,3 +31,44 @@
 		if(overlay.icon_state == /obj/effect/decal/snow_overlay::icon_state)
 			return TRUE
 	return FALSE
+
+/// Winter grass sits on its own tile, has something to show under the snow and takes footprints
+/datum/unit_test/snowy_grass
+	var/original_turf_type
+	var/original_outdoors
+	var/original_festive
+	var/original_allow_holidays
+
+/datum/unit_test/snowy_grass/Run()
+	var/turf/ground = run_loc_floor_bottom_left
+	var/area/ground_area = ground.loc
+	original_turf_type = ground.type
+	original_outdoors = ground_area.outdoors
+	original_festive = GLOB.holidays?[FESTIVE_SEASON]
+	original_allow_holidays = CONFIG_GET(flag/allow_holidays)
+	ground_area.outdoors = TRUE
+	CONFIG_SET(flag/allow_holidays, TRUE)
+	LAZYSET(GLOB.holidays, FESTIVE_SEASON, TRUE)
+
+	var/turf/open/misc/grass/grass = ground.ChangeTurf(/turf/open/misc/grass)
+	var/matrix/shift = matrix(grass.transform)
+	TEST_ASSERT(!shift.c && !shift.f, "winter grass is drawn [shift.c],[shift.f] pixels off its tile")
+	TEST_ASSERT(icon_exists(grass.icon, grass.icon_state), "winter grass has no sprite under the snow")
+
+	var/mob/living/carbon/human/walker = allocate(/mob/living/carbon/human/consistent, grass)
+	var/overlays_before = length(grass.update_overlays())
+	walker.forceMove(get_step(grass, EAST))
+	walker.forceMove(grass)
+	TEST_ASSERT(length(grass.update_overlays()) > overlays_before, "a human left no footprints on winter grass")
+
+/datum/unit_test/snowy_grass/Destroy()
+	var/area/ground_area = run_loc_floor_bottom_left.loc
+	ground_area.outdoors = original_outdoors
+	CONFIG_SET(flag/allow_holidays, original_allow_holidays)
+	if(original_festive)
+		GLOB.holidays[FESTIVE_SEASON] = original_festive
+	else
+		LAZYREMOVE(GLOB.holidays, FESTIVE_SEASON)
+	SEND_SIGNAL(run_loc_floor_bottom_left, COMSIG_ATOM_EX_ACT, EXPLODE_LIGHT)
+	run_loc_floor_bottom_left.ChangeTurf(original_turf_type)
+	return ..()

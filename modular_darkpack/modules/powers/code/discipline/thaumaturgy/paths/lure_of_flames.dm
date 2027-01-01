@@ -251,6 +251,7 @@
 				continue
 
 			L.adjust_fire_loss(base_damage)
+			log_combat(owner, L, "burned with a firestorm", addition = "([base_damage] burn damage)") // CORVAX EDIT ADD
 
 			// Chance to ignite based on successes
 			if(prob(ignite_chance))

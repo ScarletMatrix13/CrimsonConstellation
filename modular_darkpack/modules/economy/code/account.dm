@@ -23,6 +23,7 @@
 
 		if(tgui_input_text(user, "Введите ПИН-код этой карты:", "Ввод ПИН-кода", max_length=4, multiline=FALSE) != bank_pin)
 			to_chat(user, span_alert("Вы ввели неверный ПИН-код от [source.declent_ru(GENITIVE)]."))
+			user?.log_message("entered a wrong PIN for the card of [account_holder] (#[account_id])", LOG_ECON) // CORVAX EDIT ADD
 			return FALSE
 		else
 			to_chat(user, span_notice("Вы вводите верный ПИН-код от [source.declent_ru(GENITIVE)]."))

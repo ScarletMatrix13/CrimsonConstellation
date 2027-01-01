@@ -47,6 +47,7 @@
 	var/roll_result = SSroll.storyteller_roll_datum(user, roll_datum = /datum/storyteller_roll/reflections_of_hollow)
 	switch(roll_result)
 		if(ROLL_SUCCESS)
+			log_combat(user, window_target, "started scrying on", addition = "with the ritual '[name]'") // CORVAX EDIT ADD
 			scry_target(window_target, user)
 			playsound(user, 'sound/effects/magic/voidblink.ogg', 50, FALSE)
 			isactive = TRUE

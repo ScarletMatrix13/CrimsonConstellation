@@ -19,7 +19,7 @@ HTML escaping uses BYOND's `html_encode` at presentation boundaries. SQL message
 
 CD track data remains plain text for React interfaces; labels and examine output encode it separately. The database storage format for notes and polls is unchanged from upstream: no heuristic entity decoding or migration is performed.
 
-Homepage Builder (geocities) is deliberately outside this module's scope.
+Homepage Builder (geocities) pages are HTML written by players. `UntrustedHtmlFrame` shows them in an iframe with an empty `sandbox`, after DOMPurify. Page scripts cannot run, page styles stay in the frame, and links are removed because `byond://` links run commands as the viewer. The frame's CSP loads images only from `data:` and `GLOB.safe_image_hosts` (SAFE_IMAGE_URLS in the bugfixes module), including images set in CSS. Cleaning happens on display, so pages saved earlier are covered. The regexes in `geo_sanitize_html` are not a security boundary. If upstream changes `HtmlFrame`, keep `UntrustedHtmlFrame`.
 
 Ticket replies require access to the ticket. Non-admin viewers do not receive staff action logs. Non-staff viewers see the public identity recorded when a staff message was sent, rather than a stealthed administrator's key.
 
@@ -42,6 +42,8 @@ Telecomms logging follows tgstation PR #98575. The remaining fixes are local to 
 - `code/game/machinery/camera/camera_construction.dm`: fixed note window ID.
 - `code/modules/tgui/tgui_window.dm`: external links restricted to HTTP(S).
 - `modular_darkpack/modules/pc_network/code/cd.dm`: HTML-safe labels and examine output.
+- `modular_darkpack/modules/pc_network/code/programs/geocities.dm`: `ui_data` sends the allowed image hosts.
+- `tgui/packages/tgui/darkpack_interfaces/WindowsXP/PcGeocities.jsx`: pages render through `UntrustedHtmlFrame`; removed `sanitize` and `HtmlFrame`; added a button listing the image hosts.
 - `modular_darkpack/modules/pc_network/code/programs/paint.dm`: escape exported photo metadata.
 - `modular_darkpack/modules/pc_network/code/programs/network_log.dm`: escape device IDs in messages.
 - `modular_darkpack/modules/paths/code/thaumaturgy_archives.dm`: finite amounts and eligible human recipients.
@@ -59,7 +61,7 @@ Telecomms logging follows tgstation PR #98575. The remaining fixes are local to 
 
 ### Included files that are not contained in this module:
 
-- None.
+- `tgui/packages/tgui/corvax/UntrustedHtmlFrame.tsx`: sandboxed frame for HTML written by players.
 
 ### Credits:
 

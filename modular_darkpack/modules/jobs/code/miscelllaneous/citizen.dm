@@ -11,8 +11,8 @@
 		/datum/job_department/citizen
 	)
 	job_flags = CITY_JOB_FLAGS
-	maximal_generation = 11
-	maximum_immortal_age = 100
+	//	maximal_generation = 11	// CORVAX EDIT REMOVE
+	//	maximum_immortal_age = 100	// CORVAX EDIT REMOVE
 	minimum_masquerade = 0
 	alt_titles = list(
 		JOB_CITIZEN,

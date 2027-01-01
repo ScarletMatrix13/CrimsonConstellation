@@ -30,9 +30,7 @@
 /datum/preferences/refresh_membership()
 	. = ..()
 	donator = parent?.persistent_client?.is_donator()
-
-	if(donator)
-		max_save_slots += CONFIG_GET(number/extra_save_slots_donator)
+	// CORVAX EDIT REMOVAL - Donator slots are included in New() for everyone.
 
 // CORVAX EDIT REMOVAL - headshots for everyone. ORIGINAL: /datum/preference/text/headshot/is_valid() donator notice, /datum/examine_panel/ui_data() headshot = null for non-donators
 

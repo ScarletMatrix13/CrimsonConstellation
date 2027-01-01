@@ -69,14 +69,14 @@
 /obj/item/blood_hunt/proc/start_hunt(mob/user, mob/target, reason)
 	to_chat(user, span_warning("Вы вносите имя \"[target.real_name]\" в список Кровавой Охоты."))
 	RegisterSignals(target, list(COMSIG_LIVING_DEATH, COMSIG_QDELETING, COMSIG_LIVING_GIBBED), PROC_REF(complete_hunt))
-	log_game("[user.real_name] started a bloodhunt on [target.real_name] for: [reason]")
+	user.log_message("started a bloodhunt on [key_name(target)] for: [reason]", LOG_GAME) // CORVAX EDIT CHANGE - ORIGINAL: log_game("[user.real_name] started a bloodhunt on [target.real_name] for: [reason]")
 	message_admins("[ADMIN_LOOKUPFLW(user)]] started a bloodhunt on [target.real_name] for: [reason]")
 	target.start_blood_hunt(reason)
 
 /obj/item/blood_hunt/proc/end_hunt(mob/user, mob/target)
 	to_chat(user, span_warning("Вы вычёркиваете имя \"[target.real_name]\" из списка Кровавой Охоты."))
 	UnregisterSignal(target, list(COMSIG_LIVING_DEATH, COMSIG_QDELETING, COMSIG_LIVING_GIBBED))
-	log_game("[user.real_name] ended a bloodhunt on [target.real_name].")
+	user.log_message("ended a bloodhunt on [key_name(target)].", LOG_GAME) // CORVAX EDIT CHANGE - ORIGINAL: log_game("[user.real_name] ended a bloodhunt on [target.real_name].")
 	message_admins("[ADMIN_LOOKUPFLW(user)]] ended a bloodhunt on [target.real_name].")
 	target.clear_blood_hunt()
 
@@ -84,6 +84,7 @@
 	SIGNAL_HANDLER
 
 	UnregisterSignal(target, list(COMSIG_LIVING_DEATH, COMSIG_QDELETING, COMSIG_LIVING_GIBBED))
+	target.log_message("had their bloodhunt completed by death or deletion", LOG_GAME) // CORVAX EDIT ADD
 	target.clear_blood_hunt()
 
 // This code is for reinforcing a player's masquerade.
@@ -98,6 +99,7 @@
 		return ITEM_INTERACT_BLOCKING
 	if(SSmasquerade.masquerade_reinforce(src, interacting_with, MASQUERADE_REASON_PREFERENCES))
 		to_chat(user, span_notice("Вы прощаете [interacting_with.declent_ru(DATIVE)] нарушение Маскарада!"))
+		log_combat(user, interacting_with, "forgave a masquerade breach of", src) // CORVAX EDIT ADD
 		return ITEM_INTERACT_SUCCESS
 	to_chat(user, span_notice("За [interacting_with.declent_ru(INSTRUMENTAL)] нет нарушений Маскарада, которые можно простить!"))
 	return ITEM_INTERACT_BLOCKING

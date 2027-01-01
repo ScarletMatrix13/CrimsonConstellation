@@ -52,8 +52,8 @@
 		new /datum/data/vending_product("Баночка магафинила", /obj/item/storage/pill_bottle/magafinil, 200),
 		new /datum/data/vending_product("Баночка магалофта", /obj/item/storage/pill_bottle/magaloft, 250),
 		new /datum/data/vending_product("Баночка магаверзидина", /obj/item/storage/pill_bottle/magaversidin, 300),
-		new /datum/data/vending_product("Баночка магадыха", /obj/item/tank/internals/emergency_oxygen/wyrm_combatstims, 3000),
-		new /datum/data/vending_product("Баночка магадыха+", /obj/item/clothing/mask/gas/darkpack/tactical, 800),//
+		new /datum/data/vending_product("Баллон магадыха", /obj/item/tank/internals/emergency_oxygen/wyrm_combatstims, 3000),
+		new /datum/data/vending_product("Дыхательная маска Магадон", /obj/item/clothing/mask/gas/darkpack/tactical, 800),//
 
 // CRIMSON EDIT ADD END - Magadon Drugs
 	)

@@ -404,7 +404,9 @@
 		reagent_note = "REAGENTS: [pretty_string_from_reagent_list(reagents.reagent_list)]"
 
 	if(ismob(firer) && !do_not_log)
-		log_combat(firer, living_target, "shot", src, reagent_note)
+		var/mob/firing_mob = firer // CORVAX EDIT ADD
+		if(firing_mob.ckey || living_target.ckey) // CORVAX EDIT ADD - NPC on NPC hits are noise
+			log_combat(firer, living_target, "shot", src, reagent_note) // CORVAX EDIT CHANGE - indent only
 		return BULLET_ACT_HIT
 
 	if(isvehicle(firer))
@@ -798,7 +800,8 @@
 	if (original)
 		if (firer != original)
 			RegisterSignal(original, COMSIG_QDELETING, PROC_REF(original_deleted))
-	if (!log_override && firer && original && !do_not_log)
+	var/mob/firer_with_key = firer // CORVAX EDIT ADD
+	if (!log_override && istype(firer_with_key) && firer_with_key.ckey && original && !do_not_log) // CORVAX EDIT CHANGE - ORIGINAL: if (!log_override && firer && original && !do_not_log)
 		log_combat(firer, original, "fired at", src, "from [get_area_name(src, TRUE)]")
 			//note: mecha projectile logging is handled in /obj/item/mecha_parts/mecha_equipment/weapon/action(). try to keep these messages roughly the sameish just for consistency's sake.
 	if (direct_target && (get_dist(direct_target, get_turf(src)) <= 1)) // point blank shots

@@ -61,5 +61,17 @@
 /mob/living/carbon/human/npc/proc/player_nearby()
 	return SSspatial_grid.has_clients_in_cells(get_turf(src), NPC_WAKE_RANGE, NPC_WAKE_LEVELS_ABOVE)
 
+/// Whether an NPC that shows up on this turf appears on somebody's screen, walls are not counted
+/proc/is_on_player_screen(turf/spot)
+	var/turf/level = spot
+	for(var/i in 0 to NPC_WAKE_LEVELS_ABOVE)
+		if(!level)
+			return FALSE
+		for(var/atom/movable/watcher as anything in SSspatial_grid.orthogonal_range_search(level, SPATIAL_GRID_CONTENTS_TYPE_CLIENTS, NPC_SCREEN_RANGE))
+			if(get_dist(get_turf(watcher), level) <= NPC_SCREEN_RANGE)
+				return TRUE
+		level = GET_TURF_ABOVE(level)
+	return FALSE
+
 #undef NPC_WAKE_RANGE
 #undef NPC_WAKE_LEVELS_ABOVE

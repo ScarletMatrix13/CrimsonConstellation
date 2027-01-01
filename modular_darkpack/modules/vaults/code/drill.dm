@@ -123,6 +123,7 @@
 				pixel_y = -5
 
 		user.visible_message(span_notice("[user.declent_ru(NOMINATIVE)] крепит [declent_ru(ACCUSATIVE)] к [over_object.declent_ru(DATIVE)]."), span_notice("Вы крепите [declent_ru(ACCUSATIVE)] к [over_object.declent_ru(DATIVE)]."))
+		user.log_message("attached [src] to [over_object]", LOG_GAME) // CORVAX EDIT ADD
 
 /obj/structure/drill/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
 	if(istype(tool, /obj/item/gas_can))
@@ -184,6 +185,7 @@
 	if(!active)
 		if(do_after(user, 5 SECONDS, target = src))
 			active = TRUE
+			user.log_message("started [src][attached_door ? " on [attached_door]" : ""]", LOG_GAME) // CORVAX EDIT ADD
 			process_drill()
 	else
 		if(do_after(user, 2 SECONDS, target = src))

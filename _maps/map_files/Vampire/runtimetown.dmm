@@ -278,6 +278,12 @@
 /obj/structure/platform/lowwall/rich/old/window,
 /turf/open/floor/plating/rough,
 /area/vtm/outside/pacificheights)
+"eS" = (
+/obj/effect/turf_decal/bordur/corner/inverse{
+	dir = 1
+	},
+/turf/open/floor/plating/asphalt,
+/area/vtm/outside/pacificheights)
 "fc" = (
 /obj/machinery/fax/glasswalker,
 /obj/structure/table/wood,
@@ -411,6 +417,12 @@
 /obj/structure/platform/lowwall/brick/window,
 /turf/open/floor/plating/rough,
 /area/vtm/interior/shop/clothing_store)
+"hD" = (
+/obj/effect/turf_decal/bordur/inverse{
+	dir = 8
+	},
+/turf/open/floor/plating/asphalt,
+/area/vtm/outside/pacificheights)
 "hH" = (
 /obj/effect/decal/cleanable/trash{
 	icon_state = "trash5"
@@ -446,6 +458,12 @@
 /obj/effect/decal/graffiti,
 /turf/open/floor/plating/rough,
 /area/vtm/interior/shop)
+"ie" = (
+/obj/effect/turf_decal/bordur/inverse{
+	dir = 1
+	},
+/turf/open/floor/plating/asphalt,
+/area/vtm/outside/pacificheights)
 "ih" = (
 /obj/structure/chair/darkpack/green,
 /turf/open/floor/plating/rough,
@@ -995,6 +1013,12 @@
 /area/vtm/outside/ghetto)
 "qc" = (
 /turf/open/floor/iron/smooth_large,
+/area/vtm/outside/pacificheights)
+"qi" = (
+/obj/effect/turf_decal/bordur/corner/inverse{
+	dir = 4
+	},
+/turf/open/floor/plating/asphalt,
 /area/vtm/outside/pacificheights)
 "qn" = (
 /obj/effect/turf_decal/bordur{
@@ -1609,6 +1633,10 @@
 /obj/machinery/light/directional/north,
 /turf/open/floor/wood/smooth/old,
 /area/vtm/interior/sewer)
+"zL" = (
+/obj/effect/turf_decal/bordur/inverse,
+/turf/open/floor/plating/asphalt,
+/area/vtm/outside/pacificheights)
 "zM" = (
 /obj/structure/table/wood,
 /turf/open/floor/wood/smooth/old,
@@ -2230,13 +2258,6 @@
 /obj/effect/landmark/npc_spawn_point,
 /turf/open/floor/plating/sidewalk,
 /area/vtm/outside/pacificheights)
-"Kg" = (
-/obj/effect/turf_decal/bordur,
-/obj/effect/turf_decal/bordur{
-	dir = 8
-	},
-/turf/open/floor/plating/sidewalk,
-/area/vtm/outside/pacificheights)
 "Kk" = (
 /turf/closed/wall/vampwall/brick_old,
 /area/vtm/outside/ghetto)
@@ -2469,6 +2490,15 @@
 	},
 /turf/open/misc/dirt,
 /area/vtm/outside/supply)
+"Mr" = (
+/obj/structure/table,
+/obj/machinery/microwave{
+	desc = "Как-то умудряется готовить и кипятить всякое.";
+	pixel_x = -3;
+	pixel_y = 5
+	},
+/turf/open/floor/plating/concrete,
+/area/vtm/interior/shop/bubway)
 "MF" = (
 /obj/structure/table/wood,
 /obj/machinery/radio_tranceiver/camarilla,
@@ -2783,13 +2813,6 @@
 /obj/structure/sign/flag/pride/trans/directional/north,
 /turf/open/floor/plating/rough/cave,
 /area/vtm/interior/techshop)
-"QK" = (
-/obj/effect/turf_decal/bordur,
-/obj/effect/turf_decal/bordur{
-	dir = 4
-	},
-/turf/open/floor/plating/sidewalk,
-/area/vtm/outside/pacificheights)
 "QN" = (
 /obj/effect/decal/cleanable/litter,
 /turf/open/floor/wood/smooth/old,
@@ -2888,15 +2911,6 @@
 	},
 /turf/open/misc/beach/vamp,
 /area/vtm/outside/pacificheights)
-"Si" = (
-/obj/structure/table,
-/obj/machinery/microwave{
-	desc = "Как-то умудряется готовить и кипятить всякое.";
-	pixel_x = -3;
-	pixel_y = 5
-	},
-/turf/open/floor/plating/concrete,
-/area/vtm/interior/shop/bubway)
 "Sp" = (
 /obj/structure/table,
 /obj/item/stack/medical/bone_gel,
@@ -4240,9 +4254,9 @@ rW
 xC
 UC
 UC
-UC
-UC
-UC
+zL
+ik
+ie
 UC
 UC
 Zs
@@ -4306,13 +4320,13 @@ tF
 VQ
 ik
 Fs
-NR
-NR
-NR
-NR
-NR
-NR
-NR
+ID
+ID
+zL
+ik
+ie
+ID
+ID
 NR
 NR
 Rj
@@ -4374,13 +4388,13 @@ ik
 VQ
 ik
 Fs
-NR
-NR
-NR
-NR
-NR
-NR
-NR
+ID
+ID
+eS
+hD
+qi
+ID
+ID
 NR
 NR
 Rj
@@ -4442,13 +4456,13 @@ ik
 VQ
 ik
 YL
-NR
-NR
-NR
-NR
-NR
-NR
-NR
+ID
+ID
+ID
+ID
+ID
+ID
+ID
 NR
 NR
 NR
@@ -4510,13 +4524,13 @@ ik
 VQ
 ik
 Fs
-NR
-NR
-NR
-NR
-NR
-NR
-NR
+ID
+ID
+ID
+ID
+ID
+ID
+ID
 NR
 NR
 NR
@@ -5915,7 +5929,7 @@ GF
 (38,1,1) = {"
 GF
 Lm
-Si
+Mr
 ma
 dZ
 NR
@@ -9666,7 +9680,7 @@ QS
 QS
 QS
 QS
-QK
+jU
 FB
 ik
 ik
@@ -10278,7 +10292,7 @@ Zc
 Zc
 Zc
 Zc
-Kg
+ah
 ik
 ik
 Hb

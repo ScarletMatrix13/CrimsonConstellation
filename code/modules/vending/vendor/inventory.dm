@@ -294,7 +294,7 @@
 
 	//transfer money to machine
 	SSblackbox.record_feedback("amount", "vending_spent", price_to_use)
-	log_econ("[price_to_use] [MONEY_NAME] were inserted into [src] by [account.account_holder] to buy [product_to_vend].")
+	mob_paying.log_message("paid [price_to_use] [MONEY_NAME] into [src] with [account.account_holder]'s card to buy [product_to_vend]", LOG_ECON) // CORVAX EDIT CHANGE - LOGGING. ORIGINAL: log_econ("[price_to_use] [MONEY_NAME] were inserted into [src] by [account.account_holder] to buy [product_to_vend].")
 	credits_contained += round(price_to_use * VENDING_CREDITS_COLLECTION_AMOUNT)
 	return TRUE
 // DARKPACK EDIT END START - ECONOMY

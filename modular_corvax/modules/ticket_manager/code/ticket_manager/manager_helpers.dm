@@ -80,7 +80,7 @@
 		return FALSE
 
 	if(needed_ticket.unlink_linked_admin())
-		log_admin("[key_name_admin(admin)] отказался от тикета #[needed_ticket.id].")
+		log_admin("[key_name(admin)] отказался от тикета #[needed_ticket.id].")
 
 		SStgui.update_uis(src)
 		for(var/client/admin_to_notify as anything in get_staff_clients())
@@ -100,7 +100,7 @@
 
 	if(needed_ticket.has_staff_access(writer) && !needed_ticket.linked_admin)
 		message_admins("[key_name_admin(writer)] начал отвечать на тикет #[needed_ticket.id].")
-		log_admin("[key_name_admin(writer)] начал отвечать на тикет #[needed_ticket.id].")
+		log_admin("[key_name(writer)] начал отвечать на тикет #[needed_ticket.id].")
 
 	needed_ticket.writers |= writer.key
 	if(update_ui)
@@ -113,7 +113,7 @@
 
 	if(needed_ticket.has_staff_access(writer) && !needed_ticket.linked_admin)
 		message_admins("[key_name_admin(writer)] перестал отвечать на тикет #[needed_ticket.id].")
-		log_admin("[key_name_admin(writer)] перестал отвечать на тикет #[needed_ticket.id].")
+		log_admin("[key_name(writer)] перестал отвечать на тикет #[needed_ticket.id].")
 
 	needed_ticket.writers -= writer.key
 	if(update_ui)
@@ -168,11 +168,13 @@
 
 	var/user_message
 	var/admin_message
+	var/log_message
 	var/ticket_id = needed_ticket.id
 	var/ticket_closed = new_state == TICKET_CLOSED
 	var/datum/persistent_client/initiator = needed_ticket.initiator_client
 	// Who did it: an in-game staff member, a Discord admin (external_actor is their ckey), or nobody (autoclose)
 	var/actor_name = admin ? key_name_admin(admin) : (external_actor ? "[external_actor] (Discord)" : null)
+	var/actor_log_name = admin ? key_name(admin) : (external_actor ? "[external_actor] (Discord)" : null)
 	var/actor_key = admin ? admin.key : external_actor
 	var/relay_to_plexora = needed_ticket.ticket_type_id == TICKET_TYPE_ADMIN
 
@@ -193,6 +195,7 @@
 			needed_ticket.log_to_blackbox(blackbox_action, "[blackbox_action] automatically", null, "TicketManager")
 		else
 			admin_message = "[actor_name] [ticket_closed ? "закрыл" : "решил"] тикет #[ticket_id]!"
+			log_message = "[actor_log_name] [ticket_closed ? "закрыл" : "решил"] тикет #[ticket_id]!"
 			user_message = "Ваш тикет #[ticket_id] был [ticket_closed ? "закрыт" : "решён"]!"
 			needed_ticket.log_to_blackbox(blackbox_action, "[blackbox_action] by [actor_key]", null, ckey(actor_key))
 
@@ -215,6 +218,7 @@
 		needed_ticket.closed_at = null
 		user_message = "Ваш тикет #[ticket_id] был снова открыт! Проверьте Тикет Менеджер нажав F1!"
 		admin_message = "[actor_name] открыл тикет #[ticket_id]!"
+		log_message = "[actor_log_name] открыл тикет #[ticket_id]!"
 		needed_ticket.log_to_blackbox(TICKET_AHELP_ACTION_REOPENED, "Reopened by [actor_key]", ckey(actor_key))
 		if(relay_to_plexora)
 			SSplexora.aticket_reopened(needed_ticket, ckey(actor_key))
@@ -225,7 +229,7 @@
 	if(initiator.client)
 		to_chat(initiator.client, custom_boxed_message("[needed_ticket.get_boxed_message_class()]", "[user_message]"), MESSAGE_TYPE_ADMINPM)
 	message_admins(span_admin(admin_message))
-	log_admin_private(admin_message)
+	log_admin_private(log_message || admin_message)
 	internal_admin_ticket_log(needed_ticket, admin_message)
 
 /datum/ticket_manager/proc/autoclose_ticket(datum/help_ticket/needed_ticket)

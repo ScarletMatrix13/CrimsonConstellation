@@ -323,6 +323,10 @@ ADMIN_VERB(toggle_lobby_transparency, R_ADMIN, "Toggle Lobby Transparency", "Tog
 	switch(action)
 		if("ready_toggle")
 			if(player.ready == PLAYER_NOT_READY)
+				// CORVAX EDIT ADD START - Reject an invalid sheet before asking about unused dots.
+				if(!player.check_sheet_can_join())
+					return
+				// CORVAX EDIT ADD END
 				// DARKPACK EDIT ADD START
 				// ugh. this is shit and doesnt acctually stop players from just swaping characters once they hit these buttons. FIX plz
 				if(!player.check_discipline_warning())

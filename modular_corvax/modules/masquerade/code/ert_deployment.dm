@@ -82,3 +82,4 @@ SUBSYSTEM_DEF(ert_deployment)
 	next_deployment_allowed = world.time + deployment_cooldown
 	deploying = FALSE
 	message_admins("Отряд ([tier_id]) отправлен. Следующая отправка будет доступна через [deployment_cooldown / 600] минут.")
+	log_game("Masquerade response team ([tier_id]) dispatched automatically at Masquerade level [current_level]")

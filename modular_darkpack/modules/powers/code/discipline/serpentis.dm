@@ -340,6 +340,7 @@
 
 /obj/item/storage/urn/attackby(obj/item/I, mob/living/user, params)
 	. = ..()
+	user?.log_message("broke the organ urn of [key_name(own)] with [I].", LOG_ATTACK) // CORVAX EDIT ADD
 	qdel(src)
 
 /obj/item/storage/urn/attack_self(mob/user)
@@ -347,10 +348,12 @@
 	balloon_alert(user, "ломает урну...")
 	if(!do_after(user, 3 SECONDS, src, timed_action_flags = IGNORE_USER_LOC_CHANGE|HIDE_INTERACTION))
 		return
+	user.log_message("broke the organ urn of [key_name(own)].", LOG_ATTACK) // CORVAX EDIT ADD
 	qdel(src)
 
 /obj/item/storage/urn/Destroy(force)
 	if(own && !QDELETED(own))	// CORVAX EDIT CHANGE - ORIGINAL: if(own)
+		own.log_message("died because their organ urn was destroyed at [loc_name(src)].", LOG_ATTACK) // CORVAX EDIT ADD
 		own.death()
 	own = null
 	return ..()

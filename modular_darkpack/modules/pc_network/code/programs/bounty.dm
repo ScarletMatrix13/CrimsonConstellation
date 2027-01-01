@@ -238,6 +238,7 @@ GLOBAL_VAR_INIT(bounty_counter, 0)
 				return FALSE
 			var/list/bounty_list = get_bounties(net)
 			bounty_list += B
+			ui?.user?.log_message("posted bounty #[B.id] '[B.title]' (reward: [B.reward]) on [net.name]: [B.description]", LOG_GAME) // CORVAX EDIT ADD
 			next_post_time = world.time + BOUNTY_POST_COOLDOWN
 			current_bounty = B.id
 			return TRUE
@@ -247,6 +248,7 @@ GLOBAL_VAR_INIT(bounty_counter, 0)
 			if(!B || B.status != BOUNTY_OPEN || B.owner_address == address)
 				return FALSE
 			B.status = BOUNTY_CLAIMED
+			ui?.user?.log_message("claimed bounty #[B.id] '[B.title]' on [net.name]", LOG_GAME) // CORVAX EDIT ADD
 			B.claimant_address = address
 			if(is_blackmarket(net))
 				B.claimant_display = clean_text(params["alias"], BOUNTY_MAX_ALIAS) || "Аноним"
@@ -270,6 +272,7 @@ GLOBAL_VAR_INIT(bounty_counter, 0)
 			if(!B || B.owner_address != address || B.status != BOUNTY_CLAIMED)
 				return FALSE
 			B.status = BOUNTY_FULFILLED
+			ui?.user?.log_message("marked bounty #[B.id] '[B.title]' on [net.name] as fulfilled", LOG_GAME) // CORVAX EDIT ADD
 			return TRUE
 
 		if("cancel")

@@ -140,20 +140,20 @@
 	COOLDOWN_START(src, crime_reporting_cooldown, 10 SECONDS)
 	switch(crime)
 		if(CRIME_GUNSHOTS)
-			radio.talk_into(radio, "Поступило сообщение о стрельбе. Место: [get_area_name(location, TRUE)].", FREQ_POLICE, list(SPAN_ROBOT))
+			radio.talk_into(radio, span_red("Поступило сообщение о стрельбе. Место: [get_area_name(location, TRUE)]."), FREQ_POLICE, list(SPAN_ROBOT))	// CORVAX EDIT ADD +span_red
 		if(CRIME_FIREFIGHT)
-			radio.talk_into(radio, "Сообщают о перестрелке, огонь ещё ведётся. Место: [get_area_name(location, TRUE)].", FREQ_POLICE, list(SPAN_ROBOT))
+			radio.talk_into(radio, span_red("Сообщают о перестрелке, огонь ещё ведётся. Место: [get_area_name(location, TRUE)]."), FREQ_POLICE, list(SPAN_ROBOT))	// CORVAX EDIT ADD +span_red
 		if(CRIME_MURDER)
-			radio.talk_into(radio, "Поступило сообщение об убийстве. Место: [get_area_name(location, TRUE)].", FREQ_POLICE, list(SPAN_ROBOT))
+			radio.talk_into(radio, span_red("Поступило сообщение об убийстве. Место: [get_area_name(location, TRUE)]."), FREQ_POLICE, list(SPAN_ROBOT))	// CORVAX EDIT ADD +span_red
 		if(CRIME_BURGLARY)
-			radio.talk_into(radio, "Поступило сообщение о краже со взломом. Место: [get_area_name(location, TRUE)].", FREQ_POLICE, list(SPAN_ROBOT))
+			radio.talk_into(radio, span_red("Поступило сообщение о краже со взломом. Место: [get_area_name(location, TRUE)]."), FREQ_POLICE, list(SPAN_ROBOT))	// CORVAX EDIT ADD +span_red
 		if(CRIME_THEFT)
-			radio.talk_into(radio, "Поступило сообщение о краже. Место: [get_area_name(location, TRUE)].", FREQ_POLICE, list(SPAN_ROBOT))
+			radio.talk_into(radio, span_red("Поступило сообщение о краже. Место: [get_area_name(location, TRUE)]."), FREQ_POLICE, list(SPAN_ROBOT))
 		if(CRIME_ATM_TAMPERING)
-			radio.talk_into(radio, "Взломан или повреждён банкомат. Место: [get_area_name(location, TRUE)].", FREQ_POLICE, list(SPAN_ROBOT))
+			radio.talk_into(radio, span_red("Взломан или повреждён банкомат. Место: [get_area_name(location, TRUE)]."), FREQ_POLICE, list(SPAN_ROBOT))	// CORVAX EDIT ADD +span_red
 		// CRIMSON EDIT ADDITION START - drug dealing
 		if(CRIME_DRUG_SALE)
-			radio.talk_into(radio, "Зафиксирована сделка по продаже наркотиков. Место: [get_area_name(location, TRUE)].", FREQ_POLICE, list(SPAN_ROBOT))
+			radio.talk_into(radio, span_red("Зафиксирована сделка по продаже наркотиков. Место: [get_area_name(location, TRUE)]."), FREQ_POLICE, list(SPAN_ROBOT))	// CORVAX EDIT ADD +span_red
 		// CRIMSON EDIT ADDITION END - drug dealing
 
 /datum/signal/subspace/radio

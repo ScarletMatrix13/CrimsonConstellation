@@ -168,12 +168,7 @@ GLOBAL_DATUM_INIT(latejoin_menu, /datum/latejoin_menu, new)
 					tgui_alert(owner, "Сервер переполнен!", "О нет!")
 					return TRUE
 
-			// DARKPACK EDIT ADD START - (prevents players from joining with negative freebie points)
-			var/datum/st_stat/freebie/freebie_stat = owner.client?.prefs?.preference_storyteller_stats[STAT_FREEBIE_POINTS]
-			if(freebie_stat && freebie_stat.get_points() < 0)
-				tgui_alert(owner, "Нельзя войти в игру с отрицательным числом свободных пунктов! Исправьте настройки персонажа.", "О нет!")
-				return TRUE
-			// DARKPACK EDIT ADD END
+			// CORVAX EDIT REMOVAL - AttemptLateSpawn checks the debt for both job menus.
 			// SAFETY: AttemptLateSpawn has it's own sanity checks. This is perfectly safe.
 			owner.AttemptLateSpawn(params["job"])
 		if("viewpoll")

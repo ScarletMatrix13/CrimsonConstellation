@@ -239,7 +239,7 @@ GLOBAL_VAR_INIT(phone_group_next_id, 1)
 				var/obj/item/smartphone/invited_phone = SSphones.get_phone_from_number(number)
 				invited_phone?.push_phone_state()
 			current_viewed_group = group.id
-			log_phone("[key_name(user)] created group chat #[group.id] \"[name]\" with [jointext(group.members, ", ")]")
+			log_phone("[key_name(user)] created group chat #[group.id] \"[name]\" with [jointext(group.members, ", ")] [loc_name(user)]")
 			push_phone_state()
 			return TRUE
 
@@ -258,7 +258,7 @@ GLOBAL_VAR_INIT(phone_group_next_id, 1)
 				balloon_alert(user, "слишком часто!")
 				return TRUE
 			group.post(sim_card.phone_number, message_text)
-			log_phone("[key_name(user)] texted group chat #[group.id] \"[group.name]\": [message_text]", list("sender" = sim_card.phone_number, "group" = group.name, "message" = message_text))
+			log_phone("[key_name(user)] texted group chat #[group.id] \"[group.name]\": [message_text] [loc_name(user)]", list("sender" = sim_card.phone_number, "group" = group.name, "message" = message_text))
 			if(ringer)
 				playsound(loc, 'modular_darkpack/modules/phones/sounds/text_send.ogg', 50, TRUE)
 			return TRUE
@@ -269,7 +269,7 @@ GLOBAL_VAR_INIT(phone_group_next_id, 1)
 			if(!group || !photo || !mms_ready(user))
 				return TRUE
 			group.post(sim_card.phone_number, "Фотография", photo)
-			log_phone("[key_name(user)] sent a photo [photo.asset_name] to group chat #[group.id] \"[group.name]\"")
+			log_phone("[key_name(user)] sent a photo [photo.asset_name] to group chat #[group.id] \"[group.name]\" [loc_name(user)]")
 			if(ringer)
 				playsound(loc, 'modular_darkpack/modules/phones/sounds/text_send.ogg', 50, TRUE)
 			return TRUE
@@ -291,7 +291,7 @@ GLOBAL_VAR_INIT(phone_group_next_id, 1)
 				return TRUE
 			group.members += number
 			group.add_event(PHONE_GROUP_EVENT_ADD, sim_card.phone_number, number)
-			log_phone("[key_name(user)] added [number] to group chat #[group.id] \"[group.name]\"")
+			log_phone("[key_name(user)] added [number] to group chat #[group.id] \"[group.name]\" [loc_name(user)]")
 			var/obj/item/smartphone/added_phone = SSphones.get_phone_from_number(number)
 			if(added_phone)
 				addtimer(CALLBACK(added_phone, TYPE_PROC_REF(/obj/item/smartphone, after_text_received), group.name, "Вас добавили в чат"), rand(1 SECONDS, 2 SECONDS))
@@ -305,7 +305,7 @@ GLOBAL_VAR_INIT(phone_group_next_id, 1)
 			group.add_event(PHONE_GROUP_EVENT_LEAVE, number)
 			group.members -= number
 			current_viewed_group = null
-			log_phone("[key_name(user)] left group chat #[group.id] \"[group.name]\"")
+			log_phone("[key_name(user)] left group chat #[group.id] \"[group.name]\" [loc_name(user)]")
 			if(!group.has_reachable_member())
 				qdel(group)
 			push_phone_state()

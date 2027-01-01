@@ -84,21 +84,16 @@
 			continue
 
 		var/datum/ai_controller/controller = minion.ai_controller
+		var/datum/component/obeys_commands/obeys = H.minion_command_components[minion]
+		var/datum/pet_command/attack/beastmaster/attack = obeys?.available_commands["Attack"]
 		if(istype(minion, /mob/living/basic/beastmaster/giovanni_zombie))
-			var/datum/component/obeys_commands/obeys = H.minion_command_components[minion]
-			var/datum/pet_command/attack/beastmaster/attack = obeys?.available_commands["Attack"]
 			attack?.restore_owner_command(minion)
 			continue
 		if(controller)
 			controller.cancel_current_plan()
 			controller.clear_blackboard_key(BB_CURRENT_TARGET_HIDING_LOCATION)
 			controller.clear_blackboard_key(BB_CURRENT_PET_TARGET)
-
-			var/list/enemies = controller.blackboard[BB_BEASTMASTER_ENEMIES_LIST]
-			if(enemies)
-				for(var/mob/living/enemy in enemies)
-					UnregisterSignal(enemy, COMSIG_LIVING_DEATH)
-				enemies.Cut()
+			attack?.clear_orders(controller)
 
 /datum/action/beastmaster_command/attack_all
 	name = "Атаковать всех"

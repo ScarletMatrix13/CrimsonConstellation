@@ -45,6 +45,7 @@
 
 			//only same network emails
 			LAZYADD(net.mailboxes[mail.to_address], mail)
+			usr.log_message("sent an email from [address] to [mail.to_address] ([mail.subject]): [mail.body]", LOG_PDA) // CORVAX EDIT ADD
 			return TRUE
 
 		if("mark_read")

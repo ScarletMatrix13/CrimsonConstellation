@@ -33,7 +33,7 @@
 			owner.visible_message(span_warning("Витэ стекает с губ [src.declent_ru(GENITIVE)], так и не подействовав."))
 		to_chat(src, span_userdanger("Ваша вера отвергает витэ, вы не можете стать гулем."))
 		message_admins("[ADMIN_LOOKUPFLW(owner)] attempted to ghoul [ADMIN_LOOKUPFLW(src)] (TRUE_FAITH).")
-		log_game("[key_name(owner)] attempted to ghoul [key_name(src)] (TRUE_FAITH).")
+		log_message("resisted ghouling by [key_name(owner)] (TRUE_FAITH).", LOG_GAME) // CORVAX EDIT CHANGE
 		return
 	// CORVAX EDIT END
 	make_ghoul(owner)
@@ -51,7 +51,7 @@
 			to_chat(owner, span_danger("Something terrible is happening."))
 			to_chat(src, span_userdanger("Gaia has forsaken you."))
 			message_admins("[ADMIN_LOOKUPFLW(owner)] has turned [ADMIN_LOOKUPFLW(src)] into an Abomination ghoul.")
-			log_game("[key_name(owner)] has turned [key_name(src)] into an Abomination ghoul.")
+			log_message("was turned into an Abomination ghoul by [key_name(owner)].", LOG_GAME) // CORVAX EDIT CHANGE
 			ghoulificate(owner)
 			ADD_TRAIT(src, TRAIT_WYRMTAINTED_SPRITE, TRAIT_WYRMTAINTED_SPRITE)
 			notify_ghosts(

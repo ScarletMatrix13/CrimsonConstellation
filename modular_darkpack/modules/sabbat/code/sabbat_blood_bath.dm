@@ -73,6 +73,7 @@
 						to_chat(sabbat_member, span_cult("Стая обрела нового Дуктуса: [buckled_mob.declent_ru(NOMINATIVE)]!"))
 
 				to_chat(buckled_mob, span_cult("Вас помазали кровью стаи: теперь вы её новый Дуктус!"))
+				user.log_message("made [key_name(buckled_mob)] the new Ductus at [src]", LOG_GAME) // CORVAX EDIT ADD
 		return ITEM_INTERACT_SUCCESS
 	if(istype(tool, /obj/item/knife/vamp))
 		playsound(loc,'sound/items/weapons/bladeslice.ogg', 50, FALSE)

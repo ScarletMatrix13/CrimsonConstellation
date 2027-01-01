@@ -7,7 +7,7 @@
 		return FALSE
 
 	message_admins("[ADMIN_LOOKUPFLW(src)] is attempting to Diablerize [ADMIN_LOOKUPFLW(drunk_from_mob)]")
-	log_attack("[key_name(src)] is attempting to Diablerize [key_name(drunk_from_mob)].")
+	log_combat(src, drunk_from_mob, "is attempting to diablerize") // CORVAX EDIT CHANGE
 
 	to_chat(src, span_userdanger(span_bold("ВЫ ПЫТАЕТЕСЬ СОВЕРШИТЬ ДИАБЛЕРИ. ЖЕРТВА: [drunk_from_mob.declent_ru(NOMINATIVE)].")))
 	return TRUE

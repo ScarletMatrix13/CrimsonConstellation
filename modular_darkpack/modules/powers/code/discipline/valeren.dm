@@ -232,6 +232,7 @@
 			if(get_kindred_splat(target))
 				to_chat(owner, span_warning("Сородича этой способностью не усыпить!"))
 				return TRUE
+			log_combat(owner, target, "put to sleep", addition = "with '[name]' ([successes] successes)") // CORVAX EDIT ADD
 			target.SetSleeping(sleep_duration_length + (successes TURNS)) // 50 seconds + successes in turns
 			target.adjust_blood_pool(1) // restores a BP to the target, but if this gets abused, maybe make this depend on successes
 	return TRUE

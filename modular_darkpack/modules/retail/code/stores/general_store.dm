@@ -33,8 +33,11 @@
 		new /datum/data/vending_product("Набор для ремонта двери", /obj/item/door_repair_kit, 300),
 		new /datum/data/vending_product("Петарда", /obj/item/grenade/firecracker, 50),
 		new /datum/data/vending_product("Доска", /obj/item/stack/sheet/mineral/wood, 10),
+		new /datum/data/vending_product("Связка досок", /obj/item/stack/sheet/mineral/wood/fifty, 450), // CRIMSON EDIT ADD
 		new /datum/data/vending_product("Лист железа", /obj/item/stack/sheet/iron, 10),
+		new /datum/data/vending_product("Связка железных листов", /obj/item/stack/sheet/iron/fifty, 450), // CRIMSON EDIT ADD
 		new /datum/data/vending_product("Лист стекла", /obj/item/stack/sheet/glass, 10),
+		new /datum/data/vending_product("Связка стеклянных листов", /obj/item/stack/sheet/glass/fifty, 450), // CRIMSON EDIT ADD
 		new /datum/data/vending_product("Лист пластика", /obj/item/stack/sheet/plastic, 10),
 		new /datum/data/vending_product("Лист картона", /obj/item/stack/sheet/cardboard, 10),
 		new /datum/data/vending_product("Железные прутья", /obj/item/stack/rods/ten, 30),

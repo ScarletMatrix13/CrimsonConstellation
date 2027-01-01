@@ -23,7 +23,7 @@
 	allowed_clans = list(VAMPIRE_CLAN_BANU_HAQIM, VAMPIRE_CLAN_BANU_HAQIM_VIZIER, VAMPIRE_CLAN_WARRIOR_SALUBRI, VAMPIRE_CLAN_HEALER_SALUBRI)
 	description = "Вы санитар клиники. Ваша главная забота - безопасность врачей, пациентов и оборудования."
 	minimum_masquerade = 0
-	maximal_generation = 10
+	//	maximal_generation = 10	// CORVAX EDIT REMOVE
 	maximum_immortal_age = 100
 
 	tgui_icon = FA_ICON_HELMET_UN
@@ -46,4 +46,5 @@
 	accesslocks = list(
 		LOCKACCESS_CLINIC,
 		LOCKACCESS_DIRECTOR,
+		LOCKACCESS_CLINMALK, // shared access between clinic and malkavians - CG edit
 	)

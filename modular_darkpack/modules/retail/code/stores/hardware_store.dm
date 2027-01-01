@@ -46,6 +46,7 @@
 		new /datum/data/vending_product("Лист железа", /obj/item/stack/sheet/iron, 10),
 		new /datum/data/vending_product("Связка железных листов", /obj/item/stack/sheet/iron/fifty, 450), // CRIMSON EDIT ADD
 		new /datum/data/vending_product("Лист стекла", /obj/item/stack/sheet/glass, 10),
+		new /datum/data/vending_product("Связка стеклянных листов", /obj/item/stack/sheet/glass/fifty, 450), // CRIMSON EDIT ADD
 		new /datum/data/vending_product("Лист пластика", /obj/item/stack/sheet/plastic, 10),
 		new /datum/data/vending_product("Лист картона", /obj/item/stack/sheet/cardboard, 10),
 		new /datum/data/vending_product("Железные прутья", /obj/item/stack/rods/ten, 30),

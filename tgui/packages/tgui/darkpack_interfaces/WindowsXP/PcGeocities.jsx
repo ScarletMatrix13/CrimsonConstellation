@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useState } from 'react'; // CORVAX EDIT CHANGE - SECURITY_FIXES. ORIGINAL: import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Box,
   Button,
@@ -8,6 +8,7 @@ import {
   Tabs,
   TextArea,
 } from 'tgui-core/components';
+import { UntrustedHtmlFrame } from '../../corvax/UntrustedHtmlFrame'; // CORVAX EDIT ADD - SECURITY_FIXES
 import { useProgram } from './useProgram';
 
 const readInput = (a, b) => {
@@ -18,28 +19,7 @@ const readInput = (a, b) => {
   return '';
 };
 
-const sanitize = (html) => {
-  const parser = new DOMParser();
-  const doc = parser.parseFromString(String(html || ''), 'text/html');
-
-  const dangerousTags = doc.querySelectorAll(
-    'script, iframe, object, embed, form, input, button, textarea, meta, link',
-  );
-  dangerousTags.forEach((el) => {
-    el.remove();
-  }); // me when I'm a wrong linter
-
-  const allElements = doc.querySelectorAll('*');
-  allElements.forEach((el) => {
-    for (const attr of Array.from(el.attributes)) {
-      const name = attr.name.toLowerCase();
-      if (name.startsWith('on') || /javascript:/i.test(attr.value)) {
-        el.removeAttribute(attr.name);
-      }
-    }
-  });
-  return doc.documentElement.innerHTML;
-};
+// CORVAX EDIT REMOVAL - SECURITY_FIXES. ORIGINAL: const sanitize = (html) => {...}
 
 const STARTER = `<center>
 <h1><font color="yellow">~* Добро пожаловать на мою страницу *~</font></h1>
@@ -49,54 +29,10 @@ const STARTER = `<center>
 <table border="1" cellpadding="6"><tr><td>Обо мне</td><td>Увлечения</td></tr></table>
 </center>`;
 
-const HtmlFrame = ({ html, bg }) => {
-  const ref = useRef(null);
-  const applied = useRef(null);
-  const clean = useMemo(() => sanitize(html), [html]);
+// CORVAX EDIT REMOVAL - SECURITY_FIXES. ORIGINAL: const HtmlFrame = ({ html, bg }) => {...}
 
-  useEffect(() => {
-    if (!ref.current) return;
-    if (applied.current === clean) return;
-
-    ref.current.innerHTML = '';
-
-    const parser = new DOMParser();
-    const doc = parser.parseFromString(clean, 'text/html');
-
-    const styles = doc.querySelectorAll('style');
-    styles.forEach((styleEl) => {
-      const activeStyle = document.createElement('style');
-      activeStyle.textContent = styleEl.textContent;
-      ref.current.appendChild(activeStyle);
-      styleEl.remove();
-    });
-
-    const contentDiv = document.createElement('div');
-    contentDiv.innerHTML = doc.body.innerHTML;
-    ref.current.appendChild(contentDiv);
-
-    applied.current = clean;
-  }, [clean]);
-
-  return (
-    <div
-      ref={ref}
-      style={{
-        backgroundColor: bg,
-        color: '#ffffff',
-        padding: '8px',
-        minHeight: '200px',
-        overflow: 'auto',
-        position: 'relative',
-        contain: 'layout paint',
-        isolation: 'isolate',
-        fontFamily: '"Times New Roman", serif',
-      }}
-    />
-  );
-};
-
-const Viewer = ({ page }) => {
+// CORVAX EDIT CHANGE - SECURITY_FIXES. ORIGINAL: const Viewer = ({ page }) => {
+const Viewer = ({ page, imageHosts }) => {
   if (!page) {
     return <Box p={2}>Выберите страницу из списка.</Box>;
   }
@@ -108,7 +44,13 @@ const Viewer = ({ page }) => {
       <Box mb={1} style={{ fontSize: '11px' }}>
         · {page.char_name} · {page.visits} посещений · обновлено {page.updated}
       </Box>
-      <HtmlFrame html={page.html} bg={page.bg} />
+      {/* CORVAX EDIT CHANGE START - SECURITY_FIXES. ORIGINAL: <HtmlFrame html={page.html} bg={page.bg} /> */}
+      <UntrustedHtmlFrame
+        html={page.html}
+        backgroundColor={page.bg}
+        imageHosts={imageHosts}
+      />
+      {/* CORVAX EDIT CHANGE END */}
     </Box>
   );
 };
@@ -145,6 +87,7 @@ const Editor = ({ data, act }) => {
         {preview ? (
           <Section fill scrollable>
             <Viewer
+              imageHosts={data.image_hosts} // CORVAX EDIT ADD - SECURITY_FIXES
               page={{
                 title,
                 bg,
@@ -195,6 +138,12 @@ const Editor = ({ data, act }) => {
         >
           Удалить страницу
         </Button>
+        {/* CORVAX EDIT ADD START - SECURITY_FIXES */}
+        <Button
+          icon="image"
+          tooltip={`Картинки показываются только с этих сайтов: ${data.image_hosts.join(', ')}`}
+        />
+        {/* CORVAX EDIT ADD END */}
         <Box inline ml={1} style={{ fontSize: '10px' }}>
           {html.length}/{data.max_html} · одна страница на персонажа (
           {data.my_name})
@@ -261,7 +210,8 @@ export const PcGeocities = (props, context) => {
             </Stack.Item>
             <Stack.Item grow>
               <Section fill scrollable>
-                <Viewer page={data.page} />
+                {/* CORVAX EDIT CHANGE - SECURITY_FIXES. ORIGINAL: <Viewer page={data.page} /> */}
+                <Viewer page={data.page} imageHosts={data.image_hosts} />
               </Section>
             </Stack.Item>
           </Stack>

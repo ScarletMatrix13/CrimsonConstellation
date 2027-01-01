@@ -280,6 +280,15 @@
 		TRAIT_NO_LYING_ANGLE,
 		TRAIT_TRANSFORM_UPDATES_ICON,
 		TRAIT_HARDENED_SOLES,
+// CRIMSON GRID ADDITION START - Standardize with other shifter forms
+		TRAIT_NOCRITDAMAGE,
+		TRAIT_PUSHIMMUNE,
+		TRAIT_STRONG_GRABBER,
+		TRAIT_GRABRESISTANCE,
+		TRAIT_QUICK_CARRY,
+		TRAIT_BATON_RESISTANCE,
+		TRAIT_NO_CUFF,
+// CRIMSON GRID ADDITION END - Standardize with other shifter forms
 	)
 	form_causes_delirium = TRUE
 	veil_breaching_form = TRUE
@@ -322,6 +331,14 @@
 		TRAIT_SMALL_HANDS,
 		TRAIT_NO_CUFF,
 		TRAIT_HARDENED_SOLES,
+// CRIMSON GRID ADDITION START - Standardize with other shifter forms
+		TRAIT_NOCRITDAMAGE,
+		TRAIT_PUSHIMMUNE,
+		TRAIT_STRONG_GRABBER,
+		TRAIT_GRABRESISTANCE,
+		TRAIT_QUICK_CARRY,
+		TRAIT_BATON_RESISTANCE,
+// CRIMSON GRID ADDITION END - Standardize with other shifter forms
 	)
 	veil_breaching_form = TRUE
 
@@ -365,6 +382,7 @@
 		TRAIT_SMALL_HANDS,
 		TRAIT_NO_CUFF,
 		TRAIT_HARDENED_SOLES, //CRIMSON GRID ADDITION
+		TRAIT_GRABRESISTANCE, // CRIMSON GRID ADDITION - Standardize with other shifter forms
 	)
 
 	skinned_type = /obj/item/stack/sheet/animalhide/generic

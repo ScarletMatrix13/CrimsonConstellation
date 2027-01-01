@@ -129,3 +129,4 @@
 	victim.flash_act(affect_silicon = TRUE)
 	victim.Paralyze(max(10 / distance, 5))
 	victim.Knockdown(max(100 / distance, 40))
+	log_combat(user, victim, "stunned with the holy flash of", src) // CORVAX EDIT ADD - LOGGING

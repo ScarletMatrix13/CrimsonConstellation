@@ -202,6 +202,7 @@
 		if(living_target == owner)
 			continue
 		living_target.adjust_fire_loss(base_damage)
+		log_combat(owner || selected_turf, living_target, "burned with Conflagration", addition = "([base_damage] burn damage)") // CORVAX EDIT ADD
 		if(prob(ignite_chance))
 			living_target.adjust_fire_stacks(fire_stacks_amount, overwrite_color = COLOR_VERY_DARK_LIME_GREEN)
 			living_target.ignite_mob()

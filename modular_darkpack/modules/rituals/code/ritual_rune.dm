@@ -45,7 +45,7 @@
 	if(last_activator)
 		last_activator.log_message("has successfully completed casting the ritual '[name]'.", LOG_GAME)
 	else
-		log_game("someone has successfully completed casting the ritual '[name]'.")
+		log_game("someone has successfully completed casting the ritual '[name]' [loc_name(src)]") // CORVAX EDIT CHANGE
 	return
 
 /*

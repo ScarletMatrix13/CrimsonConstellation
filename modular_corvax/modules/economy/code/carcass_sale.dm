@@ -25,6 +25,6 @@ GLOBAL_LIST_INIT(carcass_prices, list(
 	spawn_money(price, loc)
 	playsound(loc, 'modular_darkpack/modules/deprecated/sounds/sell.ogg', 50, TRUE)
 	to_chat(user, span_notice("Вы сбыли тушу."))
-	log_game("[key_name(user)] sold the carcass of [carcass] at [src] for $[price]")
+	user.log_message("sold the carcass of [carcass] at [src] for $[price]", LOG_GAME)
 	qdel(carcass)
 	return TRUE

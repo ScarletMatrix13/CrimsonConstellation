@@ -46,6 +46,7 @@
 				if(T.account_holder == target_id || T.pay_token == target_id)
 					var/success = T.transfer_money(acc, amount, "Перевод с ПК")
 					if(success)
+						ui.user?.log_message("transferred $[amount] from [acc.account_holder] to [T.account_holder] on [computer]", LOG_ECON) // CORVAX EDIT ADD
 						notify_tap(acc, T, amount)
 					return success
 
@@ -61,6 +62,7 @@
 				if(T.account_holder == target_name || T.pay_token == target_name)
 					var/success = T.transfer_money(acc, amount, "Выплата помощнику")
 					if(success)
+						ui.user?.log_message("transferred $[amount] from [acc.account_holder] to [T.account_holder] on [computer]", LOG_ECON) // CORVAX EDIT ADD
 						notify_tap(acc, T, amount)
 					return success
 

@@ -106,7 +106,7 @@ GLOBAL_LIST_EMPTY(madness_network)
 	StartCooldown()
 	clan_malkavian.say_in_madness_network(new_thought)
 	message_admins("[ADMIN_LOOKUPFLW(usr)] said \"[new_thought]\" through the Madness Network.")
-	log_game("[key_name(usr)] said \"[new_thought]\" through the Madness Network.")
+	clicker.log_message("said \"[new_thought]\" through the Madness Network.", LOG_GAME) // CORVAX EDIT CHANGE - ORIGINAL: log_game("[key_name(usr)] said \"[new_thought]\" through the Madness Network.")
 
 /datum/action/cooldown/malk_speech
 	name = "Речь безумца"

@@ -71,6 +71,7 @@
 		return TRUE
 
 	to_chat(owner, span_notice("Вы начинаете выслеживать [tracking_name]."))
+	owner.log_message("started tracking [key_name(valid_targets[tracking_name])] with Beat of the Heartdrum", LOG_GAME) // CORVAX EDIT ADD
 	// Would normally be days but thats commical and 1 day is already the entire round.
 	living_owner.apply_status_effect(/datum/status_effect/beat_of_the_heartdrum, valid_targets[tracking_name], roll_successes HOURS)
 

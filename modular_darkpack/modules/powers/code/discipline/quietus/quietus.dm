@@ -212,6 +212,7 @@
 		return
 
 	victim.adjust_fire_loss(10 * net_successes)
+	log_combat(owner, victim, "struck with Dagon's Call", addition = "for [10 * net_successes] burn damage") // CORVAX EDIT ADD
 
 	to_chat(owner, span_boldwarning("Вы обрушиваете Зов Дагона на [victim.declent_ru(ACCUSATIVE)]: жертва захлёбывается собственной кровью!"))
 	to_chat(victim, span_userdanger("Сосуды лопаются один за другим - вы захлёбываетесь собственной кровью!"))

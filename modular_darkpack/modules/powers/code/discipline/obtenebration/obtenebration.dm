@@ -415,3 +415,15 @@
 		return FALSE
 	power.remove_all_shadows()
 
+//CORVAX EDIT START
+/datum/discipline_power/obtenebration/tenebrous_form/post_gain(post_gain_applied)
+	. = ..()
+	if(owner)
+		RegisterSignal(owner, COMSIG_LIVING_DEATH, PROC_REF(on_owner_death), override = TRUE)
+
+/// Drops the shadow form, and with it the flight, when its owner dies
+/datum/discipline_power/obtenebration/tenebrous_form/proc/on_owner_death(mob/living/source, gibbed)
+	SIGNAL_HANDLER
+	if(active && source == owner)
+		try_deactivate(direct = TRUE)
+//CORVAX EDIT END

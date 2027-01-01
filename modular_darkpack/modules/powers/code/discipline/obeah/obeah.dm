@@ -210,6 +210,7 @@
 			if(get_kindred_splat(target))
 				to_chat(owner, span_warning("Сородича этой силой не усыпить!"))
 				return TRUE
+			log_combat(owner, target, "put to sleep", addition = "with '[name]' ([successes] successes)") // CORVAX EDIT ADD
 			target.SetSleeping(sleep_duration_length + (successes TURNS)) // 50 seconds + successes in turns
 			target.adjust_blood_pool(1) // restores a BP to the target, but if this gets abused, maybe make this depend on successes
 	return TRUE
@@ -311,6 +312,7 @@
 		return
 	var/datum/storyteller_roll/mens_sana/discipline_roll = new()
 	var/success = discipline_roll.st_roll(owner, target)
+	log_combat(owner, target, "tried to cure [chosen_derangement] of", addition = "with Obeah 'Mens Sana' (difficulty 8, [success == ROLL_SUCCESS ? "cured" : (success == ROLL_BOTCH ? "botch, caster took the trauma" : "failed")])") // CORVAX EDIT ADD
 	switch(success)
 		if(ROLL_BOTCH)
 			var/obj/item/organ/brain/owner_brain = owner.get_organ_by_type(/obj/item/organ/brain)

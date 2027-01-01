@@ -90,6 +90,7 @@ GLOBAL_LIST_EMPTY(cargo_landing_spots)
 		var/amount = cash.amount
 		account.adjust_money(amount)
 		to_chat(user, span_notice("Вы вносите на счёт склада [amount] [MONEY_NAME_AUTOPURAL(amount)]."))
+		user.log_message("deposited [amount] [MONEY_NAME] into the [account.account_holder] account via [src]", LOG_ECON) // CORVAX EDIT ADD - LOGGING
 		qdel(cash)
 		return ITEM_INTERACT_SUCCESS
 	// DARKPACK EDIT ADD END
@@ -110,6 +111,7 @@ GLOBAL_LIST_EMPTY(cargo_landing_spots)
 		return
 	account.adjust_money(-amount)
 	var/turf/T = get_turf(src)
+	user.log_message("withdrew all [amount] [MONEY_NAME] from the [account.account_holder] account via [src]", LOG_ECON) // CORVAX EDIT ADD - LOGGING
 	while(amount > 0)
 		var/stack_amount = min(amount, 1000)
 		new /obj/item/stack/dollar(T, stack_amount)

@@ -210,6 +210,7 @@
 		theirpower += 10
 
 	success_count = SSroll.storyteller_roll_datum(owner, target, /datum/storyteller_roll/fear_of_the_void_below, difficulty = theirpower)
+	log_combat(owner, target, "rolled Daimonion 'Fear of the Void Below' on", addition = "([success_count] successes vs difficulty [theirpower][success_count <= 0 ? ", resisted" : ""])") // CORVAX EDIT ADD
 	if(success_count <= 0)
 		to_chat(owner, span_warning("Воля [target.declent_ru(GENITIVE)] слишком сильна, внушить страх не удаётся!"))
 		return FALSE
@@ -217,6 +218,7 @@
 		if(!fear_of_the_void_below_resist)
 			fear_of_the_void_below_resist = new()
 		var/resist_count = SSroll.storyteller_roll_datum(target, owner, /datum/storyteller_roll/fear_of_the_void_below_resist, difficulty = owner.st_get_stat(STAT_PERMANENT_WILLPOWER))
+		log_combat(target, owner, "rolled to resist Daimonion 'Fear of the Void Below' from", addition = "([resist_count] vs [success_count] successes, [resist_count > success_count ? "resisted" : "failed"])") // CORVAX EDIT ADD
 		if(resist_count > success_count)
 			to_chat(owner, span_warning(genderize_decode(target, "Вам не удаётся окутать страхом разум [target.declent_ru(GENITIVE)]: [target.ru_p_they()] усмиря%(ет,ют)% своего Зверя!")))
 			return FALSE

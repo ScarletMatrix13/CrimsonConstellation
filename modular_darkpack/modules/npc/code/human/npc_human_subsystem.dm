@@ -68,7 +68,7 @@ SUBSYSTEM_DEF(humannpcpool)
 			deferred -= key
 
 	if(length(GLOB.npc_spawn_points) && length(GLOB.alive_npc_list) < SSmapping.current_map.max_npcs)
-		spawn_random_npc()
+		spawn_random_npc(off_screen = TRUE)
 
 /datum/controller/subsystem/humannpcpool/fire(resumed = FALSE)
 	if(!resumed)
@@ -130,8 +130,12 @@ SUBSYSTEM_DEF(humannpcpool)
 		npc.cancel_decision()
 		wake(npc)
 
-/datum/controller/subsystem/humannpcpool/proc/spawn_random_npc()
+/datum/controller/subsystem/humannpcpool/proc/spawn_random_npc(off_screen = FALSE)
 	var/atom/chosen_spawn_point = pick(GLOB.npc_spawn_points)
+	// CORVAX EDIT ADD START
+	if(off_screen && is_on_player_screen(get_turf(chosen_spawn_point)))
+		return
+	// CORVAX EDIT ADD END
 	var/creating_npc = pick(
 		/mob/living/carbon/human/npc/police, \
 		/mob/living/carbon/human/npc/bandit, \

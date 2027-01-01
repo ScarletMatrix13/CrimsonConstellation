@@ -35,6 +35,7 @@
 		var/mob/living/carbon/human/conditioner = target.conditioner?.resolve()
 		if(conditioner != owner)
 			continue
+		log_combat(owner, target, "gave a conditioned '[emote_args.key]' order to") // CORVAX EDIT ADD
 		switch(emote_args.key)
 			if("snap")
 				target.SetSleeping(0)
@@ -109,12 +110,14 @@
 	//automatically succeed against my conditioned servant
 	var/mob/living/carbon/human/conditioner = target.conditioner?.resolve()
 	if(owner == conditioner)
+		log_combat(owner, target, "rolled Dominate '[name]' on", addition = "(auto-success: conditioned servant)") // CORVAX EDIT ADD
 		if(numerical == TRUE)
 			return 8
 		else
 			return TRUE
 
 	if(HAS_TRAIT(target, TRAIT_CANNOT_RESIST_MIND_CONTROL))
+		log_combat(owner, target, "rolled Dominate '[name]' on", addition = "(auto-success: cannot resist mind control)") // CORVAX EDIT ADD
 		if(numerical == TRUE)
 			return 8
 		else
@@ -171,6 +174,7 @@
 
 	// This var needs to go after everything that changes theirpower.
 	var/mypower = SSroll.storyteller_roll_datum(owner, target, difficulty = theirpower, applic_stats = owner_stat, numerical = TRUE)
+	log_combat(owner, target, "rolled Dominate '[name]' on", addition = "([mypower] successes vs difficulty [theirpower][mypower < 0 ? ", botch" : ""][mypower <= 0 ? ", resisted" : ""])") // CORVAX EDIT ADD
 
 	//i've botched so now this person is immune to dominate for the rest of the round
 	if(mypower < 0)
@@ -182,14 +186,17 @@
 	var/datum/splat/vampire/kindred/target_splat = get_kindred_splat(target)
 	if(target_splat)
 		if(owner_splat.generation > target_splat.generation)
+			log_combat(owner, target, "failed to dominate", addition = "(resisted: lower generation)") // CORVAX EDIT ADD
 			to_chat(owner, span_warning("Подчинить [target.declent_ru(ACCUSATIVE)] не удаётся: [target.ru_p_them()] кровь сильнее вашей!"))
 			return FALSE
 
 	if(HAS_TRAIT(target, TRAIT_MERIT_UNTAMABLE))
+		log_combat(owner, target, "failed to dominate", addition = "(resisted: untamable)") // CORVAX EDIT ADD
 		to_chat(owner, span_warning("Подчинить [target.declent_ru(ACCUSATIVE)] не удаётся: этого зверя не укротить!"))
 		return FALSE
 
 	if(HAS_TRAIT(target, TRAIT_TRUE_FAITH))	// CORVAX EDIT ADD
+		log_combat(owner, target, "failed to dominate", addition = "(resisted: true faith)") // CORVAX EDIT ADD
 		to_chat(owner, span_warning("Подчинить [target.declent_ru(ACCUSATIVE)] не удаётся!"))
 		return FALSE
 
@@ -292,7 +299,7 @@
 /datum/discipline_power/dominate/command/activate(mob/living/carbon/human/target)
 	. = ..()
 	to_chat(owner, span_warning("Вы подчинили себе разум [target.declent_ru(GENITIVE)]!"))
-	log_combat(owner, target, "Dominated with Command: [custom_command]")
+	log_combat(owner, target, "Dominated with Command: [custom_command]", addition = "([successes] successes)") // CORVAX EDIT CHANGE
 	to_chat(target, span_phobia("[custom_command]"))
 	target.dominate_feedback("Приказ: [custom_command]") // CORVAX EDIT
 	var/command_strength = get_success_message(successes)
@@ -345,7 +352,7 @@
 		to_chat(owner, span_warning("Сосредоточенность нарушена: внушить что-либо [target.declent_ru(DATIVE)] не удалось!"))
 		return
 	target.throw_alert("mesmerize", /atom/movable/screen/alert/mesmerize)
-	log_combat(owner, target, "Dominated with Mesmerize: [custom_message]")
+	log_combat(owner, target, "Dominated with Mesmerize: [custom_message]", addition = "([pulse_interval] successes)") // CORVAX EDIT CHANGE
 	to_chat(owner, span_warning("Вы заложили гипнотическое внушение в разум [target.declent_ru(GENITIVE)]!"))
 	owner.say(custom_message, sanitize = FALSE) // CORVAX EDIT CHANGE - CHAT_XSS. ORIGINAL: owner.say(custom_message)
 	to_chat(target, span_phobia("В вашем разуме засела настойчивая мысль, идущая откуда-то из подсознания. Вы не понимаете, откуда она взялась, но она пульсирует снова и снова и подчиняет себе все остальные мысли."))	// CORVAX EDIT
@@ -481,7 +488,7 @@
 	if(!immobilize_target(target, 10 SECONDS))
 		to_chat(owner, span_danger("Сосредоточенность нарушена, и подчинить [target.declent_ru(ACCUSATIVE)] не удаётся..."))
 		return
-	log_combat(owner, target, "Dominated with The Forgetful Mind: [custom_memory]")
+	log_combat(owner, target, "Dominated with The Forgetful Mind: [custom_memory]", addition = "([successes] successes)") // CORVAX EDIT CHANGE
 	to_chat(owner, span_warning("Вы вторглись в разум [target.declent_ru(GENITIVE)] и изменили [target.ru_p_them()] воспоминания!"))
 	owner.say(custom_memory, sanitize = FALSE, forced = FALSE, bubble_type = SPEECH_BUBBLE_TYPE) // CORVAX EDIT CHANGE - CHAT_XSS. ORIGINAL: owner.say(custom_memory, forced = FALSE, bubble_type = SPEECH_BUBBLE_TYPE)
 	to_chat(target, span_hypnophrase(custom_memory))
@@ -520,6 +527,7 @@
 		to_chat(target, span_phobia("Гнетущее чужое присутствие внезапно покидает ваш разум."))	// CORVAX EDIT
 		return
 	target.conditioner = WEAKREF(owner)
+	log_combat(owner, target, "conditioned", addition = "with Dominate 'Conditioning'") // CORVAX EDIT ADD
 	target.throw_alert("conditioning", /atom/movable/screen/alert/conditioning)
 	to_chat(target, span_hypnophrase("Все ваши мысли занимает [owner.declent_ru(NOMINATIVE)]. Каждое [owner.ru_p_them()] слово, каждый жест полны для вас огромного значения."))
 	target.dominate_feedback("Вы порабощены") // CORVAX EDIT
@@ -600,8 +608,14 @@
 	to_chat(owner, span_warning("Вы подчинили себе тело [target.declent_ru(GENITIVE)]!"))
 	var/list/orders = list("Удушье", "Дыхание", "Сон", "Пробуждение")	// CORVAX EDIT
 	var/order = tgui_input_list(owner, "Выберите приказ","Выбор приказа", orders)
-	if(!order)
+	if(!order || QDELETED(owner) || QDELETED(target) || target.stat == DEAD)
 		return
+	var/turf/owner_turf = get_turf(owner)
+	var/turf/target_turf = get_turf(target)
+	if(!owner_turf || !target_turf || !(target_turf.z in SSmapping.get_connected_levels(owner_turf)) || !can_see(owner, target, range))
+		to_chat(owner, span_warning("Цель больше не в пределах видимости."))
+		return
+	log_combat(owner, target, "gave the Autonomic Mastery order '[order]' to") // CORVAX EDIT ADD
 	switch(order)	// CORVAX EDIT
 		if("Удушье")
 			owner.say("Задохнись")

@@ -38,6 +38,7 @@
 	if(!current_network)
 		current_network = fallback_network
 	current_network?.join(src)
+	AddElement(/datum/element/simple_rotation, ROTATION_IGNORE_ANCHORED)
 	AddElement(/datum/element/drag_carry, force_two_handed = TRUE, carry_slowdown = 1.5, throw_damage = 20, do_after_time = 2 SECONDS)
 
 /obj/machinery/computer/pc/wrench_act(mob/living/user, obj/item/tool)
@@ -180,6 +181,7 @@
 			net.log_event(NETWORK_LOG_HACK_FAIL, src)
 			to_chat(user, span_warning("Не удалось взломать сеть [net.name]."))
 			return FALSE
+		user.log_message("hacked into network [net.name] from [src]", LOG_GAME) // CORVAX EDIT ADD
 	hacked_networks |= network_id
 	return TRUE
 

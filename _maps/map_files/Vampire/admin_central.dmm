@@ -963,9 +963,7 @@
 /obj/structure/toilet{
 	pixel_y = 9
 	},
-/obj/machinery/light/small/directional/south{
-	pixel_y = 33
-	},
+/obj/machinery/light/small/directional/north,
 /turf/open/floor/city/toilet,
 /area/vtm/interior/movie_theatre)
 "dP" = (
@@ -10454,10 +10452,8 @@
 /obj/structure/toilet{
 	pixel_y = 9
 	},
-/obj/machinery/light/small/directional/south{
-	pixel_y = 33
-	},
 /obj/effect/decal/cleanable/dirt,
+/obj/machinery/light/small/directional/north,
 /turf/open/floor/city/toilet,
 /area/vtm/interior/movie_theatre)
 "Uh" = (

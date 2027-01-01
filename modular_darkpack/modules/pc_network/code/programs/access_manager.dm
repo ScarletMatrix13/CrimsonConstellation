@@ -52,6 +52,7 @@
 				return FALSE
 			if(new_role in net.role_hierarchy)
 				net.user_roles[target_user] = new_role
+				usr.log_message("set the role of [target_user] on network [net.name] to [new_role]", LOG_GAME) // CORVAX EDIT ADD
 				return TRUE
 
 	return FALSE

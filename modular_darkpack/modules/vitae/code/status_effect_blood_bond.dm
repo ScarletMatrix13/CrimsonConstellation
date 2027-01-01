@@ -14,10 +14,13 @@
 			var/mob/living/M = regnant
 			display_name = M.real_name
 			regnant_name = M
+			regnant_mob = M
 		else
 			display_name = "[regnant]"
 			regnant_name = "[regnant]"
+			regnant_mob = null
 		linked_alert.desc = "Вы связаны узами крови. Ваш сюзерен — [display_name]!"
+		add_bond_overlays()
 
 /atom/movable/screen/alert/status_effect/blood_bond
 	name = "Узы крови"

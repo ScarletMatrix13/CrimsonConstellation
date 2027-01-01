@@ -208,7 +208,8 @@
 		owner.visible_message(span_warning("[capitalize(owner.declent_ru(NOMINATIVE))] делает жест в сторону [target.declent_ru(GENITIVE)]."))
 		dusted.visible_message(span_danger("Тело [target.declent_ru(GENITIVE)] прямо на глазах рассыпается в прах!"))
 		to_chat(owner, span_warning("Вы поглотили остатки жизненной силы, ещё теплившиеся в теле. Вы получаете <b>КРОВЬ</b>."))
-		collect_soul(dusted)
+		var/soul_taken = collect_soul(dusted)
+		log_combat(owner, dusted, "dusted the corpse of", addition = "with [name] ([soul_taken ? "soul taken" : "soul already claimed"])")
 		dusted.dust(just_ash = TRUE)
 		owner.adjust_blood_pool(2) // corpses = 2 blood
 		owner.adjust_brute_loss(-10) // CRIMSON GRID ADD: Necro 3 heals a bit, like, you are stealing lifeforce

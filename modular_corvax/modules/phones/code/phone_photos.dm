@@ -276,7 +276,7 @@ GLOBAL_VAR_INIT(phone_photo_next_id, 1)
 	discard_pending_photo()
 	var/datum/phone_photo/shot = new(picture.picture_image)
 	pending_photo = shot.hold()
-	log_phone("[key_name(user)] took a photo [pending_photo.asset_name] with [src] at [AREACOORD(target)]: [picture.picture_desc]")
+	log_phone("[key_name(user)] took a photo [pending_photo.asset_name] with [src] at [AREACOORD(target)]: [picture.picture_desc] [loc_name(user)]")
 	push_phone_state()
 
 /// Whether `user` may send a photo yet; tells them when they may not
@@ -298,7 +298,7 @@ GLOBAL_VAR_INIT(phone_photo_next_id, 1)
 		conversations += conversation
 	var/datum/phone_message/sent = conversation.add_message("Фотография", TRUE)
 	sent.set_photo(photo)
-	log_phone("[key_name(user)] sent a photo [photo.asset_name] to [contact_number]")
+	log_phone("[key_name(user)] sent a photo [photo.asset_name] to [contact_number] [loc_name(user)]")
 
 	var/obj/item/smartphone/receiving_phone = SSphones.get_phone_from_number(contact_number)
 	if(receiving_phone?.takes_messages_from(sim_card.phone_number))

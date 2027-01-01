@@ -204,7 +204,8 @@ GLOBAL_LIST_INIT(message_modes_stat_limits, list(
 				message_mods[WHISPER_MODE] = MODE_WHISPER_CRIT
 				succumbed = TRUE
 
-	log_sayverb_talk(message, message_mods, forced_by = forced)
+	if(ckey || !(forced == "AI Controller" || forced == "automated speech") || !(isbasicmob(src) || isanimal(src))) // CORVAX EDIT ADD - ambient animal chatter
+		log_sayverb_talk(message, message_mods, forced_by = forced) // CORVAX EDIT CHANGE - indent only
 
 #ifdef UNIT_TESTS
 	// Saves a ref() to our arglist specifically.

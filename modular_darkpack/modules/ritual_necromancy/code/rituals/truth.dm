@@ -32,6 +32,7 @@
 	playsound(victim,'sound/effects/hallucinations/veryfar_noise.ogg',50,TRUE)
 	playsound(victim,'sound/music/antag/bloodcult/ghost_whisper.ogg',50,TRUE)
 
+	log_combat(last_activator || src, victim, "forced", addition = "to tell the truth with the ritual '[name]'") // CORVAX EDIT ADD
 	victim.emote("scream")
 	victim.AdjustKnockdown(2 SECONDS)
 	victim.do_jitter_animation(3 SECONDS)

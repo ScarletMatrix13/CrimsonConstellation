@@ -28,5 +28,7 @@
 				return FALSE
 			var/datum/supply_order/order = new(pack, computer.login_name, "Оператор ПК", null, "Дальняя поставка с ПК")
 			SSshuttle.request_list += order
+			var/datum/supply_pack/ordered_pack = pack // CORVAX EDIT ADD
+			ui?.user?.log_message("requested a supply order of [ordered_pack.name] from [computer] as [computer.login_name]", LOG_GAME) // CORVAX EDIT ADD
 			return TRUE
 	return FALSE

@@ -11,7 +11,7 @@
 				SEND_SIGNAL(victim, COMSIG_PATH_HIT, -1, 0, FALSE)
 			if(victim_generation >= generation)
 				message_admins("[ADMIN_LOOKUPFLW(src)] successfully Diablerized [ADMIN_LOOKUPFLW(victim)]")
-				log_attack("[key_name(src)] successfully Diablerized [key_name(victim)].")
+				log_combat(src, victim, "successfully diablerized") // CORVAX EDIT CHANGE
 			else
 				var/start_prob = 10
 				if(HAS_TRAIT(src, TRAIT_DIABLERIE))
@@ -19,7 +19,7 @@
 				if(prob(min(99, start_prob+((generation-victim_generation)*10))))
 					to_chat(src, span_userdanger(span_bold("Душа [victim.declent_ru(GENITIVE)] оказывается сильнее вашей и завладевает вашим телом!")))
 					message_admins("[ADMIN_LOOKUPFLW(src)] tried to Diablerize [ADMIN_LOOKUPFLW(victim)] and was overtaken.")
-					log_attack("[key_name(src)] tried to Diablerize [key_name(victim)] and was overtaken.")
+					log_combat(src, victim, "tried to diablerize", addition = "and was overtaken (body taken by the victim)") // CORVAX EDIT CHANGE
 					kindred.set_generation(victim_generation)
 					if(victim.mind)
 						victim.mind.transfer_to(src, TRUE)
@@ -27,7 +27,7 @@
 						death()
 					return
 				message_admins("[ADMIN_LOOKUPFLW(src)] successfully Diablerized [ADMIN_LOOKUPFLW(victim)]")
-				log_attack("[key_name(src)] successfully Diablerized [key_name(victim)].")
+				log_combat(src, victim, "successfully diablerized") // CORVAX EDIT CHANGE
 
 			bind_diablerie_victim(victim)
 			make_diablerist()

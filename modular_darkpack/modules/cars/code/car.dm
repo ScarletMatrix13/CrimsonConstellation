@@ -111,6 +111,7 @@
 	var/headlight_on = FALSE
 
 	var/mob/living/driver
+	var/datum/weakref/last_driver // CORVAX EDIT ADD - blamed in the logs when the car hits someone with nobody at the wheel
 	var/list/passengers = list()
 	var/max_passengers = 3
 
@@ -340,6 +341,7 @@
 		user.visible_message(span_warning("[capitalize(user.declent_ru(NOMINATIVE))] вытаскивает [occupent.declent_ru(ACCUSATIVE)] из [declent_ru(GENITIVE)]."), \
 			span_warning("Вы вытаскиваете [occupent.declent_ru(ACCUSATIVE)] из [declent_ru(GENITIVE)]."))
 		empty_occupant(occupent)
+		log_combat(user, occupent, "pulled out of", src) // CORVAX EDIT ADD
 		return CLICK_ACTION_SUCCESS
 	else
 		to_chat(user, span_warning("Вытащить [occupent.declent_ru(ACCUSATIVE)] из [declent_ru(GENITIVE)] не удалось."))
@@ -395,7 +397,7 @@
 		return
 	for(var/mob/living/carbon/human/npc/police/P in oviewers(DEFAULT_SIGHT_DISTANCE, src))
 		P.Aggro(user)
-	log_game("[user] tried lockpicking [src]")
+	user.log_message("tried lockpicking [src]", LOG_GAME) // CORVAX EDIT CHANGE
 	var/total_lockpicking = user.st_get_stat(STAT_LARCENY)
 	if(CONFIG_GET(flag/punishing_zero_dots) && total_lockpicking < 1)
 		to_chat(user, span_warning("И как это вообще делается...?"))
@@ -409,6 +411,7 @@
 				to_chat(user, span_notice("Вам удаётся вскрыть замок [declent_ru(GENITIVE)]."))
 				playsound(src, 'modular_darkpack/modules/cars/sounds/open.ogg', 50, TRUE)
 				locked = FALSE
+				user.log_message("lockpicked [src]", LOG_GAME) // CORVAX EDIT ADD
 				if(initial(access) == "none") //Stealing a car with no keys assigned to it is basically robbing a random person and not an organization
 					if(ishuman(user))
 						var/mob/living/carbon/human/H = user
@@ -534,6 +537,7 @@
 	if(broken)
 		if(!exploded && prob(50))
 			exploded = TRUE
+			log_game("[src] exploded[driver ? " with driver [key_name(driver)]" : ""] [loc_name(src)]") // CORVAX EDIT ADD
 			empty_car()
 			explosion(loc,0,1,3,4)
 
@@ -583,8 +587,12 @@
 		span_notice("Вы забираетесь в [declent_ru(ACCUSATIVE)]..."))
 	if(do_after(user, 1 SECONDS, dropped, interaction_key = DOAFTER_SOURCE_CAR))
 		if(pick == "Место водителя" && driver_enter(dropped))
+			if(user != dropped) // CORVAX EDIT ADD
+				log_combat(user, dropped, "put into", src) // CORVAX EDIT ADD
 			return
 		else if(pick == "Пассажирское место" && passenger_enter(dropped))
+			if(user != dropped) // CORVAX EDIT ADD
+				log_combat(user, dropped, "put into", src) // CORVAX EDIT ADD
 			return
 	to_chat(dropped, span_warning("Сесть в [declent_ru(ACCUSATIVE)] не получилось."))
 	return
@@ -593,6 +601,8 @@
 	if(driver)
 		return
 	driver = user
+	last_driver = WEAKREF(user) // CORVAX EDIT ADD
+	user.log_message("took the driver seat of [src]", LOG_GAME) // CORVAX EDIT ADD
 	for(var/car_action in subtypesof(/datum/action/darkpack_car))
 		var/datum/action/darkpack_car/new_action = new car_action()
 		new_action.Grant(user)
@@ -627,10 +637,7 @@
 
 //Dump one guy out of the car.
 /obj/darkpack_car/proc/empty_occupant(mob/living/dumpe)
-	// CRIMSON EDIT ADDITION START - Scooter
-	if(occupants_visible)
-		hide_occupant(dumpe)
-	// CRIMSON EDIT ADDITION END
+	// CORVAX EDIT REMOVAL - Rider visuals are cleaned up in Exited().
 	dumpe.forceMove(loc)
 
 	var/list/exit_side = list(
@@ -657,6 +664,10 @@
 	if(!isliving(gone))
 		return
 	var/mob/living/rider = gone
+	// CORVAX EDIT ADD START - Forced exits bypass empty_occupant().
+	if(occupants_visible)
+		hide_occupant(rider)
+	// CORVAX EDIT ADD END
 	if(rider == driver)
 		driver = null
 	else
@@ -750,6 +761,11 @@
 		hit_mob.apply_damage(hit_dam, BRUTE, BODY_ZONE_CHEST)
 		if(driver)
 			log_combat(driver, hit_mob, "hit with", src)
+		// CORVAX EDIT ADD START
+		else
+			var/mob/living/previous_driver = last_driver?.resolve()
+			log_combat(previous_driver || src, hit_mob, "hit with a driverless car", src, "last driven by [previous_driver ? key_name(previous_driver) : "nobody"]")
+		// CORVAX EDIT ADD END
 	var/dam = impact_damage
 	if(driver)
 		var/driver_skill = clamp(1+get_driver_skill()/2, 1, 3.5)	// CORVAX EDIT

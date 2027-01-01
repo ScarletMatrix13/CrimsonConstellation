@@ -101,6 +101,7 @@
 
 	victim.apply_damage(3 LETHAL_TTRPG_DAMAGE, BRUTE)
 	victim.AdjustKnockdown(4 SECONDS, daze_amount = 3 SECONDS)
+	victim.log_message("was hurt and knocked down by the thaumaturgy ward on [parent]", LOG_VICTIM) // CORVAX EDIT ADD - LOGGING
 	to_chat(victim, span_warning("Вы чувствуете невыносимую боль, коснувшись [parent.declent_ru(GENITIVE)]!"))
 	charges -= 1
 	if (charges <= 0)

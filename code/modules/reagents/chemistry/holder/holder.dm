@@ -481,6 +481,7 @@
 	var/trans_data = null
 	var/list/r_to_send = methods ? list() : null // Validated list of reagents to be exposed
 	var/list/transfer_log = list()
+	var/notable_transfer = FALSE // CORVAX EDIT ADD
 
 	var/part = isnull(target_id) ? (amount / total_volume) : 1
 	var/transfer_amount
@@ -512,6 +513,8 @@
 		if(!copy_only)
 			reagent.volume -= transfer_amount
 		transfer_log += "[reagent.type] ([transfered_amount]u, [reagent.purity] purity)"
+		if(!istype(reagent, /datum/reagent/water) && !istype(reagent, /datum/reagent/consumable)) // CORVAX EDIT ADD
+			notable_transfer = TRUE // CORVAX EDIT ADD
 
 		if(!isnull(target_id))
 			break
@@ -532,7 +535,8 @@
 		log_target.add_hiddenprint(transferred_by) //log prints so admins can figure out who touched it last.
 
 		//logging reagents
-		log_combat(transferred_by, log_target, "transferred reagents to", my_atom, "which had [english_list(transfer_log)]")
+		if(ismob(log_target) || notable_transfer) // CORVAX EDIT ADD - plain drinks and water into objects are noise, poisons and blood stay
+			log_combat(transferred_by, log_target, "transferred reagents to", my_atom, "which had [english_list(transfer_log)]") // CORVAX EDIT CHANGE - indent only
 
 	if(!no_react)
 		target_holder.handle_reactions()

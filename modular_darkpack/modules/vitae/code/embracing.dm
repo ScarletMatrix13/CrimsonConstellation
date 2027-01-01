@@ -25,7 +25,7 @@
 	embrace_target(childe, second_party_embrace)
 
 /mob/living/carbon/human/proc/embrace_target(mob/living/carbon/human/childe, second_party_embrace)
-	log_game("[key_name(src)] has Embraced [key_name(childe)]. [second_party_embrace ? "Using [second_party_embrace]'s vitae!" : null]")
+	log_combat(src, childe, "embraced", addition = second_party_embrace ? "using vitae given by [key_name(second_party_embrace)]" : null) // CORVAX EDIT CHANGE
 	message_admins("[ADMIN_LOOKUPFLW(src)] has Embraced [ADMIN_LOOKUPFLW(childe)]. [second_party_embrace ? "Using [second_party_embrace]'s vitae!" : null]")
 	childe.revive(full_heal_flags = HEAL_ALL, force_grab_ghost = TRUE)
 	childe.grab_ghost(force = TRUE)
@@ -85,7 +85,7 @@
 			to_chat(src, span_danger("Something terrible is happening."))
 			to_chat(childe, span_userdanger("Gaia has forsaken you."))
 			message_admins("[ADMIN_LOOKUPFLW(src)] has turned [ADMIN_LOOKUPFLW(childe)] into an Abomination. [second_party_embrace ? "Using [second_party_embrace]'s vitae!" : null]")
-			log_game("[key_name(src)] has turned [key_name(childe)] into an Abomination. [second_party_embrace ? "Using [second_party_embrace]'s vitae!" : null]")
+			log_combat(src, childe, "turned into an Abomination", addition = second_party_embrace ? "using vitae given by [key_name(second_party_embrace)]" : null) // CORVAX EDIT CHANGE
 			embrace_target(childe)
 			ADD_TRAIT(childe, TRAIT_WYRMTAINTED_SPRITE, TRAIT_WYRMTAINTED_SPRITE)	//Vampirism gives you wyrm taint.
 			notify_ghosts(

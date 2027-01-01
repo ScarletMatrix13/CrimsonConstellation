@@ -110,11 +110,15 @@ GLOBAL_DATUM_INIT(medical_examination, /datum/medical_examination, new)
 		if(result == ROLL_BOTCH)
 			patient.apply_damage(1, BRUTE)
 		if(result != ROLL_SUCCESS)
+			if(doctor != patient)
+				doctor.log_message("failed a medical examination ([part]) of [key_name(patient)][result == ROLL_BOTCH ? ", botched and hurt them" : ""]", LOG_GAME)
 			failures[failure_key] = world.time
 			show_vague_impression(doctor, patient)
 			return
 
 	var/level = clamp(medicine, 0, MEDICAL_EXAM_MAX_LEVEL)
+	if(doctor != patient)
+		doctor.log_message("medically examined [key_name(patient)] ([part], level [level])", LOG_GAME)
 	switch(part)
 		if(MEDICAL_EXAM_PART_STATE)
 			if(iscarbon(patient))

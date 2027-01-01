@@ -28,6 +28,7 @@
 /area/vtm/interior/laundromat/basement
 	name = "Laundromat - Basement"
 	hidden_from_tracking = TRUE
+	zone_type = ZONE_NO_MASQUERADE
 
 /// Returns TRUE if tracking can't tell where `target` is.
 /proc/is_hidden_from_tracking(atom/target)

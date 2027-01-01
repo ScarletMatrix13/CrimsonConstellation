@@ -59,4 +59,5 @@
 		return
 	user.balloon_alert_to_viewers("бип!", "вызов отправлен!")
 	SEND_SIGNAL(SSdcs, COMSIG_GLOB_REPORT_CRIME, CRIME_EMERGENCY, get_turf(src))
+	user.log_message("triggered the police emergency alarm on [src]", LOG_GAME) // CORVAX EDIT ADD
 	COOLDOWN_START(src, emergency_cooldown, 30 SECONDS)

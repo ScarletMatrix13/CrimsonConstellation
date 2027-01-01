@@ -59,6 +59,7 @@
 	if(!needed_ticket.has_staff_access(user))
 		to_chat(user, "Вы не можете изменять статус этого тикета!")
 		message_admins("[key_name(user)] попытался закрыть/решить тикет #[ticket_id], с которым не имеет права взаимодействовать. Возможен href эксплоит!")
+		log_admin("[key_name(user)] tried to close/resolve ticket #[ticket_id] without access, possible href exploit")
 		stack_trace("Possible HREF exploit attempt by [key_name(user)]! Tried to interact with ticket #[ticket_id].")
 		return
 
@@ -79,6 +80,7 @@
 	if(!needed_ticket.has_user_access(user.client))
 		to_chat(user, custom_boxed_message("red_box", "Вы не можете взаимодействовать с этим тикетом!"))
 		message_admins("[key_name(user)] попытался взаимодействовать с тикетом #[ticket_id]], с которым не имеет права взаимодействовать. Возможен href эксплоит!")
+		log_admin("[key_name(user)] tried to interact with ticket #[ticket_id] without access, possible href exploit")
 		return FALSE
 
 	return TRUE

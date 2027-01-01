@@ -125,6 +125,7 @@
 		owner.set_species(form_to_transform)
 
 	restore_dedicated_items() // no effect if stash is empty
+	owner.log_message("transformed into [initial(new_form.name)]", LOG_GAME) // CORVAX EDIT ADD
 	update_rage_effects() //CRIMSON GRID ADDITION - passive rage effects
 
 /datum/splat/werewolf/shifter/proc/is_breed_form()

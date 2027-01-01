@@ -76,6 +76,7 @@
 	opacity = FALSE
 	layer = OPEN_DOOR_LAYER
 	visible_message("<span class='warning' style='color:red; font-size:20px;'><b>[capitalize(declent_ru(NOMINATIVE))] вскрыта!</b></span>")
+	log_game("[src] was broken open [loc_name(src)]") // CORVAX EDIT ADD
 
 /obj/structure/vaultdoor/proc/open_door(mob/user)
 	playsound(src, open_sound, 75, TRUE)
@@ -142,6 +143,7 @@
 		if(params["pincode"] == pincode)
 			to_chat(usr, span_notice("ДОСТУП РАЗРЕШЁН."))
 			is_locked = FALSE
+			usr.log_message("unlocked [src] with the pincode", LOG_GAME) // CORVAX EDIT ADD
 			failed_pin_attempts = 0 // CORVAX EDIT ADD - ATM_PIN
 			playsound(src, 'sound/machines/terminal/terminal_success.ogg', 50, TRUE)
 		else

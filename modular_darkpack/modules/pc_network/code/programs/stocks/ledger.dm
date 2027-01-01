@@ -85,6 +85,8 @@
 
 		if("borrow")
 			var/ok = T.borrow(amount)
+			if(ok) // CORVAX EDIT ADD
+				user?.log_message("borrowed $[amount] into the treasury of [net.name]", LOG_ECON) // CORVAX EDIT ADD
 			if(!ok && user)
 				to_chat(user, span_warning("Превышен лимит кредитной линии."))
 			return ok
@@ -101,6 +103,8 @@
 				return FALSE
 			var/obj/machinery/atm/atm = A
 			var/moved = action == "fill_atm" ? T.fill_atm(atm, amount) : T.drain_atm(atm, amount)
+			if(moved) // CORVAX EDIT ADD
+				user?.log_message("[action == "fill_atm" ? "sent" : "collected"] $[moved] [action == "fill_atm" ? "to" : "from"] [atm] [loc_name(atm)] via the treasury of [net.name]", LOG_ECON) // CORVAX EDIT ADD
 			if(user)
 				if(moved)
 					to_chat(user, span_notice("[action == "fill_atm" ? "Внесено" : "Получено"] [moved] [MONEY_NAME] [action == "fill_atm" ? "в" : "из"] [atm.name]."))
@@ -110,6 +114,8 @@
 
 		if("issue_loan")
 			var/error = T.issue_loan(params["account_id"], amount, text2num(params["rate"]))
+			if(!error) // CORVAX EDIT ADD
+				user?.log_message("issued a $[amount] loan to account #[params["account_id"]] from the treasury of [net.name]", LOG_ECON) // CORVAX EDIT ADD
 			if(user)
 				if(error)
 					to_chat(user, span_warning(error))
@@ -119,6 +125,8 @@
 
 		if("collect")
 			var/got = T.collect(params["account_id"], amount)
+			if(got) // CORVAX EDIT ADD
+				user?.log_message("collected $[got] of loan from account #[params["account_id"]] into the treasury of [net.name]", LOG_ECON) // CORVAX EDIT ADD
 			if(user)
 				if(got)
 					to_chat(user, span_notice("Взыскано [got] [MONEY_NAME]."))
@@ -131,5 +139,6 @@
 			if(!L)
 				return FALSE
 			T.close_loan(L)
+			user?.log_message("forgave the loan of account #[params["account_id"]] in the treasury of [net.name]", LOG_ECON) // CORVAX EDIT ADD
 			return TRUE
 	return FALSE

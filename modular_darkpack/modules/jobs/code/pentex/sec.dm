@@ -36,6 +36,14 @@
 
 	liver_traits = list(TRAIT_LAW_ENFORCEMENT_METABOLISM)
 
+	// CORVAX EDIT START
+	allowed_splats = list(SPLAT_GAROU, SPLAT_KINDRED)
+	allowed_clans = list(
+		VAMPIRE_CLAN_LASOMBRA,
+		VAMPIRE_CLAN_TZIMISCE,
+	)
+	// CORVAX EDIT END
+
 /datum/outfit/job/vampire/pentex_sec
 	name = JOB_PENTEX_SEC
 	jobtype = /datum/job/vampire/pentex_sec

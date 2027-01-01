@@ -224,6 +224,7 @@
 
 			playsound(get_turf(src), 'sound/effects/cashregister.ogg', 50, TRUE)
 			new product.product_path(loc)
+			user.log_message("bought [product.name] ([product.product_path]) for $[product.price] at [src] paying with [held_item]", LOG_ECON) // CORVAX EDIT ADD
 			if(product.amount > 0)
 				--product.amount
 				update_static_data(usr)

@@ -116,7 +116,7 @@ function DisciplineCard(props: DisciplineCardProps) {
     <Box
       style={{
         width: '25%',
-        minWidth: '130px',
+        minWidth: '150px', // CORVAX EDIT CHANGE - ORIGINAL: 130px, six dots did not fit
         padding: '6px',
         boxSizing: 'border-box',
       }}

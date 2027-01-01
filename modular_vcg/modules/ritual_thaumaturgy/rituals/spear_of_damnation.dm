@@ -84,6 +84,7 @@
 /datum/component/blood_theft/proc/steal_blood(mob/living/thief, mob/living/target)
 	// Make sure we can't steal more than we have left to
 	var/bp_theft_amount = clamp(theft_per_hit, 0, blood_to_steal)
+	var/blood_left_before = blood_to_steal // CORVAX EDIT ADD - LOGGING
 
 	if(get_kindred_splat(target) || get_ghoul_splat(target))
 		var/blood_taken = clamp(bp_theft_amount, 0, target.bloodpool)
@@ -107,6 +108,7 @@
 		target.adjust_blood_pool(-blood_gained)
 		thief.adjust_blood_pool(blood_gained)
 
+	log_combat(thief, target, "stole blood from", parent, "([blood_left_before - blood_to_steal] BP)") // CORVAX EDIT ADD - LOGGING
 	// Remove our component once we run out of blood to steal
 	if(blood_to_steal <= 0)
 		qdel(src)

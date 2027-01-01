@@ -18,12 +18,18 @@ ADMIN_VERB(cure_breach, R_FUN, "Cure Masquerade Breach", ADMIN_VERB_NO_DESCRIPTI
 	var/atom/chosen_breach_to_restore = tgui_input_list(user, "Cure Masquerade Breach", "Choose a breach source to cure", breaches)
 	if(!chosen_breach_to_restore)
 		return
+	var/old_score = breached_player.masquerade_score // CORVAX EDIT ADD
 	SSmasquerade.end_breach(chosen_breach_to_restore, breached_player) // CORVAX EDIT CHANGE - MASQUERADE_BREACHES. ORIGINAL: SEND_SIGNAL(chosen_breach_to_restore, COMSIG_MASQUERADE_REINFORCE, breached_player)
+	log_admin("[key_name(user)] cured the masquerade breach of [key_name(breached_player)] witnessed by [key_name(chosen_breach_to_restore)], masquerade [old_score] -> [breached_player.masquerade_score]") // CORVAX EDIT ADD
+	message_admins("[key_name_admin(user)] cured the masquerade breach of [ADMIN_LOOKUPFLW(breached_player)] witnessed by [chosen_breach_to_restore], masquerade [old_score] -> [breached_player.masquerade_score]") // CORVAX EDIT ADD
 
 ADMIN_VERB(cure_all_breaches, R_FUN, "Cure All Masquerade Breaches", ADMIN_VERB_NO_DESCRIPTION, ADMIN_CATEGORY_HIDDEN)
 	VERB_ARG_TYPED(breached_player, VERB_ARG_TYPE_MOB, VERB_ARG_SOURCE_WORLD, /mob/living)
+	var/old_score = breached_player.masquerade_score // CORVAX EDIT ADD
 	for(var/list/masquerade_breach in SSmasquerade.masquerade_breachers)
 		if(masquerade_breach[1] != breached_player)
 			continue
 		var/atom/masquerade_breach_source = masquerade_breach[2]
 		SSmasquerade.end_breach(masquerade_breach_source, breached_player) // CORVAX EDIT CHANGE - MASQUERADE_BREACHES. ORIGINAL: SEND_SIGNAL(masquerade_breach_source, COMSIG_MASQUERADE_REINFORCE, breached_player)
+	log_admin("[key_name(user)] cured all masquerade breaches of [key_name(breached_player)], masquerade [old_score] -> [breached_player.masquerade_score]") // CORVAX EDIT ADD
+	message_admins("[key_name_admin(user)] cured all masquerade breaches of [ADMIN_LOOKUPFLW(breached_player)], masquerade [old_score] -> [breached_player.masquerade_score]") // CORVAX EDIT ADD

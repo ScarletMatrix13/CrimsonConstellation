@@ -401,6 +401,8 @@
 		else
 			visible_message(span_danger("[victim] crashes through [src]!"))
 
+		if(thrower && !self_jump) // CORVAX EDIT ADD - LOGGING
+			log_combat(thrower, victim, "threw", null, "through [src]") // CORVAX EDIT ADD - LOGGING
 		deconstruct(FALSE) // atom_deconstruct plays the break sound and spawns shards
 		victim.forceMove(window_turf)
 
@@ -435,6 +437,8 @@
 
 	//boing
 	take_damage(force * 0.5, BRUTE, "", TRUE)
+	if(thrower && !self_jump) // CORVAX EDIT ADD - LOGGING
+		log_combat(thrower, victim, "threw", null, "into [src]") // CORVAX EDIT ADD - LOGGING
 	var/impact_damage = 5 + (force * 0.1)
 	if(self_jump)
 		impact_damage *= damage_mult

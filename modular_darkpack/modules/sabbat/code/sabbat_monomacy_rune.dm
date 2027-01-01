@@ -64,6 +64,6 @@
 
 	COOLDOWN_START(src, MONOMACY_CHALLENGE_COOLDOWN, MONOMACY_COOLDOWN_DURATION)
 
-	log_game("[key_name(challenger)] has challenged [key_name(target)] to Monomacy via sabbatrune.")
+	challenger.log_message("has challenged [key_name(target)] to Monomacy via sabbatrune", LOG_GAME) // CORVAX EDIT CHANGE
 
 #undef MONOMACY_COOLDOWN_DURATION

@@ -49,6 +49,7 @@
 			return TRUE
 
 	to_chat(owner, span_notice("Вы выпиваете глаза [human_target.declent_ru(GENITIVE)], и ваш разум заполняет видение..."))
+	log_combat(owner, human_target, "drank the eyes of", addition = "(Eye Drink)") // CORVAX EDIT ADD
 	// CRIMSON EDIT CHANGE START - 590 - Raven pecking a corpse's eyes isn't supernatural
 	// ORIGINAL: SEND_SIGNAL(owner, COMSIG_MASQUERADE_VIOLATION)
 	if(!is_species(owner, /datum/species/human/shifter/feral))

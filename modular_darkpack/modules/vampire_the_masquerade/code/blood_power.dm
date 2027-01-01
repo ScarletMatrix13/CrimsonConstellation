@@ -49,6 +49,7 @@
 	if(!ishuman(owner))
 		return
 	var/mob/living/carbon/human/human_owner = owner
+	human_owner.log_message("activated Blood Power for [turns_activated] turns", LOG_ATTACK) // CORVAX EDIT ADD
 
 	playsound(usr, 'modular_darkpack/modules/vampire_the_masquerade/sounds/bloodhealing.ogg', 50, FALSE)
 	to_chat(human_owner, span_notice("Кровь разгоняется по жилам, наполняя тело силой."))

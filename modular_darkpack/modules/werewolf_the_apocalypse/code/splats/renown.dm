@@ -9,6 +9,8 @@
 	var/new_amount = clamp(renown[attribute] + amount, 0, MAX_RENOWN)
 
 	renown[attribute] = new_amount
+	if(amount) // CORVAX EDIT ADD
+		owner.log_message("had [attribute] renown changed by [amount] to [new_amount]", LOG_GAME) // CORVAX EDIT ADD
 	if(amount < 0)
 		to_chat(owner, span_userdanger("[get_negative_emotion(attribute)]!"))
 	else if(amount > 0)

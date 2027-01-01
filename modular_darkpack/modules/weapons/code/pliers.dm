@@ -27,6 +27,7 @@
 		user.do_attack_animation(target)
 		target.emote("scream")
 		target.apply_damage(15, BRUTE, BODY_ZONE_HEAD) // Deal brute because we're ripping teeth out right now.
+		log_combat(user, target, "pulled a tooth out of", src) // CORVAX EDIT ADD
 		var/should_spawn_tooth = FALSE
 		if (get_kindred_splat(target) && !HAS_TRAIT(target, TRAIT_DULLFANGS)) // If the target is kindred, yank their fangs out and apply a status effect. If they have dull fangs, treat them like a human.
 			if(permanent) // If the pliers are permanent, apply the permanent dull fangs status effect. Otherwise, just apply the regular one.

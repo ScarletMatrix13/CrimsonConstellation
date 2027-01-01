@@ -37,6 +37,9 @@
 		new /datum/data/vending_product("Серебряные патроны .44", /obj/item/ammo_box/darkpack/c44/silver, 7000),
 		new /datum/data/vending_product("Серебряные патроны 5.56", /obj/item/ammo_box/darkpack/c556/silver, 8000),
 		new /datum/data/vending_product("Зажигательные патроны 5.56", /obj/item/ammo_box/darkpack/c556/incendiary, 9000),
+// CRIMSON EDIT - Detective
+		new /datum/data/vending_product("Криминалистический набор", /obj/item/detective_scanner/darkpack, 30),
+// CRIMSON EDIT END - Detective
 // CRIMSON EDIT START - Armory Ammunition Additions - Eventually wanna lock these behind high streetwise skill, can lower prices then
 		new /datum/data/vending_product("Патроны .45 Wiley Pete", /obj/item/ammo_box/darkpack/c45acp/wp, 4000),
 		new /datum/data/vending_product("Патроны .44 Wiley Pete", /obj/item/ammo_box/darkpack/c44/wp, 5000),

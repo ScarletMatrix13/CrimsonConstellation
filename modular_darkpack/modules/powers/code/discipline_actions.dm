@@ -8,6 +8,7 @@
 	vampiric = TRUE
 	var/datum/discipline/discipline
 	var/targeting = FALSE
+	var/client/targeting_client // CORVAX EDIT ADD - wears the targeting cursor
 
 /datum/action/discipline/New(Target, datum/discipline/discipline)
 	. = ..()
@@ -210,16 +211,19 @@
 	build_all_button_icons()
 
 /datum/action/discipline/proc/end_targeting()
-	var/client/client = owner?.client
-	if (!client)
-		return
+	// CORVAX EDIT CHANGE START - Possession has already moved the client to another body here.
 	if (!targeting)
 		return
 
 	UnregisterSignal(owner, COMSIG_MOB_CLICKON)
 	targeting = FALSE
+	var/client/client = targeting_client
+	targeting_client = null
+	if (!client)
+		return
 	client.mouse_override_icon = initial(client.mouse_override_icon)
-	owner.update_mouse_pointer()
+	client.mob?.update_mouse_pointer()
+	// CORVAX EDIT CHANGE END
 
 /datum/action/discipline/proc/handle_click(mob/source, atom/target, click_parameters)
 	SIGNAL_HANDLER
@@ -250,6 +254,7 @@
 	SEND_SOUND(owner, sound('modular_darkpack/modules/deprecated/sounds/highlight.ogg', volume = 50))
 	RegisterSignal(owner, COMSIG_MOB_CLICKON, PROC_REF(handle_click))
 	targeting = TRUE
+	targeting_client = client // CORVAX EDIT ADD
 	client.mouse_override_icon = 'modular_darkpack/modules/deprecated/icons/effects/mouse_pointers/discipline.dmi'
 	owner.update_mouse_pointer()
 

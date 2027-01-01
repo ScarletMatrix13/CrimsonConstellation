@@ -47,7 +47,7 @@ ADMIN_VERB_AND_CONTEXT_MENU(matrix_mob_verb, R_ADMIN, "Matrix Mob", "Matrix (des
 		return
 
 	var/turf/target_turf = get_turf(target)
-	var/message = "[key_name(user)] has matrixed [target] ([target.type]) at [AREACOORD(target_turf)]"
+	var/message = "[key_name(user)] has matrixed [key_name(target)] ([target.type]) at [AREACOORD(target_turf)]" // CORVAX EDIT CHANGE
 	message_admins(message)
 	log_admin(message)
 
@@ -56,7 +56,7 @@ ADMIN_VERB_AND_CONTEXT_MENU(matrix_mob_verb, R_ADMIN, "Matrix Mob", "Matrix (des
 
 /proc/matrix_mob(mob/living/despawning_mob)
 	message_admins("[ADMIN_LOOKUP(despawning_mob)] has exited through the matrix.")
-	log_game("[despawning_mob] has exited through the matrix.")
+	despawning_mob.log_message("has exited through the matrix", LOG_GAME) // CORVAX EDIT CHANGE
 
 	GLOB.manifest.remove(despawning_mob.real_name)
 

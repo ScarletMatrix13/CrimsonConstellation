@@ -110,6 +110,7 @@
 		return
 	owner.apply_damage(1 TTRPG_DAMAGE, BRUTE)
 	var/will_resist = SSroll.storyteller_roll_datum(target, target, /datum/storyteller_roll/path_of_pain, difficulty = 6)
+	log_combat(owner, target, "shattered", addition = "with '[name]' ([success_count] successes vs [will_resist] resisted)") // CORVAX EDIT ADD
 	target.apply_damage(max(0, (success_count - will_resist)) TTRPG_DAMAGE, BRUTE)
 	playsound(target, "sound/effects/wounds/crack1.ogg", 50)
 	target.visible_message(span_warning("В теле [target.declent_ru(GENITIVE)] что-то жутко хрустит!"), \
@@ -143,6 +144,7 @@
 	success_count += self_mutilation_bonus
 	var/will_success_count = SSroll.storyteller_roll_datum(target, target, /datum/storyteller_roll/path_of_pain, difficulty = 6+self_mutilation_bonus)
 	var/will_endure = floor(will_success_count / 2)
+	log_combat(owner, target, "tore", addition = "with '[name]' ([success_count] successes incl. [self_mutilation_bonus] self-harm vs [will_endure] endured)") // CORVAX EDIT ADD
 	target.apply_damage(max(0, (success_count - will_endure)) TTRPG_DAMAGE, BRUTE)
 	playsound(target, 'sound/items/weapons/whip.ogg', 50)
 	target.visible_message(span_warning("Нити кровавых шипов рвут плоть [target.declent_ru(GENITIVE)]!"), \
@@ -172,6 +174,7 @@
 	owner.apply_damage(1 LETHAL_TTRPG_DAMAGE, AGGRAVATED)
 	if(..())
 		return
+	log_combat(owner, target, "cut open", addition = "with '[name]' ([success_count] successes, aggravated)") // CORVAX EDIT ADD
 	target.apply_damage(success_count LETHAL_TTRPG_DAMAGE, AGGRAVATED)
 	target.visible_message(span_warning("Всё тело [target.declent_ru(GENITIVE)] покрывается глубокими порезами!"), \
 			span_warning("Всё ваше тело покрывается глубокими порезами. Боль невыносима!"))

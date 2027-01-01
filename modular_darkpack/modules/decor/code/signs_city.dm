@@ -106,7 +106,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/sign/city/chinese/alt5, 0)
 // Hrm. Not synced with PRIMARY_NIGHTCLUB_COMPANY and it cant really be..
 /obj/structure/sign/city/strip_club
 	name = "sign"
-	desc = "Надпись гласит: DO RA. Похоже, какой-то стрип-клуб..."
+	desc = "Надпись гласит: DO RA. Похоже, какой-то ночной клуб..."
 	icon = 'modular_darkpack/modules/deprecated/icons/48x48.dmi'
 	icon_state = "dora"
 	layer = ABOVE_ALL_MOB_LAYER

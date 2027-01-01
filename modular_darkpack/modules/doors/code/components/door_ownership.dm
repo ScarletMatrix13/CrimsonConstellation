@@ -94,6 +94,10 @@
 		human.put_in_hands(key)
 
 	human.received_ownership_keys += ownership_type
+	// CORVAX EDIT ADD START - INQUISITION_QUIRKS
+	var/obj/structure/vampdoor/claimed_door = astype(parent)
+	claimed_door?.resident = WEAKREF(human.mind)
+	// CORVAX EDIT ADD END
 	qdel(src)
 
 /datum/component/door_ownership/proc/add_context(datum/source, list/context, obj/item/held_item, mob/user)

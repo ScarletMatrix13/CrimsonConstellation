@@ -245,6 +245,7 @@ GLOBAL_LIST_EMPTY(imageboard_images)
 			T.op = P
 			var/list/threads = get_threads(net, current_board)
 			threads.Insert(1, T)
+			ui?.user?.log_message("posted a thread on [current_board] as [P.name] ([P.subject]): [P.body]", LOG_PDA) // CORVAX EDIT ADD
 			// Drop the stalest threads off the bottom of the board
 			while(length(threads) > IMAGEBOARD_MAX_THREADS)
 				threads.Cut(length(threads))
@@ -263,6 +264,7 @@ GLOBAL_LIST_EMPTY(imageboard_images)
 			if(!P)
 				return FALSE
 			T.replies += P
+			ui?.user?.log_message("replied to thread #[T.id] on [current_board] as [P.name]: [P.body]", LOG_PDA) // CORVAX EDIT ADD
 			// Bump to the top of the board
 			var/list/threads = get_threads(net, current_board)
 			threads -= T

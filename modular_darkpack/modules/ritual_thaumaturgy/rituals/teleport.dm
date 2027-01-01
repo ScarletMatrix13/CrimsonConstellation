@@ -71,6 +71,7 @@
 
 			if(valid_destination)
 				playsound(loc, 'modular_darkpack/modules/powers/sounds/thaum.ogg', 50, FALSE)
+				user.log_message("teleported with the ritual '[name]' to [loc_name(destination)].", LOG_GAME) // CORVAX EDIT ADD
 				user.forceMove(destination)
 				qdel(src)
 			else

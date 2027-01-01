@@ -3,7 +3,7 @@
 	desc = "Вой оборотня разносится далеко за пределы обычной слышимости и доносит до всех гару в городе одно слово или один смысл."
 	button_icon_state = "call_of_the_wyld"
 	rage_cost = 1
-	check_flags = null
+	check_flags = AB_CHECK_CONSCIOUS
 	innate_ability = TRUE
 	var/static/list/howls = list(
 		"attack" = list(

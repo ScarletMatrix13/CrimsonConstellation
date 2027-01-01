@@ -29,6 +29,7 @@
 	if(isliving(launched_object))
 		var/mob/living/living_target = launched_object
 		living_target.Knockdown(5 SECONDS)
+		log_combat(owner, living_target, "telekinetically threw", addition = "with '[name]' to [loc_name(launch_to)] ([success_count] successes)") // CORVAX EDIT ADD
 
 	if(do_sound)
 		playsound(launched_object, 'sound/effects/magic/repulse.ogg', 100, TRUE)
@@ -275,6 +276,7 @@
 /datum/discipline_power/thaumaturgy/path/mind_movement/five/proc/grab_atom(atom/target)
 	grabbed_atom = target
 	if(isliving(grabbed_atom))
+		log_combat(owner, grabbed_atom, "telekinetically grabbed", addition = "with '[name]'") // CORVAX EDIT ADD
 		to_chat(grabbed_atom, span_phobia("Ты чувствуешь, как странная сила поднимает тебя в воздух!"))
 		grabbed_atom.add_traits(list(TRAIT_IMMOBILIZED, TRAIT_HANDS_BLOCKED), REF(src))
 		RegisterSignal(grabbed_atom, COMSIG_LIVING_RESIST, PROC_REF(on_resist))

@@ -15,6 +15,12 @@
 		H.adjust_dizzy(10)
 
 /datum/status_effect/kissed/on_remove()
+	// CORVAX EDIT ADD START - INQUISITION_QUIRKS
+	if(cut_short)
+		owner.remove_client_colour("kissed")
+		owner.clear_mood_event("kissed")
+		return ..()
+	// CORVAX EDIT ADD END
 	to_chat(owner, span_userlove("Вы приходите в себя и почти ничего не можете вспомнить о последних минутах. В памяти осталось только приятное тепло.")) //feel free to change these
 	owner.remove_client_colour("kissed")
 	owner.SetSleeping(50)

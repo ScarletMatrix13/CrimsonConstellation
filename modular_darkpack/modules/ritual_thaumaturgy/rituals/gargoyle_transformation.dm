@@ -23,6 +23,7 @@
 				valid_bodies += H
 			else
 				H.adjust_agg_loss(50)
+				log_combat(last_activator || src, H, "dealt 50 aggravated damage to", addition = "(target conscious during the ritual '[name]')") // CORVAX EDIT ADD
 				to_chat(usr, "Подопытный должен быть без сознания! Ритуал лишь изранил его!")
 				return
 
@@ -86,6 +87,7 @@
 					if(A && A.vampiric)
 						A.Remove(H)
 
+				log_combat(last_activator || src, H, "gibbed", addition = "to create a perfect gargoyle with the ritual '[name]'") // CORVAX EDIT ADD
 				H.gib(FALSE, FALSE, TRUE)
 
 		// Add ghost control component
@@ -122,6 +124,7 @@
 		var/original_location = get_turf(target_body)
 
 		// Revive the specimen and turn them into a gargoyle kindred
+		log_combat(last_activator || src, target_body, "turned", addition = "into a gargoyle with the ritual '[name]'") // CORVAX EDIT ADD
 		target_body.revive(TRUE)
 		target_body.adjust_agg_loss(-100)
 		target_body.set_clan(/datum/subsplat/vampire_clan/gargoyle)
@@ -158,6 +161,7 @@
 
 /obj/ritual_rune/thaumaturgy/gargoyle/proc/perfect_gargoyle_player_controlled(mob/living/basic/gargoyle/perfect/G)
 	message_admins("[key_name_admin(G)] has become a Perfect Gargoyle.")
+	G.log_message("has become a Perfect Gargoyle.", LOG_GAME) // CORVAX EDIT ADD
 
 /obj/ritual_rune/thaumaturgy/gargoyle/proc/perfect_gargoyle_check_ai(mob/living/basic/gargoyle/perfect/G, mob/living/carbon/human/activator)
 	// Check if someone took control, if not give it AI
@@ -171,6 +175,7 @@
 
 /obj/ritual_rune/thaumaturgy/gargoyle/proc/sentient_gargoyle_name_prompt(mob/living/carbon/human/target_body)
 	message_admins("[key_name_admin(target_body)] has become a Sentient Gargoyle.")
+	target_body.log_message("has become a Sentient Gargoyle.", LOG_GAME) // CORVAX EDIT ADD
 
 	var/choice = tgui_alert(target_body, "Хотите выбрать себе новое имя горгульи?", "Имя горгульи", list("Да", "Нет"), 10 SECONDS)
 	if(choice == "Да")

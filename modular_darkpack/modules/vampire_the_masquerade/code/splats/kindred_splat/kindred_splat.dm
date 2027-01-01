@@ -201,6 +201,7 @@
 	if (source.get_organ_by_type(/obj/item/organ/heart))
 		return
 
+	source.log_message("lost their heart and is dying", LOG_ATTACK) // CORVAX EDIT ADD
 	source.death()
 
 /datum/splat/vampire/kindred/proc/handle_enter_critical_condition(mob/living/carbon/human/source, new_stat, old_stat)
@@ -244,6 +245,7 @@
 		return
 
 	kindred.can_be_embraced = FALSE
+	kindred.log_message("met Final Death (age [kindred.chronological_age])", LOG_ATTACK) // CORVAX EDIT ADD
 
 	/*
 	if(HAS_TRAIT(src, TRAIT_IN_FRENZY))
@@ -282,6 +284,7 @@
 			kindred.visible_message(span_warning("Плоть [kindred.declent_ru(GENITIVE)] истлевает на глазах, обнажая кости!"))
 		if(200 to INFINITY) //turn to ash
 			playsound(kindred, 'modular_darkpack/modules/vampire_the_masquerade/sounds/burning_death.ogg', 80, TRUE)
+			kindred.log_message("crumbled to ash on Final Death", LOG_ATTACK) // CORVAX EDIT ADD
 			kindred.dust(just_ash = TRUE, drop_items = TRUE, force = TRUE)
 
 /datum/splat/vampire/kindred/vv_edit_var(var_name, var_value)

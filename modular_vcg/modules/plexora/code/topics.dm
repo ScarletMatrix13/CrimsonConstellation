@@ -15,6 +15,7 @@
 	var/from = input["from"]
 
 	send_ooc_announcement(message, "From [from]")
+	log_admin("Discord: [from] made an OOC announcement: [message]") // CORVAX EDIT ADD - LOGGING
 
 /datum/world_topic/plx_restartcontroller
 	keyword = "PLX_restartcontroller"
@@ -36,6 +37,7 @@
 			new /datum/controller/failsafe()
 			SSblackbox.record_feedback("tally", "admin_verb", 1, "PLX: Restart Failsafe Controller")
 	message_admins("PLEXORA: @[html_encode(username)] ([html_encode(userid)]) has restarted the [html_encode(controller)] controller from the Discord.")
+	log_admin("Discord: @[username] ([userid]) restarted the [controller] controller") // CORVAX EDIT ADD - LOGGING
 
 
 /datum/world_topic/plx_globalnarrate
@@ -44,6 +46,7 @@
 
 /datum/world_topic/plx_globalnarrate/Run(list/input)
 	var/message = input["contents"]
+	log_admin("Discord: global narrate: [message]") // CORVAX EDIT ADD - LOGGING
 
 	for(var/mob/player as anything in GLOB.player_list)
 		to_chat(player, message)
@@ -290,6 +293,7 @@
 	if (QDELETED(client_mob))
 		return list("error" = PLEXORA_ERROR_CLIENTNOMOB)
 
+	log_admin("Discord: forced [key_name(client_mob)] to emote [emote][emote_args ? " ([emote_args])" : ""] [loc_name(client_mob)]") // CORVAX EDIT ADD - LOGGING
 	return list(
 		"success" = client_mob.emote(emote, message = html_encode(emote_args), intentional = FALSE)
 	)
@@ -315,6 +319,7 @@
 	if (QDELETED(client_mob))
 		return list("error" = PLEXORA_ERROR_CLIENTNOMOB)
 
+	log_admin("Discord: forced [key_name(client_mob)] to say: [message] [loc_name(client_mob)]") // CORVAX EDIT ADD - LOGGING
 	client_mob.say(message, forced = TRUE)
 
 /datum/world_topic/plx_smite
@@ -348,6 +353,7 @@
 	var/datum/client_interface/mockadmin = new(key = smited_by)
 
 	usr = mockadmin
+	log_admin("Discord: [smited_by] smited [key_name(client.mob)] with [selected_smite] [loc_name(client.mob)]") // CORVAX EDIT ADD - LOGGING
 	picking_smite.effect(client, client.mob)
 
 /datum/world_topic/plx_jailmob

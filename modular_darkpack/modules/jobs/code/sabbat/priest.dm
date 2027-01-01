@@ -135,6 +135,7 @@
 		var/new_credo = tgui_input_text(user, "Изложите, как ваша стая понимает цели Шабаша:", "Изменить кредо стаи", credo.desc)
 		if(new_credo && new_credo != credo.desc)
 			credo.desc = new_credo
+			user.log_message("rewrote the pack credo: [new_credo]", LOG_GAME) // CORVAX EDIT ADD
 			to_chat(user, span_cult("Вы переписываете кредо своей стаи."))
 		return
 

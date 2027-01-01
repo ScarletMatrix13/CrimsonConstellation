@@ -11,4 +11,5 @@
 		SEND_SOUND(src, sound('modular_darkpack/modules/deprecated/sounds/feed_failed.ogg', volume = 75))
 		to_chat(src, span_warning("Эта жалкая жертва, принесённая ради собственного удовольствия, что-то надламывает в глубине вашей души."))
 		SEND_SIGNAL(src, COMSIG_PATH_HIT, -1, 0, FALSE)
+		log_combat(src, human_mob, "drank dry and killed") // CORVAX EDIT ADD
 		human_mob.death()

@@ -74,6 +74,7 @@ GLOBAL_LIST_INIT(lootable_components, list())
 
 	var/loot_path = pick(matched.loot)
 	new loot_path(get_turf(parent))
+	user.log_message("found [loot_path] searching [parent]", LOG_GAME)
 
 	active = FALSE
 	to_chat(user, span_green("Вы успешно находите что-то ценное!"))

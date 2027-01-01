@@ -49,6 +49,7 @@
 			R.timestamp = time_to_twelve_hour()
 			R.access_level = params["access"] || PC_NETWORK_USER
 			net.records[R.id] = R
+			usr.log_message("created network record '[R.title]' on [net.name] as [login]: [R.body]", LOG_GAME) // CORVAX EDIT ADD
 			return TRUE
 
 		if("delete")
@@ -56,6 +57,8 @@
 				to_chat(usr, span_warning("Удалять записи может только администратор сети."))
 				return FALSE
 
+			var/datum/pc_record/deleted_record = net.records[params["id"]] // CORVAX EDIT ADD
+			usr.log_message("deleted network record '[deleted_record?.title]' on [net.name] as [login]", LOG_GAME) // CORVAX EDIT ADD
 			net.records -= params["id"]
 			return TRUE
 

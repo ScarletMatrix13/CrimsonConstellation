@@ -96,7 +96,7 @@ SUBSYSTEM_DEF(masquerade)
  * player_breacher - The player which caused the masquerade breach.
  * reason - Optional, the reason for the breach. For example,
  */
-/datum/controller/subsystem/masquerade/proc/masquerade_reinforce(atom/source, mob/living/player_breacher)
+/datum/controller/subsystem/masquerade/proc/masquerade_reinforce(atom/source, mob/living/player_breacher, reason) // CORVAX EDIT CHANGE - ORIGINAL: /datum/controller/subsystem/masquerade/proc/masquerade_reinforce(atom/source, mob/living/player_breacher)
 	. = FALSE
 	for(var/masquerade_breach in masquerade_breachers)
 		var/breach_sources = masquerade_breach[MASQUERADE_BREACH_WITNESSES] // CORVAX EDIT CHANGE - Player Masquerade Witness - Original: var/breach_sources = masquerade_breach[2]
@@ -115,6 +115,7 @@ SUBSYSTEM_DEF(masquerade)
 			masquerade_breachers -= list(masquerade_breach)
 			masquerade_level = min(MASQUERADE_MAX_LEVEL, masquerade_level + 1)
 			player_breacher.masquerade_score = min(5, player_breacher.masquerade_score + 1)
+			player_breacher.log_message("had a masquerade breach reinforced[reason ? " ([reason])" : ""] witnessed by [key_name(source)], masquerade score now [player_breacher.masquerade_score], city masquerade [masquerade_level]", LOG_GAME) // CORVAX EDIT ADD
 			. = TRUE
 			break
 	if(!has_open_breaches(player_breacher))
@@ -138,8 +139,8 @@ SUBSYSTEM_DEF(masquerade)
  * player_breacher - The player which caused the masquerade breach.
  * reason - The reason for the breach. For example,
  */
-/datum/controller/subsystem/masquerade/proc/masquerade_breach(atom/source, mob/living/player_breacher)
-	log_game("[player_breacher] has caused a masquerade breach in front of [source]")
+/datum/controller/subsystem/masquerade/proc/masquerade_breach(atom/source, mob/living/player_breacher, reason) // CORVAX EDIT CHANGE - ORIGINAL: /datum/controller/subsystem/masquerade/proc/masquerade_breach(atom/source, mob/living/player_breacher)
+	// CORVAX EDIT REMOVAL - logged below once the breach is recorded. ORIGINAL: log_game("[player_breacher] has caused a masquerade breach in front of [source]")
 	var/pre_breach_score = player_breacher.masquerade_score
 	if(pre_breach_score == 0)
 		return FALSE // CORVAX EDIT CHANGE - MASQUERADE_BREACHES. ORIGINAL: return
@@ -160,6 +161,7 @@ SUBSYSTEM_DEF(masquerade)
 		var/old_level = masquerade_level	// CORVAX EDIT
 		masquerade_level = max(0, masquerade_level - 1)
 		SEND_SIGNAL(src, COMSIG_MASQUERADE_LEVEL_DECREASED, masquerade_level, old_level)	// CORVAX EDIT
+	player_breacher.log_message("caused a masquerade breach[reason ? " ([reason])" : ""] witnessed by [key_name(source)], masquerade score [pre_breach_score] -> [player_breacher.masquerade_score], city masquerade [masquerade_level]", LOG_GAME) // CORVAX EDIT ADD
 
 	/*
 	var/datum/splat/werewolf/werewolf_splat = get_werewolf_splat(player_breacher)

@@ -51,6 +51,7 @@
 		// Revive the specimen and turn them into a zombie
 		target_body.revive(HEAL_ALL)
 		target_body.apply_status_effect(/datum/status_effect/zombie)
+		log_combat(last_activator || src, target_body, "raised", addition = "as a zombie with the ritual '[name]'[target_body.key ? "" : " (body offered to ghosts)"]") // CORVAX EDIT ADD
 		target_body.real_name = old_name // the ritual for some reason is deleting their old name and replacing it with a random name.
 		target_body.name = old_name
 		target_body.update_name()
@@ -79,6 +80,7 @@
 // CORVAX EDIT CHANGE START - the callback kept the deleted rune alive until someone took the body. ORIGINAL: rune procs on_zombie_possess and ask_zombie_name
 /proc/necromancy_zombie_possessed(mob/living/carbon/human/zombie)
 	zombie.visible_message(span_ghostalert("В труп вселяется призрак: [zombie.declent_ru(NOMINATIVE)] вздрагивает и пробуждается к не-жизни!"))
+	zombie.log_message("took control of a necromancy zombie body.", LOG_GAME) // CORVAX EDIT ADD
 	necromancy_ask_zombie_name(zombie)
 
 /proc/necromancy_ask_zombie_name(mob/living/carbon/human/zombie)

@@ -24,6 +24,7 @@
 		return
 
 	visible_message(span_notice("От руны к мёртвым уносится зов..."))
+	usr?.log_message("called an ancestor spirit with the ritual '[name]', question: [text_question]", LOG_GAME) // CORVAX EDIT ADD
 
 	var/mob/living/basic/ghost/tremere/TR = new(loc)
 
@@ -42,6 +43,7 @@
 // CORVAX EDIT CHANGE - the callback kept the deleted rune alive until someone took the ghost. ORIGINAL: /obj/ritual_rune/thaumaturgy/question/proc/ghost_name_prompt(mob/living/basic/ghost/tremere/ghost_mob)
 /proc/ancestor_ghost_name_prompt(mob/living/basic/ghost/tremere/ghost_mob)
 	message_admins("[key_name_admin(ghost_mob)] has become a Tremere Ghost.")
+	ghost_mob.log_message("has become a Tremere Ghost.", LOG_GAME) // CORVAX EDIT ADD
 
 	var/choice = tgui_alert(ghost_mob, "Хотите выбрать себе новое имя призрака?", "Имя призрака", list("Да", "Нет"), 10 SECONDS)
 	if(choice == "Да")

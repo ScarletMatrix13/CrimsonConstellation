@@ -106,3 +106,4 @@ ADMIN_VERB(reload_mentors, R_ADMIN, "Reload Mentors", "Reload all mentors", ADMI
 	load_mentors()
 	SSblackbox.record_feedback("tally", "admin_verb", 1, "Reload All Mentors") // If you are copy-pasting this, ensure the 4th parameter is unique to the new proc!
 	message_admins("[key_name_admin(user)] manually reloaded mentors")
+	log_admin("[key_name(user)] manually reloaded mentors") // CORVAX EDIT ADD

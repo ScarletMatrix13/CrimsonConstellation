@@ -127,7 +127,9 @@ GLOBAL_LIST_EMPTY(preferences_datums)
 /datum/preferences/New(client/parent)
 	src.parent = parent
 
-	max_save_slots = CONFIG_GET(number/max_save_slots) // DARKPACK EDIT ADD
+	// CORVAX EDIT CHANGE START - Pool character slots regardless of membership.
+	max_save_slots = CONFIG_GET(number/max_save_slots) + CONFIG_GET(number/extra_save_slots_byond_member) + CONFIG_GET(number/extra_save_slots_donator)
+	// CORVAX EDIT CHANGE END
 
 	for (var/middleware_type in subtypesof(/datum/preference_middleware))
 		middleware += new middleware_type(src)
@@ -243,14 +245,10 @@ GLOBAL_LIST_EMPTY(preferences_datums)
 
 	switch (action)
 		if ("change_slot")
-			// DARKPACK EDIT ADD START - (patches alot of minor exploits from midround char sheet manipulation)
-			if(!isnewplayer(usr) && ("[usr.client.prefs.default_slot]" in usr.persistent_client.joined_as_slots))
-				if(check_rights(R_ADMIN))
-					to_chat(usr, span_warning("Swapping between character slots midround is unsupported and can lead to false writes to preferences."))
-				else
-					to_chat(usr, span_warning("Пока вы в игре за этого персонажа, менять слот нельзя. Вернитесь в лобби, чтобы выбрать другого."))
-					return FALSE
-			// DARKPACK EDIT ADD END
+			// CORVAX EDIT CHANGE START - Both slot menus use the same rules.
+			if(!can_change_character_slot(usr))
+				return FALSE
+			// CORVAX EDIT CHANGE END
 			// Save existing character
 			save_character()
 			// SAFETY: `switch_to_slot` performs sanitization on the slot number
@@ -502,16 +500,17 @@ GLOBAL_LIST_EMPTY(preferences_datums)
 		if(SSquirks.quirk_points[q] > 0)
 			.++
 
-/datum/preferences/proc/validate_quirks()
+/datum/preferences/proc/validate_quirks(refund_merits = TRUE) // CORVAX EDIT CHANGE - ORIGINAL: /datum/preferences/proc/validate_quirks()
 	// DARKPACK EDIT REMOVAL - MERITS_FLAWS
 	// var/datum/species/species_type = read_preference(/datum/preference/choiced/species)
-	var/datum/st_stat/freebie/freebie_stat = preference_storyteller_stats[STAT_FREEBIE_POINTS] // CORVAX EDIT
 	var/list/quirks_removed
+	var/removed_cost = 0 // CORVAX EDIT ADD - Only account for traits removed in this pass.
 	for(var/quirk_name in all_quirks)
 		var/quirk_path = SSquirks.quirks[quirk_name]
 		var/datum/quirk/quirk_prototype = SSquirks.quirk_prototypes[quirk_path]
 		if(!quirk_prototype.is_prefs_appropriate(src)) // DARKPACK EDIT CHANGE - MERITS_FLAWS - Was is_species_appropriate(species_type)
 			all_quirks -= quirk_name
+			removed_cost += removed_quirk_cost(quirk_name, refund_merits) // CORVAX EDIT ADD - Flaws have a negative cost.
 			LAZYADD(quirks_removed, quirk_prototype.get_display_name()) // CORVAX EDIT CHANGE - ORIGINAL: LAZYADD(quirks_removed, quirk_name)
 	var/list/feedback
 	if(LAZYLEN(quirks_removed))
@@ -519,11 +518,18 @@ GLOBAL_LIST_EMPTY(preferences_datums)
 		LAZYADD(feedback, quirks_removed)
 	if(SSquirks.points_enabled && GetQuirkBalance() < 0)
 		LAZYADD(feedback, "Ваши черты сброшены.")
+		// CORVAX EDIT ADD START - Settle the traits that were still on the sheet.
+		for(var/quirk_name in all_quirks)
+			removed_cost += removed_quirk_cost(quirk_name, refund_merits)
+		// CORVAX EDIT ADD END
 		all_quirks = list()
-		// CORVAX EDIT START
-		if(freebie_stat)
-			freebie_stat.reset_freebie_points()
-		// CORVAX EDIT END
+	// CORVAX EDIT ADD START - Automatic removals do not go through the menu's remove_quirk.
+	// Take back the points from removed flaws. The menu also refunds removed merits.
+	// Do not rebuild the whole balance: a saved character may have extra points.
+	if(removed_cost)
+		var/datum/st_stat/freebie/budget = preference_storyteller_stats[STAT_FREEBIE_POINTS]
+		budget?.increase_points(removed_cost)
+	// CORVAX EDIT ADD END
 	if(LAZYLEN(feedback))
 		to_chat(parent, boxed_message(span_greentext(feedback.Join("\n"))))
 
@@ -683,5 +689,4 @@ GLOBAL_LIST_EMPTY(preferences_datums)
 		to_chat(parent, span_warning("Не удалось проверить вашу подписку BYOND: сбой соединения. Попробуйте переподключиться, либо серверы BYOND сейчас недоступны."))
 
 	unlock_content = !!byond_member
-	if(unlock_content)
-		max_save_slots = CONFIG_GET(number/max_save_slots) + CONFIG_GET(number/extra_save_slots_byond_member) // DARKPACK EDIT CHANGE
+	// CORVAX EDIT REMOVAL - BYOND slots are included in New() for everyone.

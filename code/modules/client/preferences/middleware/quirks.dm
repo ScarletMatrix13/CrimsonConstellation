@@ -2,8 +2,7 @@
 /datum/preference_middleware/quirks
 	/// Used to track whether or not we need to update changes in ui_data
 	var/tainted = TRUE
-	/// Remember what the last species we chose was, to avoid having to validate quirks again
-	var/previous_species_value
+	// CORVAX EDIT REMOVAL - Compatibility depends on more than the previous species.
 	/// The current selected quirks, saved so we can cheaply resend them in ui_data only when necessary, without having to use expensive update_static_data() calls
 	var/list/cached_selected_quirks
 	/// The current species compatibility, saved so we can cheaply resend them in ui_data only when necessary, without having to use expensive update_static_data() calls
@@ -34,13 +33,14 @@
 	if(response != "Да")
 		return TRUE
 
+// CORVAX EDIT CHANGE START - Character sheet
+/// Drop incompatible traits and refresh the menu when the character changes.
 /datum/preference_middleware/quirks/post_set_preference(mob/user, preference, value)
-	if(preference != "species" || value == previous_species_value)
+	if(preference != "species" && preference != "splats" && preference != "vampire_clan")
 		return
-
 	tainted = TRUE
-	previous_species_value = value
 	preferences.validate_quirks()
+// CORVAX EDIT CHANGE END
 
 /datum/preference_middleware/quirks/proc/get_species_compatibility()
 	var/list/species_blacklist = list()
@@ -124,67 +124,42 @@
 		"points_enabled" = SSquirks.points_enabled,
 	)
 
+// CORVAX EDIT CHANGE START - Character sheet
+/// The cached selection belongs to the previous slot.
 /datum/preference_middleware/quirks/on_new_character(mob/user)
 	tainted = TRUE
-	previous_species_value = null
 
+/// Only offer traits that match the current character.
 /datum/preference_middleware/quirks/proc/give_quirk(list/params, mob/user)
 	var/quirk_name = params["quirk"]
-	// DARKPACK EDIT ADD - MERITS_FLAWS
-	var/datum/quirk/quirk_type = SSquirks.quirks[quirk_name]
-	if(!quirk_type)
-		return TRUE
-	if(!SSquirks.quirk_prototypes[quirk_type].is_prefs_appropriate(preferences))
+	var/datum/quirk/prototype = SSquirks.quirk_prototypes[SSquirks.quirks[quirk_name]]
+	if(!prototype || (quirk_name in preferences.all_quirks) || !prototype.is_prefs_appropriate(preferences))
 		tainted = TRUE
-		preferences.update_static_data(user, always_instant = TRUE)
 		return TRUE
-	var/datum/st_stat/freebie/freebie_points = preferences.preference_storyteller_stats[STAT_FREEBIE_POINTS]
-	freebie_points.decrease_points(quirk_type.value)
-	// DARKPACK EDIT END - MERITS_FLAWS
-	preferences.validate_quirks()
-	var/list/new_quirks = preferences.all_quirks | quirk_name
-	if (SSquirks.filter_invalid_quirks(new_quirks) != new_quirks)
-		// If the client is sending an invalid give_quirk, that means that
-		// something went wrong with the client prediction, so we should
-		// catch it back up to speed.
-		tainted = TRUE
-		preferences.update_static_data(user, always_instant = TRUE)
-		return TRUE
+	return apply_quirk_selection(preferences.all_quirks + quirk_name, SSquirks.quirk_points[quirk_name])
 
-	preferences.all_quirks = new_quirks
-	tainted = TRUE
-	preferences.character_preview_view?.update_body()
-
-	return TRUE
-
+/// Removing a flaw costs the points it granted.
 /datum/preference_middleware/quirks/proc/remove_quirk(list/params, mob/user)
 	var/quirk_name = params["quirk"]
-
-	if (!(quirk_name in preferences.all_quirks)) // CORVAX EDIT
+	if(!(quirk_name in preferences.all_quirks))
 		tainted = TRUE
-		preferences.update_static_data(user, always_instant = TRUE)
 		return TRUE
+	return apply_quirk_selection(preferences.all_quirks - quirk_name, -SSquirks.quirk_points[quirk_name])
 
-	var/datum/quirk/quirk_type = SSquirks.quirks[quirk_name]
-	if(isnull(quirk_type)) // CORVAX EDIT
-		tainted = TRUE
-		preferences.update_static_data(user, always_instant = TRUE)
-		return TRUE
-
-	var/list/new_quirks = preferences.all_quirks - quirk_name
-	if (SSquirks.filter_invalid_quirks(new_quirks) != new_quirks) // CORVAX EDIT
-		tainted = TRUE
-		preferences.update_static_data(user, always_instant = TRUE)
-		return TRUE
-
-	var/datum/st_stat/freebie/freebie_points = preferences.preference_storyteller_stats[STAT_FREEBIE_POINTS] // CORVAX EDIT ADD
-	freebie_points.increase_points(quirk_type.value) // CORVAX EDIT ADD
-
-	preferences.all_quirks = new_quirks
+/// Commit the list and the cost together. Rejected changes must refresh the predicted UI.
+/datum/preference_middleware/quirks/proc/apply_quirk_selection(list/new_quirks, cost)
 	tainted = TRUE
+	if(SSquirks.filter_invalid_quirks(new_quirks) != new_quirks)
+		return TRUE
+	var/datum/st_stat/freebie/budget = preferences.preference_storyteller_stats[STAT_FREEBIE_POINTS]
+	// A save older than the freebie pool has nothing to pay from until the stats are reset.
+	if(!budget || (cost > 0 && !budget.can_decrease_points(cost)))
+		return TRUE
+	budget.increase_points(-cost)
+	preferences.all_quirks = new_quirks
 	preferences.character_preview_view?.update_body()
-
 	return TRUE
+// CORVAX EDIT CHANGE END
 
 /datum/preference_middleware/quirks/proc/get_selected_quirks()
 	var/list/selected_quirks = list()
@@ -196,6 +171,8 @@
 
 // DARKPACK EDIT ADD - MERITS_FLAWS
 
+// CORVAX EDIT CHANGE START - Character sheet
+/// Show the same balance used by the stats page and latejoin.
 /datum/preference_middleware/quirks/proc/get_freebie_points()
 	var/datum/st_stat/freebie/freebie_stat = preferences.preference_storyteller_stats[STAT_FREEBIE_POINTS]
 	if(!freebie_stat)
@@ -212,12 +189,10 @@
 
 	return base_points - spent_on_stats + quirk_balance
 
+/// This UI field only includes the costs of the selected traits.
 /datum/preference_middleware/quirks/proc/get_quirk_balance()
-	var/total_cost = 0
-	for(var/quirk_name in preferences.all_quirks)
-		var/datum/quirk/quirk_type = SSquirks.quirks[quirk_name]
-		total_cost -= quirk_type.value
-	return total_cost
+	return preferences.GetQuirkBalance() - SSquirks.default_quirk_points
+// CORVAX EDIT CHANGE END
 
 /datum/preference_middleware/quirks/proc/get_clan_compatibility()
 	var/list/clan_blacklist = list()

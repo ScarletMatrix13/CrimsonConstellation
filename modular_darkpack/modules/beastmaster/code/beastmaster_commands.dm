@@ -4,9 +4,7 @@
 	var/datum/weakref/ordered_friend
 
 /datum/pet_command/attack/beastmaster/proc/forget_enemy(datum/ai_controller/controller, mob/living/enemy)
-	var/list/enemies = controller.blackboard[BB_BEASTMASTER_ENEMIES_LIST]
-	if(enemies)
-		enemies -= enemy
+	controller.remove_from_blackboard_lazylist_key(BB_BEASTMASTER_ENEMIES_LIST, enemy)
 	UnregisterSignal(enemy, list(COMSIG_LIVING_DEATH, COMSIG_QDELETING))
 	if(ordered_friend?.resolve() == enemy)
 		ordered_friend = null
@@ -66,19 +64,14 @@
 			ordered_friend = WEAKREF(living_target)
 
 	// add to enemies list for persistent targeting
-	var/list/enemies = parent.ai_controller.blackboard[BB_BEASTMASTER_ENEMIES_LIST]
-	if(!islist(enemies))
-		enemies = list()
-		parent.ai_controller.blackboard[BB_BEASTMASTER_ENEMIES_LIST] = enemies
-
-	if(!(living_target in enemies))
-		enemies += living_target
+	if(!(living_target in parent.ai_controller.blackboard[BB_BEASTMASTER_ENEMIES_LIST]))
+		parent.ai_controller.insert_blackboard_key_lazylist(BB_BEASTMASTER_ENEMIES_LIST, living_target)
+		log_combat(friend, living_target, "ordered an attack on", parent) // CORVAX EDIT ADD
 		RegisterSignal(living_target, COMSIG_LIVING_DEATH, PROC_REF(on_enemy_death), override = TRUE)
 		if(is_undead)
 			RegisterSignal(living_target, COMSIG_QDELETING, PROC_REF(on_enemy_death), override = TRUE)
 
 	parent.ai_controller.set_blackboard_key(BB_CURRENT_PET_TARGET, living_target)
-	parent.ai_controller.set_blackboard_key(BB_ACTIVE_PET_COMMAND, src)
 	parent.visible_message(span_warning("[capitalize(parent.declent_ru(NOMINATIVE))], повинуясь жесту [friend.declent_ru(GENITIVE)], бросается на [living_target.declent_ru(ACCUSATIVE)]!"))
 	return TRUE
 
@@ -134,12 +127,9 @@
 	controller.clear_blackboard_key(BB_CURRENT_PET_TARGET)
 	controller.clear_blackboard_key(BB_CURRENT_TARGET_HIDING_LOCATION)
 
-	// clear enemies list and unregister signals
-	var/list/enemies = controller.blackboard[BB_BEASTMASTER_ENEMIES_LIST]
-	if(enemies)
-		for(var/mob/living/enemy in enemies)
-			UnregisterSignal(enemy, COMSIG_LIVING_DEATH)
-		enemies.Cut()
+	var/datum/component/obeys_commands/obeys = controller.pawn.GetComponent(/datum/component/obeys_commands)
+	var/datum/pet_command/attack/beastmaster/attack = obeys?.available_commands["Attack"]
+	attack?.clear_orders(controller)
 
 	controller.cancel_current_plan()
 	return

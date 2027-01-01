@@ -54,6 +54,7 @@
 		for(var/mob/living/carbon/human/target in heal_targets)
 			target.heal_ordered_damage(60 * spent_points, list(BRUTE, TOX, OXY, STAMINA)) // Heals 2 levels of lethal/bashing per point spent
 			target.heal_ordered_damage(30 * spent_points, list(BURN, AGGRAVATED)) // Heals aggravated at half effectiveness, TTRPG-inaccurate implementation but necessary
+			log_combat(invoker, target, "healed", addition = "with the ritual '[name]' ([spent_points] blood points)") // CORVAX EDIT ADD
 
 	else if(roll == 0)
 		invoker.adjust_blood_pool(-1)

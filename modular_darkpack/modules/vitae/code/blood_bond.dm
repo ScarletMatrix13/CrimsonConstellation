@@ -7,7 +7,7 @@
 		)
 		to_chat(src, span_warning("Эта кровь не находит отклика: вы уже связаны узами крови, и новые узы не могут заменить или перекрыть их."))
 		message_admins("[ADMIN_LOOKUPFLW(regnant)] attempted to bloodbond [ADMIN_LOOKUPFLW(src)] (ALREADY BONDED).")
-		log_game("[key_name(regnant)] attempted to bloodbond [key_name(src)] (ALREADY BONDED).")
+		log_combat(regnant, src, "attempted to bloodbond", addition = "(ALREADY BONDED)") // CORVAX EDIT CHANGE
 		return
 	// CORVAX EDIT END
 
@@ -15,10 +15,10 @@
 		regnant.visible_message("[capitalize(regnant.declent_ru(NOMINATIVE))] вливает кровь в рот [declent_ru(DATIVE)]!", "Вы напоили [declent_ru(ACCUSATIVE)] своей витэ.")
 		to_chat(src, span_warning("Эта <b>КРОВЬ</b> пьянит... но к тому, кто её дал, вы не чувствуете ничего."))
 		message_admins("[ADMIN_LOOKUPFLW(regnant)] has attempted to bloodbond [ADMIN_LOOKUPFLW(src)] (UNBONDABLE/UNBONDING).")
-		log_game("[key_name(regnant)] has attempted to bloodbond [key_name(src)] (UNBONDABLE/UNBONDING).")
+		log_combat(regnant, src, "attempted to bloodbond", addition = "(UNBONDABLE/UNBONDING)") // CORVAX EDIT CHANGE
 	else
 		apply_status_effect(/datum/status_effect/blood_bond, regnant)
 		regnant.visible_message("[capitalize(regnant.declent_ru(NOMINATIVE))] вливает кровь в рот [declent_ru(DATIVE)]!", "Вы напоили [declent_ru(ACCUSATIVE)] своей витэ.")
 		to_chat(src, span_phobia("Эта <b>КРОВЬ</b> пьянит..."))
 		message_admins("[ADMIN_LOOKUPFLW(regnant)] has bloodbonded [ADMIN_LOOKUPFLW(src)].")
-		log_game("[key_name(regnant)] has bloodbonded [key_name(src)].")
+		log_combat(regnant, src, "bloodbonded") // CORVAX EDIT CHANGE

@@ -136,20 +136,20 @@
 	var/report_block_reason = masquerade_report_blocker(breacher, check_sight)
 	if(report_block_reason)
 		to_chat(src, span_warning(report_block_reason))
-		log_game("[key_name(src)] failed to report [key_name(breacher)]'s Masquerade violation via [report_source]: [report_block_reason]")
+		log_message("failed to report [key_name(breacher)]'s Masquerade violation via [report_source]: [report_block_reason]", LOG_GAME)
 		return FALSE
 
 	to_chat(src, span_notice("Вы сообщаете о нарушении Маскарада[reason ? ". Причина: [reason]" : ""]."))
 	// Mirror the witness animation for mundane targets without creating a breach.
 	if(ismundane(breacher))
 		play_masquerade_witness_reaction(breacher)
-		log_game("[key_name(src)] reported mundane [key_name(breacher)] for a Masquerade violation via [report_source]. Description: [reason || "none"]")
+		log_message("reported mundane [key_name(breacher)] for a Masquerade violation via [report_source]. Description: [reason || "none"]", LOG_GAME)
 	else
 		// At zero Masquerade no breach is recorded, but the witness must not be able to tell
 		if(!on_observed_violation(src, breacher))
 			play_masquerade_witness_reaction(breacher)
 		message_admins("[ADMIN_LOOKUPFLW(src)] spotted [ADMIN_LOOKUPFLW(breacher)]'s Masquerade violation via [report_source]. Description: [reason || "none"]")
-		log_game("[key_name(src)] spotted [key_name(breacher)]'s Masquerade violation via [report_source]. Description: [reason || "none"]")
+		log_message("spotted [key_name(breacher)]'s Masquerade violation via [report_source]. Description: [reason || "none"]", LOG_GAME)
 		to_chat(breacher, span_danger("Вас уличили в нарушении Маскарада[reason ? ". Причина: [reason]" : ""]!"))
 	// Remember reports that created no breach, so a repeat report is blocked exactly like a real one.
 	if(!masquerade_breach_exists(src, breacher))

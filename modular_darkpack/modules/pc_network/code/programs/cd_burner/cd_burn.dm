@@ -163,6 +163,7 @@ GLOBAL_LIST_INIT(cd_burn_allowed_hosts, list(
 				"duration" = seconds * 10,
 			)
 			burn_disc_ref = WEAKREF(disc)
+			ui.user?.log_message("started burning '[title]' by [artist] ([url]) to [disc]", LOG_GAME) // CORVAX EDIT ADD
 			burning = TRUE
 			burn_start = world.time
 			set_message(null)

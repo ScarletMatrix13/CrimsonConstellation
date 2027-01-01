@@ -124,7 +124,7 @@
 				user.pulling = dollars_left
 		else
 			user.pulling = dollars_left
-	log_econ("[total_cost] [MONEY_NAME] were spent on [parent] by [user].")
+	user.log_message("spent [total_cost] [MONEY_NAME] in cash on [parent]", LOG_ECON) // CORVAX EDIT CHANGE - LOGGING. ORIGINAL: log_econ("[total_cost] [MONEY_NAME] were spent on [parent] by [user].")
 	to_chat(user, span_notice("Покупка оплачена наличными."))
 	// DARKPACK EDIT CHANGE END - ECONOMY
 	playsound(user, 'sound/effects/cashregister.ogg', 20, TRUE)
@@ -177,7 +177,7 @@
 		atom_parent.balloon_alert(user, "нужно [total_cost] [MONEY_NAME_AUTOPURAL(total_cost)]!")
 		return FALSE
 	target_acc.transfer_money(credit_card.registered_account, total_cost, "Nanotrasen: Usage of Corporate Machinery")
-	log_econ("[total_cost] [MONEY_NAME] were spent on [parent] by [user] via [credit_card.registered_account.account_holder]'s card.")
+	user.log_message("spent [total_cost] [MONEY_NAME] on [parent] via [credit_card.registered_account.account_holder]'s card", LOG_ECON) // CORVAX EDIT CHANGE - LOGGING. ORIGINAL: log_econ("[total_cost] [MONEY_NAME] were spent on [parent] by [user] via [credit_card.registered_account.account_holder]'s card.")
 	credit_card.registered_account.bank_card_talk("С вашего счёта списано [total_cost] [MONEY_NAME_AUTOPURAL(total_cost)].")
 	playsound(src, 'sound/effects/cashregister.ogg', 20, TRUE)
 	SSeconomy.add_audit_entry(credit_card.registered_account, total_cost, parent)

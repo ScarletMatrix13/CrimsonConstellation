@@ -16,6 +16,7 @@
 	for(var/mob/living/carbon/human/H in loc)
 		if(!HAS_TRAIT(H, TRAIT_STAKE_RESISTANT))
 			ADD_TRAIT(H, TRAIT_STAKE_RESISTANT, MAGIC_TRAIT)
+			log_combat(last_activator || src, H, "granted stake resistance to", addition = "with the ritual '[name]'") // CORVAX EDIT ADD
 			qdel(src)
 		color = rgb(255,0,0)
 		activated = TRUE

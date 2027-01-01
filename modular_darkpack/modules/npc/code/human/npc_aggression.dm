@@ -75,6 +75,8 @@
 	if(danger_source != threat || QDELETED(src) || QDELETED(threat))
 		return
 	if(new_threat)
+		if(threat.ckey && (attacked || istype(src, /mob/living/carbon/human/npc/police)))
+			log_combat(src, threat, "turned hostile toward", addition = attacked ? "(was attacked)" : "(warrant)")
 		stop_npc_movement()
 		reset_patrol()
 		SShumannpcpool.wake(src)

@@ -373,6 +373,7 @@ GLOBAL_VAR_INIT(focused_tests, focused_tests())
 	returnable_list += typesof(/obj/item/robot_model) // These should never be spawned outside of a robot.
 	//A lot of these depend on a hud datum to function and should not be created in a vacuum
 	returnable_list += typesof(/atom/movable/screen)
+	returnable_list += typesof(/obj/item/hookah_mouthpiece) // CORVAX EDIT ADD - Needs a hookah passed into Initialize
 	return returnable_list
 
 /proc/RunUnitTests()

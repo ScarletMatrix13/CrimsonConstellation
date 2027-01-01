@@ -68,6 +68,7 @@
 	if(mortal.mind)
 		vamp.mind = mortal.mind
 
+	vamp.log_message("was thrown out of the possessed body of [key_name(mortal)] when it died (torpor).", LOG_ATTACK) // CORVAX EDIT ADD
 	vamp.adjust_brute_loss(50)
 	vamp.visible_message(span_danger("[capitalize(vamp.declent_ru(NOMINATIVE))] вдруг бьётся в жестоких судорогах и впадает в состояние, похожее на кому!"))
 	to_chat(vamp, span_boldwarning("Психическое потрясение от гибели носителя повергает вас в торпор!"))

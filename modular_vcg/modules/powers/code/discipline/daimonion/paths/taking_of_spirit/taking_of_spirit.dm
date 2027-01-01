@@ -81,6 +81,7 @@
 	var/datum/discipline/path/spirit/parent_disc = discipline
 
 	success_count = SSroll.storyteller_roll_datum(owner, target, /datum/storyteller_roll/taking_of_spirit, difficulty = (level + 3))
+	log_combat(owner, target, "rolled Taking of the Spirit '[name]' on", addition = "([success_count] successes vs difficulty [level + 3][success_count < 0 ? ", botch" : ""])") // CORVAX EDIT ADD
 	if(success_count < 0)
 		owner.visible_message(span_danger("[owner.declent_ru(NOMINATIVE)] смотрит в пустоту, изо всех сил пытаясь сосредоточиться."), \
 			span_notice("Вы смотрите в пустоту, изо всех сил пытаясь сосредоточиться."))
@@ -92,6 +93,7 @@
 		return
 	if(HAS_TRAIT(target, TRAIT_TAKING_SPIRIT_KNOWLEDGE))
 		var/resist_count = SSroll.storyteller_roll_datum(target, owner, /datum/storyteller_roll/taking_of_spirit_resist, difficulty = 7)
+		log_combat(target, owner, "rolled to resist Taking of the Spirit from", addition = "([resist_count] vs [success_count] successes, [resist_count > success_count ? "resisted" : "failed"])") // CORVAX EDIT ADD
 		if(resist_count > success_count)
 			LAZYADD(parent_disc.botched_targets, WEAKREF(target))
 			to_chat(owner, span_warning("Ваша попытка Лишения Духа провалилась! [target.declent_ru(NOMINATIVE)] теперь неуязвим для вашего Лишения Духа."))
@@ -104,6 +106,7 @@
 		to_chat(target, span_danger("Вы чувствуете, как вашу Волю высасывают!"))
 		var/actual_drain = min(target.st_get_stat(STAT_TEMPORARY_WILLPOWER), willpower_drain_amount)
 		target.st_set_stat(STAT_TEMPORARY_WILLPOWER, target.st_get_stat(STAT_TEMPORARY_WILLPOWER) - actual_drain)
+		log_combat(owner, target, "drained [actual_drain] willpower from", addition = "with '[name]'[target.st_get_stat(STAT_TEMPORARY_WILLPOWER) == 0 ? " (willpower 0: now an obedient automaton)" : ""]") // CORVAX EDIT ADD
 		if(target.st_get_stat(STAT_TEMPORARY_WILLPOWER) == 0)
 			to_chat(target, span_hypnophrase("Когда вы теряете последние капли Воли, ваши эмоции тускнеют, и единственное, что остаётся — подчиняться [owner.declent_ru(DATIVE)]."))
 			to_chat(target, span_info("Теперь вы бездушный автомат, и служение [owner.declent_ru(DATIVE)] должно быть вашим главным приоритетом."))

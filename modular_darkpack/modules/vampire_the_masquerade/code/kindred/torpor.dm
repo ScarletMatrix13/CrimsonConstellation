@@ -11,6 +11,7 @@
 	// CORVAX EDIT CHANGE START
 	if(!was_in_torpor)
 		to_chat(src, span_danger("Вы впали в торпор. Нажмите на значок в правом верхнем углу, чтобы узнать подробности или попытаться пробудиться."))
+		log_message("fell into torpor (source: [source])", LOG_GAME) // CORVAX EDIT ADD
 	// CORVAX EDIT CHANGE END
 	throw_alert(ALERT_UNTORPOR, /atom/movable/screen/alert/untorpor)
 	ADD_TRAIT(src, TRAIT_TORPOR, source)
@@ -44,6 +45,7 @@
 
 	clear_alert(ALERT_UNTORPOR)
 	to_chat(src, span_notice("Вы пробудились от торпора."))
+	log_message("woke from torpor (source: [source])", LOG_GAME) // CORVAX EDIT ADD
 	// CORVAX EDIT CHANGE END
 
 /mob/living/proc/untorpor()

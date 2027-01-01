@@ -32,6 +32,7 @@ GLOBAL_LIST_EMPTY(postal_letter_cooldowns)
 	var/payout = money
 	money = 0
 	user.put_in_hands(new /obj/item/stack/dollar(loc, payout))
+	user.log_message("took $[payout] out of [src]", LOG_ECON)
 	say("Деньги выданы.")
 	return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
 
@@ -50,6 +51,7 @@ GLOBAL_LIST_EMPTY(postal_letter_cooldowns)
 		say("Квитанция выписана на другого курьера.")
 		return FALSE
 	user.put_in_hands(new /obj/item/stack/dollar(loc, POSTAL_DELIVERY_REWARD))
+	user.log_message("was paid $[POSTAL_DELIVERY_REWARD] by [src] for delivering a letter to [receipt.recipient_name]", LOG_ECON)
 	return TRUE
 
 /obj/item/mark

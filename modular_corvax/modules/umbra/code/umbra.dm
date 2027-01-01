@@ -98,7 +98,10 @@
 	if(QDELETED(victim))
 		return
 	var/obliterated = fall_roll.st_roll(victim, victim) != ROLL_SUCCESS
-	if(get_kindred_splat(victim))
+	var/is_kindred = !!get_kindred_splat(victim)
+	if(victim.mind)
+		victim.log_message("fell into the Umbra and [is_kindred ? (obliterated ? "met Final Death" : "fell into torpor") : (obliterated ? "was gibbed" : "died")]", LOG_GAME)
+	if(is_kindred)
 		if(obliterated)
 			victim.death()
 		else

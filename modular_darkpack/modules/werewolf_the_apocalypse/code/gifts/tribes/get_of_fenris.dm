@@ -50,6 +50,7 @@
 				difference = guy_splat.renown_rank-our_splat.renown_rank
 		if(successes && (successes >= difference*2))
 			guy.apply_status_effect(/datum/status_effect/visage_of_fenris)
+			log_combat(owner, guy, "cowed", addition = "(Visage of Fenris)") // CORVAX EDIT ADD
 
 	StartCooldown()
 	return TRUE

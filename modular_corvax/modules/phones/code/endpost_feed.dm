@@ -183,7 +183,7 @@ GLOBAL_LIST_EMPTY(endpost_cooldowns)
 				"owner" = WEAKREF(src),
 				"photo" = photo?.hold(),
 			))
-			log_phone("[key_name(user)] submitted a new endpost: [body][photo ? " with photo [photo.asset_name]" : ""] as [endpost_username]")
+			log_phone("[key_name(user)] submitted a new endpost: [body][photo ? " with photo [photo.asset_name]" : ""] as [endpost_username] [loc_name(user)]")
 			endpost_notify_phones(endpost_username, body || "Фотография", src)
 			return TRUE
 
@@ -227,7 +227,7 @@ GLOBAL_LIST_EMPTY(endpost_cooldowns)
 			if(length(comments) > ENDPOST_MAX_COMMENTS)
 				endpost_release_photos(comments[1])
 				comments.Cut(1, 2)
-			log_phone("[key_name(user)] commented on the endpost by [post["author"]][answered ? " in reply to [answered["author"]]" : ""]: [body][photo ? " with photo [photo.asset_name]" : ""] as [endpost_username]")
+			log_phone("[key_name(user)] commented on the endpost by [post["author"]][answered ? " in reply to [answered["author"]]" : ""]: [body][photo ? " with photo [photo.asset_name]" : ""] as [endpost_username] [loc_name(user)]")
 			endpost_push_feed()
 			// A reply is heard by whoever it answers, a plain comment by the post's author: if they keep EndPost notifications on, and about one person at most once in a while
 			var/datum/weakref/heard_ref = answered ? answered["owner"] : post["owner"]
@@ -243,7 +243,7 @@ GLOBAL_LIST_EMPTY(endpost_cooldowns)
 				return TRUE
 			SSphones.endpost_posts -= list(post)
 			endpost_release_photos(post)
-			log_phone("[key_name(user)] removed an endpost: [post["body"]] by [post["author"]]", list("author" = post["author"], "body" = post["body"]))
+			log_phone("[key_name(user)] removed an endpost: [post["body"]] by [post["author"]] [loc_name(user)]", list("author" = post["author"], "body" = post["body"]))
 			endpost_push_feed()
 			return TRUE
 
@@ -254,7 +254,7 @@ GLOBAL_LIST_EMPTY(endpost_cooldowns)
 				return TRUE
 			post["comments"] -= list(comment)
 			endpost_release_photos(comment)
-			log_phone("[key_name(user)] removed a comment: [comment["body"]] by [comment["author"]]")
+			log_phone("[key_name(user)] removed a comment: [comment["body"]] by [comment["author"]] [loc_name(user)]")
 			endpost_push_feed()
 			return TRUE
 

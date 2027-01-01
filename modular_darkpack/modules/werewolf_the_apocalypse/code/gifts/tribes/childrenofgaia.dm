@@ -28,6 +28,8 @@
 	if(roll_result > 0)
 		for(var/mob/living/carbon/human/guy in range(DEFAULT_MESSAGE_RANGE, owner))
 			guy.apply_status_effect(/datum/status_effect/jam_weapon, roll_result TURNS)
+			if(guy != owner) // CORVAX EDIT ADD
+				log_combat(owner, guy, "affected with the gift [name]", addition = "([roll_result] successes vs difficulty [highest_willpower])") // CORVAX EDIT ADD
 
 
 /datum/status_effect/jam_weapon

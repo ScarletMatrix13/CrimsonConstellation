@@ -16,7 +16,7 @@
 // CRIMSON GRID EDIT START
 		new /datum/data/vending_product("Ручной этикетировщик", /obj/item/hand_labeler, 20),
 // CRIMSON GRID EDIT END
-		new /datum/data/vending_product("Библия", /obj/item/book/bible, 20),
+		new /datum/data/vending_product("Библия", /obj/item/vampirebook/bible, 20), // corvax bible change
 		new /datum/data/vending_product("Коран", /obj/item/vampirebook/quran, 20),
 		new /datum/data/vending_product("Баллончик краски", /obj/item/toy/crayon/spraycan, 25),
 		new /datum/data/vending_product("Резец", /obj/item/chisel, 30), // CRIMSON EDIT ADD - Shop Inventories Additions

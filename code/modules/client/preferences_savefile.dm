@@ -465,12 +465,13 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 		if(stat.editable && stat.abstract_type != stat.type && initial(stat.max_score) == 5)
 			stat.max_score = 10
 		stat.set_score(stats_list[stat_path][STAT_SCORE])
-		stat.set_points(stats_list[stat_path][STAT_POINTS])
+		stat.load_points(stats_list[stat_path][STAT_POINTS]) // CORVAX EDIT CHANGE - Keep a freebie debt. ORIGINAL: stat.set_points(stats_list[stat_path][STAT_POINTS])
 		stat.freebie_cost_spent = stats_list[stat_path][STAT_FREEBIE_COST_SPENT]
 		var/list/score_purchase_sources = stats_list[stat_path][STAT_SCORE_PURCHASE_SOURCES]
 		if(islist(score_purchase_sources))
 			stat.score_purchase_sources = score_purchase_sources.Copy()
 		preference_storyteller_stats[proper_stat_path] = stat
+	restore_refund_categories() // CORVAX EDIT ADD - Old saves only recorded the total spent.
 	update_middleware_stats(preference_storyteller_stats)
 	reconcile_immortal_age_stat_caps()
 	// DARKPACK EDIT ADD END
@@ -485,7 +486,14 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 		if(priority != JP_LOW && priority != JP_MEDIUM && priority != JP_HIGH)
 			job_preferences -= job
 
-	all_quirks = SSquirks.filter_invalid_quirks(SANITIZE_LIST(all_quirks))
+	// CORVAX EDIT CHANGE START - CHARACTER_SHEET. ORIGINAL: all_quirks = SSquirks.filter_invalid_quirks(SANITIZE_LIST(all_quirks))
+	var/list/saved_quirks = all_quirks
+	all_quirks = SSquirks.filter_invalid_quirks(saved_quirks)
+	// The filter returns the original list when nothing was dropped.
+	if(saved_quirks != all_quirks)
+		// Subtract one copy per kept name so duplicate entries still count.
+		settle_dropped_quirks(saved_quirks - all_quirks)
+	// CORVAX EDIT CHANGE END
 
 	// DARKPACK EDIT ADD START - MERITS_FLAWS
 	// Discipline-gated quirks are validated below, so the new slot's disciplines must be loaded first.
@@ -505,7 +513,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	generation_disabled_disciplines = SANITIZE_LIST(save_data?["generation_disabled_disciplines"]) || list()
 	// DARKPACK EDIT ADD END
 
-	validate_quirks()
+	validate_quirks(refund_merits = FALSE) // CORVAX EDIT CHANGE - A saved merit may be unpaid. ORIGINAL: validate_quirks()
 
 	if(isnewplayer(parent?.mob))
 		var/mob/dead/new_player/lobbyguy = parent?.mob

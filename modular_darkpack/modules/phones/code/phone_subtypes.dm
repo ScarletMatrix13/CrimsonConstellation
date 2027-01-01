@@ -404,17 +404,17 @@
 
 /obj/item/smartphone/hos_lead
 	contact_networks_pre_init = list(
-		alist(NETWORK_ID = HOS_NETWORK, OUR_ROLE = "Lead Coordinator", USE_JOB_TITLE = FALSE),
+		alist(NETWORK_ID = HOS_NETWORK, OUR_ROLE = "Ведущий кардинатор", USE_JOB_TITLE = FALSE),
 		)
 
 /obj/item/smartphone/hos_executive
 	contact_networks_pre_init = list(
-		alist(NETWORK_ID = HOS_NETWORK, OUR_ROLE = "Executive Manager", USE_JOB_TITLE = FALSE),
+		alist(NETWORK_ID = HOS_NETWORK, OUR_ROLE = "Исполнительный менеджер", USE_JOB_TITLE = FALSE),
 		)
 
 /obj/item/smartphone/hos_garrison
 	contact_networks_pre_init = list(
-		alist(NETWORK_ID = HOS_NETWORK, OUR_ROLE = "Garrison", USE_JOB_TITLE = FALSE)
+		alist(NETWORK_ID = HOS_NETWORK, OUR_ROLE = "Следователь", USE_JOB_TITLE = FALSE)
 		)
 
 // Crimson Grid Addition: Helios Overnight Services Phone Contacts - End
@@ -423,14 +423,14 @@
 
 /obj/item/smartphone/mailman
 	contact_networks_pre_init = list(
-		alist(NETWORK_ID = MAIL_NETWORK, OUR_ROLE = "Mailman", USE_JOB_TITLE = FALSE)
+		alist(NETWORK_ID = MAIL_NETWORK, OUR_ROLE = "Потальон", USE_JOB_TITLE = FALSE)
 		)
 
 // Crimson Grid Addition: City Services Specific Contacts - End
 
 /obj/item/smartphone/clinic_lawyer
 	contact_networks_pre_init = list(
-		alist(NETWORK_ID = MEDICAL_NETWORK, OUR_ROLE = "General Counsel", USE_JOB_TITLE = TRUE)
+		alist(NETWORK_ID = MEDICAL_NETWORK, OUR_ROLE = "Юридический консультант", USE_JOB_TITLE = TRUE)
 		)
 
 // CRIMSON EDIT ADD END - Triads and Rolelocks

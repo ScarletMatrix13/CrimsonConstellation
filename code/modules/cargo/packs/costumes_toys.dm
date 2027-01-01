@@ -283,6 +283,7 @@
 	crate_type = /obj/structure/closet/crate/wooden
 	discountable = SUPPLY_PACK_STD_DISCOUNTABLE
 
+/*
 /datum/supply_pack/costumes_toys/christmas
 	name = "Рождественский набор подарков"
 	desc = "В этом ящике находятся предварительно упакованные подарки, адресованные всем гражданам штата, которые были выбраны случайным образом в рамках инициативы по повышению морального духа страны."
@@ -318,3 +319,4 @@
 	parcel.drag_slowdown = crate.drag_slowdown
 	crate.forceMove(parcel)
 	parcel.name = "рождественская посылка"
+*/

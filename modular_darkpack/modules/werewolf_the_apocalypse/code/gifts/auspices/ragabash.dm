@@ -99,6 +99,7 @@
 		for(var/mob/living/hearer in hearers)
 			to_chat(hearer, span_hypnophrase("В голове всё крутятся слова: \"[last_spoken_message]\". Вам никак не вспомнить, на что вы злились."))
 			hearer.emote("laugh")
+			log_combat(owner, hearer, "affected with the gift [name]", addition = "(difficulty [highest_diff], line: \"[last_spoken_message]\")") // CORVAX EDIT ADD
 
 	last_spoken_message = null
 	when_spoken = 0

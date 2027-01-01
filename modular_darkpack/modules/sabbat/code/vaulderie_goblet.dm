@@ -105,6 +105,7 @@
 				to_chat(target_mob, span_cult("Вы проходите обряд Братания и вступаете в Шабаш. Прежние узы крови тают..."))
 				target_mob.mind.set_assigned_role(SSjob.get_job_type(/datum/job/vampire/sabbatpack))
 				target_mob.mind.add_antag_datum(/datum/antagonist/sabbatist)
+				log_combat(user, target_mob, "brought into the Sabbat via the Vaulderie", src) // CORVAX EDIT ADD
 
 	return ..()
 

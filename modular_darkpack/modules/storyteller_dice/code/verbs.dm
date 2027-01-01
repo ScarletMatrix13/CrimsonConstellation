@@ -90,7 +90,7 @@ GAME_VERB(/mob/living, do_roll_dice_custom, "Roll custom dice", null)
 	var/list/target_keys = list()
 	for(var/mob/living/target as anything in roll_targets)
 		target_keys += key_name(target)
-	log_game("[key_name(usr)] made a custom roll for [key_name(src)]: \"[roll_description || custom_roll.bumper_text]\", targets [length(target_keys) ? english_list(target_keys) : "none"], result [.]")
+	log_game("[key_name(usr)] made a custom roll for [key_name(src)]: \"[roll_description || custom_roll.bumper_text]\", targets [length(target_keys) ? english_list(target_keys) : "none"], result [.] [loc_name(src)]")
 	// CORVAX EDIT CHANGE END
 
 // CORVAX EDIT ADD START

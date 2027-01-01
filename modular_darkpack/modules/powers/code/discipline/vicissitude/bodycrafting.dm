@@ -257,6 +257,7 @@
 			return FALSE
 	if(target != owner && !do_after(owner, delay = 1 TURNS, target = target))
 		return FALSE
+	log_combat(owner, target, "renamed", addition = "to [newname] with Vicissitude") // CORVAX EDIT ADD
 	target.real_name = newname
 	if(target.dna)
 		target.dna.real_name = newname

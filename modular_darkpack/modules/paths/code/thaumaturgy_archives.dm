@@ -203,6 +203,7 @@
 
 	to_chat(usr, span_notice("Архивы источают тёмную энергию и выдают вам: [prize.name]!"))
 	new prize.product_path(loc)
+	human_user.log_message("bought [prize.name] from the thaumaturgy archives for [prize.price] research points.", LOG_GAME) // CORVAX EDIT ADD
 	return TRUE
 
 //transfer research points
@@ -230,6 +231,7 @@
 
 	sender.research_points -= amount
 	target.research_points += amount
+	sender.log_message("transferred [amount] research points to [key_name(target)] via the archives.", LOG_GAME) // CORVAX EDIT ADD
 
 	to_chat(sender, span_notice("По тёмным каналам Архивов вы передаёте очки исследований: [amount]. Получатель: [target.real_name]."))
 	to_chat(target, span_notice("Архивы шепчут вам... [sender.real_name] передаёт вам очки исследований: [amount]."))
@@ -268,6 +270,7 @@
 
 	target.research_points -= actual_amount
 	regent.research_points += actual_amount
+	regent.log_message("seized [actual_amount] research points from [key_name(target)] via the archives.", LOG_GAME) // CORVAX EDIT ADD
 
 	to_chat(regent, span_notice("Властью Регента вы изымаете через Архивы очки исследований: [actual_amount]. Их прежний владелец: [target.real_name]."))
 	to_chat(target, span_warning("От Архивов веет холодом... Регент [regent.real_name] по праву власти изымает у вас очки исследований: [actual_amount]."))
@@ -313,6 +316,7 @@
 		else
 			to_chat(user, span_notice("Архивы нехотя принимают малозначительный артефакт и убирают его в хранилище. Вы получаете очки исследований: [artifact.research_value]."))
 
+		user.log_message("offered [artifact] to the thaumaturgy archives for [artifact.research_value] research points.", LOG_GAME) // CORVAX EDIT ADD
 		qdel(artifact)
 		return ITEM_INTERACT_SUCCESS
 
@@ -331,6 +335,7 @@
 
 		to_chat(user, span_notice("Архивы принимают ваш гримуар и пополняют его знаниями своё собрание. Вы получаете очки исследований: [research_reward]."))
 
+		user.log_message("offered [spellbook] to the thaumaturgy archives for [research_reward] research points.", LOG_GAME) // CORVAX EDIT ADD
 		qdel(spellbook)
 		return ITEM_INTERACT_SUCCESS
 

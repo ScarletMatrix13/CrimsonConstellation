@@ -74,12 +74,19 @@
 	if(!parent?.ai_controller)
 		return
 
-	// A friend can predate the current master when a summon has changed hands.
-	for(var/mob/living/carbon/human/master in parent.ai_controller.blackboard[BB_FRIENDS_LIST])
-		var/datum/component/obeys_commands/obeys = master.minion_command_components[parent]
-		if(!obeys)
-			continue
-		var/datum/action/beastmaster_command/toggle_follow/toggle = locate() in master.actions
-		var/datum/pet_command/order = obeys.available_commands[toggle?.is_following ? "Follow" : "Stay"]
-		order?.set_command_active(parent, master)
+	var/mob/living/carbon/human/owner
+	for(var/mob/living/carbon/human/possible_owner in parent.ai_controller.blackboard[BB_FRIENDS_LIST])
+		if(parent in possible_owner.beastmaster_minions)
+			owner = possible_owner
+			break
+	if(!owner)
 		return
+	var/datum/action/beastmaster_command/toggle_follow/toggle = locate() in owner.actions
+	var/datum/component/obeys_commands/obeys = owner.minion_command_components[parent]
+	if(toggle && obeys)
+		if(toggle.is_following)
+			var/datum/pet_command/follow/follow_cmd = obeys.available_commands["Follow"]
+			follow_cmd?.set_command_active(parent, owner)
+		else
+			var/datum/pet_command/idle/stay_cmd = obeys.available_commands["Stay"]
+			stay_cmd?.set_command_active(parent, owner)

@@ -212,10 +212,10 @@ PROCESSING_SUBSYSTEM_DEF(quirks)
 	for(var/datum/quirk/quirk as anything in quirks_to_add)
 		user.add_quirk(quirks[quirk]) //these are typepaths converted from string
 
+// CORVAX EDIT REMOVAL - Duplicate names are dropped. ORIGINAL: /// Expects all quirk names to be unique, but makes no other expectations.
 /// Takes a list of quirk names and returns a new list of quirks that would
 /// be valid.
 /// If no changes need to be made, will return the same list.
-/// Expects all quirk names to be unique, but makes no other expectations.
 /datum/controller/subsystem/processing/quirks/proc/filter_invalid_quirks(list/quirks)
 	var/list/new_quirks = list()
 	var/list/positive_quirks = list()
@@ -225,7 +225,7 @@ PROCESSING_SUBSYSTEM_DEF(quirks)
 
 	for (var/quirk_name in quirks)
 		var/datum/quirk/quirk = all_quirks[quirk_name]
-		if (isnull(quirk))
+		if (isnull(quirk) || (quirk_name in new_quirks)) // CORVAX EDIT CHANGE - Unique names. ORIGINAL: if (isnull(quirk))
 			continue
 
 		var/blacklisted = FALSE
@@ -234,10 +234,12 @@ PROCESSING_SUBSYSTEM_DEF(quirks)
 			if (!(quirk in blacklist))
 				continue
 
-			for (var/other_quirk in blacklist)
-				if (other_quirk in new_quirks)
+			// CORVAX EDIT CHANGE START - The blacklist holds paths, the saved sheet holds names.
+			for (var/datum/quirk/other_quirk as anything in blacklist)
+				if (other_quirk::name in new_quirks)
 					blacklisted = TRUE
 					break
+			// CORVAX EDIT CHANGE END
 
 			if (blacklisted)
 				break

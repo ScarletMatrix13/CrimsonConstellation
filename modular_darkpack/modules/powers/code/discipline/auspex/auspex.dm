@@ -306,6 +306,7 @@
 				telepathy_roll = new()
 			telepathy_roll.difficulty = target.st_get_stat(STAT_TEMPORARY_WILLPOWER)
 			successes = telepathy_roll.st_roll(owner, target)
+			log_combat(owner, target, "rolled Auspex 'Telepathy' mind reading on", addition = "([successes] successes vs difficulty [telepathy_roll.difficulty][successes > 0 ? "" : ", resisted"])") // CORVAX EDIT ADD
 
 			if(successes > 0)
 				if(get_kindred_splat(target) || get_shifter_splat(target))
@@ -380,6 +381,7 @@
 				return
 
 			log_directed_talk(target, owner, input_message, LOG_SAY, "Telepathy (Mind Reading)")
+			log_combat(owner, target, "read the mind of", addition = "searching for '[specific_search ? specific_search : "recent thoughts and emotions"]' with [successes] successes") // CORVAX EDIT ADD
 			message_admins("[target.real_name]'s (ckey: [target.key]) mind is read by [owner.real_name] (ckey: [owner.key]) who searched their mind for '[specific_search ? specific_search : "recent thoughts and emotions"]'. The owner intercepted the following thoughts or memories : [input_message]")
 			to_chat(owner, span_notice("Вы читаете чужие мысли ([GET_GUESTBOOK_NAME(owner, target)], успехов: [successes]): [input_message]"))
 			COOLDOWN_START(src, mind_read_cd, 3 MINUTES)

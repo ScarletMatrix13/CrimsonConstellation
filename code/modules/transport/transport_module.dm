@@ -472,6 +472,10 @@
 				if(ismob(victim_living) && victim_living.client && istype(transport_controller_datum, /datum/transport_controller/linear/tram))
 					register_collision(points = 1)
 
+	// CORVAX EDIT ADD START - Discard riders whose exit was missed.
+	if(travel_direction & (UP | DOWN))
+		verify_transport_contents()
+	// CORVAX EDIT ADD END
 	unset_movement_registrations(exited_locs)
 	group_move(things_to_move, travel_direction)
 	set_movement_registrations(entering_locs)

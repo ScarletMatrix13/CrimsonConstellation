@@ -109,6 +109,7 @@
 	if(!owned_car.on)
 		if((owned_car.get_integrity() == owned_car.max_integrity) || (prob(100*(owned_car.get_integrity()/owned_car.max_integrity))))
 			owned_car.start_engine()
+			clicker.log_message("started the engine of [owned_car]", LOG_GAME) // CORVAX EDIT ADD
 			to_chat(owner, span_notice("Двигатель [owned_car.declent_ru(GENITIVE)] заводится."))
 			return
 		else

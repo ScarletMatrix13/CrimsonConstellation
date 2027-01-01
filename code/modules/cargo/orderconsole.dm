@@ -54,6 +54,7 @@
 		var/dolla = tool.get_item_credit_value()
 		to_chat(user, span_notice("Вы вставляете купюры в [declent_ru(ACCUSATIVE)]: [dolla] [MONEY_NAME_AUTOPURAL(dolla)]."))
 		bank.adjust_money(dolla, "Консоль снабжения: взнос")
+		user.log_message("deposited [dolla] [MONEY_NAME] into the [bank.account_holder] account via [src]", LOG_ECON) // CORVAX EDIT ADD - LOGGING
 		to_chat(usr, span_notice("На счёт зачислено [dolla] [MONEY_NAME_AUTOPURAL(dolla)]. Новый баланс: [bank.account_balance] [MONEY_NAME_AUTOPURAL(bank.account_balance)]."))
 		qdel(tool)
 		return ITEM_INTERACT_SUCCESS

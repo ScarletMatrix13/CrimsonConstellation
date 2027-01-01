@@ -38,6 +38,7 @@
 		COOLDOWN_START(src, generator_cooldown, 10 SECONDS)
 		if(on)
 			to_chat(user, span_notice("Вы выключаете [declent_ru(ACCUSATIVE)]."))
+			user.log_message("turned off [src]", LOG_GAME) // CORVAX EDIT ADD
 			generator_shutdown()
 		else if(switching_on)
 			to_chat(user, span_warning("[capitalize(declent_ru(NOMINATIVE))] как раз запускается!"))

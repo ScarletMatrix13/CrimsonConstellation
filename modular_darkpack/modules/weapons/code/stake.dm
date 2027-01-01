@@ -41,6 +41,7 @@
 	if(!istype(embed))
 		embed = set_embed(/datum/embedding/stake)
 	force_embed(target, target.get_bodypart(BODY_ZONE_CHEST))
+	log_combat(user, target, "staked", src) // CORVAX EDIT ADD
 	return TRUE
 
 /datum/embedding/stake

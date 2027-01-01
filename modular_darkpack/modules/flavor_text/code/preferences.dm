@@ -56,7 +56,7 @@
 		to_chat(usr, span_notice("Чтобы не ломать погружение, выберите пристойное изображение по плечи. Считайте, что это фото на документы. И главное: [span_bold("не используйте фотографии реальных людей и несерьёзные картинки.")]"))
 		to_chat(usr, span_notice("Если портрет не отображается в игре, проверьте, что это прямая ссылка на изображение и что она открывается в браузере."))
 		to_chat(usr, span_notice("Учтите, что портрет будет уменьшен до 250x250 пикселей: чем ближе изображение к квадрату, тем лучше оно будет смотреться."))
-		log_game("[usr] has set their Headshot image to '[value]'.")
+		log_game("[key_name(usr)] has set their Headshot image to '[value]'.") // CORVAX EDIT CHANGE
 
 	apply_headshot(value)
 	return TRUE

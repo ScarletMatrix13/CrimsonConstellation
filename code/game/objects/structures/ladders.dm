@@ -302,6 +302,12 @@
 		return
 
 	var/turf/target = get_turf(ladder)
+	// CORVAX EDIT ADD START - INQUISITION_QUIRKS
+	for(var/turf/ladder_end as anything in list(get_turf(src), target))
+		var/obj/effect/sanctuary_ward/ward = locate() in ladder_end
+		if(ward && !ward.test_climber(user))
+			return
+	// CORVAX EDIT ADD END
 	user.zMove(target = target, z_move_flags = ZMOVE_CHECK_PULLEDBY|ZMOVE_ALLOW_BUCKLED|ZMOVE_INCLUDE_PULLED)
 
 	/* // DARKPACK EDIT REMOVAL

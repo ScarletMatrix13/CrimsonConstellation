@@ -1,4 +1,4 @@
-#define MAX_NAVIGATE_RANGE 255 // CORVAX EDIT CHANGE - ORIGINAL: #define MAX_NAVIGATE_RANGE 125
+#define MAX_NAVIGATE_RANGE 300 // CRIMSON EDIT - ORIGINAL: #define MAX_NAVIGATE_RANGE 125
 // CORVAX EDIT ADD START
 /// How close the route gets to a destination behind a locked door
 #define NAVIGATE_ENTRANCE_DISTANCE 3

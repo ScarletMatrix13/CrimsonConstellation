@@ -110,25 +110,13 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 	var/generation = client.prefs.read_preference(/datum/preference/numeric/generation)
 	if(ispath(splat, /datum/splat/vampire/kindred) || ispath(splat, /datum/splat/vampire/ghoul))
 		client.prefs.reconcile_disciplines_for_generation(generation)
-	var/discipline_count = length(client.prefs.active_disciplines)
-	var/has_any_discipline = discipline_count > 0
-	var/discipline_points_spent = client.prefs.get_spent_discipline_points()
-
-	var/discipline_points_budget
-	if(ispath(splat, /datum/splat/vampire/kindred))
-		var/immortal_age = client.prefs.read_preference(/datum/preference/numeric/immortal_age)
-		discipline_points_budget = get_discipline_point_budget(immortal_age)["points"]
-	else if(ispath(splat, /datum/splat/vampire/ghoul))
-		discipline_points_budget = get_ghoul_discipline_budget(discipline_count)["points"]
-
-	// Trusted Kindred have no point budget; Ghouls still use their normal budget.
-	var/bypasses_budget = client.prefs.has_unlimited_disciplines(splat) || (ispath(splat, /datum/splat/vampire/kindred) && client.prefs.read_preference(/datum/preference/toggle/diablerist))
-	if(!bypasses_budget && discipline_points_spent > discipline_points_budget)
-		tgui_alert(src, "На Дисциплины потрачено пунктов: [discipline_points_spent], а вашему персонажу доступно только [discipline_points_budget]! Исправьте настройки персонажа, прежде чем входить в игру.", "Перерасход пунктов Дисциплин", list("OK"))
+	var/problem = client.prefs.get_discipline_overspend_problem()
+	if(problem)
+		tgui_alert(src, problem, "Перерасход пунктов Дисциплин", list("OK"))
 		return FALSE
 
 	// CORVAX EDIT CHANGE START
-	if(!has_any_discipline)
+	if(!length(client.prefs.active_disciplines))
 		var/choice = tgui_alert(src, "Вы не распределили ни одной точки Дисциплин! Персонаж появится в игре без Дисциплин (кроме врождённых). Вы уверены?", "Дисциплины не настроены", list("Да, войти", "Назад"))
 		if(choice == "Да, войти")
 			client.prefs.discipline_state_initialized = TRUE
@@ -220,7 +208,6 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 	action_delegations = list(
 		"set_discipline_level" = PROC_REF(set_discipline_level),
 		"set_discipline_active" = PROC_REF(set_discipline_active),
-		"clear_discipline_levels" = PROC_REF(clear_discipline_levels)
 	)
 
 /// A confirmed character identity change must not carry allocated, learned, inactive, or admin-granted Disciplines.
@@ -830,22 +817,6 @@ GLOBAL_LIST_INIT(rare_discipline_types, list(
 		save_character()
 
 	return active_disciplines
-
-/datum/preference_middleware/disciplines/proc/clear_discipline_levels(list/params, mob/user)
-	SHOULD_NOT_SLEEP(TRUE)
-
-	if(!isnewplayer(user) && ("[user.client.prefs.default_slot]" in user.persistent_client.joined_as_slots))
-		to_chat(user, span_warning("Нельзя менять точки Дисциплин у персонажа, который уже играл в этом раунде."))
-		return FALSE
-	preferences.clear_trusted_discipline_archive()
-	preferences.discipline_levels = list()
-	preferences.learned_disciplines = list()
-	preferences.active_disciplines = list()
-	preferences.generation_disabled_disciplines = list()
-	preferences.discipline_state_initialized = TRUE
-	on_disciplines_changed()
-	preferences.save_character()
-	return TRUE
 
 /// Drops quirks the new discipline sheet no longer qualifies for and refreshes the quirk menu.
 /datum/preference_middleware/disciplines/proc/on_disciplines_changed()

@@ -52,6 +52,7 @@
 
 	// Change morality according to calculated values
 	owner.st_set_stat(STAT_MORALITY, owner.st_get_stat(STAT_MORALITY) + humanity_change)
+	owner.log_message("had [is_enlightenment ? "Enlightenment" : "Humanity"] changed by [humanity_change] to [owner.st_get_stat(STAT_MORALITY)]", LOG_GAME) // CORVAX EDIT ADD
 	if (humanity_change > 0)
 		SEND_SOUND(owner, sound('modular_darkpack/modules/deprecated/sounds/humanity_gain.ogg', volume = 75))
 		to_chat(owner, span_boldnicegreen("[is_enlightenment ? "ПРОСВЕТЛЕНИЕ ВОЗРОСЛО" : "ЧЕЛОВЕЧНОСТЬ ВОЗРОСЛА"]!"))

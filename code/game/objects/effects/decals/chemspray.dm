@@ -94,4 +94,5 @@
 		logging_string = reagents.get_reagent_log_string()
 
 	reagents.expose(spraying, VAPOR)
-	log_combat(user, spraying, "sprayed", sprayer, addition = "which had [logging_string]")
+	if(ismob(spraying)) // CORVAX EDIT ADD
+		log_combat(user, spraying, "sprayed", sprayer, addition = "which had [logging_string]") // CORVAX EDIT CHANGE - indent only

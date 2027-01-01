@@ -49,6 +49,7 @@
 			to_chat(last_activator, span_warning("Завеса слишком плотна, а шёпот слишком бессвязен: ничего полезного не разобрать."))
 		else
 			to_chat(last_activator, span_ghostalert("<i>[deathdesc]</i>"))
+			log_combat(last_activator || src, victim, "learned the death story of", addition = "with the ritual '[name]': [deathdesc]") // CORVAX EDIT ADD
 			//discount scanner
 			to_chat(last_activator, span_notice("<b>Полученные повреждения:</b><br>Раны: [victim.get_brute_loss()]<br>Удушье: [victim.get_oxy_loss()]<br>Отравление: [victim.get_tox_loss()]<br>Ожоги: [victim.get_fire_loss()]<br>Губительные: [victim.get_agg_loss()]"))
 			to_chat(last_activator, span_notice("Последний, кто напал в ближнем бою: [victim.lastattacker]")) //guns behave weirdly

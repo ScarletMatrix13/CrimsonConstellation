@@ -338,6 +338,7 @@
 	impact_center.visible_message(span_userdanger("Земля сотрясается от мощного подземного толчка!"))
 
 	for(var/mob/living/victim in range(3, impact_center))
+		log_combat(owner || impact_center, victim, "hit with Kupala's Fury", addition = "(160 brute to legs, knockdown)") // CORVAX EDIT ADD
 		victim.apply_damage(80, BRUTE,BODY_ZONE_L_LEG)
 		victim.apply_damage(80, BRUTE,BODY_ZONE_R_LEG)
 		victim.Knockdown(45 SECONDS)

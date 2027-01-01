@@ -44,13 +44,14 @@
 		if(!stat.editable || stat.abstract_type == stat.type || initial(stat.max_score) != 5)
 			continue
 		while(stat.get_pure_score() > score_cap)
+			var/datum/st_stat/abstract_stat = preference_storyteller_stats[stat.abstract_type]
 			var/source_index = length(stat.score_purchase_sources)
 			var/spend_source = stat.score_purchase_sources[source_index]
 			stat.score_purchase_sources.len--
 			if(spend_source >= 0)
 				freebie_stat.increase_freebie_points(spend_source)
+				abstract_stat.freebie_cost_spent = max(0, abstract_stat.freebie_cost_spent - spend_source)
 			else
-				var/datum/st_stat/abstract_stat = preference_storyteller_stats[stat.abstract_type]
 				abstract_stat.increase_points(1)
 			stat.decrease_score(1)
 			changed_stats = TRUE
@@ -89,6 +90,10 @@
 	preferences.reconcile_immortal_age_stat_caps()
 
 	var/datum/st_stat/stat_path = preferences.preference_storyteller_stats[text2path(params["stat"])]
+	// CORVAX EDIT ADD START - Only editable scores have purchase buttons.
+	if(!stat_path?.editable || stat_path.type == stat_path.abstract_type)
+		return FALSE
+	// CORVAX EDIT ADD END
 	var/datum/st_stat/abstract_stat = preferences.preference_storyteller_stats[stat_path.abstract_type]
 	var/datum/st_stat/freebie_point_stat = preferences.preference_storyteller_stats[STAT_FREEBIE_POINTS]
 	var/old_value = stat_path.get_pure_score()
@@ -97,23 +102,21 @@
 	if(!stat_path.can_increase_score(1)) // Have we reached the max_score of the stat?
 		return FALSE // If we have, then return early.
 
-	if((stat_path.get_pure_score() + 1) > stat_path.starting_score)
-		if(abstract_stat.can_decrease_points(1)) // Can we spend points on this stat?
-			abstract_stat.decrease_points(1) // Spend a point.
+	if(old_value >= stat_path.starting_score)
+		if(abstract_stat.decrease_points(1))
 			spend_source = -1
 		else
-			if(freebie_point_stat.can_decrease_freebie_points(stat_path.freebie_point_cost)) // Can we spend freebie points instead?
-				freebie_point_stat.decrease_freebie_points(stat_path.freebie_point_cost) // If we can spend freebie points, decrease them.
-				spend_source = stat_path.freebie_point_cost
-			else
-				return FALSE // If we can't spend freebie points, then return early.
+			if(!freebie_point_stat.decrease_freebie_points(stat_path.freebie_point_cost))
+				return FALSE
+			spend_source = stat_path.freebie_point_cost
+			abstract_stat.freebie_cost_spent += spend_source
 
-	stat_path.increase_score(1) // By this point we know we have spend either a point, or the appropriate freebie cost for this stat, and it is not max_score. So increase it by one.
+	stat_path.increase_score(1)
 	if(!isnull(spend_source))
 		LAZYADD(stat_path.score_purchase_sources, spend_source)
 
 	if(stat_path.stat_flags & AFFECTS_STATS)
-		update_middleware_stats(preferences.preference_storyteller_stats)
+		preferences.update_derived_stats() // CORVAX EDIT CHANGE ORIGINAL: update_middleware_stats(preferences.preference_storyteller_stats)
 
 
 	var/new_value = stat_path.get_pure_score()
@@ -141,6 +144,10 @@
 	preferences.reconcile_immortal_age_stat_caps()
 
 	var/datum/st_stat/stat_path = preferences.preference_storyteller_stats[text2path(params["stat"])]
+	// CORVAX EDIT ADD START - Only editable scores have purchase buttons.
+	if(!stat_path?.editable || stat_path.type == stat_path.abstract_type)
+		return FALSE
+	// CORVAX EDIT ADD END
 	var/datum/st_stat/abstract_stat = preferences.preference_storyteller_stats[stat_path.abstract_type]
 	var/datum/st_stat/freebie_point_stat = preferences.preference_storyteller_stats[STAT_FREEBIE_POINTS]
 	var/old_value = stat_path.get_pure_score()
@@ -148,26 +155,26 @@
 	if(!stat_path.can_decrease_score(1))
 		return FALSE
 
-	if((stat_path.get_pure_score() - 1) >= stat_path.starting_score)
+	if(old_value > stat_path.starting_score)
 		if(LAZYLEN(stat_path.score_purchase_sources))
 			var/source_index = length(stat_path.score_purchase_sources)
 			var/spend_source = stat_path.score_purchase_sources[source_index]
 			if(spend_source >= 0)
-				if(!freebie_point_stat.can_increase_freebie_points(spend_source))
+				if(!freebie_point_stat.increase_freebie_points(spend_source))
 					return FALSE
-				freebie_point_stat.increase_freebie_points(spend_source)
+				abstract_stat.freebie_cost_spent = max(0, abstract_stat.freebie_cost_spent - spend_source)
 			else
 				abstract_stat.increase_points(1)
 			stat_path.score_purchase_sources.len--
-		else if(freebie_point_stat.can_increase_freebie_points(stat_path.freebie_point_cost)) // Can we regain freebie points?
-			freebie_point_stat.increase_freebie_points(stat_path.freebie_point_cost) // Regain freebie points.
+		else if(abstract_stat.freebie_cost_spent >= stat_path.freebie_point_cost && freebie_point_stat.increase_freebie_points(stat_path.freebie_point_cost))
+			abstract_stat.freebie_cost_spent -= stat_path.freebie_point_cost
 		else
-			abstract_stat.increase_points(1) // Regain a score point.
+			abstract_stat.increase_points(1)
 
 	stat_path.decrease_score(1) // By this point we know we have regained either a point, or the appropriate freebie cost for this stat, and it is not min_score. So decrease it by one.
 
 	if(stat_path.stat_flags & AFFECTS_STATS)
-		update_middleware_stats(preferences.preference_storyteller_stats)
+		preferences.update_derived_stats() // CORVAX EDIT CHANGE ORIGINAL: update_middleware_stats(preferences.preference_storyteller_stats)
 
 	var/new_value = stat_path.get_pure_score()
 	var/real_name = user.client.prefs.read_preference(/datum/preference/name/real_name)
@@ -180,12 +187,9 @@
 	var/real_name = user.client.prefs.read_preference(/datum/preference/name/real_name)
 	user.log_message("reset all stats to default values on '[real_name]'", LOG_STATS)
 
-	preferences.preference_storyteller_stats = list()
-	preferences.preference_storyteller_stats = create_new_stat_prefs(preferences.preference_storyteller_stats)
+	preferences.preference_storyteller_stats = create_new_stat_prefs()
 	preferences.reconcile_immortal_age_stat_caps()
-
-	var/datum/st_stat/freebie/freebie_stat = preferences.preference_storyteller_stats[STAT_FREEBIE_POINTS]
-	if(freebie_stat)
-		preferences.reconcile_freebie_points(refresh = TRUE)
+	preferences.reconcile_freebie_points(refresh = TRUE)
+	preferences.update_derived_stats() // CORVAX EDIT
 
 	return TRUE

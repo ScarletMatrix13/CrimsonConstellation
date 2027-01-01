@@ -16,6 +16,7 @@
 /obj/ritual_rune/necromancy/question/complete()
 	var/text_question = tgui_input_text(last_activator, "Обратитесь к призракам:", "Зов голодных мертвецов") // CORVAX EDIT CHANGE - CHAT_XSS. ORIGINAL: var/text_question = tgui_input_text(last_activator, "Обратитесь к призракам:", "Зов голодных мертвецов", encode = FALSE)
 	visible_message(span_notice("От руны к мёртвым уносится зов..."))
+	last_activator?.log_message("called a bound wraith with the ritual '[name]', question: [text_question]", LOG_GAME) // CORVAX EDIT ADD
 	var/mob/living/basic/ghost/TR = new(loc)
 	TR.AddComponent(\
 		/datum/component/ghost_direct_control,\
@@ -35,6 +36,7 @@
 // CORVAX EDIT CHANGE - the callback kept the deleted rune alive until someone took the ghost. ORIGINAL: /obj/ritual_rune/necromancy/question/proc/ghost_name_prompt(mob/living/basic/ghost/tremere/ghost_mob)
 /proc/necromancy_ghost_name_prompt(mob/living/basic/ghost/tremere/ghost_mob)
 	message_admins("[key_name_admin(ghost_mob)] has become a Bound Wraith.")
+	ghost_mob.log_message("has become a Bound Wraith.", LOG_GAME) // CORVAX EDIT ADD
 
 	var/choice = tgui_alert(ghost_mob, "Хотите выбрать себе новое имя призрака?", "Имя призрака", list("Да", "Нет"), 10 SECONDS)
 	if(choice == "Да")

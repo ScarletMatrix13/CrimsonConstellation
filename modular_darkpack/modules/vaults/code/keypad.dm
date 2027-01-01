@@ -57,6 +57,7 @@ GLOBAL_LIST_EMPTY(keypads)
 		var/input = tgui_input_text(user, "Введите пятизначный код:", "Кодовая панель")
 		if("[input]" == pincode)
 			to_chat(user, span_notice("ДОСТУП РАЗРЕШЁН"))
+			user.log_message("opened the shutters of [src] (id [id]) with the pincode", LOG_GAME) // CORVAX EDIT ADD
 			for(var/obj/machinery/door/poddoor/shutters/S in connected_shutters)
 				if(S.density)
 					INVOKE_ASYNC(S, TYPE_PROC_REF(/obj/machinery/door/poddoor/shutters, open))

@@ -241,6 +241,7 @@
 		living_mob.flash_act(affect_silicon = 1)
 		living_mob.Paralyze(max(10/max(1, distance), 5))
 		living_mob.Knockdown(max(100/max(1, distance), 40))
+		log_combat(user, living_mob, "repelled with true faith", src) // CORVAX EDIT ADD
 
 /obj/item/card/hunter/attack(mob/living/target, mob/living/user)
 	. = ..()
@@ -251,6 +252,7 @@
 	if(HAS_TRAIT(target, TRAIT_REPELLED_BY_HOLINESS) && target != user && !target.mind?.holy_role)
 		COOLDOWN_START(user, true_faith_cd, 30 SECONDS)
 		lightningbolt(target)
+		log_combat(user, target, "smote with true faith", src) // CORVAX EDIT ADD
 		to_chat(target, span_userdanger("Небеса карают вас за грехи!"))
 
 // POLICE

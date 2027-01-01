@@ -121,3 +121,4 @@
 
 /mob/living/carbon/human/npc/proc/ghoul_player_controlled(mob/owner)
 	message_admins("[key_name_admin(src)] has became a ghoul by [key_name_admin(owner)].")
+	log_message("took control of a ghoul NPC made by [key_name(owner)]", LOG_GAME) // CORVAX EDIT ADD
