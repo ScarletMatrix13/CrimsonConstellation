@@ -22,6 +22,7 @@
 	var/count = 0
 	var/lethal = FALSE
 	var/last_attack
+	var/last_lethal_attack
 
 /mob/living/carbon/human/npc/police/Initialize(mapload)
 	. = ..()
@@ -186,13 +187,14 @@
 		return FALSE
 	// Direct attacks have independent evidence and the existing escalation rules.
 	door_suspect = null
-	last_door_sighting = null
 	var/datum/npc_police_attack/record = get_police_attack_record(attacker)
 	if(record.last_attack && world.time >= record.last_attack + 30 SECONDS)
 		record.count = 0
 		record.lethal = FALSE
 	record.count++
 	record.last_attack = world.time
+	if(lethal)
+		record.last_lethal_attack = world.time
 	record.lethal ||= lethal
 	mark_arrest_target(attacker)
 	if(record.lethal || record.count >= 4)
@@ -217,7 +219,10 @@
 	var/severe = record_police_attack(attacker)
 	if(severe)
 		Aggro(attacker, attacked = TRUE, provoked = TRUE)
-	else
+	else if(Adjacent(attacker))
+		respond_to_danger(attacker)
+	else if(see_suspect(attacker) && Aggro(attacker, provoked = TRUE))
+		record_sighting(attacker)
 		respond_to_danger(attacker)
 
 /mob/living/carbon/human/npc/police/on_npc_punched(datum/source, mob/living/attacker, damage, attack_type, obj/item/bodypart/limb, armor_block)

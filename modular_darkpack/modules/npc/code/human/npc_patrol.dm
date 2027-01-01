@@ -13,7 +13,10 @@
 /// combat loop, a discipline or a vehicle when releasing the old route.
 /mob/living/carbon/human/npc/proc/reset_patrol()
 	walktarget = null
+	if(inspection_site && pursuit)
+		forget_pursuit()
 	inspection_site = null
+	heard_door = null
 	patrol_steps = null
 	patrol_anchor = null
 	patrol_search = null
@@ -36,6 +39,10 @@
 /mob/living/carbon/human/npc/proc/finish_patrol()
 	if(inspection_site)
 		var/turf/site = inspection_site
+		if(pursuit && advance_investigation())
+			return
+		if(heard_door)
+			check_heard_door()
 		reset_patrol()
 		COOLDOWN_START(src, choose_path_cooldown, 2 SECONDS)
 		face_atom(site)
@@ -84,7 +91,11 @@
 		patrol_search = null
 		if(!length(steps))
 			if(inspection_site)
-				finish_patrol()
+				if(search.reached)
+					finish_patrol()
+				else
+					reset_patrol()
+					COOLDOWN_START(src, choose_path_cooldown, 2 SECONDS)
 				return
 			// A locked entrance or a destroyed wing is not a reason to roam.
 			if(search.alternative == loc)
@@ -153,8 +164,13 @@
 			patrol_blocked(next)
 			return FALSE
 		var/obj/structure/vampdoor/door = locate() in next
-		if(door?.density && door.closed && !door.locked && !door.door_broken && Adjacent(door))
-			door.attack_hand(src)
+		if(door?.density && door.closed && !door.door_broken && Adjacent(door))
+			if(door.locked || is_npc_security())
+				if(!open_for_passage(door, door.locked && can_unlock_on_route(door)))
+					patrol_blocked(next)
+					return FALSE
+			else
+				door.attack_hand(src)
 
 	// Doors and Z checks can emit signals. Combat and involuntary movement win.
 	if(QDELETED(src) || !walktarget || loc != from || danger_source || fleeing_from || grab_response || street_talk || !can_npc_move())

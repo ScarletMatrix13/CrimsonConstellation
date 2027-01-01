@@ -52,7 +52,10 @@
 	AddElement(/datum/element/connect_loc, loc_connections)
 
 /obj/structure/vampdoor/CanAStarPass(to_dir, datum/can_pass_info/pass_info)
-	return !density || !locked
+	if(!density || !locked)
+		return TRUE
+	var/datum/can_pass_info/npc_route/route = pass_info
+	return istype(route) && route.keyed_door == src
 
 /// These hooks run after the interaction and hit checks, before damage can
 /// destroy the door. A blow still makes noise when the door absorbs it.
@@ -63,7 +66,7 @@
 
 /obj/structure/vampdoor/bullet_act(obj/projectile/hitting_projectile, def_zone, piercing_hit = FALSE, blocked = null)
 	if(!door_broken && isliving(hitting_projectile.firer) && hitting_projectile.is_hostile_projectile() && hitting_projectile.first_npc_impact(src))
-		alert_npc_security(hitting_projectile.firer)
+		alert_npc_security(hitting_projectile.firer, gunshot = TRUE)
 	return ..()
 
 /obj/structure/vampdoor/attack_hulk(mob/living/carbon/human/user)
@@ -168,6 +171,7 @@
 	name = "door frame"
 	desc = "Пустой дверной проём. Дверь кто-то вышиб. Починить можно специальным ремкомплектом для дверей."
 	door_broken = TRUE
+	set_npc_passage(null)
 	set_density(FALSE)
 	set_opacity(FALSE)
 	layer = OPEN_DOOR_LAYER
@@ -182,6 +186,7 @@
 	name = initial(name)
 	desc = initial(desc)
 	door_broken = FALSE
+	set_npc_passage(null)
 	set_density(TRUE)
 	if(initial(opacity))
 		set_opacity(TRUE)
@@ -197,7 +202,8 @@
 	else
 		close_door(user)
 
-/obj/structure/vampdoor/proc/open_door(mob/user)
+/obj/structure/vampdoor/proc/open_door(mob/user, datum/npc_door_passage/passage)
+	set_npc_passage(passage)
 	playsound(src, open_sound, 75, TRUE)
 	icon_state = "[base_icon_state]-0"
 	set_density(FALSE)
@@ -221,6 +227,7 @@
 			to_chat(user, span_warning("[L.declent_ru(NOMINATIVE)] не даёт закрыть дверь."))
 			return
 		//Mabye add an else here that throws people out of the way of the door
+	set_npc_passage(null)
 	playsound(src, close_sound, 75, TRUE)
 	icon_state = "[base_icon_state]-1"
 	set_density(TRUE)
@@ -261,39 +268,7 @@
 	var/mob/living/living_user = user
 	if(living_user.combat_mode)
 		if(ishuman(user))
-			var/mob/living/carbon/human/human_user = user
-			if(!bash_roll)
-				bash_roll = new()
-			bash_roll.difficulty = bash_difficulty
-			bash_roll.successes_needed = bash_successes_needed
-			var/roll = bash_roll.st_roll(user, src)
-			if(roll == ROLL_COOLDOWN)
-				return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
-			alert_npc_security(human_user)
-			switch(roll)
-				if(ROLL_SUCCESS)
-					to_chat(human_user, span_danger("Вы замахиваетесь, чтобы вышибить дверь..."))
-					if(do_after(human_user, 1 TURNS, src))
-						proc_unlock(50)
-						break_door(human_user)
-						take_damage(1 TTRPG_DAMAGE, BRUTE, MELEE)
-					else
-						to_chat(human_user, span_danger("Чтобы вышибить дверь, нужно стоять к ней вплотную."))
-				if(ROLL_FAILURE)
-					pixel_z = pixel_z+rand(-1, 1)
-					pixel_w = pixel_w+rand(-1, 1)
-					playsound(get_turf(src), 'modular_darkpack/master_files/sounds/effects/door/get_bent.ogg', 50, TRUE)
-					proc_unlock(5)
-					to_chat(user, span_warning("Вышибить дверь не хватает сил!"))
-					addtimer(CALLBACK(src, PROC_REF(reset_transform)), 2)
-				if(ROLL_BOTCH)
-					pixel_z = pixel_z+rand(-1, 1)
-					pixel_w = pixel_w+rand(-1, 1)
-					playsound(get_turf(src), 'modular_darkpack/master_files/sounds/effects/door/get_bent.ogg', 50, TRUE)
-					proc_unlock(5)
-					to_chat(user, span_danger("Вы ударили по двери и отбили себе плечо!"))
-					human_user.adjust_brute_loss(1 LETHAL_TTRPG_DAMAGE, user.get_active_hand())
-					addtimer(CALLBACK(src, PROC_REF(reset_transform)), 2)
+			bash_door(user)
 			// A bash has already handled the click. Do not follow it with a knock.
 			return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
 	else
@@ -331,6 +306,41 @@
 		if(!has_keys)
 			to_chat(user, span_warning("Без ключа эту дверь не запереть и не отпереть!"))
 		return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
+
+/// A pursuit shares the player roll, time cost and consequences of failure.
+/obj/structure/vampdoor/proc/bash_door(mob/living/carbon/human/user, datum/callback/still_valid)
+	if(!bash_roll)
+		bash_roll = new()
+	bash_roll.difficulty = bash_difficulty
+	bash_roll.successes_needed = bash_successes_needed
+	var/roll = bash_roll.st_roll(user, src)
+	if(roll == ROLL_COOLDOWN)
+		return
+	alert_npc_security(user)
+	switch(roll)
+		if(ROLL_SUCCESS)
+			to_chat(user, span_danger("Вы замахиваетесь, чтобы вышибить дверь..."))
+			if(do_after(user, 1 TURNS, src, extra_checks = still_valid))
+				proc_unlock(50)
+				break_door(user)
+				take_damage(1 TTRPG_DAMAGE, BRUTE, MELEE)
+			else
+				to_chat(user, span_danger("Чтобы вышибить дверь, нужно стоять к ней вплотную."))
+		if(ROLL_FAILURE)
+			pixel_z = pixel_z+rand(-1, 1)
+			pixel_w = pixel_w+rand(-1, 1)
+			playsound(get_turf(src), 'modular_darkpack/master_files/sounds/effects/door/get_bent.ogg', 50, TRUE)
+			proc_unlock(5)
+			to_chat(user, span_warning("Вышибить дверь не хватает сил!"))
+			addtimer(CALLBACK(src, PROC_REF(reset_transform)), 2)
+		if(ROLL_BOTCH)
+			pixel_z = pixel_z+rand(-1, 1)
+			pixel_w = pixel_w+rand(-1, 1)
+			playsound(get_turf(src), 'modular_darkpack/master_files/sounds/effects/door/get_bent.ogg', 50, TRUE)
+			proc_unlock(5)
+			to_chat(user, span_danger("Вы ударили по двери и отбили себе плечо!"))
+			user.adjust_brute_loss(1 LETHAL_TTRPG_DAMAGE, user.get_active_hand())
+			addtimer(CALLBACK(src, PROC_REF(reset_transform)), 2)
 
 /obj/structure/vampdoor/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
 	if(istype(tool, /obj/item/door_repair_kit))
@@ -409,12 +419,11 @@
 	if(key_used.roundstart_fix)
 		lock_id = pick(key_used.accesslocks)
 		key_used.roundstart_fix = FALSE
-	if(key_used.accesslocks)
-		for(var/i in key_used.accesslocks)
-			if(i == lock_id)
-				return toggle_lock(user)
+	if(key_used.fits_door(src))
+		return toggle_lock(user)
 
 /obj/structure/vampdoor/proc/toggle_lock(mob/living/user)
+	set_npc_passage(null)
 	playsound(src, lock_sound, 75, TRUE)
 	if(!locked)
 		if(user)

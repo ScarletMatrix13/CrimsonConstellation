@@ -36,6 +36,9 @@ GLOBAL_LIST_INIT(city_door_lock_ids, list())
 	)
 	var/roundstart_fix = FALSE
 
+/obj/item/vamp/keys/proc/fits_door(obj/structure/vampdoor/door)
+	return accesslocks && (door.lock_id in accesslocks)
+
 /datum/armor/keys
 	fire = 100
 	acid = 100

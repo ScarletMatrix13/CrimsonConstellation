@@ -54,9 +54,10 @@
 	// Record the hit even when stunned, restrained, or already calling for help.
 	danger_source = threat
 	last_threat_time = world.time
+	if(new_threat)
+		forget_pursuit()
 	if(new_threat || attacked)
 		door_suspect = null
-		last_door_sighting = null
 	if(new_threat)
 		flee_distance = 10
 	if(attacked)
@@ -81,6 +82,8 @@
 		stop_npc_movement()
 		reset_patrol()
 		SShumannpcpool.wake(src)
+		if(attacked && is_npc_security() && see_suspect(threat))
+			record_sighting(threat)
 	if(!has_weapon && !aggressive && !pulledby)
 		SSnpcreactions.request(src, attacked || provoked)
 
@@ -305,6 +308,11 @@
 /mob/living/carbon/human/npc/proc/attack_and_pursue(mob/living/target)
 	if(pulledby && !can_fight_held(target))
 		return FALSE
+	// Most officers have already checked the target this decision. Also
+	// protect the immediate attack hooks and armed NPCs without a search.
+	if(!pursuit && (has_weapon || aggressive) && (!see_suspect(target) || shot_barrier(target)))
+		end_combat()
+		return FALSE
 	var/ready_to_attack = prepare_npc_attack()
 	if(QDELETED(src) || danger_source != target || QDELETED(target))
 		return FALSE
@@ -334,6 +342,8 @@
 /// Losing sight through a power and losing the attacker to deletion must
 /// both release the chase and combat stance before the return walk.
 /mob/living/carbon/human/npc/proc/clear_npc_threat()
+	if(inspection_site && pursuit)
+		reset_patrol()
 	if(!danger_source)
 		return
 	if(QDELETED(src) || stat == DEAD || mind || client)
@@ -343,7 +353,7 @@
 
 /mob/living/carbon/human/npc/proc/end_combat()
 	door_suspect = null
-	last_door_sighting = null
+	forget_pursuit()
 	if(grab_response?.counter_target)
 		clear_grab_response()
 	SSnpcreactions.cancel(src)

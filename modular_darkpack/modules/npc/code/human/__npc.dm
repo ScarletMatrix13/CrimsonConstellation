@@ -52,6 +52,9 @@
 	if(was_dead == (stat == DEAD) || QDELETED(src) || !(src in GLOB.npc_list))
 		return
 	if(stat == DEAD)
+		forget_pursuit()
+		door_suspect = null
+		danger_source = null
 		shove_series = null
 		cancel_talking()
 		clear_grab_response()
@@ -66,6 +69,9 @@
 
 /mob/living/carbon/human/npc/proc/on_player_takeover()
 	SIGNAL_HANDLER
+	forget_pursuit()
+	door_suspect = null
+	danger_source = null
 	shove_series = null
 	cancel_talking()
 	clear_grab_response()
@@ -74,6 +80,7 @@
 	reset_patrol()
 
 /mob/living/carbon/human/npc/Destroy()
+	forget_pursuit()
 	cancel_talking()
 	clear_grab_response()
 	cancel_decision()

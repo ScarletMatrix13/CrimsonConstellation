@@ -28,16 +28,16 @@
 	if(!npc_safe_ground(destination, leaving_water && npc_open_water(from)))
 		return FALSE
 	var/obj/structure/vampdoor/door = locate() in destination
-	var/escorting_inside = FALSE
+	var/allowed_entry = pursuit && inspection_site && (destination == pursuit.threshold || (from == pursuit.threshold && destination == pursuit.waypoint))
 	if(!leaving_water)
 		// Once inside, never shortcut across the street or through a new breach.
-		if(home_building && GLOB.npc_buildings[from] == home_building && GLOB.npc_buildings[destination] != home_building)
+		if(home_building && !allowed_entry && GLOB.npc_buildings[from] == home_building && GLOB.npc_buildings[destination] != home_building)
 			return FALSE
 		if(npc_public_route(from) && !npc_public_route(destination) && !(home_building && GLOB.npc_buildings[destination] == home_building))
-			// Only an active escort may cross the public entrance to the station.
-			if(!door || !can_escort_through(door))
+			// A local search may cross only the specific observed entrance.
+			if(!allowed_entry && (!door || !can_escort_through(door)))
 				return FALSE
-			escorting_inside = TRUE
+			allowed_entry = TRUE
 
 	var/obj/structure/stairs/exit_stair = locate() in from
 	if(exit_stair && exit_stair.dir == get_dir(from, destination) && exit_stair.isTerminator())
@@ -45,8 +45,17 @@
 	var/obj/structure/stairs/entry_stair = locate() in destination
 	if(entry_stair && entry_stair.dir == get_dir(destination, from) && entry_stair.isTerminator())
 		return FALSE
-	if(door?.density && ((!home_post && !escorting_inside && npc_public_route(from)) || !door.closed || door.locked || door.door_broken))
-		return FALSE
+	if(door?.density)
+		if((!home_post && !allowed_entry && npc_public_route(from)) || !door.closed || door.door_broken)
+			return FALSE
+		if(door.locked)
+			var/datum/can_pass_info/npc_route/route = access_info
+			if(!istype(route) || leaving_water || !can_unlock_on_route(door))
+				return FALSE
+			route.keyed_door = door
+			var/clear = !from.LinkBlockedWithAccess(destination, route)
+			route.keyed_door = null
+			return clear
 	return !from.LinkBlockedWithAccess(destination, access_info)
 
 #define NPC_SEARCH_SLICE 64
@@ -75,7 +84,7 @@
 	leaving_water = npc_open_water(origin)
 	if(!leaving_water && !walker.inspection_site && walker.home_post && walker.npc_safe_post(walker.home_post))
 		preferred = walker.home_post
-	access_info = new(walker, no_id = TRUE)
+	access_info = new /datum/can_pass_info/npc_route(walker, no_id = TRUE)
 
 /// The first reachable intact room is the nearest by walking distance. Prefer
 /// the original post if intact, even when another wing was reached earlier.
@@ -89,7 +98,7 @@
 			if(npc_safe_ground(here))
 				return finish(here)
 		else if(walker.inspection_site)
-			if(here.z == walker.inspection_site.z && get_dist(here, walker.inspection_site) <= 1)
+			if(walker.at_inspection_point(here))
 				return finish(here)
 		else if(!walker.home_post)
 			if(npc_public_route(here))

@@ -6,10 +6,13 @@
 	COOLDOWN_DECLARE(door_report_cooldown)
 
 /obj/structure/vampdoor/Destroy()
+	set_npc_passage(null)
 	door_call?.close("door removed")
 	return ..()
 
-/obj/structure/vampdoor/proc/alert_npc_security(mob/living/culprit)
+/obj/structure/vampdoor/proc/alert_npc_security(mob/living/culprit, gunshot = FALSE)
+	if(gunshot)
+		COOLDOWN_START(src, npc_gunfire, 10 SECONDS)
 	if(!isturf(loc) || QDELETED(culprit) || (isnpc(culprit) && !culprit.client && !culprit.mind) || is_player_law_enforcement(culprit))
 		return
 	var/datum/weakref/attacker = WEAKREF(culprit)
@@ -43,7 +46,7 @@
 				continue
 
 		// A local response needs no radio. Only a witness can act on a person.
-		var/responded = seen ? officer.intervene_at_door(culprit) : officer.inspect_door(site)
+		var/responded = seen ? officer.intervene_at_door(culprit) : officer.inspect_door(site, src)
 		if(istype(officer, /mob/living/carbon/human/npc/police))
 			police_here ||= responded
 		else if(allow_report && officer.can_npc_speak() && !is_within_radio_jammer_range(officer))
@@ -70,14 +73,14 @@
 	return (door in visible) && (culprit in visible)
 
 /mob/living/carbon/human/npc/proc/can_see_door_suspect(mob/living/culprit)
-	return isturf(culprit.loc) && culprit.z == z && !is_blind() && culprit.invisibility <= see_invisible \
+	return !QDELETED(culprit) && isturf(loc) && isturf(culprit.loc) && culprit.z == z && !is_blind() && culprit.invisibility <= see_invisible \
 		&& !HAS_TRAIT(culprit, TRAIT_OBFUSCATED) && !HAS_TRAIT(culprit, TRAIT_DEATHCOMA)
 
 /mob/living/carbon/human/npc/proc/intervene_at_door(mob/living/culprit)
 	if(!Aggro(culprit, provoked = TRUE))
 		return FALSE
 	door_suspect = WEAKREF(culprit)
-	last_door_sighting = get_turf(culprit)
+	record_sighting(culprit)
 	return TRUE
 
 /mob/living/carbon/human/npc/police/intervene_at_door(mob/living/culprit)
@@ -86,29 +89,17 @@
 	respond_to_danger(culprit)
 	return TRUE
 
-/// No live tracking through walls. A chase step uses only the last confirmed
-/// tile. Once contact is lost, a local search may continue without a target.
-/mob/living/carbon/human/npc/proc/maintain_door_contact()
-	if(can_see_door_suspect(danger_source) && (danger_source in view(DEFAULT_SIGHT_DISTANCE, src)))
-		last_door_sighting = get_turf(danger_source)
-		return TRUE
-	var/turf/last_seen = last_door_sighting
-	end_combat()
-	if(last_seen?.z == z)
-		inspect_door(last_seen)
-	return FALSE
-
 /// A local noise must not interrupt an arrest or another call.
 /mob/living/carbon/human/npc/police/guards_door(turf/site)
 	return !arresting_criminal && !arrested_criminal
 
-/mob/living/carbon/human/npc/police/inspect_door(turf/site)
+/mob/living/carbon/human/npc/police/inspect_door(turf/site, obj/structure/vampdoor/source)
 	if(door_call)
 		// The responder is still on the way, not another police witness.
 		return FALSE
-	if(staying)
+	if(staying && !home_post && get_dist(src, site) > 1)
 		face_atom(site)
-		return get_dist(src, site) <= 1
+		return FALSE
 	return ..()
 
 /// Private guards only protect their own building, including an entrance
@@ -125,6 +116,9 @@
 		if(inside && GLOB.npc_buildings[inside] == home_building)
 			return TRUE
 	return FALSE
+
+/mob/living/carbon/human/npc/proc/is_npc_security()
+	return istype(src, /mob/living/carbon/human/npc/police) || is_private_guard()
 
 /mob/living/carbon/human/npc/proc/is_private_guard()
 	var/static/list/guard_roles = typecacheof(list(
@@ -171,9 +165,10 @@
 /mob/living/carbon/human/npc
 	/// Short, same-floor walk toward a sound. Never a combat target.
 	var/turf/inspection_site
+	var/datum/weakref/heard_door
 	COOLDOWN_DECLARE(door_noise_cooldown)
 
-/mob/living/carbon/human/npc/proc/inspect_door(turf/site)
+/mob/living/carbon/human/npc/proc/inspect_door(turf/site, obj/structure/vampdoor/source)
 	if(inspection_site)
 		return inspection_site == site
 	if(street_talk || !can_npc_move() || npc_open_water(loc) || !COOLDOWN_FINISHED(src, door_noise_cooldown))
@@ -181,6 +176,23 @@
 	COOLDOWN_START(src, door_noise_cooldown, 10 SECONDS)
 	reset_patrol()
 	inspection_site = site
+	if(source && !source.locked && source.closed && source.opacity)
+		heard_door = WEAKREF(source)
 	COOLDOWN_RESET(src, dormancy_check_cooldown)
 	SShumannpcpool.wake(src)
 	return TRUE
+
+/obj/structure/vampdoor
+	COOLDOWN_DECLARE(npc_gunfire)
+
+/// A local witness can look through a safe, unprotected entrance. A noise
+/// never warrants turning a key, confronting a bystander or entering a room.
+/mob/living/carbon/human/npc/proc/check_heard_door()
+	var/obj/structure/vampdoor/door = heard_door?.resolve()
+	if(!door || door.loc != inspection_site || !door.closed || door.locked || !door.opacity || !COOLDOWN_FINISHED(door, npc_gunfire))
+		return
+	if(door.GetComponent(/datum/component/door_ownership) || (door.lock_id && door.lock_id != LOCKACCESS_ALL && !door.is_staff_entrance()))
+		return
+	if(!guards_door(inspection_site) || is_blind() || !Adjacent(door) || !(door in view(1, src)) || !npc_safe_ground(inspection_site))
+		return
+	open_for_passage(door)

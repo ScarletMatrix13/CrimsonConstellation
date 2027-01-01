@@ -6,8 +6,7 @@
 /mob/living/carbon/human/npc/police/can_escort_through(obj/structure/vampdoor/door)
 	if(QDELETED(arrested_criminal) || arrested_criminal.stat == DEAD || !arrested_criminal.handcuffed || pulling != arrested_criminal || mind || client)
 		return FALSE
-	var/area/room = get_area(door)
-	return room?.type == /area/vtm/interior/police && door.lock_id == LOCKACCESS_POLICE && !door.locked && !door.door_broken
+	return !door.door_broken && door.is_station_entrance() && (!door.locked || service_key_for(door))
 
 /// Only check occupancy at the intended stop. A person walking across a
 /// distant route should not make the entire street impassable to A*.
