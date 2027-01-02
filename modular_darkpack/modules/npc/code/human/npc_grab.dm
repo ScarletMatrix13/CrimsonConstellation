@@ -85,7 +85,7 @@
 /mob/living/carbon/human/npc/proc/handle_grab()
 	var/datum/npc_grab/response = grab_response
 	var/mob/living/holder = pulledby
-	if(!response || !isliving(holder) || QDELETED(holder) || mind || client || IS_UNCONSCIOUS_OR_CRIT(src))
+	if(!response || !isliving(holder) || QDELETED(holder) || mind || client || IS_UNCONSCIOUS_OR_CRIT(src) || IsParalyzed())
 		return
 	if(!response.warned && world.time >= last_grab + NPC_GRAB_WARNING)
 		response.warned = TRUE

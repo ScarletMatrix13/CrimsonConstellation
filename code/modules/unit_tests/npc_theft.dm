@@ -311,6 +311,32 @@
 	TEST_ASSERT_EQUAL(offender.warrant_points, 2, "Each witnessed crime should add one wanted point")
 	TEST_ASSERT(offender.warrant, "Witnessed crimes should set the existing warrant flag")
 
+/datum/unit_test/npc_assault_series/Run()
+	var/mob/living/carbon/human/npc/theft_dummy/victim = allocate(/mob/living/carbon/human/npc/theft_dummy)
+	var/mob/living/carbon/human/npc/theft_dummy/other_victim = allocate(/mob/living/carbon/human/npc/theft_dummy)
+	var/mob/living/carbon/human/offender = allocate(/mob/living/carbon/human/consistent)
+	var/mob/living/carbon/human/other_offender = allocate(/mob/living/carbon/human/consistent)
+	offender.mind = new /datum/mind(null)
+	other_offender.mind = new /datum/mind(null)
+	var/mob/living/carbon/human/npc/witness = allocate(/mob/living/carbon/human/npc)
+	victim.test_witnesses = list(witness, witness)
+	victim.record_witnessed_crime(offender, "нападение", CRIME_FIREFIGHT)
+	TEST_ASSERT_EQUAL(offender.warrant_points, 0, "An unwitnessed hit counted as an assault")
+	victim.test_witnesses += witness
+	other_victim.test_witnesses = victim.test_witnesses
+	for(var/i in 1 to 5)
+		victim.record_witnessed_crime(offender, "нападение", CRIME_FIREFIGHT)
+	TEST_ASSERT_EQUAL(offender.warrant_points, 1, "Repeated hits counted as separate assaults")
+	sleep(11 SECONDS)
+	victim.record_witnessed_crime(offender, "нападение", CRIME_FIREFIGHT)
+	TEST_ASSERT_EQUAL(offender.warrant_points, 1, "An attack after a long pause counted again")
+	victim.record_witnessed_crime(other_offender, "нападение", CRIME_FIREFIGHT)
+	TEST_ASSERT_EQUAL(other_offender.warrant_points, 1, "Another attacker was suppressed")
+	other_victim.record_witnessed_crime(offender, "нападение", CRIME_FIREFIGHT)
+	TEST_ASSERT_EQUAL(offender.warrant_points, 2, "An attack on another victim was suppressed")
+	victim.report_theft_to_police(offender)
+	TEST_ASSERT_EQUAL(offender.warrant_points, 3, "An assault suppressed an unrelated theft")
+
 /datum/unit_test/npc_handcuffs_drop_sticky_weapon/Run()
 	var/mob/living/carbon/human/npc/police/officer = allocate(/mob/living/carbon/human/npc/police)
 	var/obj/item/weapon = officer.my_weapon

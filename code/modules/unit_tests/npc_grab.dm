@@ -62,6 +62,31 @@
 	TEST_ASSERT_NULL(held.last_attacker, "Grab counted as a damaging hit")
 	TEST_ASSERT(held.reaction_slot > 0 && held.can_npc_move(), "Escape was not scheduled immediately")
 
+/datum/unit_test/npc_grab_sleep/Run()
+	var/mob/living/carbon/human/npc/grab_probe/held = allocate(/mob/living/carbon/human/npc/grab_probe)
+	var/mob/living/carbon/human/holder = allocate(/mob/living/carbon/human/consistent, get_step(held, EAST))
+	holder.set_pulling(held)
+	held.last_grab = world.time - 16 SECONDS
+	held.next_move = world.time
+	ADD_TRAIT(holder, TRAIT_CHARMER, TRAIT_SOURCE_UNIT_TESTS)
+	held.Sleeping(30 SECONDS)
+	held.Paralyze(40 SECONDS, TRUE)
+	TEST_ASSERT(held.IsSleeping() && held.IsParalyzed(), "Failed to apply sleep and paralysis")
+	held.handle_automated_movement()
+	TEST_ASSERT_EQUAL(held.warnings, 0, "Sleeping captive warned the holder")
+	TEST_ASSERT(!held.grab_response.warned, "Sleeping captive consumed its warning")
+	TEST_ASSERT_EQUAL(held.attempts, 0, "Sleeping captive tried to resist")
+
+	held.SetSleeping(0)
+	TEST_ASSERT(!held.IsSleeping() && held.IsParalyzed(), "Paralysis should outlast sleep")
+	held.handle_automated_movement()
+	TEST_ASSERT_EQUAL(held.warnings, 0, "Paralyzed captive warned the holder")
+	TEST_ASSERT(!held.grab_response.warned, "Paralyzed captive consumed its warning")
+	TEST_ASSERT_EQUAL(held.attempts, 0, "Paralyzed captive tried to resist")
+	held.SetParalyzed(0)
+	held.handle_automated_movement()
+	TEST_ASSERT_EQUAL(held.warnings, 1, "Recovered captive did not warn the holder")
+
 /datum/unit_test/npc_grab_gun/Run()
 	for(var/level in list(GRAB_PASSIVE, GRAB_AGGRESSIVE))
 		var/mob/living/carbon/human/npc/fighter = allocate(/mob/living/carbon/human/npc)

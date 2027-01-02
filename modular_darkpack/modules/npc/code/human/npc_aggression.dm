@@ -2,6 +2,8 @@
 	var/aggressive = FALSE
 	/// Speech cooldown and combat timeout are independent.
 	var/last_antagonised = 0
+	/// Weak references to attackers already reported for assaulting this victim.
+	var/list/reported_assailants
 	/// Failed theft warnings must not suppress cries from a newly injured fleeing victim.
 	var/next_victim_plea = 0
 	var/last_threat_time = 0
@@ -198,10 +200,21 @@
 /mob/living/carbon/human/npc/proc/record_witnessed_crime(mob/living/offender, crime_name, crime_type)
 	if(QDELETED(offender) || (!offender.mind && !offender.client))
 		return
+	var/datum/weakref/offender_ref
+	if(crime_type == CRIME_FIREFIGHT)
+		offender_ref = WEAKREF(offender)
+		for(var/datum/weakref/reported as anything in reported_assailants)
+			if(!reported.resolve())
+				reported_assailants -= reported
+		if(LAZYFIND(reported_assailants, offender_ref))
+			return
 	if(length(get_crime_witnesses(offender)) <= 2)
 		return
 
-	offender.add_warrant_point(crime_name)
+	if(!offender.add_warrant_point(crime_name))
+		return
+	if(offender_ref)
+		LAZYADD(reported_assailants, offender_ref)
 	SEND_SIGNAL(SSdcs, COMSIG_GLOB_REPORT_CRIME, crime_type, get_turf(src))
 
 /mob/living/carbon/human/npc/proc/schedule_delayed_theft_report(mob/living/thief)
