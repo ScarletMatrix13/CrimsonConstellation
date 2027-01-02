@@ -50,7 +50,7 @@
 
 	. = COMPONENT_SKIP_ATTACK // lets assume that if it doafters we should skip
 	if(source.start_pulling(target, null, MOVE_FORCE_OVERPOWERING, TRUE)) // state arg does nothing :)
-		target.drop_all_held_items()
+		target.disarm_held_items()
 		source.setGrabState(GRAB_NECK) //Instant aggressive grab if on grab intent
 		playsound(source.loc, 'sound/items/weapons/thudswoosh.ogg', 50, TRUE, -1)
 		target.visible_message(span_warning("[source] мёртвой хваткой сжимает шею [target.declent_ru(GENITIVE)]!"), span_warning("[source] мёртвой хваткой сжимает вашу шею!"), null, null, src)

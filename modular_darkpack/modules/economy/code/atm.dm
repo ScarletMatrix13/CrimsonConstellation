@@ -6,7 +6,7 @@
 	anchored = TRUE
 
 	max_integrity = 250
-	damage_deflection = 50 // CRIMSON EDIT CHANGE - ORIGINAL: damage_deflection = 20
+	damage_deflection = 20
 
 	armor_type = /datum/armor/atm_armor	// CRIMSON EDIT ADDITION - ATM ARMOR
 
@@ -29,9 +29,9 @@
 
 // CRIMSON EDIT ADDITION START - ATM ARMOR
 /datum/armor/atm_armor
-		melee = 50
+		melee = 25
 		bullet = 80
-		laser = 50
+		laser = 25
 		energy = 50
 		bomb = 25
 		fire = 50
@@ -201,7 +201,7 @@
 	//CRIMSON GRID EDIT END - PC
 
 /obj/machinery/atm/proc/dump_cash()	// CORVAX EDITED
-	var/drop_total = round(total_stored_cash * 0.1)
+	var/drop_total = round(total_stored_cash * 0.7)
 	total_stored_cash = 0
 
 	while(drop_total > 0)

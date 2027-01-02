@@ -1,11 +1,11 @@
 /datum/discipline/path_of_flames
-	name = "Path of Flames"
-	desc = {"Gives Power over flames allowing one to command firey death upon ones enemies
-	● Combust: Manipulation + Occult
-	●● Firey Courage: Manipulation + Occult
-	●●● Magma Surge: Manipulation + Occult
-	●●●● Heat Wave: Manipulation + Occult
-	●●●●● Volcanic Blast: Manipulation + Occult"}
+	name = "Путь пламени"
+	desc = {"Даёт власть над пламенем, позволяя обрушить огненную смерть на врагов
+	● Воспламенение: Манипуляция + Оккультизм
+	●● Огненная храбрость: Манипуляция + Оккультизм
+	●●● Всплеск магмы: Манипуляция + Оккультизм
+	●●●● Волна жара: Манипуляция + Оккультизм
+	●●●●● Вулканический взрыв: Манипуляция + Оккультизм"}
 	icon = 'modular_vcg/modules/powers/icons/koldun_icon2.dmi'
 	icon_state = "koldun_fire"
 	clan_restricted = TRUE
@@ -13,16 +13,16 @@
 	signature_clan = VAMPIRE_CLAN_OLD_CLAN_TZIMISCE
 
 /datum/discipline_power/path_of_flames
-	name = "path of flames power name"
-	desc = "path of flames power description"
+	name = "Сила Пути пламени"
+	desc = "Колдовская власть над пламенем."
 
 	activate_sound = 'sound/effects/magic/fireball.ogg'//also placeholder but uh the sound works ima be real
 
 
 
 /datum/discipline_power/path_of_flames/combust
-	name = "Combust"
-	desc = "Instantly combust a target"
+	name = "Воспламенение"
+	desc = "Охватите цель сверхъестественным пламенем."
 
 	level = 1
 	check_flags = DISC_CHECK_CAPABLE | DISC_CHECK_SEE
@@ -40,16 +40,16 @@
 	. = ..()
 	if(!.)
 		return
-	owner.visible_message(span_warning("[owner] focuses on [target] as supernatural flames gather!"),span_notice("You focus on [target] and summon supernatural flames."))
+	owner.visible_message(span_warning("[owner] сосредотачивает взгляд на [target], призывая сверхъестественное пламя!"),span_notice("Вы сосредотачиваетесь на [target] и призываете сверхъестественное пламя."))
 	var/successes = SSroll.storyteller_roll_datum(owner,target,	difficulty = 7,applic_stats = list(STAT_MANIPULATION, STAT_OCCULT),	numerical = TRUE)
 
 	if(successes <= 0)
-		to_chat(owner, span_warning("Your flames fail to catch hold."))
+		to_chat(owner, span_warning("Вашему пламени не удаётся разгореться."))
 		return
 
 	target.adjust_fire_stacks(successes*1.5)
 	target.ignite_mob()
-	to_chat(target, span_userdanger("Supernatural flames engulf you!"))
+	to_chat(target, span_userdanger("Сверхъестественное пламя охватывает вас!"))
 
 /datum/status_effect/firey_courage
 	id = "firey_courage"
@@ -58,8 +58,8 @@
 	alert_type = null
 
 /datum/discipline_power/path_of_flames/firey_courage
-	name = "Firey Courage"
-	desc = "Steel yourself against the fear of fire."
+	name = "Огненная храбрость"
+	desc = "Закалите себя против страха перед огнём."
 
 	level = 2
 	check_flags = DISC_CHECK_CONSCIOUS
@@ -85,8 +85,8 @@
 	alert_type = null
 
 /datum/discipline_power/path_of_flames/magma_surge
-	name = "Magma Surge"
-	desc = "Cause magma to erupt at a targeted location."
+	name = "Всплеск магмы"
+	desc = "Заставьте магму извергнуться в указанном месте."
 	level = 3
 	check_flags = DISC_CHECK_CONSCIOUS
 	vitae_cost = 1
@@ -104,11 +104,11 @@
 	. = ..()
 	if(!.)
 		return
-	owner.visible_message(span_warning("[owner] focuses on [target] as a magma burst readys itself"),span_notice("You focus on [target] and summon a magma burst."))
+	owner.visible_message(span_warning("[owner] сосредотачивает взгляд на [target], готовя выброс магмы"),span_notice("Вы сосредотачиваетесь на [target] и призываете выброс магмы."))
 	var/successes = SSroll.storyteller_roll_datum(owner,target,	difficulty = 8,applic_stats = list(STAT_MANIPULATION, STAT_OCCULT),	numerical = TRUE)
 
 	if(successes <= 0)
-		to_chat(owner, span_warning("Your fail to summon the magma."))
+		to_chat(owner, span_warning("Вам не удаётся призвать магму."))
 		return
 
 	var/original_turf_type = target_turf1.type
@@ -129,7 +129,7 @@
 	warning.alpha = 0
 	animate(warning, alpha = 255, time = 2.5 SECONDS)
 
-	target_turf1.visible_message(span_warning("The ground glows and rumbles as magma surges beneath it!"))
+	target_turf1.visible_message(span_warning("Земля светится и грохочет, пока под ней поднимается магма!"))
 
 	addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(magma_surge_erupt), target_turf1.x, target_turf1.y, target_turf1.z, original_turf_type, original_baseturfs1), 2.5 SECONDS)
 
@@ -145,7 +145,7 @@
 	if(!lava_turf1)
 		return
 
-	lava_turf1.visible_message(span_userdanger("Magma bursts through the floor!"))
+	lava_turf1.visible_message(span_userdanger("Магма прорывается сквозь пол!"))
 	playsound(lava_turf1, 'sound/effects/magic/fireball.ogg', 200, TRUE)
 
 	addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(magma_surge_restore), turf_x, turf_y, turf_z, original_turf_type, original_baseturfs1), 2.5 MINUTES)
@@ -158,8 +158,8 @@
 	current_turf.ChangeTurf(original_turf_type, original_baseturfs1, CHANGETURF_INHERIT_AIR)
 
 /datum/discipline_power/path_of_flames/heat_wave
-	name = "Heat Wave"
-	desc = "Summon a wave of Heat to burn your target"
+	name = "Волна жара"
+	desc = "Призовите волну жара, чтобы обжечь цель"
 
 	level = 4
 	check_flags = DISC_CHECK_CAPABLE | DISC_CHECK_SEE
@@ -177,21 +177,21 @@
 	. = ..()
 	if(!.)
 		return
-	owner.visible_message(span_warning("[owner] focuses on [target] as a heat burst begings to form"),span_notice("You focus on [target] and summon a heat burst."))
+	owner.visible_message(span_warning("[owner] сосредотачивает взгляд на [target], формируя выброс жара"),span_notice("Вы сосредотачиваетесь на [target] и призываете выброс жара."))
 	var/successes = SSroll.storyteller_roll_datum(owner,target,	difficulty = 8,applic_stats = list(STAT_MANIPULATION, STAT_OCCULT),	numerical = TRUE)
 
 	if(successes <= 0)
-		to_chat(owner, span_warning("Your fail to summon the heat."))
+		to_chat(owner, span_warning("Вам не удаётся призвать жар."))
 		return
 	playsound(target, 'sound/effects/magic/fireball.ogg', 200, TRUE)
 	target.take_overall_damage(BURN,70)
-	to_chat(target, span_userdanger("You are hit by a sudden heat burst burning you badly!"))
+	to_chat(target, span_userdanger("Вас поражает внезапный выброс жара, сильно обжигая!"))
 
 
 
 /datum/discipline_power/path_of_flames/volcanic_blast
-	name = "Volcanic Blast"
-	desc = "After a rumbling windup, erupts magma across a 3 by 3 area and burns those nearby. Make sure to get out of the way."
+	name = "Вулканический взрыв"
+	desc = "После грохочущей подготовки извергает магму на область 3×3 и обжигает всех поблизости. Обязательно отойдите с пути."
 	level = 5
 	check_flags = DISC_CHECK_CONSCIOUS
 	vitae_cost = 4//You are hitting a full ass volcano this is gonna cost abit more than normal
@@ -208,11 +208,11 @@
 	. = ..()
 	if(!.)
 		return
-	owner.visible_message(span_warning("[owner] focuses on [target] as a volcanic explosion readys itself"),span_notice("You focus on [target] and summon a volcanic explosion."))
+	owner.visible_message(span_warning("[owner] сосредотачивается на [target], готовя вулканический взрыв"),span_notice("Вы сосредотачиваетесь на [target] и призываете вулканический взрыв."))
 	var/successes = SSroll.storyteller_roll_datum(owner,target,	difficulty = 8,applic_stats = list(STAT_MANIPULATION, STAT_OCCULT),	numerical = TRUE)
 
 	if(successes <= 0)
-		to_chat(owner, span_warning("Your fail to summon the volcanic power."))//originally would spawn it on your feet but uh thats insane
+		to_chat(owner, span_warning("Вам не удаётся призвать вулканическую силу."))//originally would spawn it on your feet but uh thats insane
 		return
 
 	// Warn and shake all nine tiles during the five-second windup.
@@ -224,7 +224,7 @@
 		animate(warning, alpha = 255, time = 2.5 SECONDS)
 
 	target_turf.visible_message(
-		span_warning("The ground glows and rumbles as magma surges beneath it!")
+		span_warning("Земля светится и грохочет, пока под ней поднимается магма!")
 	)
 
 	for(var/mob/viewer in viewers(13, target_turf))
@@ -274,7 +274,7 @@
 		addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(volcanic_blast_restore_tile), turf_x, turf_y, turf_z, original_turf_type, original_baseturfs), 1.5 MINUTES)
 
 	center_turf.visible_message(
-		span_userdanger("The ground erupts as magma bursts through the area!")
+		span_userdanger("Земля извергается, и магма прорывается по всей области!")
 	)
 	playsound(center_turf, 'sound/effects/magic/fireball.ogg', 200, TRUE)
 

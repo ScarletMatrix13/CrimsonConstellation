@@ -268,13 +268,22 @@
 		ADD_TRAIT(item, TRAIT_NODROP, NPC_ITEM_TRAIT)
 	return FALSE
 
-/mob/living/carbon/human/npc/update_handcuffed()
-	. = ..()
-	if(!handcuffed)
-		return
+/mob/living/proc/disarm_held_items()
+	drop_all_held_items()
+
+/mob/living/carbon/human/npc/disarm_held_items()
+	release_sticky_held_items()
+	..()
+
+/mob/living/carbon/human/npc/proc/release_sticky_held_items()
 	for(var/obj/item/item as anything in get_held_items())
 		if(HAS_TRAIT_FROM_ONLY(item, TRAIT_NODROP, NPC_ITEM_TRAIT))
 			release_held_equipment(item)
+
+/mob/living/carbon/human/npc/update_handcuffed()
+	. = ..()
+	if(handcuffed)
+		release_sticky_held_items()
 
 /mob/living/carbon/human/npc/proc/drop_sticky_items_on_death()
 	if(!length(drop_on_death_list))

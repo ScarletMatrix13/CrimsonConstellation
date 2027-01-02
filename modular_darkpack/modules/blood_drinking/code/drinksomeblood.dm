@@ -181,6 +181,11 @@
 	timeout = 5 MINUTES
 // CRIMSON EDIT ADD END - vamp bite mood
 
+/mob/living/carbon/proc/processes_reagents_liverless()
+	if(!HAS_TRAIT(src, TRAIT_FED_CHEM_PROCESSING))
+		return FALSE
+	return !!reagents?.has_reagent(/datum/reagent/blood)
+
 // CORVAX EDIT ADD START - Kindred Metabolism
 /// Takes a share of the victim's reagents along with their blood.
 /mob/living/proc/absorb_blood_reagents(datum/reagents/source, amount, mob/transferred_by, show_message = TRUE)

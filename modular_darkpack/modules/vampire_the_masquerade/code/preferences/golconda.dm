@@ -26,5 +26,6 @@
 		remove_traits(list(TRAIT_GOLCONDA, TRAIT_FRENZY_IMMUNE), INNATE_TRAIT)
 
 	if(preferences)
-		var/fail_to_save_reason = cant_save_midround_reason()
+		var/mob/living/carbon/human/human_target = src
+		var/fail_to_save_reason = human_target?.cant_save_midround_reason()
 		preferences.write_preference_midround(GLOB.preference_entries[/datum/preference/toggle/golconda], value, src, fail_to_save_reason)
